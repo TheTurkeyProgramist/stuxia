@@ -1,3 +1,4 @@
+import uk from "../../i18n/locales/uk.json";
 import { SCENARIOS, scenarioDelta, shiftPlane } from "./styxiaScenarios.js";
 import { LAYERS, decodeValue, encodeValue } from "./styxiaLayers.js";
 
@@ -13,8 +14,8 @@ describe("кліматичні сценарії", () => {
       }
       expect(Math.abs(sum / weight - scenario.global) < 0.05).toBe(true);
       expect(Math.abs(scenarioDelta(scenario, 90))).toBeGreaterThan(Math.abs(scenarioDelta(scenario, 0)));
-      expect(scenario.uk.length).toBe(2);
-      expect(scenario.en.length).toBe(2);
+      expect(uk.climateMap.styxia.scn[scenario.id].length).toBeGreaterThan(0);
+      expect(uk.climateMap.styxia.scn[`${scenario.id}About`].length).toBeGreaterThan(0);
     }
   });
 

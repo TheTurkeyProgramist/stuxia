@@ -101,9 +101,19 @@ export const getPrecipitationLine = (card) => {
     .slice(0, LOOKAHEAD_HOURS);
   if (upcoming.length === 0) return null;
 
-  const wetIndex = upcoming.findIndex(
-    (h) => (h.precipitation_probability ?? 0) >= WET_PROBABILITY || isWetCode(h.weather_code),
-  );
+  const isWetHour = (h) => (h.precipitation_probability ?? 0) >= WET_PROBABILITY || isWetCode(h.weather_code);
+  // Зараз ллє чи сніжить, а далі опадів не очікується: «зараз дощ» поруч із «дощу не буде» виглядало б суперечністю
+  const currentCode = card?.current?.weather_code;
+  if (isWetCode(currentCode) && !upcoming.slice(1).some(isWetHour)) {
+    const kind = STORM_CODES.has(currentCode) ? "storm" : SNOW_CODES.has(currentCode) ? "snow" : "rain";
+    const text = {
+      storm: i18n.t("newsWeather.QuickWeather.hrozaZakinchytsia"),
+      snow: i18n.t("newsWeather.QuickWeather.snihZakinchytsia"),
+      rain: i18n.t("newsWeather.QuickWeather.doshchZakinchytsia"),
+    }[kind];
+    return { wet: true, kind, text };
+  }
+  const wetIndex = upcoming.findIndex(isWetHour);
   if (wetIndex === -1) {
     const cold = (card?.current?.tempNum ?? 10) <= 0;
     return { wet: false, kind: null, text: i18n.t(cold ? "newsWeather.QuickWeather.noPrecipHours" : "newsWeather.QuickWeather.noRainHours", { length: upcoming.length }) };

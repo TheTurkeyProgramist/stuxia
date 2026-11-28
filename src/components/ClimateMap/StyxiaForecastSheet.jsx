@@ -4,7 +4,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { formatHourShort, formatTime, useHour12 } from "../../utils/timeFormat.js";
 import styled from "styled-components";
-import { motion } from "framer-motion";
+import { motion, useDragControls } from "framer-motion";
+import { fetchForecastJson } from "./styxiaForecastCache.js";
+import { CARD_ADD_EVENT, CARD_FIND_EVENT, CARD_OPEN_EVENT } from "./styxiaCardEvents.js";
 import {
   WiDaySunny,
   WiNightClear,
@@ -19,7 +21,7 @@ import {
   WiThunderstorm,
 } from "react-icons/wi";
 import { FiChevronLeft, FiChevronRight, FiNavigation, FiWind, FiX } from "react-icons/fi";
-import { MdDirectionsWalk, MdTouchApp, MdVerified } from "react-icons/md";
+import { MdAddCard, MdDirectionsWalk, MdTouchApp, MdVerified } from "react-icons/md";
 import i18n from "../../i18n/i18n.js";
 import { conditionText, getOutfitAdvice } from "../Hero/QuickWeather.jsx";
 import { getWindDirectionText } from "../../utils/windUtils.js";
@@ -32,7 +34,9 @@ import {
   windLabel,
 } from "../../utils/units.js";
 
-export const SHEET_HEIGHT = 318;
+export const SHEET_HEIGHT = 346;
+/** Телефон: шапка в кілька рядків, тож панель вища (і прокручується вниз) */
+export const SHEET_HEIGHT_PHONE = 430;
 const DAY_ROW = 20; // висота липкого підпису дня, px
 const STEP_HOURS = 3;
 const COL = 46; // ширина колонки години, px
@@ -138,9 +142,36 @@ const smoothPath = (points) =>
   }, "");
 
 const StyxiaForecastSheet = ({ point, units, lang, t, isDarkMode, onClose }) => {
+  // Ключ точки — на самому початку: ним користуються ефекти нижче
+  const key = `${point.lat.toFixed(3)},${point.lon.toFixed(3)}`;
   const [state, setState] = useState({ key: "", data: null, failed: false });
   const [selectedTime, setSelectedTime] = useState(null);
   const scrollRef = useRef(null);
+  // Свайп униз по шапці закриває панель (смугу годин тягнути можна вільно — вона гортається)
+  const dragControls = useDragControls();
+  const startDrag = (event) => {
+    if (!event.target.closest("button")) dragControls.start(event);
+  };
+  // Чи є вже картка погоди для цієї точки: відповідає App (синхронно, через detail)
+  const findCard = () => {
+    const detail = { lat: point.lat, lon: point.lon, id: null };
+    window.dispatchEvent(new CustomEvent(CARD_FIND_EVENT, { detail }));
+    return detail.id;
+  };
+  const [card, setCard] = useState({ key: "", id: null, busy: false });
+  useEffect(() => {
+    setCard({ key, id: findCard(), busy: false });
+  }, [key]);
+  const cardId = card.key === key ? card.id : null;
+  const createCard = () => {
+    setCard({ key, id: null, busy: true });
+    const done = (id) => setCard((current) => (current.key === key ? { key, id, busy: false } : current));
+    window.dispatchEvent(new CustomEvent(CARD_ADD_EVENT, { detail: { name: point.name, lat: point.lat, lon: point.lon, done } }));
+  };
+  const openCard = () => {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    window.dispatchEvent(new CustomEvent(CARD_OPEN_EVENT, { detail: { id: cardId } }));
+  };
   const hour12 = useHour12();
   // Ліва панель з підписами рядків: на телефоні типово згорнута
   const [sideOpen, setSideOpen] = useState(() => {
@@ -183,19 +214,17 @@ const StyxiaForecastSheet = ({ point, units, lang, t, isDarkMode, onClose }) => 
     setShowHitNote(false);
     hideHint();
   };
-  const key = `${point.lat.toFixed(3)},${point.lon.toFixed(3)}`;
 
   useEffect(() => {
     const controller = new AbortController();
     const lon = ((((point.lon + 180) % 360) + 360) % 360) - 180;
     setSelectedTime(null);
     scrollRef.current?.scrollTo({ left: 0 });
-    fetch(
+    fetchForecastJson(
       `https://api.open-meteo.com/v1/forecast?latitude=${point.lat.toFixed(3)}&longitude=${lon.toFixed(3)}` +
         `&hourly=${HOURLY}&wind_speed_unit=ms&timezone=auto&past_days=1&forecast_days=7`,
-      { signal: controller.signal },
+      controller.signal,
     )
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(res.status))))
       .then((data) => setState({ key, data, failed: false }))
       .catch((error) => {
         if (error.name !== "AbortError") setState({ key, data: null, failed: true });
@@ -207,12 +236,11 @@ const StyxiaForecastSheet = ({ point, units, lang, t, isDarkMode, onClose }) => 
     const controller = new AbortController();
     const lon = ((((point.lon + 180) % 360) + 360) % 360) - 180;
     setShowHitNote(false);
-    fetch(
+    fetchForecastJson(
       `https://previous-runs-api.open-meteo.com/v1/forecast?latitude=${point.lat.toFixed(3)}&longitude=${lon.toFixed(3)}` +
         "&hourly=temperature_2m,temperature_2m_previous_day1&past_days=1&forecast_days=1&timezone=auto",
-      { signal: controller.signal },
+      controller.signal,
     )
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(res.status))))
       .then((data) => setHit({ key, error: yesterdayError(data) }))
       .catch(() => {
         /* без порівняння панель працює як звичайно */
@@ -303,11 +331,20 @@ const StyxiaForecastSheet = ({ point, units, lang, t, isDarkMode, onClose }) => 
       animate={{ y: 0 }}
       exit={{ y: "100%" }}
       transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
+      drag="y"
+      dragControls={dragControls}
+      dragListener={false}
+      dragConstraints={{ top: 0, bottom: 0 }}
+      dragElastic={{ top: 0, bottom: 0.9 }}
+      onDragEnd={(event, info) => {
+        if (info.offset.y > 80 || info.velocity.y > 500) onClose();
+      }}
       $dark={isDarkMode}
       $accent={selected ? tempHue(selected.temp) : "#00c7be"}
       aria-label={point.name}
     >
-      <Head>
+      <Head onPointerDown={startDrag}>
+        <Grip aria-hidden="true" />
         {selected && (
           <div className="now">
             <SelectedIcon aria-hidden="true" style={{ color: selectedColor }} />
@@ -330,27 +367,31 @@ const StyxiaForecastSheet = ({ point, units, lang, t, isDarkMode, onClose }) => 
               {advice.text}
             </span>
           )}
-          {columns.length > 0 && (
-            <Actions>
-              {walk && (
-                <WalkChip type="button" aria-pressed={selected.time === walk.column.time} onClick={() => showColumn(walk.index)}>
-                  <MdDirectionsWalk aria-hidden="true" />
-                  {t("climateMap.styxia.bestWalk")}:
-                  <b>{`${dayName(walk.column.date)}, ${formatTime(walk.column.time.slice(11, 16), hour12)}`}</b>
-                </WalkChip>
-              )}
-              {hitValue !== null && (
-                <button type="button" aria-pressed={showHitNote} title={t("climateMap.styxia.hitNote")} onClick={() => setShowHitNote((v) => !v)}>
-                  <MdVerified aria-hidden="true" style={{ color: "#22c55e" }} />
-                  {t("climateMap.styxia.hitYesterday", { value: hitValue })}
-                </button>
-              )}
-            </Actions>
-          )}
         </div>
         <button className="close" type="button" aria-label={t("common.close")} onClick={onClose}>
           <FiX aria-hidden="true" />
         </button>
+        {columns.length > 0 && (
+          <Actions>
+            <CardButton type="button" disabled={card.busy} onClick={cardId === null ? createCard : openCard}>
+              <MdAddCard aria-hidden="true" />
+              {card.busy ? "…" : t(cardId === null ? "climateMap.styxia.createCard" : "climateMap.styxia.openCard")}
+            </CardButton>
+            {walk && (
+              <WalkChip type="button" aria-pressed={selected.time === walk.column.time} onClick={() => showColumn(walk.index)}>
+                <MdDirectionsWalk aria-hidden="true" />
+                <span>{t("climateMap.styxia.bestWalk")}</span>
+                <b>{`${dayName(walk.column.date)}, ${formatTime(walk.column.time.slice(11, 16), hour12)}`}</b>
+              </WalkChip>
+            )}
+            {hitValue !== null && (
+              <button type="button" aria-pressed={showHitNote} title={t("climateMap.styxia.hitNote")} onClick={() => setShowHitNote((v) => !v)}>
+                <MdVerified aria-hidden="true" style={{ color: "#22c55e" }} />
+                {t("climateMap.styxia.hitYesterday", { value: hitValue })}
+              </button>
+            )}
+          </Actions>
+        )}
       </Head>
 
       {columns.length === 0 ? (
@@ -532,9 +573,42 @@ const Sheet = styled.section`
     outline: 2px solid #00c7be;
     outline-offset: -2px;
   }
+
+  @media (max-width: 599px) {
+    height: ${SHEET_HEIGHT_PHONE}px;
+    overflow-y: auto;
+  }
+`;
+
+/* Риска-«ручка»: підказує, що шторку можна потягнути вниз */
+const Grip = styled.i`
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 2px;
+  background: rgba(127, 140, 160, 0.55);
+`;
+
+/* Головний крок від карти до картки погоди — помітна бірюзова рамка й іконка */
+const CardButton = styled.button`
+  && {
+    border-color: #00c7be;
+  }
+  && > svg {
+    color: #00c7be;
+  }
+  &&:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
 `;
 
 const Head = styled.div`
+  touch-action: none;
+  cursor: grab;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -610,27 +684,83 @@ const Head = styled.div`
       animation: none;
     }
   }
+
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  /* ряд плиток — під усім іншим, на всю ширину */
+  & > div:last-child:not(.now):not(.info) {
+    flex: 1 0 100%;
+  }
+
+  @media (max-width: 599px) {
+    gap: 6px;
+    padding: 12px 8px 2px;
+
+    .now svg {
+      font-size: 26px;
+    }
+    .now b {
+      font-size: 20px;
+    }
+    .info {
+      font-size: 11px;
+    }
+    strong {
+      font-size: 13px;
+    }
+    small {
+      font-size: 11px;
+    }
+  }
 `;
 
 const Actions = styled.div`
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-  margin-top: 3px;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 4px;
 
   button {
     display: inline-flex;
+    flex-direction: column;
     align-items: center;
-    gap: 4px;
-    padding: 2px 9px;
-    border-radius: 999px;
+    justify-content: center;
+    gap: 2px;
+    min-width: 120px;
+    min-height: 46px;
+    padding: 4px 12px;
+    border: 1px solid rgba(127, 140, 160, 0.3);
+    border-radius: 8px;
     background: var(--soft);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     font-size: 12px;
-    white-space: nowrap;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  button:hover {
+    transform: translateY(-2px);
+    border-color: #ffaa00;
+    box-shadow: 0 0 12px rgba(255, 170, 0, 0.5);
   }
   button[aria-pressed="true"] {
-    box-shadow: inset 0 0 0 1px #00c7be;
+    border-color: #00c7be;
+  }
+  button > svg {
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+
+  /* Телефон: плитки ділять ряд порівну */
+  @media (max-width: 599px) {
+    button {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 4px 2px;
+      font-size: 10.5px;
+    }
   }
 `;
 
@@ -677,12 +807,9 @@ const Day = styled.div`
 /* Наша фішка — помаранчева, щоб не губилась */
 const WalkChip = styled.button`
   && {
-    align-items: center;
-    background: linear-gradient(135deg, rgba(255, 170, 0, 0.3), rgba(255, 120, 0, 0.16));
-    box-shadow: inset 0 0 0 1px rgba(255, 170, 0, 0.75);
+    border-color: rgba(255, 170, 0, 0.75);
   }
-  && svg {
-    font-size: 15px;
+  && > svg {
     color: #f59e0b;
   }
 `;
@@ -737,6 +864,10 @@ const Body = styled.div`
   display: flex;
   flex: 1;
   min-height: 0;
+
+  @media (max-width: 599px) {
+    flex: 0 0 auto;
+  }
 `;
 
 /* Підписи рядків: висоти збігаються з рядками колонок */

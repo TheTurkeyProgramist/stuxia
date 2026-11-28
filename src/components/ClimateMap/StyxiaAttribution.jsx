@@ -27,6 +27,10 @@ const Wrap = styled.div`
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+
+  @container (max-width: 520px) {
+    bottom: ${(p) => (p.$lifted ? "120px" : "8px")};
+  }
 `;
 
 const InfoButton = styled.button`

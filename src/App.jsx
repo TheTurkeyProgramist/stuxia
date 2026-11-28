@@ -12,6 +12,8 @@ import React, {
 } from "react";
 import styled, { keyframes, css, createGlobalStyle } from "styled-components";
 import { setHour12 } from "./utils/timeFormat.js";
+import { useHoldReorder } from "./utils/useHoldReorder.js";
+import { CARD_ADD_EVENT, CARD_FIND_EVENT, CARD_OPEN_EVENT } from "./components/ClimateMap/styxiaCardEvents.js";
 import localforage from "localforage";
 import { getPref, setPref, removePref } from "./utils/prefsStore.js";
 import {
@@ -575,6 +577,40 @@ const CarouselNav = styled.div`
     transition: none;
   }
 `;
+const CarouselNumberTrack = styled.div`
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 1px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+`;
+
+const CarouselNumberArrow = styled.button`
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  align-self: center;
+  height: 52px;
+  padding: 0;
+  border: 1px solid rgba(0, 255, 229, 0.65);
+  border-radius: 10px;
+  background: #000;
+  color: #00ffe5;
+  font-size: 22px;
+  cursor: pointer;
+
+  &:active {
+    background: rgba(0, 255, 229, 0.25);
+  }
+`;
+
 const CarouselSideButton = styled.button`
   position: absolute;
   /* Посередині видимої частини карток (--carousel-arrow-y рахує WeatherCarousel при прокрутці),
@@ -732,10 +768,32 @@ const CarouselPageButton = styled.button`
   min-width: 0;
   height: 30px;
   padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  /* телефон: вищі, щоб пальцем було легко влучити */
   @media (max-width: 480px) {
-    flex-basis: 27px;
-    height: 27px;
-    font-size: 14px;
+    flex-basis: 30px;
+    height: 42px;
+    font-size: 15px;
+  }
+  /* Ряд зі стрілками (телефон): квадратні плитки під палець, не стискаються — ряд гортається */
+  ${(props) =>
+    props.$big &&
+    css`
+      && {
+        flex: 0 0 52px;
+        width: 52px;
+        height: 52px;
+        border-radius: 13px;
+        font-size: 19px;
+      }
+    `}
+  /* «піднятий» номер, який зараз тягнуть */
+  &[data-dragging="true"] {
+    transform: scale(1.25);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+    z-index: 1;
   }
   background: ${(props) => (props.$active ? "#fc7a00" : "#00ffe5")};
   color: #000;
@@ -1584,7 +1642,7 @@ const findDuplicateCityCard = (cards, lat, lon) => {
 // Скільки карток ліворуч і праворуч від видимої тримати змонтованими
 const CAROUSEL_MOUNT_RADIUS = 1;
 
-const WeatherCarousel = ({ children, labels = [], items = [], onReorder, isDarkMode, title }) => {
+const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap, isDarkMode, title }) => {
   // З 768px (планшет/ПК) пошук міст — бокова панель зліва, на телефоні — випадаючий список
   const isWideRow = useMediaQuery(WIDE_WEATHER_ROW_QUERY);
   const [isSidebarReorder, setIsSidebarReorder] = useState(false);
@@ -1805,6 +1863,56 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, isDarkM
     });
     // Спрацьовує, коли App застосував новий порядок карток
   }, [itemsKey]);
+
+  // Номери карток під каруселлю: затиснув і перетягнув — картки міняються місцями
+  const pageIds = items.map((item) => String(item.id));
+  const pageDrag = useHoldReorder(pageIds, (next) => {
+    if (!onSwap) return;
+    pendingActiveIdRef.current = items[activeIndex]?.id ?? null;
+    onSwap(next.map((id) => items[pageIds.indexOf(id)].id));
+  });
+
+  // Вибраний номер у ряду завжди на видноті (на телефоні ряд гортається)
+  const numberTrackRef = useRef(null);
+  const setNumberTrack = useCallback(
+    (node) => {
+      numberTrackRef.current = node;
+      pageDrag.containerRef(node);
+    },
+    [pageDrag.containerRef],
+  );
+  useEffect(() => {
+    const track = numberTrackRef.current;
+    const button = track?.querySelector('[data-page-active="true"]');
+    if (!button) return;
+    const left = button.offsetLeft - track.offsetLeft - (track.clientWidth - button.offsetWidth) / 2;
+    track.scrollTo({ left, behavior: "smooth" });
+  }, [activeIndex, childCount]);
+
+  // Кнопки з номерами карток (big — великі, для ряду зі стрілками на телефоні)
+  const renderPageButtons = (big) =>
+    pageDrag.order.map((id) => {
+      // Номер картки до перестановки: поки тягнуть, видно, яка куди переїжджає
+      const i = pageIds.indexOf(id);
+      return (
+        <CarouselPageButton
+          key={id}
+          type="button"
+          $big={big}
+          data-page-active={i === activeIndex}
+          $active={i === activeIndex}
+          {...pageDrag.bind(id)}
+          title={items[i]?.label}
+          onClick={() => {
+            if (pageDrag.wasDragged()) return;
+            setActiveIndex(i);
+            scrollToIndex(i);
+          }}
+        >
+          {i + 1}
+        </CarouselPageButton>
+      );
+    });
 
   const reorderLabelById = Object.fromEntries(items.map((item) => [item.id, item]));
 
@@ -2223,6 +2331,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, isDarkM
       </WeatherCardsContainer>
       {childCount > 1 && (
         <CarouselNav
+          ref={numbersInCard ? pageDrag.containerRef : undefined}
           $inCard={numbersInCard}
           $hidden={!showNumbers}
           $noAnim={animationsDisabled}
@@ -2238,18 +2347,19 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, isDarkM
               : undefined
           }
         >
-          {Array.from({ length: childCount }, (_, i) => (
-            <CarouselPageButton
-              key={`carousel-page-${i}`}
-              $active={i === activeIndex}
-              onClick={() => {
-                setActiveIndex(i);
-                scrollToIndex(i);
-              }}
-            >
-              {i + 1}
-            </CarouselPageButton>
-          ))}
+          {numbersInCard ? (
+            renderPageButtons(false)
+          ) : (
+            <>
+              <CarouselNumberArrow type="button" aria-label={i18n.t("ui.App.poperedniaKartka")} onClick={() => jumpTo((activeIndex - 1 + childCount) % childCount)}>
+                ‹
+              </CarouselNumberArrow>
+              <CarouselNumberTrack ref={setNumberTrack}>{renderPageButtons(true)}</CarouselNumberTrack>
+              <CarouselNumberArrow type="button" aria-label={i18n.t("ui.App.nastupnaKartka")} onClick={() => jumpTo((activeIndex + 1) % childCount)}>
+                ›
+              </CarouselNumberArrow>
+            </>
+          )}
         </CarouselNav>
       )}
       {childCount > 1 && (
@@ -2447,6 +2557,7 @@ const SectionContent = memo(
     heroDateString,
     hideGpsCard,
     onReorderCards,
+    onSwapCards,
     onRetryWeather,
   }) => {
     if (!section) return null;
@@ -2489,6 +2600,7 @@ const SectionContent = memo(
               isServer: !!findServerCity(card.lat, card.lon),
             }))}
             onReorder={onReorderCards}
+            onSwap={onSwapCards}
             title={i18n.t("ui.App.pohoda")}
           >
             {weatherCards.length === 0 && !hideGpsCard && (
@@ -4786,6 +4898,39 @@ const App = () => {
     [fetchWeather, requestViewOffer],
   );
 
+  // Панель прогнозу на карті: «є картка?», «створити», «відкрити». Карта не отримує самі картки,
+  // тому спілкується подіями
+  useEffect(() => {
+    const find = (event) => {
+      const { lat, lon } = event.detail;
+      event.detail.id = findDuplicateCityCard(weatherCardsRef.current, lat, lon)?.id ?? null;
+    };
+    const open = (event) => scrollToWeatherCard(event.detail.id);
+    const add = async (event) => {
+      const { name, lat, lon, done } = event.detail;
+      const added = await handleAddCityFromHero({ name, fullName: name, lat, lon }, (text) => toast.error(text)).catch(() => false);
+      if (added === false) return done(null);
+      // Стан карток оновлюється не миттєво — трохи чекаємо на нову
+      let tries = 0;
+      const timer = setInterval(() => {
+        const created = findDuplicateCityCard(weatherCardsRef.current, lat, lon);
+        tries += 1;
+        if (!created && tries < 40) return;
+        clearInterval(timer);
+        done(created?.id ?? null);
+      }, 150);
+      return undefined;
+    };
+    window.addEventListener(CARD_FIND_EVENT, find);
+    window.addEventListener(CARD_OPEN_EVENT, open);
+    window.addEventListener(CARD_ADD_EVENT, add);
+    return () => {
+      window.removeEventListener(CARD_FIND_EVENT, find);
+      window.removeEventListener(CARD_OPEN_EVENT, open);
+      window.removeEventListener(CARD_ADD_EVENT, add);
+    };
+  }, [handleAddCityFromHero, scrollToWeatherCard]);
+
   const handleRenameCard = useCallback((id, newName) => {
     setWeatherCards((prev) =>
       prev.map((card) =>
@@ -5150,6 +5295,7 @@ const App = () => {
                   heroDateString={heroDateString}
                   hideGpsCard={hideGpsCard}
                   onReorderCards={isDragCardsBeta ? reorderWeatherCards : undefined}
+                  onSwapCards={reorderWeatherCards}
                   onRetryWeather={handleRetryQuickWeather}
                 />
               </StyledSectionContainer>

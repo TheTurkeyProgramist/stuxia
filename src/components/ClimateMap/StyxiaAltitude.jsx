@@ -24,6 +24,12 @@ const Box = styled(motion.div)`
   > * {
     pointer-events: auto;
   }
+
+  /* Телефон: угорі, в одному ряду з кнопкою шарів (праворуч лишається масштаб) */
+  @container (max-width: 520px) {
+    top: 8px;
+    right: 52px;
+  }
 `;
 
 const surface = `
@@ -58,6 +64,11 @@ const Toggle = styled.button`
 
   &:focus-visible {
     outline: 2px solid #ffd166;
+  }
+
+  /* висота — як у кнопки шарів */
+  @container (max-width: 520px) {
+    height: 34px;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -8,13 +8,13 @@ import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { FiAlertTriangle, FiChevronUp, FiEye, FiEyeOff, FiHeart, FiLayers, FiPlus, FiSun, FiX } from "react-icons/fi";
 import { Map as MapLibreMap, NavigationControl, Popup, setWorkerUrl } from "maplibre-gl";
-import StyxiaForecastSheet, { SHEET_HEIGHT } from "./StyxiaForecastSheet.jsx";
+import StyxiaForecastSheet, { SHEET_HEIGHT, SHEET_HEIGHT_PHONE } from "./StyxiaForecastSheet.jsx";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { ownFeatures, serverFeatures, worldFeatures, forecastFor, loadVisibleServerWeather, conditionKey, applyLayerValues } from "./styxiaPoints.js";
 import { addWeatherIcons, weatherIconUrl, LAYER_ICONS } from "./styxiaIcons.jsx";
 import { LAYERS, ALTITUDE_LAYERS, decodeValue, encodeValue, formatLayerValue } from "./styxiaLayers.js";
-import { SCENARIOS, findScenario, scenarioDelta, scenarioText, scenarioUi, shiftPlane } from "./styxiaScenarios.js";
+import { SCENARIOS, findScenario, scenarioDelta, shiftPlane } from "./styxiaScenarios.js";
 import StyxiaAltitude from "./StyxiaAltitude.jsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { fade, riseIn, sideIn } from "./mapMotion.js";
@@ -186,6 +186,11 @@ const Root = styled.div`
   /* Відкрито прогноз точки: карта з усіма кнопками піднімається, звільняючи місце знизу */
   &[data-sheet="true"] {
     bottom: ${SHEET_HEIGHT}px;
+  }
+  @media (max-width: 599px) {
+    &[data-sheet="true"] {
+      bottom: ${SHEET_HEIGHT_PHONE}px;
+    }
   }
   /* Піднята карта низька: легенда, тривоги й підпис не вміщаються й налазять на кнопки */
   &[data-sheet="true"] [data-bottom-cards] {
@@ -515,6 +520,13 @@ const BottomLeft = styled.div`
   gap: 6px;
   max-width: calc(100% - 60px);
   ${(p) => revealed(!p.$hidden, 1)}
+
+  /* Телефон: панель часу у два рядки — картки стоять вище й займають менше карти */
+  @container (max-width: 520px) {
+    bottom: 120px;
+    gap: 4px;
+    max-width: min(230px, calc(100% - 60px));
+  }
 `;
 
 const LegendCard = styled.div`
@@ -632,6 +644,12 @@ const LegendCard = styled.div`
       transition: none;
     }
   }
+
+  @container (max-width: 520px) {
+    width: min(180px, 100%);
+    padding: 3px 8px 5px;
+    font-size: 10px;
+  }
 `;
 
 const AlertChip = styled.div`
@@ -661,6 +679,11 @@ const AlertChip = styled.div`
     &::before {
       animation: none;
     }
+  }
+
+  @container (max-width: 520px) {
+    padding: 3px 8px;
+    font-size: 10.5px;
   }
 `;
 
@@ -806,6 +829,10 @@ const Banner = styled.div`
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
+
+  @container (max-width: 520px) {
+    bottom: 120px;
+  }
 `;
 
 const Message = styled.p`
@@ -910,6 +937,12 @@ const AlertsDisclaimer = styled.p`
   color: #fff;
   font-size: 10px;
   line-height: 1.3;
+
+  @container (max-width: 520px) {
+    max-width: 200px;
+    padding: 3px 6px;
+    font-size: 9px;
+  }
 `;
 
 const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMode = true, pickSignal = 0, onPick, compact = false }) => {
@@ -2302,9 +2335,9 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
         layerId={layerId}
         onLayer={chooseLayer}
         scenarios={{
-          title: scenarioUi(lang).title,
+          title: t("climateMap.styxia.scn.title"),
           value: scenarioId,
-          options: [{ id: null, name: scenarioUi(lang).off }, ...SCENARIOS.map((item) => ({ id: item.id, name: `${scenarioText(item, lang).name} (${item.global > 0 ? "+" : "−"}${Math.round(Math.abs(item.global) * (units.temp === "F" ? 1.8 : 1) * 10) / 10}°)` }))],
+          options: [{ id: null, name: t("climateMap.styxia.scn.off") }, ...SCENARIOS.map((item) => ({ id: item.id, name: `${t(`climateMap.styxia.scn.${item.id}`)} (${item.global > 0 ? "+" : "−"}${Math.round(Math.abs(item.global) * (units.temp === "F" ? 1.8 : 1) * 10) / 10}°)` }))],
           onChange: chooseScenario,
         }}
         basemap={{
@@ -2452,17 +2485,17 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
       {scenario && !clean && (
         <ScenarioCard key={scenario.id} as={motion.div} {...riseIn} role="status">
           <header>
-            <strong>{scenarioText(scenario, lang).name}</strong>
-            <button type="button" aria-label={scenarioUi(lang).close} onClick={() => chooseScenario(null)}>
+            <strong>{t(`climateMap.styxia.scn.${scenario.id}`)}</strong>
+            <button type="button" aria-label={t("climateMap.styxia.scn.close")} onClick={() => chooseScenario(null)}>
               <FiX aria-hidden="true" />
             </button>
           </header>
-          <p>{scenarioText(scenario, lang).about}</p>
+          <p>{t(`climateMap.styxia.scn.${scenario.id}About`)}</p>
           <dl>
             {[
-              [scenarioUi(lang).global, scenario.global],
-              [scenarioUi(lang).equator, scenarioDelta(scenario, 0)],
-              [scenarioUi(lang).poles, scenarioDelta(scenario, 90)],
+              [t("climateMap.styxia.scn.global"), scenario.global],
+              [t("climateMap.styxia.scn.equator"), scenarioDelta(scenario, 0)],
+              [t("climateMap.styxia.scn.poles"), scenarioDelta(scenario, 90)],
             ].map(([label, delta]) => (
               <div key={label}>
                 <dt>{label}</dt>
@@ -2470,7 +2503,7 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
               </div>
             ))}
           </dl>
-          <small>{scenarioUi(lang).note}</small>
+          <small>{t("climateMap.styxia.scn.note")}</small>
         </ScenarioCard>
       )}
       </AnimatePresence>

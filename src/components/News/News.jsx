@@ -631,9 +631,14 @@ const HiddenCount = styled.span`
 const NewsTitleIcon = ({ count, $isDarkMode }) => {
   const [showHidden, setShowHidden] = useState(false);
   useEffect(() => {
+    // Нічого не сховано — око з нулем не показуємо, лишається глобус
+    if (!count) {
+      setShowHidden(false);
+      return undefined;
+    }
     const timer = setTimeout(() => setShowHidden((v) => !v), showHidden ? 2200 : 3500);
     return () => clearTimeout(timer);
-  }, [showHidden]);
+  }, [showHidden, count]);
 
   return (
     <TitleIconBox $isDarkMode={$isDarkMode} aria-hidden="true">
@@ -4014,15 +4019,20 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
       )}
       </NewsMain>
         <NewsSidePanel>
-          <NewsTitleTile $isDarkMode={$isDarkMode} ref={(el) => registerRef('newsHeader', el)}>
-            <NewsTitleIcon count={filteredNewsCount} $isDarkMode={$isDarkMode} />
-            <span>
-              {i18n.t("modals.UserSettingsModal.novyny")}
-              <FilteredInTitle data-hidden-count title={i18n.t("newsWeather.News.zaSohodniFiltrSkhovav", { filteredNewsCount: filteredNewsCount })}>
-                {" "}{i18n.t("newsWeather.News.sohodniSkhovano")} {filteredNewsCount})
-              </FilteredInTitle>
-            </span>
-          </NewsTitleTile>
+          {/* Новини недоступні — лишається тільки «Додати стрічку» */}
+          {(loading || hasNews) && (
+            <NewsTitleTile $isDarkMode={$isDarkMode} ref={(el) => registerRef('newsHeader', el)}>
+              <NewsTitleIcon count={filteredNewsCount} $isDarkMode={$isDarkMode} />
+              <span>
+                {i18n.t("modals.UserSettingsModal.novyny")}
+                {filteredNewsCount > 0 && (
+                  <FilteredInTitle data-hidden-count title={i18n.t("newsWeather.News.zaSohodniFiltrSkhovav", { filteredNewsCount: filteredNewsCount })}>
+                    {" "}{i18n.t("newsWeather.News.sohodniSkhovano")} {filteredNewsCount})
+                  </FilteredInTitle>
+                )}
+              </span>
+            </NewsTitleTile>
+          )}
           <NewsActionTile type="button" $tall $isDarkMode={$isDarkMode} onClick={openFeedSettings}>
             <FiPlus aria-hidden="true" />
             {i18n.t("newsWeather.News.dodatyStrichku")}

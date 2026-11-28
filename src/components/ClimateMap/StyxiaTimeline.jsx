@@ -44,6 +44,18 @@ const Bar = styled.div`
   color: #fff;
   font-size: 11px;
   ${(p) => revealed(!p.$hidden, 1)}
+
+  /* Телефон: повзунок — окремим рядком на всю ширину, інакше між кнопками від нього лишалась крапка */
+  @container (max-width: 520px) {
+    right: 8px;
+    flex-wrap: wrap;
+    row-gap: 0;
+    column-gap: 8px;
+    height: 104px;
+    padding: 0 10px 6px;
+    border-radius: 20px;
+    justify-content: space-between;
+  }
 `;
 
 const RoundButton = styled.button`
@@ -149,6 +161,11 @@ const DateButton = styled.button`
     .date {
       animation: none;
     }
+  }
+
+  @container (max-width: 520px) {
+    flex: 1;
+    justify-content: center;
   }
 `;
 
@@ -341,6 +358,12 @@ const TrackBox = styled.div`
   flex: 1;
   min-width: 0;
   height: 100%;
+
+  @container (max-width: 520px) {
+    order: -1;
+    flex: 0 0 100%;
+    height: 54px;
+  }
 `;
 
 const Hours = styled.div`

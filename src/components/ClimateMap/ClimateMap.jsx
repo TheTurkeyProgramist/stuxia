@@ -44,6 +44,7 @@ import { useGameLimit, formatGameTime } from "./gameLimit.js";
 import { START_MAP_PICK_EVENT, takePendingMapPick, reportMapPick } from "../Hero/heroEvents.js";
 // «Карта Стихії» — власна карта, окремим чанком (дані оновлює .github/workflows/cloudflare.yml)
 const StyxiaMap = lazy(() => import("./StyxiaMap"));
+import SourceDock from "./SourceDock.jsx";
 // Ctrl + Alt + M: Активувати/деактивувати мапу
 // Ctrl + Alt + F: Відкрити на весь екран
 // Ctrl + Alt + P: Відкрити/закрити міні-плеєр
@@ -1133,6 +1134,8 @@ const MapLayout = styled.div`
   /* На телефонах бічної панелі немає — порожня колонка стискала карту у вузьку смужку */
   @media (max-width: 767.98px) {
     grid-template-columns: minmax(0, 1fr);
+    /* Одразу під картою стоїть перемикач джерел — великий відступ не потрібен */
+    margin-bottom: 0;
   }
 `;
 
@@ -2292,7 +2295,16 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
 
   const handleSetProvider = async (newProvider) => {
     if (VOICE_SOURCES.has(newProvider) && newProvider !== provider) {
-      toast(t("climateMap.voiceWarning"), { icon: <MdVolumeUp style={{ color: "#ffaa00", fontSize: "18px" }} />, duration: 8000 });
+      // Угорі, щоб не накривати перемикач джерел під картою; тап по пораді її закриває.
+      // id — щоб повторні перемикання не складали кілька однакових плашок
+      toast(
+        (shown) => (
+          <span onClick={() => toast.dismiss(shown.id)} style={{ cursor: "pointer" }}>
+            {t("climateMap.voiceWarning")}
+          </span>
+        ),
+        { id: "voice-warning", position: "top-center", icon: <MdVolumeUp style={{ color: "#ffaa00", fontSize: "18px" }} />, duration: 6000 },
+      );
     }
     setProvider(newProvider);
     try {
@@ -3595,6 +3607,20 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
         </SourcesSidebar>
       )}
       </MapLayout>
+
+      {/* Телефон: бічної панелі джерел немає — перемикаємо рядами іконок і цифр */}
+      {!isWideLayout && (
+        <SourceDock
+          sources={orderedSources}
+          activeId={provider}
+          isDarkMode={isDarkMode}
+          labels={{ group: t("climateMap.mapSource"), prev: t("climateMap.prevMap"), next: t("climateMap.nextMap"), add: t("climateMap.addOwnFrame") }}
+          hint={t("climateMap.dockHint")}
+          onSelect={handleSelectSource}
+          onReorder={handleReorderSources}
+          onAdd={handleAddFrameFromStrip}
+        />
+      )}
 
       {pipWindow ? (
         createPortal(
