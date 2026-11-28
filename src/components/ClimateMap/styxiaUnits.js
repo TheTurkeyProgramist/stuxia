@@ -16,6 +16,14 @@ export const layerUnit = (layerId, units, baseLabel = "") => {
   switch (layerId) {
     case "temperature":
     case "feelsLike":
+    case "dewPoint":
+    case "outfit":
+    case "surfaceTemp":
+    case "soilTemp":
+    case "temp850":
+    case "wetBulb":
+    case "windChill":
+    case "heatIndex":
       return { convert: (v) => convertTemp(v, units.temp), label: tempLabel(units.temp), digits: null };
     case "windSpeed":
     case "gusts":
@@ -26,7 +34,10 @@ export const layerUnit = (layerId, units, baseLabel = "") => {
         : { convert: (v) => convertPressure(v, units.pressure), label: pressureLabel(units.pressure), digits: { inhg: 2, kpa: 1 }[units.pressure] ?? null };
     case "precipitation":
       return units.precip === "in" ? { convert: (v) => convertPrecip(v, "in"), label: `${precipLabel("in")}/h`, digits: 2 } : keep;
+    case "precipTotal":
+      return units.precip === "in" ? { convert: (v) => convertPrecip(v, "in"), label: precipLabel("in"), digits: 2 } : keep;
     case "snow":
+    case "snowTotal":
       return units.precip === "in" ? { convert: (v) => convertSnow(v, "in"), label: snowLabel("in"), digits: 1 } : keep;
     case "visibility":
       return units.distance === "mi" ? { convert: (v) => convertVisibility(v, "mi"), label: visibilityLabel("mi"), digits: null } : keep;

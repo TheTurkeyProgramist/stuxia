@@ -5,6 +5,7 @@
  * Тексти позбавлені сирих емодзі задля використання нативних React-іконок.
  */
 
+import { formatTime } from "./timeFormat.js";
 import { toGenitive } from "./genitive";
 import { isSnowCode, isRainCode } from "./weatherText.js";
 
@@ -184,7 +185,7 @@ export const analyzeHourlyTimeline = (hourly = [], unit = "C") => {
   let rainWindowText;
 
   if (afternoonRain.length > 0 && morningRain.length === 0) {
-    const firstRainHour = afternoonRain[0].time || `${afternoonRain[0].hourNum}:00`;
+    const firstRainHour = formatTime(afternoonRain[0].time || `${afternoonRain[0].hourNum}:00`);
     badges.push(badge("rain", i18n.t("newsWeather.ruleBasedForecast.zDruhoiPolovynyDnia")));
     rainWindowText = i18n.t("newsWeather.ruleBasedForecast.zDruhoiPolovynyDnia2", { firstRainHour: firstRainHour, v1: afternoonRain[0].pop || 65 });
   } else if (morningRain.length > 0 && afternoonRain.length === 0) {
@@ -209,7 +210,7 @@ export const analyzeHourlyTimeline = (hourly = [], unit = "C") => {
     if (it.temp < minItem.temp) minItem = it;
   });
 
-  const peakTempText = i18n.t("newsWeather.ruleBasedForecast.dobovyiMaksymumOchikuietsiaO", { v0: maxItem.time || `${maxItem.hourNum}:00`, v1: formatTempWithSign(maxItem.temp, unit), v2: formatTempWithSign(minItem.temp, unit), v3: minItem.time || `${minItem.hourNum}:00` });
+  const peakTempText = i18n.t("newsWeather.ruleBasedForecast.dobovyiMaksymumOchikuietsiaO", { v0: formatTime(maxItem.time || `${maxItem.hourNum}:00`), v1: formatTempWithSign(maxItem.temp, unit), v2: formatTempWithSign(minItem.temp, unit), v3: formatTime(minItem.time || `${minItem.hourNum}:00`) });
 
   // Аналіз вітру: середня швидкість і пориви окремо
   const maxWindItem = itemsWithHour.reduce((prev, curr) =>
@@ -230,7 +231,7 @@ export const analyzeHourlyTimeline = (hourly = [], unit = "C") => {
     if (roundedGust >= 15) badges.push(badge("wind", i18n.t("newsWeather.ruleBasedForecast.poryvyVitruDoM", { roundedGust: roundedGust })));
     else badges.push(badge("wind", i18n.t("newsWeather.ruleBasedForecast.sylnyiViterDoM", { roundedWind: roundedWind })));
     const gustPart = roundedGust > roundedWind ? i18n.t("newsWeather.ruleBasedForecast.poryvyDoMS", { roundedGust: roundedGust }) : "";
-    windWarning = i18n.t("newsWeather.ruleBasedForecast.uvahaSylnyiViterDo", { roundedWind: roundedWind, gustPart: gustPart, v2: peak.time || `${peak.hourNum}:00` });
+    windWarning = i18n.t("newsWeather.ruleBasedForecast.uvahaSylnyiViterDo", { roundedWind: roundedWind, gustPart: gustPart, v2: formatTime(peak.time || `${peak.hourNum}:00`) });
     windTrendText = windWarning;
   } else if (roundedWind >= 6 || roundedGust >= 10) {
     windTrendText = i18n.t("newsWeather.ruleBasedForecast.vitrovyiRezhymPomirnyiDo", { roundedWind: roundedWind, v1: roundedGust > roundedWind ? i18n.t("newsWeather.ruleBasedForecast.poryvyDoMS", { roundedGust: roundedGust }) : "" });
@@ -265,7 +266,7 @@ export const analyzeHourlyTimeline = (hourly = [], unit = "C") => {
     iceRisk,
     snowLikely,
     fog: fogItem
-      ? { time: fogItem.time || `${fogItem.hourNum}:00`, visibilityKm: Math.round(fogItem.visibility / 100) / 10 }
+      ? { time: formatTime(fogItem.time || `${fogItem.hourNum}:00`), visibilityKm: Math.round(fogItem.visibility / 100) / 10 }
       : null,
     badges,
   };

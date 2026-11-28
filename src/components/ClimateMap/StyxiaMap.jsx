@@ -3,15 +3,18 @@
 // Обраний шар (styxiaLayers.js) — растр під підписами, вітер — частинки на окремому canvas,
 // унизу повзунок часу прогнозу, у Україні — заливка областей із повітряною тривогою.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { isHour12 } from "../../utils/timeFormat.js";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 import { FiAlertTriangle, FiChevronUp, FiEye, FiEyeOff, FiHeart, FiLayers, FiPlus, FiSun, FiX } from "react-icons/fi";
 import { Map as MapLibreMap, NavigationControl, Popup, setWorkerUrl } from "maplibre-gl";
+import StyxiaForecastSheet, { SHEET_HEIGHT } from "./StyxiaForecastSheet.jsx";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { ownFeatures, serverFeatures, worldFeatures, forecastFor, loadVisibleServerWeather, conditionKey, applyLayerValues } from "./styxiaPoints.js";
 import { addWeatherIcons, weatherIconUrl, LAYER_ICONS } from "./styxiaIcons.jsx";
-import { LAYERS, ALTITUDE_LAYERS, decodeValue, formatLayerValue } from "./styxiaLayers.js";
+import { LAYERS, ALTITUDE_LAYERS, decodeValue, encodeValue, formatLayerValue } from "./styxiaLayers.js";
+import { SCENARIOS, findScenario, scenarioDelta, scenarioText, scenarioUi, shiftPlane } from "./styxiaScenarios.js";
 import StyxiaAltitude from "./StyxiaAltitude.jsx";
 import { AnimatePresence, motion } from "framer-motion";
 import { fade, riseIn, sideIn } from "./mapMotion.js";
@@ -39,6 +42,19 @@ setWorkerUrl(maplibreWorkerUrl);
 const stuxiaIcon = "/icons/icon-192.png";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+// Супутникова підкладка: безхмарна мозаїка Sentinel-2 (2016) від EOX, ліцензія CC BY 4.0
+const SATELLITE_TILES = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg";
+const BASEMAPS = ["map", "contour", "satellite"];
+const readBasemap = () => {
+  try {
+    const saved = localStorage.getItem("styxia_map_base");
+    return BASEMAPS.includes(saved) ? saved : "map";
+  } catch {
+    return "map";
+  }
+};
+// Прозорість шару погоди на різних підкладках: на контурній і супутнику вона має проступати
+const FIELD_OPACITY = { map: 0.75, contour: 0.55, satellite: 0.5 };
 const OWN_COLOR = "#e07000";
 const SERVER_COLOR = "#1565c0";
 const WORLD_COLOR = "#00897b";
@@ -157,6 +173,7 @@ const saveValue = (key, value) => {
   }
 };
 
+
 const Root = styled.div`
   position: absolute;
   inset: 0;
@@ -164,6 +181,16 @@ const Root = styled.div`
   background: var(--sx-bg);
   container-type: inline-size;
   font-family: var(--font-family);
+  transition: bottom 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Відкрито прогноз точки: карта з усіма кнопками піднімається, звільняючи місце знизу */
+  &[data-sheet="true"] {
+    bottom: ${SHEET_HEIGHT}px;
+  }
+  /* Піднята карта низька: легенда, тривоги й підпис не вміщаються й налазять на кнопки */
+  &[data-sheet="true"] [data-bottom-cards] {
+    display: none;
+  }
 
   /* MapLibre вішає на контейнер position: relative — перебиваємо вищою специфічністю */
   && .styxia-map {
@@ -803,6 +830,77 @@ const Message = styled.p`
   }
 `;
 
+const ScenarioCard = styled.div`
+  position: absolute;
+  top: 50px;
+  left: 8px;
+  z-index: 3;
+  width: min(270px, calc(100% - 64px));
+  max-height: calc(100% - 150px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--sx-border);
+  border-radius: 12px;
+  background: var(--sx-surface);
+  color: var(--sx-text);
+  font-size: 12px;
+  line-height: 1.35;
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 14px;
+  }
+  header button {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  p {
+    margin: 4px 0 6px;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin: 0 0 6px;
+    text-align: center;
+  }
+  dl > div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  dt {
+    font-size: 10px;
+    opacity: 0.75;
+  }
+  dd {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #fb923c;
+  }
+  dd[data-cold="true"] {
+    color: #38bdf8;
+  }
+  small {
+    display: block;
+    font-weight: 700;
+    color: #f59e0b;
+  }
+`;
+
 const AlertsDisclaimer = styled.p`
   margin: 0;
   max-width: 220px;
@@ -897,6 +995,22 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
   const [alertsReady, setAlertsReady] = useState(false);
 
   const popupRef = useRef(null);
+  // Кліматичний сценарій (ілюстрація поверх шару температури); не запам'ятовується між відкриттями
+  const [scenarioId, setScenarioId] = useState(null);
+  const scenario = findScenario(scenarioId);
+  const scenarioRef = useRef(scenario);
+  scenarioRef.current = scenario;
+  const scenarioUrl = useRef(null);
+  const [basemap, setBasemap] = useState(readBasemap);
+  const basemapRef = useRef(basemap);
+  basemapRef.current = basemap;
+  const baseHidden = useRef([]); // шари підкладки, сховані в контурному вигляді
+  const basePaint = useRef(null); // рідні кольори тла й води, щоб повернути після контурного
+  // Точка, для якої відкрита нижня панель прогнозу
+  const [sheetPoint, setSheetPoint] = useState(null);
+  const closeSheet = useCallback(() => setSheetPoint(null), []);
+  const compactRef = useRef(compact);
+  compactRef.current = compact;
   const abortRef = useRef(new AbortController());
   const frameRef = useRef(0);
   frameRef.current = frame;
@@ -960,6 +1074,11 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
   }, [fail]);
 
   const levels = meta?.levels || [];
+  // Старий набір даних без нових шарів: повертаємось до температури
+  useEffect(() => {
+    if (meta && layer?.set && !meta[layer.set]) setLayerId(LAYERS[0].id);
+  }, [meta, layer]);
+
   const level = (!layer || ALTITUDE_LAYERS.has(layer.id)) && levels.includes(altitude) ? altitude : 0;
   const levelRef = useRef(level);
   levelRef.current = level;
@@ -1219,17 +1338,83 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
   }, [mapLoaded]);
 
   // Растр обраного шару на поточний кадр
+  // Вигляд підкладки. Стиль не перезавантажуємо (зникли б наші шари) — ховаємо зайве й підкладаємо знімок
+  useEffect(() => {
+    if (!mapLoaded) return;
+    const map = mapRef.current;
+    for (const id of baseHidden.current) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", "visible");
+    baseHidden.current = [];
+    if (basemap === "contour") {
+      // Лишаються тло, вода, кордони й назви
+      for (const { id, type, layout } of map.getStyle().layers) {
+        if (id.startsWith("styxia") || layout?.visibility === "none") continue;
+        const keep = type === "background" || id.includes("boundary") || id === "water" || id.startsWith("label_");
+        if (keep) continue;
+        map.setLayoutProperty(id, "visibility", "none");
+        baseHidden.current.push(id);
+      }
+    }
+    if (basemap === "satellite" && !map.getLayer("styxia-satellite")) {
+      if (!map.getSource("styxia-satellite")) {
+        map.addSource("styxia-satellite", { type: "raster", tiles: [SATELLITE_TILES], tileSize: 256, maxzoom: 14 });
+      }
+      // Під шаром погоди й під кордонами з назвами
+      map.addLayer({ id: "styxia-satellite", type: "raster", source: "styxia-satellite" }, map.getLayer("styxia-field") ? "styxia-field" : baseAnchor(map));
+    } else if (basemap !== "satellite" && map.getLayer("styxia-satellite")) {
+      map.removeLayer("styxia-satellite");
+    }
+    // Контурна, як шкільна: білий папір, світла вода, чорні береги й кордони. Лінія берега — НАД шаром погоди,
+    // інакше під ним контурна нічим не відрізнялась би від поточної
+    const contour = basemap === "contour";
+    const background = map.getStyle().layers.find((l) => l.type === "background")?.id;
+    const water = map.getStyle().layers.find((l) => l.id === "water");
+    basePaint.current ??= {
+      background: background && map.getPaintProperty(background, "background-color"),
+      water: water && map.getPaintProperty("water", "fill-color"),
+    };
+    if (background) map.setPaintProperty(background, "background-color", contour ? "#ffffff" : basePaint.current.background);
+    if (water) map.setPaintProperty("water", "fill-color", contour ? "#dbe9f6" : basePaint.current.water);
+    if (contour && water && !map.getLayer("styxia-coast")) {
+      map.addLayer(
+        {
+          id: "styxia-coast",
+          type: "line",
+          source: water.source,
+          "source-layer": water["source-layer"],
+          paint: { "line-color": "#111111", "line-width": ["interpolate", ["linear"], ["zoom"], 2, 0.8, 8, 1.6] },
+        },
+        map.getStyle().layers.find((l) => l.type === "symbol")?.id,
+      );
+    } else if (!contour && map.getLayer("styxia-coast")) {
+      map.removeLayer("styxia-coast");
+    }
+    for (const id of ["boundary_2", "boundary_3"]) {
+      if (map.getLayer(id)) map.setPaintProperty(id, "line-color", { map: "#1b2433", contour: "#000000", satellite: "#ffffff" }[basemap]);
+    }
+    if (map.getLayer("styxia-field")) map.setPaintProperty("styxia-field", "raster-opacity", FIELD_OPACITY[basemap]);
+  }, [mapLoaded, basemap]);
+
   useEffect(() => {
     if (!mapLoaded || !meta) return undefined;
     const map = mapRef.current;
     let cancelled = false;
     const hide = () => map.getLayer("styxia-field") && map.setLayoutProperty("styxia-field", "visibility", "none");
-    if (!layer) {
+    // Додаткові поля GFS у довгому прогнозі відсутні
+    if (!layer || (layer.set === "gfs" && meta.longFrom && frame >= meta.longFrom)) {
       hide();
       onReadyRef.current?.();
       return undefined;
     }
-    ensureImage(layer, frame)
+    const draw = scenario && layer.id === "temperature"
+      ? ensurePlane(layer, frame).then(async (plane) => {
+          const shifted = shiftPlane(plane, meta, scenario, (byte) => decodeValue(byte, layer), (value) => encodeValue(value, layer));
+          const url = await layerBlobUrl(meta, layer, shifted);
+          if (scenarioUrl.current) URL.revokeObjectURL(scenarioUrl.current);
+          scenarioUrl.current = url;
+          return url;
+        })
+      : ensureImage(layer, frame);
+    draw
       .then((url) => {
         if (cancelled) return;
         const coordinates = [
@@ -1244,7 +1429,7 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
           map.setLayoutProperty("styxia-field", "visibility", "visible");
         } else {
           map.addSource("styxia-field", { type: "image", url, coordinates });
-          addInOrder(map, { id: "styxia-field", type: "raster", source: "styxia-field", paint: { "raster-opacity": 0.75, "raster-fade-duration": 0 } });
+          addInOrder(map, { id: "styxia-field", type: "raster", source: "styxia-field", paint: { "raster-opacity": FIELD_OPACITY[basemapRef.current], "raster-fade-duration": 0 } });
         }
         onReadyRef.current?.();
       })
@@ -1256,7 +1441,7 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
     return () => {
       cancelled = true;
     };
-  }, [mapLoaded, meta, layer, frame, ensureImage, fail]);
+  }, [mapLoaded, meta, layer, frame, ensureImage, fail, scenario, ensurePlane]);
 
   // Ізобари на шарі тиску: рахуємо з даних кадру й кешуємо
   useEffect(() => {
@@ -1335,7 +1520,8 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
       return;
     }
     const lon = ((((pointer.lng + 180) % 360) + 360) % 360) - 180;
-    const value = decodeValue(Math.round(sampleGrid(plane, info.width, info.height, lon + 180, pointer.lat)), current);
+    let value = decodeValue(Math.round(sampleGrid(plane, info.width, info.height, lon + 180, pointer.lat)), current);
+    if (scenarioRef.current && current.id === "temperature") value += scenarioDelta(scenarioRef.current, pointer.lat);
     const shown = layerUnit(current.id, unitsRef.current, unitRef.current);
     el.lastChild.textContent = shown.digits === 2
       ? `${shown.convert(value).toFixed(2)} ${shown.label}`
@@ -1374,7 +1560,7 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
   // Кадр, шар чи «сховати все» змінились, а курсор стоїть — оновлюємо значення на місці
   useEffect(() => {
     renderSensor();
-  }, [frame, layer, meta, clean, units, level, renderSensor]);
+  }, [frame, layer, meta, clean, units, level, renderSensor, scenarioId]);
 
   // ── Режим створення
   useEffect(() => {
@@ -1455,7 +1641,16 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
         big: hasTemp ? shortTemp(temp, unitsRef.current.temp).replace("°", ` ${layerUnit("temperature", unitsRef.current).label}`) : "",
         details: hasWind ? windText(Number(wind)) : "",
       });
-      popup.setLngLat(event.features[0].geometry.coordinates).setDOMContent(box).addTo(map);
+      const [lng, lat] = event.features[0].geometry.coordinates;
+      // Мініплеєр замалий для панелі — там лишається спливна картка
+      if (compactRef.current) {
+        popup.setLngLat([lng, lat]).setDOMContent(box).addTo(map);
+        return;
+      }
+      popup.remove();
+      setSheetPoint({ lat, lon: lng, name });
+      // Коли карта вже піднялась, ставимо вибрану точку в центр видимої частини
+      setTimeout(() => mapRef.current?.easeTo({ center: [lng, lat], duration: 400 }), 320);
     };
 
     (async () => {
@@ -1861,15 +2056,18 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
     if (pointsReady) {
       for (const id of POINT_LAYERS) {
         // Іконки несуть і температуру під собою; без них лишаються точки з назвами
-        const hidden = clean || (!showMarks && id.startsWith("styxia-points-icon-"));
+        const hidden = clean || Boolean(scenarioId) || (!showMarks && id.startsWith("styxia-points-icon-"));
         map.setLayoutProperty(id, "visibility", hidden ? "none" : "visible");
       }
     }
     if (alertsReady) {
       for (const id of ALERT_LAYERS) map.setLayoutProperty(id, "visibility", clean || !alertsOn ? "none" : "visible");
     }
-    if (clean) popupRef.current?.remove();
-  }, [pointsReady, alertsReady, alertsOn, clean, showMarks]);
+    if (clean) {
+      popupRef.current?.remove();
+      setSheetPoint(null);
+    }
+  }, [pointsReady, alertsReady, alertsOn, clean, showMarks, scenarioId]);
 
   const baseUnit = layer ? (layer.unitKey ? t(`climateMap.styxia.${layer.unitKey}`) : layer.unit) : "";
   const shownUnit = layerUnit(layer?.id, units, baseUnit);
@@ -1901,7 +2099,16 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
       }
     : null;
 
+  const chooseScenario = (id) => {
+    setScenarioId(id);
+    if (id) {
+      setLayerId("temperature");
+      setSheetPoint(null);
+      popupRef.current?.remove();
+    }
+  };
   const chooseLayer = (id) => {
+    if (id !== "temperature") setScenarioId(null);
     setLayerId(id);
     setFailed(false);
     try {
@@ -2006,7 +2213,8 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
   const total = meta ? windowLast - windowFirst + 1 : 0;
 
   return (
-    <Root data-clean={clean} data-picking={picking} $dark={isDarkMode}>
+    <>
+    <Root data-clean={clean} data-picking={picking} data-sheet={Boolean(sheetPoint)} $dark={isDarkMode}>
       <div ref={containerRef} className="styxia-map" />
       <Particles ref={canvasRef} aria-hidden="true" />
       <Sensor ref={sensorRef} aria-hidden="true">
@@ -2090,9 +2298,23 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
       <StyxiaPanel
         open={panelOpen && !clean}
         t={t}
-        layers={LAYERS}
+        layers={meta ? LAYERS.filter((l) => !l.set || meta[l.set]) : LAYERS}
         layerId={layerId}
         onLayer={chooseLayer}
+        scenarios={{
+          title: scenarioUi(lang).title,
+          value: scenarioId,
+          options: [{ id: null, name: scenarioUi(lang).off }, ...SCENARIOS.map((item) => ({ id: item.id, name: `${scenarioText(item, lang).name} (${item.global > 0 ? "+" : "−"}${Math.round(Math.abs(item.global) * (units.temp === "F" ? 1.8 : 1) * 10) / 10}°)` }))],
+          onChange: chooseScenario,
+        }}
+        basemap={{
+          value: basemap,
+          options: BASEMAPS,
+          onChange: (value) => {
+            setBasemap(value);
+            saveValue("styxia_map_base", value);
+          },
+        }}
         thumbBase={DATA_URL}
         thumbSuffix={`?v=${meta?.time || ""}`}
         info={info}
@@ -2141,7 +2363,7 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
       )}
       </AnimatePresence>
 
-      <BottomLeft $hidden={clean} inert={clean}>
+      <BottomLeft data-bottom-cards $hidden={clean} inert={clean}>
         <AnimatePresence>
         {alertsOn && (summary || alertsError) && (
           <AlertChip key="alerts" as={motion.div} {...riseIn} $active={Boolean(summary?.active)}>
@@ -2180,10 +2402,11 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
                 </span>
               ))}
             </div>
+            {layer.set === "gfs" && meta?.longFrom && frame >= meta.longFrom && <span>{t("climateMap.styxia.gfsOnly")}</span>}
             {meta && (
               <div className="more" aria-hidden={!legendOpen}>
                 <span>
-                  {t("climateMap.styxia.dataTime")}: {new Date(meta.run || meta.time).toLocaleString(lang, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+                  {t("climateMap.styxia.dataTime")}: {new Date(meta.run || meta.time).toLocaleString(lang, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: isHour12() })}
                 </span>
               </div>
             )}
@@ -2226,6 +2449,32 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
         />
       )}
       <AnimatePresence>
+      {scenario && !clean && (
+        <ScenarioCard key={scenario.id} as={motion.div} {...riseIn} role="status">
+          <header>
+            <strong>{scenarioText(scenario, lang).name}</strong>
+            <button type="button" aria-label={scenarioUi(lang).close} onClick={() => chooseScenario(null)}>
+              <FiX aria-hidden="true" />
+            </button>
+          </header>
+          <p>{scenarioText(scenario, lang).about}</p>
+          <dl>
+            {[
+              [scenarioUi(lang).global, scenario.global],
+              [scenarioUi(lang).equator, scenarioDelta(scenario, 0)],
+              [scenarioUi(lang).poles, scenarioDelta(scenario, 90)],
+            ].map(([label, delta]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd data-cold={delta < 0}>{`${delta > 0 ? "+" : ""}${(delta * (units.temp === "F" ? 1.8 : 1)).toFixed(1)}°`}</dd>
+              </div>
+            ))}
+          </dl>
+          <small>{scenarioUi(lang).note}</small>
+        </ScenarioCard>
+      )}
+      </AnimatePresence>
+      <AnimatePresence>
       {picking && (
         <PickBanner key="pick" as={motion.div} {...fade} role="status">
           <span>{t("climateMap.styxia.pickHint")}</span>
@@ -2235,7 +2484,7 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
         </PickBanner>
       )}
       </AnimatePresence>
-      <StyxiaAttribution t={t} ukrainian={isUkrainian} lifted={!clean} />
+      <StyxiaAttribution t={t} ukrainian={isUkrainian} lifted={!clean} satellite={basemap === "satellite"} />
       <AnimatePresence>
       {!clean && lowFpsTip && !panelOpen && (
         <Banner key="fps" as={motion.div} {...riseIn} role="status">
@@ -2253,6 +2502,20 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
         </Message>
       )}
     </Root>
+    <AnimatePresence>
+      {sheetPoint && (
+        <StyxiaForecastSheet
+          key="forecast"
+          point={sheetPoint}
+          units={units}
+          lang={lang}
+          t={t}
+          isDarkMode={isDarkMode}
+          onClose={closeSheet}
+        />
+      )}
+    </AnimatePresence>
+    </>
   );
 };
 

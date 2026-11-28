@@ -3,9 +3,12 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { FiMap } from "react-icons/fi";
+import { MdDirectionsWalk, MdDryCleaning, MdLandscape, MdRadar, MdTerrain, MdThermostat, MdWaterDrop } from "react-icons/md";
+import { GiMonclerJacket } from "react-icons/gi";
 import {
   WiBarometer, WiCloud, WiCloudy, WiDayCloudy, WiDaySunny, WiFog, WiHumidity, WiLightning, WiNightAltCloudy,
-  WiNightClear, WiRain, WiShowers, WiSleet, WiSnow, WiSprinkle, WiStrongWind, WiThermometer, WiThermometerExterior, WiThunderstorm, WiWindy,
+  WiNightClear, WiRain, WiRaindrop, WiRaindrops, WiShowers, WiSleet, WiSnow, WiSnowflakeCold, WiSnowWind, WiSprinkle, WiStrongWind, WiThermometer, WiThermometerExterior, WiThunderstorm, WiWindy,
+  WiCloudDown, WiCloudUp, WiFire, WiHot, WiStars, WiStormShowers,
 } from "react-icons/wi";
 
 // Значок кожного шару в панелі
@@ -19,6 +22,33 @@ export const LAYER_ICONS = {
   windSpeed: WiStrongWind,
   gusts: WiWindy,
   snow: WiSnow,
+  precipTotal: WiRaindrops,
+  snowTotal: WiSnowflakeCold,
+  walkComfort: MdDirectionsWalk,
+  outfit: GiMonclerJacket,
+  iceRisk: WiSnowWind,
+  dewPoint: WiRaindrop,
+  cloudsLow: WiCloudDown,
+  cloudsMid: WiCloudy,
+  cloudsHigh: WiCloudUp,
+  radarModel: MdRadar,
+  freezingLevel: MdTerrain,
+  ozone: WiDaySunny,
+  precipWater: MdWaterDrop,
+  surfaceTemp: MdThermostat,
+  soilTemp: MdLandscape,
+  soilMoisture: WiHumidity,
+  temp850: WiThermometer,
+  liftedIndex: WiStormShowers,
+  mixingHeight: WiWindy,
+  wetBulb: WiRaindrop,
+  windChill: WiSnowflakeCold,
+  heatIndex: WiHot,
+  fogRisk: WiFog,
+  windPower: WiStrongWind,
+  dryingIndex: MdDryCleaning,
+  stargazing: WiStars,
+  fireRisk: WiFire,
   storm: WiLightning,
   visibility: WiFog,
   none: FiMap,

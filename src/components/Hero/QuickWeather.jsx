@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { formatTime, useHour12 } from "../../utils/timeFormat.js";
 import styled, { css, keyframes } from "styled-components";
 import {
   WiDaySunny,
@@ -14,11 +15,13 @@ import {
   WiThunderstorm,
 } from "react-icons/wi";
 import { GiMonclerJacket, GiTShirt, GiShorts } from "react-icons/gi";
-import { MdPlace } from "react-icons/md";
+import { MdPlace, MdAir, MdWaterDrop, MdSpeed, MdWbSunny } from "react-icons/md";
 import { TbUmbrella, TbUmbrellaOff, TbCloudOff } from "react-icons/tb";
 
 import i18n from "../../i18n/i18n.js";
 import { displayPlace, useShortPlaceNames } from "../../utils/placeName.js";
+import { makeFormatters } from "../../utils/units.js";
+import { useMapUnits } from "../ClimateMap/useMapUnits.js";
 // Коротка погода одразу під пошуком: «+6° · Хмарно · Дощу не буде · Вдягніть куртку і шарф».
 // Дані — з картки погоди, яку App уже завантажив (без окремого запиту до API).
 
@@ -39,7 +42,7 @@ const isOffline = () => typeof navigator !== "undefined" && navigator.onLine ===
 // Пункт у списку міст, що відкриває пошук для додавання нового
 export const ADD_CITY_OPTION = "__add_city";
 
-const conditionText = (code, isDay = 1) => {
+export const conditionText = (code, isDay = 1) => {
   if (code === 0) return isDay ? i18n.t("newsWeather.QuickWeather.iasno") : i18n.t("newsWeather.QuickWeather.iasnaNich");
   if (code === 1) return i18n.t("newsWeather.QuickWeather.perevazhnoIasno");
   if (code === 2) return i18n.t("newsWeather.QuickWeather.minlyvaKhmarnist");
@@ -120,11 +123,11 @@ export const getPrecipitationLine = (card) => {
   }[kind];
   const chance = hour.precipitation_probability ? ` (${hour.precipitation_probability}%)` : "";
   if (wetIndex === 0 && isWetCode(card?.current?.weather_code)) return { wet: true, kind, text: words.now };
-  return { wet: true, kind, text: i18n.t("newsWeather.QuickWeather.o", { later: words.later, time: hour.time, chance: chance }) };
+  return { wet: true, kind, text: i18n.t("newsWeather.QuickWeather.o", { later: words.later, time: formatTime(hour.time), chance: chance }) };
 };
 
 // Найближча доба кроком у 3 години: 6 точок (час, іконка, температура)
-const HOUR_STRIP_COUNT = 6;
+const HOUR_STRIP_COUNT = 8;
 const HOUR_STRIP_STEP = 3;
 export const getHourStrip = (card) => {
   const nowKey = cityHourKey(card?.utcOffsetSeconds);
@@ -189,6 +192,9 @@ export const getOutfitAdvice = (card, precipitation) => {
 const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onRetry }) => {
   const hasData = Boolean(card?.current);
   const shortNames = useShortPlaceNames();
+  const hour12 = useHour12();
+  // Спільні одиниці вимірювання (ті самі, що в картках погоди)
+  const [units] = useMapUnits();
   // Прогноз не прийшов за LOAD_TIMEOUT_MS (або немає інтернету) — показуємо помилку замість вічного «Завантажуємо…»
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -292,6 +298,14 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
   const precipitation = getPrecipitationLine(card);
   const outfit = getOutfitAdvice(card, precipitation);
   const hours = getHourStrip(card);
+  const fmt = makeFormatters(units);
+  // Додаткові показники для широкого екрана; чого немає в даних — не показуємо
+  const details = [
+    { key: "wind", Icon: MdAir, label: i18n.t("newsWeather.Weather.viter"), value: current.windNum != null && fmt.wind(current.windNum) },
+    { key: "humidity", Icon: MdWaterDrop, label: i18n.t("newsWeather.Weather.volohist"), value: current.humidity },
+    { key: "pressure", Icon: MdSpeed, label: i18n.t("newsWeather.Weather.tysk"), value: current.pressure != null && fmt.pressure(current.pressure) },
+    { key: "uv", Icon: MdWbSunny, label: i18n.t("newsWeather.Weather.ufIndeks"), value: current.uv_index },
+  ].filter((d) => d.value !== false && d.value != null && d.value !== "" && d.value !== "—");
   const place = card.locationName || i18n.t("newsWeather.QuickWeather.vashaLokatsiia");
   const selectedId = String(card.id);
   const localTime = cityTime(card.utcOffsetSeconds);
@@ -323,7 +337,7 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
         </CityPicker>
         {localTime && (
           <LocalTime $isDarkMode={isDarkMode}>
-            {i18n.t("newsWeather.QuickWeather.mistsevyiChas", { time: localTime })}
+            {i18n.t("newsWeather.QuickWeather.mistsevyiChas", { time: formatTime(localTime, hour12) })}
           </LocalTime>
         )}
         <MoreButton type="button" $isDarkMode={isDarkMode} onClick={onOpen}>
@@ -362,6 +376,16 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
               </Outfit>
             </Line>
           )}
+          {details.length > 0 && (
+            <Details $isDarkMode={isDarkMode}>
+              {details.map(({ key, Icon, label, value }) => (
+                <span key={key}>
+                  <Icon aria-hidden="true" />
+                  {label}: <strong>{value}</strong>
+                </span>
+              ))}
+            </Details>
+          )}
         </Main>
         {/* Права частина широкої картки: найближча доба кроком 3 год (на телефоні прихована) */}
         {hours.length > 0 && (
@@ -371,7 +395,7 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
               const wet = (h.precipitation_probability ?? 0) >= WET_PROBABILITY;
               return (
                 <HourItem key={h.fullTime} $isDarkMode={isDarkMode}>
-                  <span className="time">{h.time}</span>
+                  <span className="time">{formatTime(h.time, hour12)}</span>
                   <HourIcon style={{ color }} />
                   <span className="temp">{formatTemp(h.tempNum)}</span>
                   {wet && <span className="rain">{h.precipitation_probability}%</span>}
@@ -595,6 +619,17 @@ const Body = styled.button`
           flex-basis: 100%;
         }
       }
+
+      /* ПК: рядки стоять поруч і переносяться — картка нижча, без порожнього місця */
+      @media (min-width: 900px) {
+        & > ${Main} {
+          flex-direction: row;
+          flex-wrap: wrap;
+          align-items: center;
+          align-content: center;
+          gap: 2px 14px;
+        }
+      }
     `}
 `;
 
@@ -670,6 +705,29 @@ const Outfit = styled.span`
   color: ${(p) => (p.$isDarkMode ? "#fde68a" : "#92400e")};
 `;
 
+/* Вітер, вологість, тиск, УФ — лише коли панель широка */
+const Details = styled.span`
+  display: none;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 13px;
+  color: ${(p) => (p.$isDarkMode ? "rgba(244,247,251,0.75)" : "#4b5260")};
+
+  & > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  strong {
+    color: ${(p) => (p.$isDarkMode ? "#f4f7fb" : "#1b1f26")};
+  }
+
+  @media (min-width: 900px) {
+    display: flex;
+  }
+`;
+
 const HourStrip = styled.span`
   display: none;
   flex: 0 0 auto;
@@ -679,7 +737,7 @@ const HourStrip = styled.span`
   padding-left: 10px;
   border-left: 1px solid ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)")};
 
-  /* з 640px місця вистачає на 4 точки, з 900px — на всі 6 */
+  /* з 640px місця вистачає на 4 точки, з 900px — на 6, з 1100px — на всі 8 */
   @media (min-width: 640px) {
     display: flex;
     & > :nth-child(n + 5) {
@@ -688,6 +746,17 @@ const HourStrip = styled.span`
   }
   @media (min-width: 900px) {
     & > :nth-child(n + 5) {
+      display: flex;
+    }
+    & > :nth-child(n + 7) {
+      display: none;
+    }
+  }
+  @media (min-width: 1100px) {
+    flex: 0 0 440px;
+    justify-content: space-between;
+
+    & > :nth-child(n + 7) {
       display: flex;
     }
   }

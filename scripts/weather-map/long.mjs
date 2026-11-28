@@ -2,7 +2,7 @@
 //   GEFS — середнє ансамблю NOAA, до 35 днів (грубші, згладжені значення);
 //   CFS — сезонна модель NOAA, один прогін, далі до LAST_DAY днів: лише тенденції.
 /* global fetch, AbortSignal, console */
-import { apparentTemperature } from "../../src/components/ClimateMap/styxiaWeather.js";
+import { apparentTemperature, extraFields } from "../../src/components/ClimateMap/styxiaWeather.js";
 import { ALTITUDES } from "../../src/components/ClimateMap/styxiaLayers.js";
 
 const GEFS = "https://noaa-gefs-pds.s3.amazonaws.com";
@@ -80,6 +80,7 @@ export const longFrames = async ({ after, fetchOk, downloadField, pool, sources 
     fields.visibility ||= make(() => 24);
     fields.storm ||= make(() => 0);
     fields.snow ||= make(() => 0);
+    Object.assign(fields, extraFields(fields));
     const missing = Object.keys(plan).filter((id) => !fields[id]);
     if (missing.length) throw new Error(`немає полів: ${missing.join(", ")}`);
     return fields;

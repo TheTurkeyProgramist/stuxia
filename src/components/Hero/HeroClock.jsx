@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { getNow } from "../../utils/serverClock";
 import { dateLocale } from "../../utils/weatherText.js";
 import i18n from "../../i18n/i18n.js";
+import { useHour12 } from "../../utils/timeFormat.js";
 
 // Годинник у Hero (без секунд). Окремий компонент, бо раніше стан `now` жив в App
 // і щосекунди перерендерював увесь сайт (новини, картки погоди, графіки, мапу).
-const formatHeroDate = (now, user, timeZone) => {
+const formatHeroDate = (now, user, timeZone, hour12) => {
   const mode = user?.dateDisplayMode || "both";
-  const hour12 = user?.hour12 === true;
 
   try {
     // Мовою сайту: порядок дня/місяця, назву дня тижня й роздільники дає сам браузер
@@ -33,6 +33,7 @@ const formatHeroDate = (now, user, timeZone) => {
 };
 
 const HeroClock = ({ user, timeZone }) => {
+  const hour12 = useHour12();
   const [now, setNow] = useState(() => getNow());
 
   // Секунд немає, тож оновлюємось на початку кожної хвилини
@@ -57,7 +58,7 @@ const HeroClock = ({ user, timeZone }) => {
     return () => i18n.off("languageChanged", onChange);
   }, []);
 
-  return formatHeroDate(now, user, timeZone);
+  return formatHeroDate(now, user, timeZone, hour12);
 };
 
 export default HeroClock;

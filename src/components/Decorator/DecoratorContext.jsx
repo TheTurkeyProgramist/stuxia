@@ -5,6 +5,7 @@ import React, {
   useContext,
   useEffect,
 } from "react";
+import { isHour12 } from "../../utils/timeFormat.js";
 import localforage from "localforage";
 import DecoratorRuntime from "./DecoratorRuntime.jsx";
 import DecoratorDraftPrompt from "./DecoratorDraftPrompt.jsx";
@@ -443,7 +444,7 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
           originalValue,
           newValue,
           mode,
-          timestamp: new Date().toLocaleTimeString(dateLocale()),
+          timestamp: new Date().toLocaleTimeString(dateLocale(), { hour12: isHour12() }),
         },
       ]);
     },

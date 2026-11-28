@@ -11,6 +11,7 @@ import React, {
   lazy,
 } from "react";
 import styled, { keyframes, css, createGlobalStyle } from "styled-components";
+import { setHour12 } from "./utils/timeFormat.js";
 import localforage from "localforage";
 import { getPref, setPref, removePref } from "./utils/prefsStore.js";
 import {
@@ -2570,6 +2571,11 @@ const App = () => {
   const [hiddenSections, setHiddenSections] = useState([]);
   const [sectionThemes, setSectionThemes] = useState({}); // { weather: false, aihelp: true, ... }
   const [user, setUser] = useState(null);
+  // Формат часу з налаштувань діє на всьому сайті, не лише в годиннику головної
+  useEffect(() => {
+    // Лише коли в акаунті є свій вибір — інакше не затираємо вибраний на цьому пристрої
+    if (typeof user?.hour12 === "boolean") setHour12(user.hour12);
+  }, [user?.hour12]);
   const userRef = useRef(null);
 
   useEffect(() => {

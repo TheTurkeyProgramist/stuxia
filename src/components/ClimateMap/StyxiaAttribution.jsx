@@ -121,7 +121,7 @@ const Text = styled.div`
   }
 `;
 
-const StyxiaAttribution = ({ t, ukrainian, lifted }) => {
+const StyxiaAttribution = ({ t, ukrainian, lifted, satellite }) => {
   const [open, setOpen] = useState(readOpen);
   const change = (value) => {
     setOpen(value);
@@ -148,6 +148,12 @@ const StyxiaAttribution = ({ t, ukrainian, lifted }) => {
               {link("https://www.geoboundaries.org/", "geoBoundaries")}
               {" · "}
               {link("https://ubilling.net.ua/", "ubilling.net.ua")}
+            </>
+          )}
+          {satellite && (
+            <>
+              {" · "}
+              {link("https://s2maps.eu", "Sentinel-2 cloudless")} by {link("https://eox.at", "EOX")} (Contains modified Copernicus Sentinel data 2016 & 2017)
             </>
           )}
           {" | "}

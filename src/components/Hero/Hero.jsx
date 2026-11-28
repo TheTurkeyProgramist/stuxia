@@ -700,6 +700,10 @@ const BrowserSearchPanel = styled.div`
   position: relative;
   z-index: 101;
   width: min(860px, calc(100vw - 8px));
+  /* ПК: така ж ширина, як у блока новин під пошуком */
+  @media (min-width: 1100px) {
+    width: min(1200px, calc(100vw - 8px));
+  }
   box-sizing: border-box;
   border: 1px solid
     ${(props) => (props.$isDarkMode ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.18)")};

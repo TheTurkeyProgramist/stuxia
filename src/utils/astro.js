@@ -1,4 +1,5 @@
 import * as SunCalc from "suncalc";
+import { formatTime } from "./timeFormat.js";
 import i18n from "../i18n/i18n.js";
 
 const at = (key, params) => i18n.t(`astro.${key}`, params);
@@ -12,7 +13,7 @@ export const formatClock = (value) => {
   if (!value) return "—";
   const d = new Date(value);
   if (isNaN(d.getTime())) return "—";
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  return formatTime(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
 };
 
 export const getMoonData = (dateStr, lat = DEFAULT_LAT, lon = DEFAULT_LON) => {

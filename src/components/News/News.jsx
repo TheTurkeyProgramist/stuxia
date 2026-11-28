@@ -1,4 +1,5 @@
 import React, { Fragment, useEffect, useState, useCallback, useRef, startTransition } from "react";
+import { isHour12 } from "../../utils/timeFormat.js";
 import { lazyWithRetry } from "../../utils/lazyWithRetry.js";
 import { ModalSuspense } from "../Loader/ModalLoading.jsx";
 import { createPortal } from "react-dom";
@@ -46,7 +47,6 @@ import { MdBlock, MdClose } from "react-icons/md";
 import { TbStarsFilled } from "react-icons/tb"; // ШІ Виклад
 import { SheetHeader, SHEET_IN_MS, SHEET_OUT_MS } from "../Modals/sheetModal.jsx";
 import { FiPlus, FiMinus, FiList, FiLink, FiShield, FiMoreVertical, FiAlertTriangle, FiGlobe, FiEyeOff } from "react-icons/fi";
-import { BiCog } from "react-icons/bi";
 import toast from "react-hot-toast";
 import {
   getNewsBlockReason,
@@ -67,10 +67,9 @@ import {
   scoreNews,
   recordNewsClick,
   NEWS_ORDER_PREF_KEYS,
-  NEWS_VIEW_KEY,
 } from "../../utils/newsPersonal";
-import { usePrefValue } from "../../utils/betaFeatures";
 import { mergeNewsFilterFromCloud } from "../../utils/newsFilterSync";
+import { markSourcesChanged } from "../../utils/sourcesSync";
 import { loadFirebase, listCollection } from "../../firebaseLazy";
 import {
   CLOUD_LIMITS,
@@ -88,7 +87,6 @@ import {
   toDayKey,
   MUTED_NEWS_MAX,
 } from "../../utils/muteSync";
-import { Tooltip } from "../Tooltip/Tooltip";
 import i18n from "../../i18n/i18n.js";
 import { useIsAiAttached, removeAiAttachmentById } from "../AiShared/aiAttachments.js";
 import { dateLocale } from "../../utils/weatherText.js";
@@ -556,14 +554,14 @@ const NewsTitleTile = styled.div`
   ${sideTile}
 
   /* Підпис «сховано» — дрібніший і окремим рядком */
-  & span[title] {
+  & span[data-hidden-count] {
     display: block;
     font-size: 10px;
   }
 
   /* Телефон: кількість схованих показує око */
   @media (max-width: 767px) {
-    & span[title] {
+    & span[data-hidden-count] {
       display: none;
     }
   }
@@ -798,142 +796,16 @@ const FilterCheck = ({ on }) =>
     <MdCheckBoxOutlineBlank aria-hidden="true" style={{ verticalAlign: "-3px", fontSize: "16px" }} />
   );
 
-const SourceFlag = styled.span`
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  background: rgba(0, 0, 0, 0.6);
-  color: white;
-  display: block;
-  text-align: center;
-  padding: 10px 10px;
-  box-sizing: border-box;
-  min-width: 110px;
-  max-width: calc(100% - 70px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  border-radius: 5px;
-  font-size: 14px;
-  z-index: 5;
-  cursor: pointer;
-  text-decoration: none;
-  &:hover {
-    background: rgba(0, 0, 0, 0.8);
-    color: #ffb36c;
-  }
-  backdrop-filter: blur(4px);
-`;
-
-const NewBadge = styled.span`
-  position: absolute;
-  top: 83%;
-  right: 4px;
-  background: #ddff00;
-  color: #000;
-  width: 80px;
-  height: 69px;
-  border-radius: 4px;
-  padding-left: 10px;
-  font-size: 23px;
-  font-weight: 900;
-  z-index: 6;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
-  animation: ${fadeIn} 0.5s ease;
-`;
-
-const CardActions = styled.div`
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  z-index: 9;
-`;
-
-const CardAction = styled.button`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  width: 25px;
-  min-width: 25px;
-  height: 28px;
-  overflow: hidden;
-  background: ${(props) => props.$background};
-  color: ${(props) => props.$color || "white"};
-  border: none;
-  padding: 2px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
-  white-space: nowrap;
-  transition: width 0.5s ease, background 0.5s ease, transform 0.5s ease;
-
-  svg {
-    flex: 0 0 auto;
-    font-size: 17px;
-  }
-
-  span {
-    max-width: 0;
-    opacity: 0;
-    overflow: hidden;
-    transition: max-width 0.5s ease, opacity 0.5s ease;
-  }
-
-  &:hover,
-  &:focus-visible {
-    width: auto;
-    transform: scale(1.05);
-
-    span {
-      max-width: 100px;
-      opacity: 1;
-    }
-  }
-
-  &:focus-visible {
-    outline: 2px solid #ffffff;
-    outline-offset: 2px;
-  }
-`;
-
-const NewsSettingsBtn = styled(CardAction)`
-  background: rgba(0, 0, 0, 0.4);
-  color: rgba(255, 255, 255, 0.8);
-  width: 34px;
-  min-width: 34px;
-  height: 32px;
-  box-shadow: none;
-  backdrop-filter: blur(4px);
-  /* Глобальне правило CardAction span ховає будь-який span до ховеру — шестерня має бути видима завжди */
-  span {
-    max-width: none;
-    opacity: 1;
-    overflow: visible;
-  }
-  &:hover,
-  &:focus-visible {
-    background: rgba(0, 0, 0, 0.85);
-    color: #ffffff;
-    width: 34px;
-    height: 32px;
-  }
-`;
-
 const NewsSettingsMenu = styled.div`
   position: absolute;
   inset: 0;
   min-height: 145px;
-  padding-top: 48px;
+  padding-top: 40px;
   box-sizing: border-box;
   background: #1c1c1c;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   z-index: 8;
   overflow: hidden;
   clip-path: ${(props) => (props.$open ? "inset(0 0 0 0)" : "inset(0 0 100% 0)")};
@@ -943,29 +815,6 @@ const NewsSettingsMenu = styled.div`
   transition:
     clip-path 0.35s ease,
     visibility 0s linear ${(props) => (props.$open ? "0s" : "0.35s")};
-`;
-
-/* Шестерня й хрестик лежать одне на одному і плавно змінюють одне одного */
-const SettingsIconSwap = styled.span`
-  position: relative;
-  display: inline-flex;
-  width: 29px;
-  height: 29px;
-
-  & > svg {
-    position: absolute;
-    inset: 0;
-    font-size: 29px;
-    transition: transform 0.35s ease, opacity 0.35s ease;
-  }
-  & > svg:first-child {
-    opacity: ${(props) => (props.$open ? 0 : 1)};
-    transform: rotate(${(props) => (props.$open ? "-90deg" : "0deg")});
-  }
-  & > svg:last-child {
-    opacity: ${(props) => (props.$open ? 1 : 0)};
-    transform: rotate(${(props) => (props.$open ? "0deg" : "90deg")});
-  }
 `;
 
 // Лічильник синхронізації заглушених новин (ліміт на добу)
@@ -998,13 +847,10 @@ const NewsSettingsItem = styled.button`
     flex-shrink: 0;
   }
 
-  &:nth-child(even) {
-    border-left: 1px solid rgba(255, 255, 255, 0.07);
-  }
+  min-width: 0;
 
-  /* Непарний останній пункт на всю ширину */
-  &:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  & + & {
+    border-left: 1px solid rgba(255, 255, 255, 0.07);
   }
 
   &:hover {
@@ -1227,33 +1073,25 @@ const CompactMoreBtn = styled.button`
 // Те саме меню, але одним рядком поверх новини; праворуч лишаємо місце для «✕»
 const CompactMenu = styled(NewsSettingsMenu)`
   min-height: 0;
-  padding: 0 44px 0 0;
+  padding: 0 38px 0 0;
   border-radius: 10px;
-  grid-template-columns: none;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
 
   & > button {
     border-top: none;
-    border-left: 1px solid rgba(255, 255, 255, 0.07);
-    font-size: 11px;
+    padding: 4px 1px;
+    font-size: 10px;
+    word-break: keep-all;
+    overflow-wrap: normal;
 
     svg {
       font-size: 20px;
     }
-  }
-  & > button:first-child {
-    border-left: none;
-  }
-  & > button:last-child:nth-child(odd) {
-    grid-column: auto;
   }
 `;
 
 /* Вигляд «Список»: прямокутний блок каруселі тієї ж ширини й висоти, що й велика картка
    (160px — текст картки лежить поверх фото), а в ньому дві новини рядками:
    фото ліворуч, текст праворуч. */
-const NEWS_CARD_HEIGHT = 160; // висота великої картки в NewsCard (showImage)
 // Блок «Списку» трохи вищий за картку: дві новини з заголовками до 3 рядків
 const NEWS_PAIR_HEIGHT = 190;
 const NewsPairBlock = styled.div`
@@ -1331,16 +1169,12 @@ const NewsPairBlock = styled.div`
 const NewsCard = ({
   item,
   $isDarkMode,
-  showImage,
-  showTitle,
-  showDescription,
   onAiSummaryClick,
   onReportClick,
   onMuteClick,
   onUnmuteClick,
   onRevealClick,
   muteSyncInfo,
-  compact = false,
 }) => {
   const cardRef = useRef(null);
   const [isVisible, setIsVisible] = useState(item.isNew);
@@ -1368,7 +1202,6 @@ const NewsCard = ({
   // IntersectionObserver: вантажимо зображення лише коли картка входить у viewport.
   // Якщо реального зображення немає — беремо детерміноване фото з DEFAULT_BGS.
   useEffect(() => {
-    if (!showImage) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -1397,7 +1230,7 @@ const NewsCard = ({
 
     if (cardRef.current) observer.observe(cardRef.current);
     return () => observer.disconnect();
-  }, [item.displayImage, item.link, showImage]);
+  }, [item.displayImage, item.link]);
 
   useEffect(() => {
     if (!item.isNew) return;
@@ -1543,16 +1376,14 @@ const NewsCard = ({
   // Пункти меню «Налаштування» — спільні для звичайної картки та компактного рядка
   const settingsMenuItems = (
     <>
-      {compact && (
-        <NewsSettingsItem
-          onClick={() => {
-            copyLink();
-            setIsNewsSettingsOpen(false);
-          }}
-        >
-          <FiLink /> {i18n.t("newsWeather.News.kopiiuvaty")}
-        </NewsSettingsItem>
-      )}
+      <NewsSettingsItem
+        onClick={() => {
+          copyLink();
+          setIsNewsSettingsOpen(false);
+        }}
+      >
+        <FiLink /> {i18n.t("newsWeather.News.kopiiuvaty")}
+      </NewsSettingsItem>
       <NewsSettingsItem
         $color={isAiAttached ? "#bbb" : "#ff69b4"}
         title={isAiAttached ? i18n.t("ui.aiAttachments.prybratyZChatu") : i18n.t("newsWeather.News.prykripytyDoShiChatu")}
@@ -1578,9 +1409,9 @@ const NewsCard = ({
         }}
       >
         {isAiAttached ? (
-          <><FiMinus /> {compact ? i18n.t("ui.aiAttachments.vidkripyty") : i18n.t("ui.aiAttachments.vidkripytyVidShi")}</>
+          <><FiMinus /> {i18n.t("ui.aiAttachments.vidkripyty")}</>
         ) : (
-          <><FiPlus /> {compact ? i18n.t("newsWeather.News.doShi") : i18n.t("newsWeather.News.prykripytyDoShi")}</>
+          <><FiPlus /> {i18n.t("newsWeather.News.doShi")}</>
         )}
       </NewsSettingsItem>
       <NewsSettingsItem
@@ -1599,7 +1430,7 @@ const NewsCard = ({
             setIsNewsSettingsOpen(false);
           }}
         >
-          <MdReport /> {compact ? i18n.t("newsWeather.News.skarha") : i18n.t("newsWeather.News.podatySkarhu")}
+          <MdReport /> {i18n.t("newsWeather.News.skarha")}
         </NewsSettingsItem>
       )}
       <NewsSettingsItem
@@ -1612,267 +1443,65 @@ const NewsCard = ({
         }}
       >
         <MdOutlineReportOff /> {i18n.t("newsWeather.News.zahlushyty")}
-        {muteSyncInfo && !compact && (
-          <MuteSyncHint $exhausted={muteSyncInfo.used >= muteSyncInfo.limit}>
-            {muteSyncInfo.used >= muteSyncInfo.limit
-              ? i18n.t("newsWeather.News.lysheNaTsomuPrystroi")
-              : i18n.t("newsWeather.News.synkhronizatsiia", { used: muteSyncInfo.used, limit: muteSyncInfo.limit })}
-          </MuteSyncHint>
-        )}
       </NewsSettingsItem>
     </>
   );
 
   // Телефон: рядок як у Метеофорі — фото ліворуч, праворуч джерело й заголовок.
   // Копіювання та налаштування сховані під одну кнопку «⋮», щоб не тіснити заголовок.
-  if (compact) {
-    return (
-      <CompactRow
-        ref={cardRef}
-        $isDarkMode={$isDarkMode}
-        href={item.link}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={() => recordNewsClick(item)}
-        onAuxClick={() => recordNewsClick(item)}
-      >
-        {showImage && (
-          <CompactThumb $isDarkMode={$isDarkMode}>
-            <NewsImg
-              {...newsImageProps(imgSrc, useImageProxy, [120, 240], "104px")}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              $fallback={isFallbackImg}
-              onError={handleImgError}
-            />
-            {isVisible && <CompactNewBadge>{i18n.t("newsWeather.News.nove")}</CompactNewBadge>}
-          </CompactThumb>
-        )}
-        <CompactBody>
-          <CompactSource $isDarkMode={$isDarkMode}>
-            {item.isUrgent && <UrgentTag>{i18n.t("newsWeather.News.terminovo")}</UrgentTag>}
-            {item.sourceName}
-          </CompactSource>
-          <CompactTitle title={item.title}>{item.title}</CompactTitle>
-        </CompactBody>
-        <CompactMoreBtn
-          type="button"
-          $isDarkMode={$isDarkMode}
-          aria-label={isNewsSettingsOpen ? i18n.t("newsWeather.News.zakrytyDiiZNovynoiu") : i18n.t("newsWeather.News.diiZNovynoiu")}
-          aria-expanded={isNewsSettingsOpen}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setIsNewsSettingsOpen((v) => !v);
-          }}
-        >
-          {isNewsSettingsOpen ? <MdClose aria-hidden="true" /> : <FiMoreVertical aria-hidden="true" />}
-        </CompactMoreBtn>
-        <CompactMenu
-          $open={isNewsSettingsOpen}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          }}
-        >
-          {settingsMenuItems}
-        </CompactMenu>
-      </CompactRow>
-    );
-  }
-
   return (
-    <Card
+    <CompactRow
       ref={cardRef}
+      $isDarkMode={$isDarkMode}
       href={item.link}
       target="_blank"
       rel="noopener noreferrer"
-      $isDarkMode={$isDarkMode}
       onClick={() => recordNewsClick(item)}
       onAuxClick={() => recordNewsClick(item)}
     >
-      <div
-        style={{
-          position: "relative",
-          display: "flex",
-          flexDirection: "column",
-          height: showImage ? `${NEWS_CARD_HEIGHT}px` : "auto",
-          minHeight: "auto",
+      <CompactThumb $isDarkMode={$isDarkMode}>
+        <NewsImg
+          {...newsImageProps(imgSrc, useImageProxy, [120, 240], "104px")}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          $fallback={isFallbackImg}
+          onError={handleImgError}
+        />
+        {isVisible && <CompactNewBadge>{i18n.t("newsWeather.News.nove")}</CompactNewBadge>}
+      </CompactThumb>
+      <CompactBody>
+        <CompactSource $isDarkMode={$isDarkMode}>
+          {item.isUrgent && <UrgentTag>{i18n.t("newsWeather.News.terminovo")}</UrgentTag>}
+          {item.sourceName}
+        </CompactSource>
+        <CompactTitle title={item.title}>{item.title}</CompactTitle>
+      </CompactBody>
+      <CompactMoreBtn
+        type="button"
+        $isDarkMode={$isDarkMode}
+        aria-label={isNewsSettingsOpen ? i18n.t("newsWeather.News.zakrytyDiiZNovynoiu") : i18n.t("newsWeather.News.diiZNovynoiu")}
+        aria-expanded={isNewsSettingsOpen}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setIsNewsSettingsOpen((v) => !v);
         }}
       >
-        {isVisible && <NewBadge>{i18n.t("newsWeather.News.nove")}</NewBadge>}
-        <SourceFlag
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            window.open(item.sourceHome, "_blank");
-          }}
-          aria-label={i18n.t("newsWeather.News.pereityNaHolovnuStorinku", { sourceName: item.sourceName })}
-          title={item.sourceName}
-        >
-          {item.sourceName}
-        </SourceFlag>
-        <CardActions aria-label={i18n.t("newsWeather.News.diiZNovynoiu")}>
-          <Tooltip content={isNewsSettingsOpen ? i18n.t("newsWeather.News.zakrytyNalashtuvannia") : i18n.t("newsWeather.News.nalashtuvannia")} isDarkMode={$isDarkMode}>
-            <NewsSettingsBtn
-              aria-label={i18n.t("newsWeather.News.nalashtuvanniaKartkyNovyny")}
-              aria-expanded={isNewsSettingsOpen}
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setIsNewsSettingsOpen((v) => !v);
-              }}
-            >
-              <SettingsIconSwap $open={isNewsSettingsOpen}>
-                <BiCog aria-hidden="true" />
-                <MdClose aria-hidden="true" />
-              </SettingsIconSwap>
-            </NewsSettingsBtn>
-          </Tooltip>
-        </CardActions>
-        <NewsSettingsMenu
-          $open={isNewsSettingsOpen}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          }}
-        >
-          {settingsMenuItems}
-        </NewsSettingsMenu>
-        {showImage && (
-          <NewsImg
-            {...newsImageProps(
-              imgSrc,
-              useImageProxy,
-              [400, 800],
-              "(max-width: 767px) 92vw, 420px",
-            )}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            $fallback={isFallbackImg}
-            onError={handleImgError}
-          />
-        )}
-        {(showTitle || showDescription) && (
-          <CardContent $isDarkMode={$isDarkMode} $overlay={showImage}>
-            {showTitle && (
-              <TitleRow>
-                <h2
-                  title={item.title}
-                  style={{
-                    margin: 0,
-                    fontSize: "16px",
-                    display: "-webkit-box",
-                    WebkitLineClamp: 3,
-                    fontWeight: "700",
-                    WebkitBoxOrient: "vertical",
-                    overflow: "hidden",
-                    lineHeight: "1.3",
-                  }}
-                >
-                  {item.isUrgent && <UrgentTag>{i18n.t("newsWeather.News.terminovo")}</UrgentTag>}
-                  {item.title}
-                </h2>
-                <Tooltip content={i18n.t("newsWeather.News.kopiiuvatyShliakh")} isDarkMode={$isDarkMode}>
-                  <CopyLinkBtn
-                    type="button"
-                    aria-label={i18n.t("newsWeather.News.kopiiuvatyShliakhDoNovyny")}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      copyLink();
-                    }}
-                  >
-                    <FiLink aria-hidden="true" />
-                  </CopyLinkBtn>
-                </Tooltip>
-              </TitleRow>
-            )}
-            {showDescription && (
-              <p
-                style={{
-                  fontSize: "13px",
-                  opacity: 0.9,
-                  margin: 0,
-                  lineHeight: "1.4",
-    display: "-webkit-box",
-    WebkitLineClamp: 2,
-    WebkitBoxOrient: "vertical",
-    overflow: "hidden",
-                }}
-              >
-                {item.description}
-              </p>
-            )}
-          </CardContent>
-        )}
-      </div>
-    </Card>
+        {isNewsSettingsOpen ? <MdClose aria-hidden="true" /> : <FiMoreVertical aria-hidden="true" />}
+      </CompactMoreBtn>
+      <CompactMenu
+        $open={isNewsSettingsOpen}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+      >
+        {settingsMenuItems}
+      </CompactMenu>
+    </CompactRow>
   );
 };
-const TitleRow = styled.div`
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 6px;
-  margin-bottom: 8px;
-`;
-
-const CopyLinkBtn = styled.button`
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  /* Бічні картки каруселі масштабуються до 0.9 — 30px дає ≥24px області дотику */
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  min-height: 30px;
-  padding: 0;
-  border: none;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.12);
-  color: inherit;
-  font-size: 16px;
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
-
-  &:hover {
-    background: rgba(0, 172, 185, 0.35);
-    transform: scale(1.08);
-  }
-
-  &:focus-visible {
-    outline: 2px solid #00acb9;
-    outline-offset: 2px;
-  }
-`;
-
-const CardContent = styled.div`
-  padding: 8px;
-  font-family: var(--font-family);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  z-index: 2;
-  min-height: auto;
-  flex-grow: 0;
-
-  ${(props) =>
-    props.$overlay
-      ? `
-    background: ${
-         "linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0, 0, 0, 0.83) 80%, transparent 100%)" };
-    color: #ffffff;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-    margin-top: auto;
-  `
-      : `
-    color: ${props.$isDarkMode ? "#ffffff" : "#000000"};
-  `}
-`;
 const FilterContainer = styled.div`
   display: flex;
   justify-content: center;
@@ -3063,18 +2692,6 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [showMoreNews]);
-  // Телефон (як у каруселі, до 479px) — у «Всіх новинах» компактні рядки замість карток
-  const [isPhone, setIsPhone] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(max-width: 479px)").matches,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 479px)");
-    const onChange = (e) => setIsPhone(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-  // Вигляд новин (Налаштування → Секції та новини): блоки в каруселі або список рядків
-  const isListView = usePrefValue(NEWS_VIEW_KEY, "cards") === "list";
   const [isSearchActive, setIsSearchActive] = useState(false);
   // Плавне розгортання/згортання панелей «Мої стрічки» ↔ «Рекомендовані»
   const animationsDisabled = useAnimationsDisabled();
@@ -3699,27 +3316,18 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
       cancelled = true;
     };
   }, [showMoreNews, moreNews]);
-  const infiniteItems =
-    carouselItems.length > 0
-      ? [...carouselItems, ...carouselItems, ...carouselItems]
-      : [];
   // «Список»: ті самі новини парами — по дві в одному блоці каруселі
   const displayedPairs = [];
   for (let i = 0; i < carouselItems.length; i += 2) {
     displayedPairs.push(carouselItems.slice(i, i + 2));
   }
-  const carouselSlides = isListView
-    ? displayedPairs.length > 0
-      ? [...displayedPairs, ...displayedPairs, ...displayedPairs]
-      : []
-    : infiniteItems;
-  const renderNewsCard = (item, compact = false) => (
+  const carouselSlides = displayedPairs.length > 0
+    ? [...displayedPairs, ...displayedPairs, ...displayedPairs]
+    : [];
+  const renderNewsCard = (item) => (
     <NewsCard
       item={item}
       $isDarkMode={$isDarkMode}
-      showImage={showImage}
-      showTitle={showTitle}
-      showDescription={showDescription}
       onAiSummaryClick={(news) => {
         setSelectedNews(news);
         setIsAiModalOpen(true);
@@ -3729,7 +3337,6 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
       onUnmuteClick={handleUnmute}
       onRevealClick={handleRevealAutoBlocked}
       muteSyncInfo={muteSyncInfo}
-      compact={compact}
     />
   );
   const carouselRef = useRef(null);
@@ -3832,7 +3439,7 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
     carouselSetRef.current = { width: oneSetWidth, limit: carouselLimit };
     requestAnimationFrame(updateCenteredSlide);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [carouselItems.length, filterSources, updateCenteredSlide, isListView]);
+  }, [carouselItems.length, filterSources, updateCenteredSlide]);
   useEffect(() => {
     const init = async () => {
       try {
@@ -4175,12 +3782,6 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
       alert(i18n.t("newsWeather.News.pomylkaVydalenniaDzherela"));
     }
   };
-  const layout = user?.newsLayout || [];
-  const isVisible = (key) =>
-    layout.find((item) => item.key === key)?.visible !== false;
-  const showImage = true;
-  const showTitle = isVisible("title");
-  const showDescription = isVisible("description");
 
   // DOM-слот у Налаштуваннях → «Секції та новини», куди порталом рендериться панель стрічок
   const [feedsSlot, setFeedsSlot] = useState(() => window.__stykhiiaNewsFeedsSlot || null);
@@ -4372,23 +3973,18 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
     {carouselSlides.map((slide, index) => (
       <CarouselSlide
         data-news-slide
-        key={`${isListView ? slide.map((i) => i.link).join("|") : slide.link}-${index}`}
+        key={`${slide.map((i) => i.link).join("|")}-${index}`}
         $distanceFromCenter={
           centeredSlideIndex === null
             ? 2
             : Math.min(Math.abs(centeredSlideIndex - index), 2)
         }
       >
-        {isListView ? (
-          // «Список»: той самий блок каруселі, але в ньому дві новини рядками
-          <NewsPairBlock $isDarkMode={$isDarkMode}>
+        <NewsPairBlock $isDarkMode={$isDarkMode}>
             {slide.map((item) => (
-              <Fragment key={item.link}>{renderNewsCard(item, true)}</Fragment>
+              <Fragment key={item.link}>{renderNewsCard(item)}</Fragment>
             ))}
           </NewsPairBlock>
-        ) : (
-          renderNewsCard(slide)
-        )}
       </CarouselSlide>
     ))}
   </MobileCarousel>
@@ -4422,7 +4018,7 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
             <NewsTitleIcon count={filteredNewsCount} $isDarkMode={$isDarkMode} />
             <span>
               {i18n.t("modals.UserSettingsModal.novyny")}
-              <FilteredInTitle title={i18n.t("newsWeather.News.zaSohodniFiltrSkhovav", { filteredNewsCount: filteredNewsCount })}>
+              <FilteredInTitle data-hidden-count title={i18n.t("newsWeather.News.zaSohodniFiltrSkhovav", { filteredNewsCount: filteredNewsCount })}>
                 {" "}{i18n.t("newsWeather.News.sohodniSkhovano")} {filteredNewsCount})
               </FilteredInTitle>
             </span>
@@ -4533,6 +4129,7 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
                       {lastUpdated &&
                         " " + i18n.t("newsWeather.News.onovlenoO", { lastUpdated: lastUpdated.toLocaleTimeString(dateLocale(), {
                           hour: "2-digit",
+                          hour12: isHour12(),
                           minute: "2-digit",
                         }) })}
                     </>
@@ -4568,9 +4165,6 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
                           <NewsCard
                             item={item}
                             $isDarkMode={$isDarkMode}
-                            showImage={showImage}
-                            showTitle={showTitle}
-                            showDescription={showDescription}
                             onAiSummaryClick={(news) => {
                               setSelectedNews(news);
                               setIsAiModalOpen(true);
@@ -4580,7 +4174,6 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
                             onUnmuteClick={handleUnmute}
                             onRevealClick={handleRevealAutoBlocked}
                             muteSyncInfo={muteSyncInfo}
-                            compact={isPhone || isListView}
                           />
                           </MoreNewsAppear>
                         ))}

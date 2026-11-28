@@ -1,3 +1,4 @@
+import { formatTime } from "../../utils/timeFormat.js";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FaSun } from "react-icons/fa";
@@ -271,7 +272,7 @@ const getTimezoneInfo = (timezone, now) => {
     }).formatToParts(now);
     const localHour = Number(timeParts.find((part) => part.type === "hour")?.value);
     const localMinute = Number(timeParts.find((part) => part.type === "minute")?.value);
-    const timeStr = `${String(localHour).padStart(2, "0")}:${String(localMinute).padStart(2, "0")}`;
+    const timeStr = formatTime(`${String(localHour).padStart(2, "0")}:${String(localMinute).padStart(2, "0")}`);
     // Дата в поясі картки: десь ще 31 жовтня, а десь уже 2 листопада
     const dateStr = new Intl.DateTimeFormat(dateLocale(), {
       weekday: "short",

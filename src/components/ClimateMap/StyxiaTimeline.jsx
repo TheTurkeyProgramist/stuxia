@@ -1,6 +1,7 @@
 // Повзунок часу прогнозу — як у Ventusky: кнопка з датою й календарем, шкала годин вибраного дня,
 // помаранчева підказка з часом над бігунком і перехід на наступний день.
 import React, { useEffect, useRef, useState } from "react";
+import { useHour12 } from "../../utils/timeFormat.js";
 import styled, { keyframes } from "styled-components";
 import { FiChevronDown, FiChevronLeft, FiChevronRight, FiPause, FiPlay, FiSkipForward, FiX } from "react-icons/fi";
 import { revealed } from "./styxiaMotion.js";
@@ -549,6 +550,7 @@ const dayWord = (date, lang) => {
 
 const StyxiaTimeline = ({ t, lang, runTime, hours, frame, onFrame, playing, onPlay, loaded, total, hidden = false, onMore, longSource, isLong }) => {
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const hour12 = useHour12();
   const barRef = useRef(null);
   const dates = hours.map((offset) => new Date(runTime + offset * 3600000));
   const days = groupDays(dates);
@@ -558,7 +560,7 @@ const StyxiaTimeline = ({ t, lang, runTime, hours, frame, onFrame, playing, onPl
   const day = days[dayIndex];
   const nextDay = days[dayIndex + 1];
   const hour = date.getHours();
-  const time = new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
+  const time = new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", hourCycle: hour12 ? "h12" : "h23" }).format(date);
   const full = new Intl.DateTimeFormat(lang, { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
   const longDate = new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long" });
   const weekdayShort = new Intl.DateTimeFormat(lang, { weekday: "short" });

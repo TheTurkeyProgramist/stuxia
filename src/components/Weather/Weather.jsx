@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspense } from "react";
+import { formatTime, useHour12 } from "../../utils/timeFormat.js";
 import { createPortal } from "react-dom";
 import { lazyWithRetry } from "../../utils/lazyWithRetry.js";
 import { ModalSuspense } from "../Loader/ModalLoading.jsx";
@@ -1748,6 +1749,7 @@ const WeatherCardComponent = ({
   const [isEditing, setIsEditing] = useState(false);
   const [newName, setNewName] = useState(card.locationName);
   const shortNames = useShortPlaceNames();
+  const hour12 = useHour12();
 
   // Бета «Озвучення прогнозу»
   const isVoiceBeta = useBeta("voiceForecast");
@@ -3174,7 +3176,7 @@ const formatChartTempLabel = (value, suffix) => {
     return c;
   };
   const hourlyChartData = {
-    labels: visibleHourly?.map((h) => h.time) || [],
+    labels: visibleHourly?.map((h) => formatTime(h.time, hour12)) || [],
     datasets: [
       {
         label: i18n.t("newsWeather.Weather.temperatura2", { tempSuffix: tempSuffix }),
@@ -4257,7 +4259,7 @@ const HOLIDAYS_2027 = {
                 }}
               >
                 <div style={{ fontSize: "13px", fontWeight: "bold", textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", gap: "5px" }}>
-                  <FaClock /> {item.time || item.label || `${idx}:00`}
+                  <FaClock /> {formatTime(item.time || item.label || `${idx}:00`)}
                 </div>
 
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
@@ -4361,7 +4363,7 @@ const HOLIDAYS_2027 = {
     const dark = isDarkMode;
     const columns = list.map((h, i) => ({
       key: h.fullTime || i,
-      top: h.time || h.label || `${i}:00`,
+      top: formatTime(h.time || h.label || `${i}:00`),
       icon: <WeatherIcon isDarkMode={isDarkMode} item={h} />,
       current: typeof h.fullTime === "string" && h.fullTime.slice(0, 13) === nowKey,
     }));
@@ -4566,7 +4568,7 @@ const HOLIDAYS_2027 = {
   const renderHourlyPager = () => {
     const list = visibleHourly;
     if (!list || list.length === 0) return null;
-    const fmtHour = (x) => x?.time || x?.label || "";
+    const fmtHour = (x) => formatTime(x?.time || x?.label || "");
     const start = safeHourlyBlocksPage * HOURLY_BLOCKS_PAGING;
     const first = list[start];
     const last = list[Math.min(start + HOURLY_BLOCKS_PAGING, list.length) - 1];

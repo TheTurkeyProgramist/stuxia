@@ -1,4 +1,5 @@
 import { Fragment, createContext, useContext, useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
+import { formatTime, isHour12, setHour12 } from "../../utils/timeFormat.js";
 import avatarPlaceholder from "../../media/characters/domino-avatar.webp";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -190,9 +191,6 @@ import {
   resetRecsProfile,
   getTopInterests,
   NEWS_TOPICS,
-  NEWS_VIEW_KEY,
-  NEWS_VIEW_MODES,
-  setNewsViewMode,
 } from "../../utils/newsPersonal";
 import {
   isPushSupported,
@@ -2408,7 +2406,6 @@ const UserSettingsModal = ({
     setUrgentWordsState(getDefaultUrgentWords());
   };
 
-  const newsViewMode = usePrefValue(NEWS_VIEW_KEY, "cards");
   const [isRecsOn, setIsRecsOn] = useState(isRecsEnabled);
   const [recsTopics, setRecsTopicsState] = useState(getRecsTopics);
   const [recsInterests, setRecsInterests] = useState(() => getTopInterests());
@@ -2732,7 +2729,7 @@ const UserSettingsModal = ({
     borderColor: user?.borderColor || "grey",
     fontFamily: user?.fontFamily || "",
     dateDisplayMode: user?.dateDisplayMode || "both",
-    hour12: user?.hour12 === true,
+    hour12: user?.hour12 ?? isHour12(),
     voiceActingMode: user?.voiceActingMode || "malyatko",
     newsAutoScroll: user?.newsAutoScroll || false,
     syncMutedNews: user?.syncMutedNews || false,
@@ -2772,7 +2769,7 @@ const UserSettingsModal = ({
       borderColor: user?.borderColor || "grey",
       fontFamily: user?.fontFamily || "",
       dateDisplayMode: user?.dateDisplayMode || "both",
-      hour12: user?.hour12 === true,
+      hour12: user?.hour12 ?? isHour12(),
       voiceActingMode: user?.voiceActingMode || "malyatko",
       newsAutoScroll: user?.newsAutoScroll || false,
       syncMutedNews: user?.syncMutedNews || false,
@@ -2969,12 +2966,6 @@ const UserSettingsModal = ({
     finishClosing();
   };
 
-  const toggleNewsBlockVisibility = (key) => {
-    if (key === "image") return;
-    const newLayout = newsLayout.map((b) => b.key === key ? { ...b, visible: !b.visible } : b);
-    setNewsLayout(newLayout);
-    updateLivePreview({ newsLayout: newLayout });
-  };
 
   // ── Music tab state ──────────────────────────────────────────────────────
   const activeSlotRef = useRef(null);
@@ -3706,7 +3697,12 @@ const UserSettingsModal = ({
                       </CardInfo>
                     </CardLeft>
                     <CardControl>
-                      <WinSelect value={formData.hour12 ? "12" : "24"} onChange={(e) => updateLivePreview({ hour12: e.target.value === "12" })}>
+                      <WinSelect value={formData.hour12 ? "12" : "24"} onChange={(e) => {
+                        // Діє одразу й без входу в акаунт; в акаунті ще й зберігається
+                        const hour12 = e.target.value === "12";
+                        setHour12(hour12);
+                        updateLivePreview({ hour12 });
+                      }}>
                         <option value="24">{i18n.t("modals.UserSettingsModal.24Hodynnyi")}</option>
                         <option value="12">{i18n.t("modals.UserSettingsModal.12HodynnyiAmPm")}</option>
                       </WinSelect>
@@ -4415,43 +4411,6 @@ const UserSettingsModal = ({
                     </FilterNotes>
                   </FilterSubGroup>
 
-                  {/* Вигляд новин: блоки-картки в каруселі або список (фото ліворуч, заголовок праворуч) */}
-                  <Card level="medium">
-                    <CardLeft>
-                      <CardIconBox $color="#ffaa00">{newsViewMode === "list" ? <FiList /> : <FiGrid />}</CardIconBox>
-                      <CardInfo>
-                        <CardTitle>{i18n.t("modals.UserSettingsModal.vyhliadNovyn")}</CardTitle>
-                        <CardDescription>
-                          {newsViewMode === "list"
-                            ? i18n.t("modals.UserSettingsModal.spysokMalenkeFotoLivoruch")
-                            : i18n.t("modals.UserSettingsModal.blokyVelykiKartkyZ")}
-                        </CardDescription>
-                      </CardInfo>
-                    </CardLeft>
-                    <CardControl>
-                      <Segmented role="radiogroup" aria-label={i18n.t("modals.UserSettingsModal.vyhliadNovyn")}>
-                        {NEWS_VIEW_MODES.map((mode) => {
-                          const active = (newsViewMode === "list" ? "list" : "cards") === mode.id;
-                          return (
-                            <SegmentBtn
-                              key={mode.id}
-                              type="button"
-                              role="radio"
-                              aria-checked={active}
-                              $active={active}
-                              $tone="show"
-                              style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}
-                              onClick={() => setNewsViewMode(mode.id)}
-                            >
-                              {mode.id === "list" ? <FiList aria-hidden="true" /> : <FiGrid aria-hidden="true" />}
-                              {mode.label}
-                            </SegmentBtn>
-                          );
-                        })}
-                      </Segmented>
-                    </CardControl>
-                  </Card>
-
                   {/* Додавання стрічок і чорний список — вміст підставляє News.jsx */}
                   <CardExpanded level="medium">
                     <CardLeft>
@@ -4566,7 +4525,7 @@ const UserSettingsModal = ({
                     <CardLeft>
                       <CardIconBox $color="#fb923c"><FiSunrise /></CardIconBox>
                       <CardInfo>
-                        <CardTitle>{i18n.t("modals.UserSettingsModal.rankovyiProhnozO")} {MORNING_BRIEF_HOUR}:00</CardTitle>
+                        <CardTitle>{i18n.t("modals.UserSettingsModal.rankovyiProhnozO")} {formatTime(`${String(MORNING_BRIEF_HOUR).padStart(2, "0")}:00`)}</CardTitle>
                         <CardDescription>
                           {isUrgentBusy
                             ? i18n.t("modals.UserSettingsModal.pidkliuchaiemoSpovishchennia")
@@ -4728,29 +4687,6 @@ const UserSettingsModal = ({
                       </CardLeft>
                     </Card>
                   )}
-
-                  <CardExpanded level="pro">
-                    <CardLeft>
-                      <CardIconBox $color="#c4b5fd"><FiEye /></CardIconBox>
-                      <CardInfo>
-                        <CardTitle>{i18n.t("modals.UserSettingsModal.vydymistElementivNovyn")}</CardTitle>
-                        <CardDescription>{i18n.t("modals.UserSettingsModal.uvimknitAboVymknitChastyny")}</CardDescription>
-                      </CardInfo>
-                    </CardLeft>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "4px" }}>
-                      {newsLayout.filter((b) => b.key !== "image").map((block) => (
-                        <div key={block.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                          <span style={{ fontSize: "13px", color: "var(--s-text)" }}>
-                            {block.key === "title" ? i18n.t("modals.UserSettingsModal.zaholovokNovyny") : i18n.t("modals.UserSettingsModal.opysNovyny")}
-                          </span>
-                          <ToggleWrapper onClick={() => toggleNewsBlockVisibility(block.key)}>
-                            <ToggleStatusLabel $checked={block.visible}>{block.visible ? i18n.t("modals.UserSettingsModal.uvimknuto") : i18n.t("modals.UserSettingsModal.vymknuto")}</ToggleStatusLabel>
-                            <SwitchPill $checked={block.visible} />
-                          </ToggleWrapper>
-                        </div>
-                      ))}
-                    </div>
-                  </CardExpanded>
                 </CardGroup>
               )}
 

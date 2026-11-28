@@ -17,8 +17,9 @@ import { crc32, deflateSync } from "node:zlib";
 import { decodeGrib2 } from "./grib2.mjs";
 import { buildRegions } from "./regions.mjs";
 import { loadCities } from "./cities.mjs";
+import { accumulate } from "./accumulate.mjs";
 import { longFrames } from "./long.mjs";
-import { KINDS, apparentTemperature, sampleGrid, weatherKind } from "../../src/components/ClimateMap/styxiaWeather.js";
+import { KINDS, apparentTemperature, extraFields, sampleGrid, weatherKind } from "../../src/components/ClimateMap/styxiaWeather.js";
 import { ALTITUDES, DATA_VERSION, LAYERS, WIND_RANGE, colorFor, encodeValue } from "../../src/components/ClimateMap/styxiaLayers.js";
 
 const BUCKET = "https://noaa-gfs-bdp-pds.s3.amazonaws.com";
@@ -51,6 +52,19 @@ const SOURCES = {
   snow: [":SNOD:surface:", (m) => m * 100], // м → см
   storm: [":CAPE:surface:", (x) => x],
   visibility: [":VIS:surface:", (m) => m / 1000], // м → км
+  cloudsLow: [":LCDC:low cloud layer:", (x) => x],
+  cloudsMid: [":MCDC:middle cloud layer:", (x) => x],
+  cloudsHigh: [":HCDC:high cloud layer:", (x) => x],
+  radarModel: [":REFC:entire atmosphere:", (x) => Math.max(0, x)],
+  freezingLevel: [":HGT:0C isotherm:", (x) => x],
+  ozone: [":TOZNE:entire atmosphere", (x) => x],
+  precipWater: [":PWAT:entire atmosphere", (x) => x],
+  surfaceTemp: [":TMP:surface:", (k) => k - 273.15],
+  soilTemp: [":TSOIL:0-0.1 m below ground:", (k) => k - 273.15],
+  soilMoisture: [":SOILW:0-0.1 m below ground:", (x) => x * 100],
+  temp850: [":TMP:850 mb:", (k) => k - 273.15],
+  liftedIndex: [":LFTX:surface:", (x) => x],
+  mixingHeight: [":HPBL:surface:", (x) => x],
   land: [":LAND:surface:", (x) => x], // маска суші для мініатюр (лише для 0-ї години): 1 — суша
 };
 for (const { meters, mb } of ALTITUDES) {
@@ -155,7 +169,7 @@ const pool = async (items, limit, worker) => {
 const wind = { range: WIND_RANGE };
 const FILES = { field: [["u", wind], ["v", wind]] };
 for (const layer of LAYERS) {
-  if (layer.fromWind) continue;
+  if (layer.fromWind || layer.derived) continue;
   FILES[layer.file] ||= [];
   FILES[layer.file][layer.channel] = [layer.id, layer];
 }
@@ -192,12 +206,30 @@ const loadHour = async ({ run, forecastHour, fine }) => {
     height: temperature.height,
     values: temperature.values.map((t, i) => apparentTemperature(t, humidity.values[i], Math.hypot(u.values[i], v.values[i]))),
   };
+  Object.assign(fields, extraFields(fields));
   return fields;
+};
+
+// Кадри для сум опадів: лише GFS (довгий прогноз — по кадру на добу, з нього суму не порахувати)
+const rates = [];
+const writeAccum = async (hour, { rain, snow }, width, height) => {
+  const rgb = Buffer.alloc(width * height * 3);
+  const channels = LAYERS.filter((l) => l.derived).map((layer) => [layer.id === "snowTotal" ? snow : rain, layer]);
+  for (const [values, layer] of channels) {
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        rgb[(y * width + x) * 3 + layer.channel] = encodeValue(values[y * width + ((x + width / 2) % width)], layer);
+      }
+    }
+  }
+  await writeFile(`${OUT_DIR}f${String(hour).padStart(3, "0")}-accum.png`, encodePng(width, height, rgb));
 };
 
 const writeHour = async (forecastHour, fields) => {
   const { width, height } = fields.temperature;
   for (const [name, channels] of Object.entries(FILES)) {
+    // Додаткових полів GFS у довгому прогнозі немає — таких файлів там не пишемо
+    if (channels.some(([id, encoding]) => encoding.set === "gfs" && !fields[id])) continue;
     const rgb = Buffer.alloc(width * height * 3);
     channels.forEach(([id, encoding], channel) => {
       const { values } = fields[id];
@@ -303,20 +335,34 @@ try {
 const citySamples = new Array(HOURS.length);
 
 let grid = null;
+let thumbLand = null;
 let done = 0;
 await pool(FRAMES, 3, async (frame) => {
   const offset = HOURS[FRAMES.indexOf(frame)];
   const fields = await loadHour(frame);
   grid = { width: fields.temperature.width, height: fields.temperature.height };
   await writeHour(offset, fields);
+  rates.push({ hour: offset, rate: fields.precipitation.values, temp: fields.temperature.values });
   citySamples[HOURS.indexOf(offset)] = sampleCities(cities, fields);
   if (frame.time === runTime) {
-    for (const layer of LAYERS) await writeFile(`${OUT_DIR}thumb-${layer.id}.png`, makeThumbnail(fields, layer));
+    thumbLand = fields.land || thumbLand;
+    for (const layer of LAYERS.filter((l) => !l.derived)) await writeFile(`${OUT_DIR}thumb-${layer.id}.png`, makeThumbnail(fields, layer));
     await writeFile(`${OUT_DIR}thumb-none.png`, makeThumbnail(fields, null));
   }
   done += 1;
   console.log(`  ${done}/${HOURS.length}: ${new Date(frame.time).toISOString()}`);
 });
+
+// Суми опадів і снігу від запуску моделі та мініатюри для панелі (за останній кадр)
+rates.sort((a, b) => a.hour - b.hour);
+const totals = accumulate(rates, (runTime - FRAMES[0].time) / HOUR_MS);
+await pool(totals, 3, (total) => writeAccum(total.hour, total, grid.width, grid.height));
+const lastTotal = totals.at(-1);
+for (const layer of LAYERS.filter((l) => l.derived)) {
+  const values = layer.id === "snowTotal" ? lastTotal.snow : lastTotal.rain;
+  const fields = { temperature: grid, land: thumbLand, [layer.id]: { ...grid, values } };
+  await writeFile(`${OUT_DIR}thumb-${layer.id}.png`, makeThumbnail(fields, layer));
+}
 
 // Довгий прогноз (GEFS, потім CFS) — необовʼязковий: перший збій обриває його, коротка шкала лишається.
 // --long=0 — не збирати
@@ -331,6 +377,8 @@ if (option("long", 1)) {
         const offset = (time - FRAMES[0].time) / HOUR_MS;
         const fields = await load(time);
         await writeHour(offset, fields);
+        // У довгому прогнозі суми не ростуть: показуємо підсумок GFS
+        await writeAccum(offset, lastTotal, grid.width, grid.height);
         ready[i] = { offset, source, cities: sampleCities(cities, fields) };
         console.log(`  ${source} ${new Date(time).toISOString()}`);
       });
@@ -359,6 +407,6 @@ await writeFile(OUT_DIR + "cities.txt", JSON.stringify({ cities, frames: citySam
 // meta — останнім: поки його не оновлено, карта не вважає дані новими
 await writeFile(
   `${OUT_DIR}meta.txt`,
-  JSON.stringify({ version: DATA_VERSION, time: new Date(FRAMES[0].time).toISOString(), run: run.date.toISOString(), width: grid.width, height: grid.height, hours: HOURS, longFrom: HOURS.length > shortCount ? shortCount : null, cfsFrom, step: STEP, levels: ALTITUDES.map((a) => a.meters) }),
+  JSON.stringify({ version: DATA_VERSION, time: new Date(FRAMES[0].time).toISOString(), run: run.date.toISOString(), width: grid.width, height: grid.height, hours: HOURS, longFrom: HOURS.length > shortCount ? shortCount : null, cfsFrom, step: STEP, levels: ALTITUDES.map((a) => a.meters), accum: true, plus: true, gfs: true, calc: true }),
 );
 console.log(`Готово: weather-data/ (${HOURS.length} кадрів, ${grid.width}×${grid.height})`);

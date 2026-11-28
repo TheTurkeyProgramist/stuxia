@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import styled, { keyframes, css } from "styled-components";
+import styled, { keyframes, css, StyleSheetManager } from "styled-components";
 import { FaKeyboard, FaCloudSun, FaWind, FaBell, FaPencilAlt, FaLeaf, FaPlane, FaGlobe, FaMapMarkedAlt, FaRocket, FaSatelliteDish, FaBolt, FaLock, FaFilm, FaTv, FaCode, FaBrain } from "react-icons/fa";
 import { FiCheck, FiEdit2, FiPlay, FiPlus, FiSearch, FiSettings, FiX } from "react-icons/fi";
 import { Tooltip } from "../Tooltip/Tooltip";
@@ -2731,12 +2731,31 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
   // Вікно, яке закриваємо самі, не закриваючи міні-плеєр
   const keepMiniForRef = useRef(null);
   const handleOpenMiniPlayer = async () => {
-    if (window.documentPictureInPicture && (isSplitActive && miniFrame === 1 ? secondProvider : provider) !== "styxia") {
+    // Окреме вікно поверх інших програм (Chrome, Edge на комп'ютері)
+    if (window.documentPictureInPicture) {
       try {
         const pipWindow = await window.documentPictureInPicture.requestWindow({
-          width: 400,
-          height: 300,
+          width: 440,
+          height: 340,
         });
+
+        // Вікно порожнє: переносимо стилі сайту (зокрема карти), інакше все буде без оформлення
+        for (const sheet of document.styleSheets) {
+          try {
+            const style = pipWindow.document.createElement("style");
+            style.textContent = [...sheet.cssRules].map((rule) => rule.cssText).join("\n");
+            pipWindow.document.head.appendChild(style);
+          } catch {
+            if (!sheet.href) continue;
+            const link = pipWindow.document.createElement("link");
+            link.rel = "stylesheet";
+            link.href = sheet.href;
+            pipWindow.document.head.appendChild(link);
+          }
+        }
+        for (const { name, value } of document.documentElement.attributes) {
+          pipWindow.document.documentElement.setAttribute(name, value);
+        }
 
         pipWindow.document.body.style.margin = "0";
         pipWindow.document.body.style.overflow = "hidden";
@@ -3039,13 +3058,6 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
   useEffect(() => {
     setIsMiniLoading(isOnline);
   }, [miniEmbedUrl, isOnline, isMiniPlayerOpen]);
-
-  useEffect(() => {
-    if (!pipWindow || !miniShowsStyxia) return;
-    keepMiniForRef.current = pipWindow;
-    pipWindow.close();
-    setPipWindow(null);
-  }, [pipWindow, miniShowsStyxia]);
 
   const showFullscreenStrip = isMapFullscreen && !isMiniPlayerOpen;
 
@@ -3516,7 +3528,7 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
               aria-expanded={isControlsOpen}
             >
               {isControlsOpen ? (
-                <SettingsButtonLabel>
+                <SettingsButtonLabel style={{ flexDirection: "column" }}>
                   <strong>{settingsTitle}</strong>
                   <SettingsCloseHint>{t("common.close")} · Esc</SettingsCloseHint>
                 </SettingsButtonLabel>
@@ -3584,31 +3596,39 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
       )}
       </MapLayout>
 
-      {pipWindow && !miniShowsStyxia ? (
+      {pipWindow ? (
         createPortal(
+          <StyleSheetManager target={pipWindow.document.head}>
           <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
             {/* Панель міні-плеєра: перемикач карти ‹ [список] › і (якщо два фрейми) «1 / 2» */}
             <div style={{ display: "flex", alignItems: "center", gap: 6, padding: 6, background: "#111" }}>
               {miniSourceSwitch}
               {miniFrameSwitch}
             </div>
-            <StyledIframe
-              aria-label="Weather Map (PiP)"
-              src={miniEmbedUrl}
-              $isLoading={isMiniLoading}
-              $isReady={true}
-              onLoad={() => setIsMiniLoading(false)}
-              allowFullScreen
-              sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-              referrerPolicy="strict-origin-when-cross-origin"
-              style={{ width: "100%", flex: 1, minHeight: 0, border: "none" }}
-            />
-          </div>,
+            {miniShowsStyxia ? (
+              <div style={{ position: "relative", flex: 1, minHeight: 0 }}>
+                {renderStyxiaMap(() => setIsMiniLoading(false), true)}
+              </div>
+            ) : (
+              <StyledIframe
+                aria-label="Weather Map (PiP)"
+                src={miniEmbedUrl}
+                $isLoading={isMiniLoading}
+                $isReady={true}
+                onLoad={() => setIsMiniLoading(false)}
+                allowFullScreen
+                sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                referrerPolicy="strict-origin-when-cross-origin"
+                style={{ width: "100%", flex: 1, minHeight: 0, border: "none" }}
+              />
+            )}
+          </div>
+          </StyleSheetManager>,
           pipWindow.document.body
         )
       ) : null}
       <AnimatePresence>
-      {isMiniPlayerOpen && !(pipWindow && !miniShowsStyxia) && (
+      {isMiniPlayerOpen && !pipWindow && (
         <MiniPlayerWindow
           key="mini"
           as={motion.div}

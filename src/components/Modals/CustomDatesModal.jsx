@@ -1,3 +1,4 @@
+import { formatTime } from "../../utils/timeFormat.js";
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import styled from "styled-components";
@@ -330,7 +331,7 @@ const CustomDatesModal = ({ onClose, isDarkMode, currentCardId }) => {
                   <div>
                     <b>{ev.reason}</b>
                     <br />
-                    {ev.date} {ev.time} ({ev.duration} {ev.durationUnit === "days" ? i18n.t("modals.CustomDatesModal.dn") : i18n.t("modals.CustomDatesModal.hod")})
+                    {ev.date} {formatTime(ev.time)} ({ev.duration} {ev.durationUnit === "days" ? i18n.t("modals.CustomDatesModal.dn") : i18n.t("modals.CustomDatesModal.hod")})
                   </div>
                   <DeleteButton onClick={() => dispatch(removeCustomDay(ev.id))} aria-label={i18n.t("modals.CustomDatesModal.vydalytyPodiiu")}>
                     <BiTrash size={18} />

@@ -1,5 +1,5 @@
 // Панель шарів і налаштувань «Карти Стихії» — плитки з картинками, як у Windy.
-import React from "react";
+import React, { useState } from "react";
 import styled from "styled-components";
 import { FiX, FiEyeOff } from "react-icons/fi";
 import { LAYER_ICONS } from "./styxiaIcons.jsx";
@@ -330,10 +330,74 @@ const HideAll = styled.button`
   }
 `;
 
+const BaseRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  button {
+    flex: 1 1 0;
+    min-width: max-content;
+    padding: 6px 8px;
+    border: 1px solid var(--sx-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--sx-text);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button[aria-checked="true"] {
+    background: #f59e0b;
+    border-color: #ffd166;
+    color: #2a1500;
+  }
+  button:focus-visible {
+    outline: 2px solid #ffd166;
+    outline-offset: 2px;
+  }
+`;
+
+// Спершу видно лише ці (разом із «Без шару» — шість), решта — за «Показати ще»
+const FIRST_LAYERS = ["none", "temperature", "precipitation", "windSpeed", "walkComfort", "outfit", "clouds"];
+const VISIBLE_TILES = 6;
+const tileOrder = (layers) => {
+  const ids = ["none", ...layers.map((l) => l.id)];
+  const first = FIRST_LAYERS.filter((id) => ids.includes(id));
+  return [...first, ...ids.filter((id) => !first.includes(id))];
+};
+
+const MoreButton = styled.button`
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px 8px;
+  border: 1px dashed var(--sx-border-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sx-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sx-hover);
+  }
+  &:focus-visible {
+    outline: 2px solid #ffd166;
+    outline-offset: 2px;
+  }
+`;
+
 // ranges: «від – до» рядки заздалегідь складає викликач; info — { id, levels, text(key) }
 const StyxiaPanel = ({
-  open, t, layers, layerId, onLayer, thumbBase, thumbSuffix, info, switches, units, onUnit, alertsNote, animation, onClose, onHideAll,
-}) => (
+  open, t, layers, layerId, onLayer, basemap, scenarios, thumbBase, thumbSuffix, info, switches, units, onUnit, alertsNote, animation, onClose, onHideAll,
+}) => {
+  const [showAll, setShowAll] = useState(false);
+  const ids = tileOrder(layers);
+  const shown = showAll ? ids : ids.slice(0, VISIBLE_TILES);
+  // Вибраний шар видно завжди, навіть коли список згорнутий
+  if (!showAll && ids.includes(layerId) && !shown.includes(layerId)) shown.push(layerId);
+  return (
   <Wrap role="dialog" aria-label={t("climateMap.styxia.panelTitle")} $open={open} inert={!open}>
     <Header>
       <h3>{t("climateMap.styxia.panelTitle")}</h3>
@@ -343,7 +407,7 @@ const StyxiaPanel = ({
     </Header>
     <Scroll>
       <Grid role="radiogroup" aria-label={t("climateMap.styxia.layer")}>
-        {[...layers.map((l) => l.id), "none"].map((id) => {
+        {shown.map((id) => {
           const Icon = LAYER_ICONS[id];
           const active = id === layerId;
           return (
@@ -368,6 +432,11 @@ const StyxiaPanel = ({
           );
         })}
       </Grid>
+      {ids.length > VISIBLE_TILES && (
+        <MoreButton type="button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+          {showAll ? t("climateMap.styxia.lessLayers") : t("climateMap.styxia.moreLayers", { total: ids.length - shown.length })}
+        </MoreButton>
+      )}
 
       {info && (
         <Info key={info.title} aria-live="polite">
@@ -388,7 +457,23 @@ const StyxiaPanel = ({
       )}
 
       <Settings>
-        <h4>{t("climateMap.styxia.settingsTitle")}</h4>
+        <h4>{t("climateMap.styxia.basemapTitle")}</h4>
+        <BaseRow role="radiogroup" aria-label={t("climateMap.styxia.basemapTitle")}>
+          {basemap.options.map((value) => (
+            <button key={value} type="button" role="radio" aria-checked={basemap.value === value} onClick={() => basemap.onChange(value)}>
+              {t(`climateMap.styxia.basemap${value[0].toUpperCase()}${value.slice(1)}`)}
+            </button>
+          ))}
+        </BaseRow>
+        <h4 style={{ marginTop: 10 }}>{scenarios.title}</h4>
+        <BaseRow role="radiogroup" aria-label={scenarios.title}>
+          {scenarios.options.map(({ id, name }) => (
+            <button key={id || "off"} type="button" role="radio" aria-checked={scenarios.value === id} onClick={() => scenarios.onChange(id)}>
+              {name}
+            </button>
+          ))}
+        </BaseRow>
+        <h4 style={{ marginTop: 10 }}>{t("climateMap.styxia.settingsTitle")}</h4>
         {switches.map(({ id, label, checked, onChange, color }) => (
           <Switch key={id} $color={color}>
             <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
@@ -441,6 +526,7 @@ const StyxiaPanel = ({
       </Settings>
     </Scroll>
   </Wrap>
-);
+  );
+};
 
 export default StyxiaPanel;
