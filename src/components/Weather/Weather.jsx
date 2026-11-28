@@ -8,7 +8,7 @@ import { useSelector, useDispatch } from "react-redux";
 import styled, { keyframes, css } from "styled-components";
 import daynight from "../../media/thumbs/day-night-clock.webp";
 import daysthunders from "../../media/thumbs/night-river-burnt-tree.webp?format=webp&quality=45";
-import archiveThumb from "../../media/thumbs/asium-winter-forest.webp?format=webp&quality=35";
+import archiveThumb from "../../media/thumbs/asium-winter-forest.webp?w=480&format=webp&quality=32";
 import localforage from "localforage";
 import {
   BiCog,

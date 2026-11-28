@@ -12,7 +12,7 @@ import chessFull from "../../media/backgrounds/scenes/chess.webp";
 import studiFull from "../../media/backgrounds/scenes/art-studio.webp";
 import fireFull from "../../media/backgrounds/scenes/volcano.webp";
 import slivkishowFull from "../../media/third-party/youtube/slivkishow-cookie-flight.webp";
-import asiumelevenThumb from "../../media/thumbs/asium-winter-forest.webp?format=webp&quality=35";
+import asiumelevenThumb from "../../media/thumbs/asium-winter-forest.webp?w=480&format=webp&quality=32";
 import chessThumb from "../../media/thumbs/chess.webp";
 import studiThumb from "../../media/thumbs/art-studio.webp";
 import fireThumb from "../../media/thumbs/volcano.webp";
@@ -1148,9 +1148,12 @@ const NewsPairBlock = styled.div`
     ${CompactTitle} {
       font-size: 12px;
     }
+    /* область дотику не менша за 24×24 (Lighthouse), тому кнопку не звужуємо сильніше */
     ${CompactMoreBtn} {
-      flex-basis: 20px;
-      width: 20px;
+      flex-basis: 28px;
+      width: 28px;
+      height: 40px;
+      border-radius: 8px;
     }
   }
 
