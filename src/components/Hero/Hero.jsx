@@ -1821,7 +1821,7 @@ const NewsLazyPlaceholder = styled.div`
   min-height: 255px;
 
   @media (min-width: 768px) {
-    min-height: 259px;
+    min-height: 218px;
   }
 `;
 

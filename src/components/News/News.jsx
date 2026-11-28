@@ -45,7 +45,7 @@ import { MdOutlineReportOff } from "react-icons/md"; //Заглушити
 import { MdBlock, MdClose } from "react-icons/md";
 import { TbStarsFilled } from "react-icons/tb"; // ШІ Виклад
 import { SheetHeader, SHEET_IN_MS, SHEET_OUT_MS } from "../Modals/sheetModal.jsx";
-import { FiPlus, FiMinus, FiList, FiLink, FiShield, FiMoreVertical, FiAlertTriangle } from "react-icons/fi";
+import { FiPlus, FiMinus, FiList, FiLink, FiShield, FiMoreVertical, FiAlertTriangle, FiGlobe } from "react-icons/fi";
 import { BiCog } from "react-icons/bi";
 import toast from "react-hot-toast";
 import {
@@ -184,7 +184,7 @@ const NewsDiv = styled.div`
 `;
 
 // Поки новини вантажаться — займаємо ту саму висоту, що й карусель з кнопками під нею
-// (заміряно: 247px на телефоні, 251px з 768px). Інакше після завантаження блок виростав
+// (247px на телефоні; з 768px — висота каруселі, 210px). Інакше після завантаження блок виростав
 // на ~60px, і через центрування в Hero весь його вміст стрибав угору (зсув макета, CLS)
 const NewsLoadingBox = styled.div`
   box-sizing: border-box;
@@ -194,7 +194,7 @@ const NewsLoadingBox = styled.div`
   color: gray;
 
   @media (min-width: 768px) {
-    min-height: 251px;
+    min-height: 210px;
   }
 `;
 
@@ -454,13 +454,13 @@ const CarouselSlide = styled.div`
     max-width: 320px;
   }
 
-  @media (min-width: 480px) and (max-width: 899px) {
+  @media (min-width: 480px) and (max-width: 1099px) {
     flex: 0 0 calc(50% - 5px);
     width: calc(50% - 5px);
     min-width: calc(50% - 5px);
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 1100px) {
     flex: 0 0 calc(33.333% - 4px);
     width: calc(33.333% - 4px);
     min-width: calc(33.333% - 4px);
@@ -557,6 +557,107 @@ const MoreNewsActions = styled.div`
       gap: 5px;
     }
   }
+`;
+
+/* Планшет і комп'ютер: карусель ліворуч, праворуч панель плиток (як меню в картці погоди) */
+const SIDE_PANEL_QUERY = "(min-width: 768px)";
+
+const NewsLayout = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @media ${SIDE_PANEL_QUERY} {
+    grid-template-columns: minmax(0, 1fr) 120px;
+    gap: 6px;
+    padding-right: 6px;
+  }
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr) 136px;
+  }
+`;
+
+const NewsMain = styled.div`
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  /* Без явної ширини обгортка з margin: 0 auto розтягується на всю карусель і налазить на панель */
+  & > * {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+`;
+
+const NewsSidePanel = styled.aside`
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 0;
+  min-width: 0;
+  /* Вище за стрілки каруселі (z-index 1000) */
+  position: relative;
+  z-index: 1001;
+`;
+
+const sideTile = css`
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 4px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid ${themed("rgba(255, 255, 255, 0.15)", "rgba(0, 0, 0, 0.12)")};
+  background: ${themed("rgba(20, 20, 30, 0.85)", "rgba(255, 255, 255, 0.92)")};
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  color: ${themed("#ffffff", "#1a1a1a")};
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+
+  & > svg {
+    flex-shrink: 0;
+    font-size: 17px;
+    color: ${themed("#ffaa00", "#a35400")};
+  }
+`;
+
+const NewsTitleTile = styled.div`
+  ${sideTile}
+
+  /* Підпис «сховано» — дрібніший і окремим рядком */
+  & span span {
+    display: block;
+    font-size: 10px;
+  }
+`;
+
+const NewsActionTile = styled.button`
+  ${sideTile}
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: #ffaa00;
+    box-shadow: 0 0 12px rgba(255, 170, 0, 0.6);
+  }
+`;
+
+/* Підпис і лічильник на плитці — в один ряд */
+const NewsTileRow = styled.span`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
 `;
 
 /* «Всі новини»: згруповані за джерелом, по 3 найсвіжіші з кожного */
@@ -1970,6 +2071,10 @@ const FilteredInTitle = styled.span`
   opacity: 0.7;
   white-space: nowrap;
   cursor: help;
+
+  @media (min-width: 768px) {
+    white-space: normal;
+  }
 `;
 
 // ── Скарги ───────────────────────────────────────────────────────────────
@@ -4079,20 +4184,45 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
     return () => window.removeEventListener("stykhiia:news-feeds-slot", onSlot);
   }, []);
 
+  const [hasSidePanel, setHasSidePanel] = useState(() => window.matchMedia(SIDE_PANEL_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(SIDE_PANEL_QUERY);
+    const onChange = () => setHasSidePanel(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const renderTitle = (title) => (
+    <>
+      {title}
+      <FilteredInTitle title={i18n.t("newsWeather.News.zaSohodniFiltrSkhovav", { filteredNewsCount: filteredNewsCount })}>
+        {" "}{i18n.t("newsWeather.News.sohodniSkhovano")} {filteredNewsCount})
+      </FilteredInTitle>
+    </>
+  );
+  const openFeedSettings = () =>
+    window.dispatchEvent(new CustomEvent("stykhiia:open-settings", { detail: { tab: "siteSections" } }));
+  const moreNewsBadge = moreNewsCount > 0 && (
+    <MoreNewsCount aria-label={i18n.t("newsWeather.News.novyn", { moreNewsCount: moreNewsCount })}>
+      {moreNewsCount}
+    </MoreNewsCount>
+  );
+  const hasNews = !loading && filteredItems.length > 0;
+
   return (
     <NewsDiv ref={newsSectionRef}>
+      {(!hasSidePanel || isSettingsOpen) && (
       <Decoder $compact={!isSettingsOpen} $isStickyBgMode={isStickyBgMode} $isDarkMode={$isDarkMode}>
-        <AihelpTitle $isDarkMode={$isDarkMode}>
-          <span
-            ref={(el) => registerRef('newsHeader', el)}
-            style={{ marginLeft: "5px", padding: "2px", fontSize: "15px", fontWeight: "600" }}
-          >
-            {i18n.t("newsWeather.News.novynySvituTaKlimatu")}
-            <FilteredInTitle title={i18n.t("newsWeather.News.zaSohodniFiltrSkhovav", { filteredNewsCount: filteredNewsCount })}>
-              {" "}{i18n.t("newsWeather.News.sohodniSkhovano")} {filteredNewsCount})
-            </FilteredInTitle>
-          </span>
-        </AihelpTitle>
+        {!hasSidePanel && (
+          <AihelpTitle $isDarkMode={$isDarkMode}>
+            <span
+              ref={(el) => registerRef('newsHeader', el)}
+              style={{ marginLeft: "5px", padding: "2px", fontSize: "15px", fontWeight: "600" }}
+            >
+              {renderTitle(i18n.t("newsWeather.News.novynySvituTaKlimatu"))}
+            </span>
+          </AihelpTitle>
+        )}
         <AnimatePresence>
           {isSettingsOpen && (
             <motion.div
@@ -4218,7 +4348,10 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
           )}
         </AnimatePresence>
       </Decoder>
+      )}
 
+      <NewsLayout>
+      <NewsMain>
       {loading ? (
         <NewsLoadingBox>
           <div
@@ -4293,29 +4426,19 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
 </CarouselWrapper>
             </motion.div>
           </AnimatePresence>
-          <MoreNewsActions>
-            <MoreNewsButton
-              $secondary
-              $isDarkMode={$isDarkMode}
-              onClick={() =>
-                window.dispatchEvent(
-                  new CustomEvent("stykhiia:open-settings", { detail: { tab: "siteSections" } }),
-                )
-              }
-            >
-              <FiPlus aria-hidden="true" />
-              {i18n.t("newsWeather.News.dodatyStrichku")}
-            </MoreNewsButton>
-            <MoreNewsButton $isDarkMode={$isDarkMode} onClick={() => setShowMoreNews(true)}>
-              <FiList aria-hidden="true" />
-              {i18n.t("newsWeather.News.vsiNovyny")}
-              {moreNewsCount > 0 && (
-                <MoreNewsCount aria-label={i18n.t("newsWeather.News.novyn", { moreNewsCount: moreNewsCount })}>
-                  {moreNewsCount}
-                </MoreNewsCount>
-              )}
-            </MoreNewsButton>
-          </MoreNewsActions>
+          {!hasSidePanel && (
+            <MoreNewsActions>
+              <MoreNewsButton $secondary $isDarkMode={$isDarkMode} onClick={openFeedSettings}>
+                <FiPlus aria-hidden="true" />
+                {i18n.t("newsWeather.News.dodatyStrichku")}
+              </MoreNewsButton>
+              <MoreNewsButton $isDarkMode={$isDarkMode} onClick={() => setShowMoreNews(true)}>
+                <FiList aria-hidden="true" />
+                {i18n.t("newsWeather.News.vsiNovyny")}
+                {moreNewsBadge}
+              </MoreNewsButton>
+            </MoreNewsActions>
+          )}
         </div>
       ) : (
         <div style={{ textAlign: "center", color: "white", padding: "14px", background: "#0000009c", marginTop: "20px", fontSize: "12px" }}>
@@ -4326,6 +4449,29 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
               : i18n.t("newsWeather.News.dliaObranykhDzherelPoky")}
         </div>
       )}
+      </NewsMain>
+      {hasSidePanel && (
+        <NewsSidePanel>
+          <NewsTitleTile $isDarkMode={$isDarkMode} ref={(el) => registerRef('newsHeader', el)}>
+            <FiGlobe aria-hidden="true" />
+            <span>{renderTitle(i18n.t("modals.UserSettingsModal.novyny"))}</span>
+          </NewsTitleTile>
+          <NewsActionTile type="button" $isDarkMode={$isDarkMode} onClick={openFeedSettings}>
+            <FiPlus aria-hidden="true" />
+            {i18n.t("newsWeather.News.dodatyStrichku")}
+          </NewsActionTile>
+          {hasNews && (
+            <NewsActionTile type="button" $isDarkMode={$isDarkMode} onClick={() => setShowMoreNews(true)}>
+              <FiList aria-hidden="true" />
+              <NewsTileRow>
+                {i18n.t("newsWeather.News.vsiNovyny")}
+                {moreNewsBadge}
+              </NewsTileRow>
+            </NewsActionTile>
+          )}
+        </NewsSidePanel>
+      )}
+      </NewsLayout>
 
       {selectedNews && isAiModalOpen && (
         <ModalSuspense onCancel={() => setIsAiModalOpen(false)}>
