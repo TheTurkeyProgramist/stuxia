@@ -64,13 +64,13 @@ const AihelpTitle = styled.div`
   align-items: center;
   justify-content: center;
   min-width: 0;
-  min-height: 44px;
+  min-height: 38px;
   box-sizing: border-box;
-  padding: 6px 8px;
+  padding: 3px 6px;
   border-radius: 10px;
   text-align: center;
   line-height: 1.25;
-  font-size: 14px;
+  font-size: 12px;
   font-family: var(--font-family);
   font-weight: 700;
   color: ${(props) => (props.$isDarkMode ? "#ffffff" : "#111111")};
@@ -80,6 +80,24 @@ const AihelpTitle = styled.div`
       ? props.$isDarkMode ? "rgba(15, 15, 25, 0.75)" : "rgba(255, 255, 255, 0.75)"
       : props.$isDarkMode ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.05)"};
   ${(props) => props.$isStickyBgMode && "backdrop-filter: blur(12px);"}
+`;
+/* Іконка над назвою мапи (телефон), від планшета — зліва від тексту */
+const MapTitleContent = styled.span`
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+
+  & > svg {
+    flex-shrink: 0;
+    font-size: 15px;
+    color: #00afce;
+  }
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    gap: 7px;
+  }
 `;
 const OuterContainer = styled.div`
   width: 100%;
@@ -141,11 +159,11 @@ const MobileSettingsButton = styled.button`
   align-items: center;
   justify-content: center;
   min-width: 0;
-  min-height: 44px;
+  min-height: 38px;
   text-align: center;
   line-height: 1.25;
   font-family: var(--font-family);
-  padding: 6px 8px;
+  padding: 3px 6px;
   border: 1px solid ${(p) => p.$isDarkMode ? "rgba(255, 179, 108, 0.55)" : "rgba(200, 100, 0, 0.5)"};
   border-radius: 10px;
   background: ${(p) => p.$isDarkMode
@@ -154,7 +172,7 @@ const MobileSettingsButton = styled.button`
   color: ${(p) => p.$isDarkMode ? "#ffb36c" : "#8a4300"};
   cursor: pointer;
   z-index: 100;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
   box-shadow: 0 4px 20px rgba(255, 140, 0, 0.12), 0 1px 0 rgba(255,255,255,0.04) inset;
@@ -681,10 +699,21 @@ const AnimatedButtonText = styled.span`
 const SettingsButtonLabel = styled.span`
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 1px;
   color: inherit;
 
   & > strong { font-weight: 700; }
+  & > svg {
+    flex-shrink: 0;
+    font-size: 15px;
+  }
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    justify-content: center;
+    gap: 7px;
+  }
 `;
 
 const SettingsHint = styled(AnimatedButtonText)`
@@ -2357,6 +2386,7 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
   const settingsTitle = t("climateMap.settingsTitle");
   const settingsButtonContent = (
     <SettingsButtonLabel>
+      <FiSettings aria-hidden="true" />
       <strong>{settingsTitle}</strong>
     </SettingsButtonLabel>
   );
@@ -3073,7 +3103,10 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
       {!isWideLayout && (
         <MobileHeader>
           <AihelpTitle $isDarkMode={isDarkMode} $isStickyBgMode={isStickyBgMode}>
-            {t("climateMap.title")}
+            <MapTitleContent>
+              <FaMapLocationDot aria-hidden="true" />
+              {t("climateMap.title")}
+            </MapTitleContent>
           </AihelpTitle>
           <MobileSettingsButton
             $isDarkMode={isDarkMode}
@@ -3467,7 +3500,12 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
           onFocus={isSourcesReorderReady ? undefined : enableSourcesReorder}
         >
           <SidebarHeader $isDarkMode={isDarkMode}>
-            <SidebarTitle $isDarkMode={isDarkMode}>{t("climateMap.title")}</SidebarTitle>
+            <SidebarTitle $isDarkMode={isDarkMode}>
+              <MapTitleContent>
+                <FaMapLocationDot aria-hidden="true" />
+                {t("climateMap.title")}
+              </MapTitleContent>
+            </SidebarTitle>
             {/* Поки налаштування відкриті, кнопка підсвічена і закриває їх повторним натисканням */}
             <SidebarSettingsButton
               $isDarkMode={isDarkMode}

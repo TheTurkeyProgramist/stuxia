@@ -94,7 +94,7 @@ import SiteContextMenu from "./components/SiteContextMenu.jsx";
 import { analyzeSearchQuery } from "./utils/searchAnalyzer.js";
 import { findCityInDatabase, getCitySeoLocalized, getCityPagePath } from "./utils/citiesDatabase.js";
 import { FaSmog } from "react-icons/fa6";
-import { FaSun } from "react-icons/fa";
+import { FaSun, FaCloudSun } from "react-icons/fa";
 import { BsMoonStarsFill, BsLightningChargeFill } from "react-icons/bs";
 import { FaCloudMoonRain, FaCloudMoon } from "react-icons/fa";
 import { LiaCloudSunRainSolid, LiaCloudMoonRainSolid, LiaCloudSunSolid } from "react-icons/lia";
@@ -760,8 +760,8 @@ const WeatherCarouselWrapper = styled.div`
 const CityJumpWrapper = styled.div`
   position: relative;
   display: flex;
-  gap: 6px;
-  width: min(420px, calc(100% - 16px));
+  gap: 5px;
+  width: min(460px, calc(100% - 12px));
   margin: 0 auto 10px;
   z-index: 9500;
 `;
@@ -770,26 +770,28 @@ const CityJumpWrapper = styled.div`
 const ReorderToggle = styled.button`
   flex-shrink: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 2px solid #00ffe5;
-  background: ${(props) => (props.$active ? "#00ffe5" : props.$isDarkMode ? "#000" : "#fff")};
-  color: ${(props) => (props.$active ? "#000" : props.$isDarkMode ? "#00ffe5" : "#006b61")};
+  gap: 2px;
+  padding: 4px 5px;
+  border-radius: 12px;
+  border: 1px solid ${(props) => (props.$active ? "#00ffe5" : "rgba(0, 255, 229, 0.4)")};
+  background: ${(props) =>
+    props.$active
+      ? props.$isDarkMode
+        ? "rgba(0, 255, 229, 0.2)"
+        : "rgba(0, 191, 168, 0.22)"
+      : props.$isDarkMode
+        ? "rgba(6, 18, 22, 0.92)"
+        : "rgba(255, 255, 255, 0.95)"};
+  color: ${(props) => (props.$isDarkMode ? (props.$active ? "#00ffe5" : "rgba(214, 255, 250, 0.65)") : "#006b61")};
   font-size: 14px;
   font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 0 10px rgba(0, 255, 229, 0.25);
+  box-shadow: ${(props) => (props.$active ? "0 0 10px rgba(0, 255, 229, 0.35)" : "none")};
 
   &:hover {
     box-shadow: 0 0 16px rgba(0, 255, 229, 0.5);
-  }
-
-  @media (max-width: 420px) {
-    & > span {
-      display: none;
-    }
   }
 `;
 
@@ -797,19 +799,27 @@ const ReorderToggle = styled.button`
 const CarouselSwitchButton = styled.button`
   flex-shrink: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 42px;
-  padding: 8px 8px;
-  border-radius: 8px;
-  border: 2px solid #00ffe5;
-  background: ${(props) => (props.$active ? "#00ffe5" : props.$isDarkMode ? "#000" : "#fff")};
-  color: ${(props) => (props.$active ? "#000" : props.$isDarkMode ? "#00ffe5" : "#006b61")};
+  min-width: 46px;
+  padding: 4px 5px;
+  border-radius: 12px;
+  border: 1px solid ${(props) => (props.$active ? "#00ffe5" : "rgba(0, 255, 229, 0.4)")};
+  background: ${(props) =>
+    props.$active
+      ? props.$isDarkMode
+        ? "rgba(0, 255, 229, 0.2)"
+        : "rgba(0, 191, 168, 0.22)"
+      : props.$isDarkMode
+        ? "rgba(6, 18, 22, 0.92)"
+        : "rgba(255, 255, 255, 0.95)"};
+  color: ${(props) => (props.$isDarkMode ? (props.$active ? "#00ffe5" : "rgba(214, 255, 250, 0.65)") : "#006b61")};
   font-size: 13px;
   font-weight: bold;
   letter-spacing: -0.5px;
   cursor: pointer;
-  box-shadow: 0 0 10px rgba(0, 255, 229, 0.25);
+  box-shadow: ${(props) => (props.$active ? "0 0 10px rgba(0, 255, 229, 0.35)" : "none")};
   transition:
     background 0.2s ease,
     color 0.2s ease,
@@ -820,8 +830,8 @@ const CarouselSwitchButton = styled.button`
   }
 
   @media (max-width: 380px) {
-    min-width: 36px;
-    padding: 8px 5px;
+    min-width: 40px;
+    padding: 4px 2px;
     font-size: 12px;
   }
 `;
@@ -966,8 +976,27 @@ const WeatherTitleRow = styled.div`
   & > * {
     margin-left: 0 !important;
     margin-bottom: 0 !important;
+    width: auto;
+  }
+
+  @media (max-width: 767px) {
+    ${(props) => props.$inSearchRow && "display: none;"}
+  }
+  @media (min-width: 768px) {
+    ${(props) => props.$inSidebar && "display: none;"}
   }
 `;
+
+/* Коли карток кілька, окремий ряд заголовка не потрібен: на телефоні «Погода» стоїть у ряду
+   з пошуком, з 768px — угорі лівої панелі міст (якщо її не сховано) */
+const WeatherTitleRowSlot = ({ cardsCount, children }) => {
+  const isSidebarHidden = usePrefValue(CITY_SIDEBAR_HIDDEN_KEY, "false") === "true";
+  return (
+    <WeatherTitleRow $inSearchRow={cardsCount > 1} $inSidebar={cardsCount > 1 && !isSidebarHidden}>
+      {children}
+    </WeatherTitleRow>
+  );
+};
 
 const useMediaQuery = (query) => {
   const getMatch = () =>
@@ -988,13 +1017,22 @@ const useMediaQuery = (query) => {
 
 const CityJumpToggle = styled.button`
   width: 100%;
+  container-type: inline-size;
+
+  /* Дуже вузько: стрілка ▼ поступається місцем тексту */
+  @container (max-width: 140px) {
+    & > span:last-child {
+      display: none;
+    }
+  }
   box-sizing: border-box;
   min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 14px;
+  min-height: 40px;
+  padding: 4px 8px;
 
   /* Лупа й стрілка не стискаються, текст обрізається трьома крапками */
   & > svg,
@@ -1006,14 +1044,14 @@ const CityJumpToggle = styled.button`
     min-width: 0;
     text-align: left;
   }
-  border-radius: 8px;
-  border: 2px solid #00ffe5;
-  background: ${(props) => (props.$isDarkMode ? "#000" : "#fff")};
+  border-radius: 12px;
+  border: 1px solid rgba(0, 255, 229, 0.55);
+  background: ${(props) => (props.$isDarkMode ? "rgba(6, 18, 22, 0.92)" : "rgba(255, 255, 255, 0.95)")};
   color: ${(props) => (props.$isDarkMode ? "#00ffe5" : "#006b61")};
   font-size: 14px;
   font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 0 10px rgba(0, 255, 229, 0.25);
+  box-shadow: inset 0 0 12px rgba(0, 255, 229, 0.12);
 
   & > span {
     overflow: hidden;
@@ -1024,6 +1062,77 @@ const CityJumpToggle = styled.button`
   &:hover {
     box-shadow: 0 0 16px rgba(0, 255, 229, 0.5);
   }
+`;
+
+/* Пошук міста: назва дії і під нею — скільки міст створено */
+const CityJumpLabel = styled.span`
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+
+  & > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & > small {
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.8;
+  }
+`;
+
+/* Іконка над підписом (телефон), від планшета — зліва від тексту */
+const WeatherTitleContent = styled.span`
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  white-space: nowrap;
+
+  & > svg {
+    font-size: 18px;
+    color: #ffb36c;
+  }
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    gap: 7px;
+
+    & > svg {
+      font-size: 22px;
+    }
+  }
+`;
+
+/* Підпис під іконкою перемикача */
+const SwitchCaption = styled.span`
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.1;
+  white-space: nowrap;
+`;
+
+/* Телефон: заголовок «Погода» в одному ряду з пошуком і перемикачами */
+const CityJumpTitle = styled.h2`
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  justify-content: center;
+  padding: 3px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 255, 229, 0.4);
+  background: ${(props) =>
+    props.$isDarkMode
+      ? "linear-gradient(135deg, rgba(0, 150, 136, 0.55), rgba(6, 18, 22, 0.95))"
+      : "linear-gradient(135deg, rgba(0, 255, 229, 0.3), rgba(255, 255, 255, 0.95))"};
+  color: ${(props) => (props.$isDarkMode ? "#fff" : "#00453e")};
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
 `;
 
 const CityJumpDropdown = styled.div`
@@ -1251,6 +1360,23 @@ const CitySidebar = styled.aside`
   }
 `;
 
+/* «Погода» — заголовок угорі лівої панелі */
+const CitySidebarTitle = styled.h2`
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 4px 0 6px;
+  border-bottom: 1px solid rgba(0, 255, 229, 0.4);
+  font-family: var(--font-family);
+  font-size: 15px;
+  font-weight: 700;
+
+  ${CITY_SIDEBAR_DESKTOP_MEDIA} {
+    font-size: 18px;
+  }
+`;
+
 const CitySidebarHeader = styled.div`
   display: flex;
   align-items: center;
@@ -1457,7 +1583,7 @@ const findDuplicateCityCard = (cards, lat, lon) => {
 // Скільки карток ліворуч і праворуч від видимої тримати змонтованими
 const CAROUSEL_MOUNT_RADIUS = 1;
 
-const WeatherCarousel = ({ children, labels = [], items = [], onReorder, isDarkMode }) => {
+const WeatherCarousel = ({ children, labels = [], items = [], onReorder, isDarkMode, title }) => {
   // З 768px (планшет/ПК) пошук міст — бокова панель зліва, на телефоні — випадаючий список
   const isWideRow = useMediaQuery(WIDE_WEATHER_ROW_QUERY);
   const [isSidebarReorder, setIsSidebarReorder] = useState(false);
@@ -1691,6 +1817,14 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, isDarkM
 
   const cityJumpBlock = childCount > 1 && (
         <CityJumpWrapper ref={cityJumpRef}>
+          {title && (
+            <CityJumpTitle $isDarkMode={isDarkMode}>
+              <WeatherTitleContent>
+                <FaCloudSun aria-hidden="true" />
+                {title}
+              </WeatherTitleContent>
+            </CityJumpTitle>
+          )}
           <CityJumpToggle
             type="button"
             $isDarkMode={isDarkMode}
@@ -1703,7 +1837,10 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, isDarkM
           >
             <FaMagnifyingGlass aria-hidden="true" />
             {/* Коротко, щоб влазило на вузькому телефоні; повне пояснення — у підказці */}
-            <span>{i18n.t("ui.App.znaityMisto")}{childCount})</span>
+            <CityJumpLabel>
+              <span>{i18n.t("ui.App.znaityMisto").replace(/\s*[(（]\s*$/, "")}</span>
+              <small>{i18n.t("ui.App.stvorenoMist", { total: childCount })}</small>
+            </CityJumpLabel>
             <span aria-hidden="true">{isCityJumpOpen ? "▲" : "▼"}</span>
           </CityJumpToggle>
           {onReorder && (
@@ -1733,6 +1870,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, isDarkM
             onClick={() => togglePrefFlag(CAROUSEL_ARROWS_HIDDEN_KEY)}
           >
             ◀▶
+            <SwitchCaption>{i18n.t("ui.App.strilkyKorotko")}</SwitchCaption>
           </CarouselSwitchButton>
           <CarouselSwitchButton
             type="button"
@@ -1745,6 +1883,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, isDarkM
             onClick={() => togglePrefFlag(CAROUSEL_NUMBERS_HIDDEN_KEY)}
           >
             123
+            <SwitchCaption>{i18n.t("ui.App.nomeryKorotko")}</SwitchCaption>
           </CarouselSwitchButton>
           {isReorderOpen && onReorder && (
             <CityJumpDropdown $isDarkMode={isDarkMode}>
@@ -1936,6 +2075,14 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, isDarkM
       aria-label={i18n.t("ui.App.moiMista")}
       style={sidebarBox ? { height: "100%", maxHeight: "none" } : undefined}
     >
+      {title && (
+        <CitySidebarTitle>
+          <WeatherTitleContent>
+            <FaCloudSun aria-hidden="true" />
+            {title}
+          </WeatherTitleContent>
+        </CitySidebarTitle>
+      )}
       <CitySidebarHeader>
         <span title={i18n.t("ui.App.moiMista2", { childCount: childCount })}>{i18n.t("ui.App.mista")}{childCount})</span>
         {onReorder && (
@@ -2306,14 +2453,17 @@ const SectionContent = memo(
     if (section.key === "weather") {
       return (
         <div id="weather">
-          <WeatherTitleRow>
+          <WeatherTitleRowSlot cardsCount={weatherCards.length}>
             <AihelpTitle
               $isStickyBgMode={isStickyBgMode}
               $isDarkMode={isDarkMode}
             >
-              {i18n.t("ui.App.pohoda")}
+              <WeatherTitleContent>
+                <FaCloudSun aria-hidden="true" />
+                {i18n.t("ui.App.pohoda")}
+              </WeatherTitleContent>
             </AihelpTitle>
-          </WeatherTitleRow>
+          </WeatherTitleRowSlot>
           {hideGpsCard && weatherCards.length === 0 && (
             <EmptyWeatherNote $isDarkMode={isDarkMode}>
               {i18n.t("ui.App.gpsKartkuVymknenoV")}
@@ -2338,6 +2488,7 @@ const SectionContent = memo(
               isServer: !!findServerCity(card.lat, card.lon),
             }))}
             onReorder={onReorderCards}
+            title={i18n.t("ui.App.pohoda")}
           >
             {weatherCards.length === 0 && !hideGpsCard && (
               <div key="weather-skeleton">

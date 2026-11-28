@@ -1818,11 +1818,7 @@ const LoadMoreButton = styled.button`
 // блоком «Шукаємо цікаві новини…» (заміряно: 287px на телефоні, 291px з 768px) — без зсуву макета.
 // Мінус ~32px: рядок «За сьогодні відфільтровано…» переїхав у заголовок новин
 const NewsLazyPlaceholder = styled.div`
-  min-height: 255px;
-
-  @media (min-width: 768px) {
-    min-height: 218px;
-  }
+  min-height: 218px;
 `;
 
 const imageMap = {

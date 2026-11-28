@@ -333,6 +333,7 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
 
       <Body
         type="button"
+        $stack
         onClick={onOpen}
         aria-label={i18n.t("newsWeather.QuickWeather.pokazatyPovnyiProhnoz", { place: place, temp: temp, condition: condition, v3: precipitation ? `, ${precipitation.text}` : "", v4: outfit ? `. ${outfit.text}` : "" })}
       >
@@ -546,6 +547,14 @@ const RetryButton = styled.button`
   }
 `;
 
+const Main = styled.span`
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+`;
+
 const Body = styled.button`
   display: flex;
   align-items: center;
@@ -565,6 +574,28 @@ const Body = styled.button`
     outline: 2px solid #00afce;
     outline-offset: 2px;
   }
+
+  /* Телефон: іконка, температура і стан — в один ряд, поради під ними на всю ширину
+     (інакше під температурою лишалась порожня колонка, а текст переносився) */
+  ${(p) =>
+    p.$stack &&
+    css`
+      @media (max-width: 639px) {
+        flex-wrap: wrap;
+        row-gap: 2px;
+
+        & > ${Main} {
+          display: contents;
+        }
+        & > ${Main} > :first-child {
+          flex: 1;
+          min-width: 0;
+        }
+        & > ${Main} > :not(:first-child) {
+          flex-basis: 100%;
+        }
+      }
+    `}
 `;
 
 const WeatherIcon = styled.span`
@@ -582,14 +613,6 @@ const Temp = styled.span`
   line-height: 1;
   flex: 0 0 auto;
   font-variant-numeric: tabular-nums;
-`;
-
-const Main = styled.span`
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  flex: 1;
-  min-width: 0;
 `;
 
 const Line = styled.span`
