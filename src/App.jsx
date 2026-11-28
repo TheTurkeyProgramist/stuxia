@@ -2563,7 +2563,10 @@ const App = () => {
   useEffect(() => {
     document.documentElement.dataset.scrollTheme = isDarkMode ? "dark" : "light";
   }, [isDarkMode]);
-  const [isStickyBgMode, setIsStickyBgMode] = useState(false);
+  // Липкий фон за замовчуванням: на планшеті й комп'ютері увімкнений, на телефоні вимкнений
+  const [isStickyBgMode, setIsStickyBgMode] = useState(
+    () => window.matchMedia?.("(min-width: 768px)").matches ?? false,
+  );
   const [hiddenSections, setHiddenSections] = useState([]);
   const [sectionThemes, setSectionThemes] = useState({}); // { weather: false, aihelp: true, ... }
   const [user, setUser] = useState(null);
@@ -2676,6 +2679,7 @@ const App = () => {
         const [
           savedDarkMode,
           savedStickyBgMode,
+          legacyStickyBgMode,
           savedHeroBg,
           savedHeroBg2,
           savedHeroBg3,
@@ -2688,6 +2692,7 @@ const App = () => {
         ] = await Promise.all(
           [
             "isDarkMode",
+            "isStickyBgMode_v2",
             "isStickyBgMode",
             "hero_background",
             "hero_background_2",
@@ -2702,6 +2707,7 @@ const App = () => {
         );
         if (savedDarkMode !== null) setIsDarkMode(savedDarkMode);
         if (savedStickyBgMode !== null) setIsStickyBgMode(savedStickyBgMode);
+        else if (legacyStickyBgMode === true) setIsStickyBgMode(true);
         if (savedHeroBg) setHeroBg(savedHeroBg);
         if (savedHeroBg2) setHeroBg2(savedHeroBg2);
         if (savedHeroBg3) setHeroBg3(savedHeroBg3);
@@ -2832,7 +2838,7 @@ const App = () => {
 
   useEffect(() => {
     if (isHydrated) {
-      localforage.setItem("isStickyBgMode", isStickyBgMode);
+      localforage.setItem("isStickyBgMode_v2", isStickyBgMode);
       localforage.setItem("bg_music_enabled", bgMusicEnabled);
       localforage.setItem("auto_mute_bg_music", autoMuteBgMusic);
       localforage.setItem("lock_filters_in_fs", lockFiltersInFs);
@@ -3382,7 +3388,7 @@ const App = () => {
       localforage.setItem(SECTION_ORDER_STORAGE_KEY, siteSections);
       localforage.setItem("hiddenSections", hiddenSections);
       localforage.setItem("weatherCardLayout", weatherCardLayout);
-      localforage.setItem("isStickyBgMode", isStickyBgMode);
+      localforage.setItem("isStickyBgMode_v2", isStickyBgMode);
       localforage.setItem("sectionThemes", sectionThemes);
       localforage.setItem("isDarkMode", isDarkMode);
 

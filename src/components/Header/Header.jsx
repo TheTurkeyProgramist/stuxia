@@ -986,7 +986,7 @@ const ThemePickerClose = styled.button`
 `;
 
 // Рендер вмісту модалки вибору теми (спільний для десктопу та мобільного)
-const ThemePickerContent = ({ isDarkMode, accentColor, onPickTheme, onPickAccent, onClose }) => {
+const ThemePickerContent = ({ isDarkMode, accentColor, isStickyBgMode, onPickTheme, onPickAccent, onPickStickyBg, onClose }) => {
   const ring = accentColor || "#00afce";
   return (
     <>
@@ -1045,6 +1045,24 @@ const ThemePickerContent = ({ isDarkMode, accentColor, onPickTheme, onPickAccent
         )}
       />
 
+      <ThemePickerSection>{i18n.t("ui.Header.fonNaUvesSait")}</ThemePickerSection>
+      <ThemeBaseRow $isDarkMode={isDarkMode}>
+        {[true, false].map((on) => (
+          <ThemeBaseBtn
+            key={String(on)}
+            type="button"
+            $isDarkMode={isDarkMode}
+            $active={isStickyBgMode === on}
+            $accent={ring}
+            $iconColor="#4ade80"
+            aria-pressed={isStickyBgMode === on}
+            onClick={() => onPickStickyBg(on)}
+          >
+            {on ? <MdWallpaper aria-hidden="true" /> : <MdClose aria-hidden="true" />}
+            {on ? i18n.t("ui.Header.uvimkneno") : i18n.t("ui.Header.vymkneno")}
+          </ThemeBaseBtn>
+        ))}
+      </ThemeBaseRow>
     </>
   );
 };
@@ -1428,16 +1446,6 @@ const Header = ({
       prefetch: "shop",
     },
     {
-      key: "stickyBg",
-      label: i18n.t("ui.Header.fon"),
-      menuLabel: i18n.t("ui.Header.fonNaUvesSait"),
-      tooltip: i18n.t("ui.Header.fonNaUvesSait2", { v0: isStickyBgMode ? "увімкнено" : "вимкнено" }),
-      icon: <MdWallpaper />,
-      state: isStickyBgMode ? i18n.t("ui.Header.uvimkneno") : i18n.t("ui.Header.vymkneno"),
-      pressed: isStickyBgMode,
-      onClick: handleStickyBgToggle,
-    },
-    {
       key: "commands",
       label: i18n.t("ui.Header.komandy"),
       menuLabel: i18n.t("ui.Header.komandy"),
@@ -1552,6 +1560,8 @@ const Header = ({
               accentColor={accentColor}
               onPickTheme={(dark) => { if (dark !== isDarkMode) { playSfx(bell); toggleTheme(); } }}
               onPickAccent={(c) => { playSfx(relax); setAccentColor(c); }}
+              isStickyBgMode={Boolean(isStickyBgMode)}
+              onPickStickyBg={(on) => { if (on !== Boolean(isStickyBgMode)) handleStickyBgToggle(); }}
               onClose={() => setShowThemePicker(false)}
             />
           </ThemePickerModal>
