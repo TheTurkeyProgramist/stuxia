@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". Ve Windows můžete přidat hlas: Nastavení → Čas a jazyk → Jazyk a oblast → Ukrajinština → Řeč. Nebo přepněte na „Neuronovou síť Piper“.",
       "pokazatyHolosyInshykhMov": "Zobrazit hlasy jiných jazyků ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Nastavení karty",
-      "kartkaTeperVykorystovuieVkladky": "Karta teď používá záložky: Teď / Hodinová / Měsíční / AI.",
-      "zakryty": "Zavřít"
-    },
     "ChartStyleModal": {
       "skhovaty": "skrýt",
       "forma": "Tvar",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Ahoj, já jsem Domino! Pojďme zjistit počasí: napiš název svého města a vyber správné místo v seznamu. Můžeš klepnout na několik měst za sebou.",
       "chudovoATeperDavai": "Skvělé! A teď sjedeme níž a podíváme se na předpověď.",
       "uTsiiKarttsiPokazano": "Tato karta ukazuje podrobnou předpověď. Klepni na ikonu ozubeného kola pro nastavení.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Tady nastavíš detaily předpovědi, důležitá data, pozadí a pořadí karet. • Až 9 karet plus GPS karta (víc než 5 zatěžuje zařízení). • Až 20 nových karet za den.",
-      "tutUsiKartyV": "Všechny mapy na jednom místě: Windy a Ventusky pro počasí, mapa poplachů, DeepState a další. • Vyber zdroj v seznamu map. • Přidávej vlastní rámce — weby, které povolují vložení (ověříme to za tebe). • Na počítači a tabletu (na šířku) můžeš otevřít dvě mapy vedle sebe.",
+      "tutUsiKartyV": "Všechny mapy na jednom místě: Windy a Ventusky pro počasí, mapa poplachů, DeepState a další. • Vyber zdroj v seznamu map. • Přidávej vlastní rámce — weby, které povolují vložení (ověříme to za tebe). • Na počítači a tabletu (na šířku) můžeš otevřít dvě mapy vedle sebe. • Máme i vlastní Mapu Stichie: klepni na město a uvidíš předpověď i co na sebe.",
       "dodavaiSvoiDzherelaNovyn": "Přidávej vlastní zdroje zpráv! Automaticky blokujeme kasina, 18+, politiku a kriminalitu. Později tu půjde připojit YouTube, Telegram a další kanály.",
       "personalizuiSaitObyraiTematychni": "Přizpůsob si web: vyber tematická pozadí (Dinofroz, příroda, kino) a nastav celkový motiv webu.",
       "diakuiemoShchoTyZ": "Děkujeme, že jsi s námi! Užívej si web.",

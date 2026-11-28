@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". Windowspi kunkata yapayta atinki: Configuración → Hora e idioma → Idioma y región → Ucraniano → Voz. Utaq «Red neuronal Piper» nisqaman tikray.",
       "pokazatyHolosyInshykhMov": "Huk simikunapa kunkankunata rikuchiy ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Tarjetapa ajustenkuna",
-      "kartkaTeperVykorystovuieVkladky": "Tarjetaqa kunan pestañakunayuq: Kunan / Sapa hora / Sapa killa / AI.",
-      "zakryty": "Wichqay"
-    },
     "ChartStyleModal": {
       "skhovaty": "pakay",
       "forma": "Rikchay",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Napaykullayki, ñuqa Domino kani! Pachata yachasun: llaqtaykiq sutinta qillqay, listamanta allin cheqaqta akllay. Achka llaqtakunata qatinakuspa ñit'iyta atinki.",
       "chudovoATeperDavai": "Allinmi! Kunanqa uraman purisun willakuyta qhawanapaq.",
       "uTsiiKarttsiPokazano": "Kay tarjetaqa sut'ita willakuyta rikuchin. Allichanakunapaq engranaje iconota ñit'iy.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Kaypi willakuypa sut'inkunata, chaniyuq p'unchawkunata, qhipa rikch'aykunata, tarjetakunaq ordenninta ima allichanki. • 9 tarjetakama hinallataq huk GPS tarjeta (5 tarjetamanta aswanqa llasachin). • P'unchawpi 20 musuq tarjetakama.",
-      "tutUsiKartyV": "Llapan mapakuna huk cheqaqpi: pachapaq Windy Ventusky, alarma mapa, DeepState hukkunapas. • Mapa listamanta pukyuta akllay. • Kikiykiq marcoykikunata yapay — churakuyta saqiq p'anqakuna (ñuqayku qhawapusqayku). • Computadorapi tabletpi (kinrayman) iskay mapakunata kuskata kichayta atinki.",
+      "tutUsiKartyV": "Llapan mapakuna huk cheqaqpi: pachapaq Windy Ventusky, alarma mapa, DeepState hukkunapas. • Mapa listamanta pukyuta akllay. • Kikiykiq marcoykikunata yapay — churakuyta saqiq p'anqakuna (ñuqayku qhawapusqayku). • Computadorapi tabletpi (kinrayman) iskay mapakunata kuskata kichayta atinki. • Ñuqaykuq Stykhiia mapayku kan: llaqtata ñit'iy, willayta imata churakuytawan rikunki.",
       "dodavaiSvoiDzherelaNovyn": "Kikiykiq willakuy pukyukunata yapay! Casinokunata, 18+, política, huchakunata ima kikinmanta hark'ayku. Qhipaman kaypi YouTube, Telegram hukkunatapas tinkichiyta atinki.",
       "personalizuiSaitObyraiTematychni": "P'anqata kikiykiq ruray: rikch'ay qhipa rikch'aykunata akllay (Dinofroz, pachamama, cine), p'anqaq llapan rikch'ayninta allichay.",
       "diakuiemoShchoTyZ": "Ñuqaykuwan kasqaykimanta añay! P'anqawan kusikuy.",

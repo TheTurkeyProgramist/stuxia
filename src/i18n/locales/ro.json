@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". În Windows poți adăuga o voce: Setări → Oră și limbă → Limbă și regiune → Ucraineană → Vorbire. Sau treci la «Rețeaua neuronală Piper».",
       "pokazatyHolosyInshykhMov": "Arată vocile altor limbi ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Setările cardului",
-      "kartkaTeperVykorystovuieVkladky": "Cardul folosește acum file: Acum / Pe ore / Lunar / IA.",
-      "zakryty": "Închide"
-    },
     "ChartStyleModal": {
       "skhovaty": "ascunde",
       "forma": "Formă",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Salut, sunt Domino! Hai să aflăm vremea: scrie numele orașului tău și alege punctul potrivit din listă. Poți apăsa mai multe orașe la rând.",
       "chudovoATeperDavai": "Super! Acum hai să coborâm ca să vedem prognoza.",
       "uTsiiKarttsiPokazano": "Cardul acesta arată prognoza detaliată. Apasă pe pictograma rotiței pentru setări.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Aici setezi detaliile prognozei, datele importante, fundalurile și ordinea cardurilor. • Până la 9 carduri plus un card GPS (peste 5 încarcă dispozitivul). • Până la 20 de carduri noi pe zi.",
-      "tutUsiKartyV": "Toate hărțile într-un loc: Windy și Ventusky pentru vreme, harta alertelor, DeepState și altele. • Alege sursa din lista de hărți. • Adaugă cadre proprii — site-uri care permit încorporarea (verificăm noi pentru tine). • Pe calculator și tabletă (orizontal) poți deschide două hărți alăturate.",
+      "tutUsiKartyV": "Toate hărțile într-un loc: Windy și Ventusky pentru vreme, harta alertelor, DeepState și altele. • Alege sursa din lista de hărți. • Adaugă cadre proprii — site-uri care permit încorporarea (verificăm noi pentru tine). • Pe calculator și tabletă (orizontal) poți deschide două hărți alăturate. • Avem și propria Hartă Stihia: atinge un oraș pentru prognoză și ce să îmbraci.",
       "dodavaiSvoiDzherelaNovyn": "Adaugă propriile surse de știri! Blocăm automat cazinourile, 18+, politica și infracțiunile. Mai târziu vei putea conecta aici YouTube, Telegram și alte canale.",
       "personalizuiSaitObyraiTematychni": "Personalizează site-ul: alege fundaluri tematice (Dinofroz, natură, film) și setează tema generală a site-ului.",
       "diakuiemoShchoTyZ": "Mulțumim că ești cu noi! Bucură-te de site.",

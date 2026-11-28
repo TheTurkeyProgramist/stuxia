@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". Windowsissa voit lisätä äänen: Asetukset → Aika ja kieli → Kieli ja alue → Ukraina → Puhe. Tai vaihda ”Neuroverkko Piperiin”.",
       "pokazatyHolosyInshykhMov": "Näytä muiden kielten äänet ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Kortin asetukset",
-      "kartkaTeperVykorystovuieVkladky": "Kortti käyttää nyt välilehtiä: Nyt / Tunneittain / Kuukausi / Tekoäly.",
-      "zakryty": "Sulje"
-    },
     "ChartStyleModal": {
       "skhovaty": "piilota",
       "forma": "Muoto",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Hei, olen Domino! Katsotaan sää: kirjoita kaupunkisi nimi ja valitse oikea paikka listasta. Voit napauttaa useita kaupunkeja peräkkäin.",
       "chudovoATeperDavai": "Mahtavaa! Vieritetään nyt alas katsomaan ennuste.",
       "uTsiiKarttsiPokazano": "Tämä kortti näyttää yksityiskohtaisen ennusteen. Napauta rataskuvaketta asetuksia varten.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Täällä säädät ennusteen yksityiskohdat, tärkeät päivät, taustat ja korttien järjestyksen. • Enintään 9 korttia ja GPS-kortti (yli 5 kuormittaa laitetta). • Enintään 20 uutta korttia vuorokaudessa.",
-      "tutUsiKartyV": "Kaikki kartat yhdessä paikassa: Windy ja Ventusky säähän, ilmahälytyskartta, DeepState ja muita. • Valitse lähde karttaluettelosta. • Lisää omia kehyksiä — sivustoja, jotka sallivat upotuksen (tarkistamme sen puolestasi). • Tietokoneella ja tabletilla (vaaka-asennossa) voit avata kaksi karttaa rinnakkain.",
+      "tutUsiKartyV": "Kaikki kartat yhdessä paikassa: Windy ja Ventusky säähän, ilmahälytyskartta, DeepState ja muita. • Valitse lähde karttaluettelosta. • Lisää omia kehyksiä — sivustoja, jotka sallivat upotuksen (tarkistamme sen puolestasi). • Tietokoneella ja tabletilla (vaaka-asennossa) voit avata kaksi karttaa rinnakkain. • Lisäksi oma Stykhiia-karttamme: napauta kaupunkia, niin näet ennusteen ja pukeutumisvinkin.",
       "dodavaiSvoiDzherelaNovyn": "Lisää omia uutislähteitä! Estämme automaattisesti kasinot, 18+, politiikan ja rikokset. Myöhemmin voit yhdistää tänne YouTuben, Telegramin ja muita kanavia.",
       "personalizuiSaitObyraiTematychni": "Muokkaa sivustoa: valitse teemataustoja (Dinofroz, luonto, elokuvat) ja säädä sivuston yleisteema.",
       "diakuiemoShchoTyZ": "Kiitos, että olet kanssamme! Nauti sivustosta.",

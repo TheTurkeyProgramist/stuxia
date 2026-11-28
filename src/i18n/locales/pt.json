@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". No Windows você pode adicionar uma voz: Configurações → Hora e idioma → Idioma e região → Ucraniano → Fala. Ou mude para a «Rede neural Piper».",
       "pokazatyHolosyInshykhMov": "Mostrar vozes de outros idiomas ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Configurações do cartão",
-      "kartkaTeperVykorystovuieVkladky": "O cartão agora usa abas: Agora / Por hora / Mensal / IA.",
-      "zakryty": "Fechar"
-    },
     "ChartStyleModal": {
       "skhovaty": "ocultar",
       "forma": "Forma",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Olá, sou o Domino! Vamos ver o tempo: escreve o nome da tua cidade e escolhe o local certo na lista. Podes tocar em várias cidades seguidas.",
       "chudovoATeperDavai": "Ótimo! Agora vamos descer para ver a previsão.",
       "uTsiiKarttsiPokazano": "Este cartão mostra a previsão detalhada. Toca no ícone da engrenagem para as definições.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Aqui ajustas os detalhes da previsão, datas importantes, fundos e a ordem dos cartões. • Até 9 cartões mais um cartão GPS (mais de 5 sobrecarrega o dispositivo). • Até 20 cartões novos por dia.",
-      "tutUsiKartyV": "Todos os mapas num só lugar: Windy e Ventusky para o tempo, o mapa de alertas, DeepState e outros. • Escolhe uma fonte na lista de mapas. • Adiciona as tuas próprias molduras — sites que permitem incorporação (nós verificamos por ti). • No computador e tablet (na horizontal) podes abrir dois mapas lado a lado.",
+      "tutUsiKartyV": "Todos os mapas num só lugar: Windy e Ventusky para o tempo, o mapa de alertas, DeepState e outros. • Escolhe uma fonte na lista de mapas. • Adiciona as tuas próprias molduras — sites que permitem incorporação (nós verificamos por ti). • No computador e tablet (na horizontal) podes abrir dois mapas lado a lado. • Há também o nosso Mapa Stykhiia: toque numa cidade para ver a previsão e o que vestir.",
       "dodavaiSvoiDzherelaNovyn": "Adiciona as tuas fontes de notícias! Bloqueamos automaticamente casinos, +18, política e crime. Mais tarde poderás ligar aqui o YouTube, o Telegram e outros canais.",
       "personalizuiSaitObyraiTematychni": "Personaliza o site: escolhe fundos temáticos (Dinofroz, natureza, cinema) e ajusta o tema geral do site.",
       "diakuiemoShchoTyZ": "Obrigado por estares connosco! Aproveita o site.",

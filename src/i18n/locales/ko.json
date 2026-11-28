@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": "에 있어요. Windows에서는 음성을 추가할 수 있어요: 설정 → 시간 및 언어 → 언어 및 지역 → 우크라이나어 → 음성. 또는 «Piper 신경망»으로 바꾸세요.",
       "pokazatyHolosyInshykhMov": "다른 언어의 음성 표시 ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "카드 설정",
-      "kartkaTeperVykorystovuieVkladky": "이제 카드에 탭이 있어요: 지금 / 시간별 / 월별 / AI.",
-      "zakryty": "닫기"
-    },
     "ChartStyleModal": {
       "skhovaty": "숨기기",
       "forma": "모양",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "안녕, 나는 도미노야! 날씨를 알아보자: 도시 이름을 입력하고 목록에서 맞는 지점을 골라 줘. 여러 도시를 연달아 눌러도 돼.",
       "chudovoATeperDavai": "좋아! 이제 아래로 내려가서 예보를 보자.",
       "uTsiiKarttsiPokazano": "이 카드에 자세한 예보가 나와. 톱니바퀴 아이콘을 누르면 설정이 열려.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "여기서 예보 세부 정보, 중요한 날짜, 배경, 카드 순서를 설정해. • 카드는 최대 9장 + GPS 카드 1장 (5장을 넘으면 기기에 부담이 돼). • 하루에 새 카드는 최대 20장.",
-      "tutUsiKartyV": "모든 지도가 한곳에: 날씨용 Windy와 Ventusky, 공습경보 지도, DeepState 등. • 지도 목록에서 출처를 골라. • 임베드를 허용하는 사이트를 나만의 프레임으로 추가해 (확인은 우리가 해 줄게). • 컴퓨터와 태블릿(가로)에서는 지도 두 개를 나란히 열 수 있어.",
+      "tutUsiKartyV": "모든 지도가 한곳에: 날씨용 Windy와 Ventusky, 공습경보 지도, DeepState 등. • 지도 목록에서 출처를 골라. • 임베드를 허용하는 사이트를 나만의 프레임으로 추가해 (확인은 우리가 해 줄게). • 컴퓨터와 태블릿(가로)에서는 지도 두 개를 나란히 열 수 있어. • 자체 스티히야 지도도 있어요. 도시를 누르면 예보와 옷차림을 알려드려요.",
       "dodavaiSvoiDzherelaNovyn": "나만의 뉴스 출처를 추가해! 카지노, 19금, 정치, 범죄는 자동으로 차단해. 나중에는 YouTube, Telegram 등 다른 채널도 연결할 수 있어.",
       "personalizuiSaitObyraiTematychni": "사이트를 꾸며 봐: 테마 배경(다이노프로즈, 자연, 영화)을 고르고 사이트 전체 테마를 설정해.",
       "diakuiemoShchoTyZ": "함께해 줘서 고마워! 사이트를 즐겨 줘.",

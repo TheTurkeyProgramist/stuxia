@@ -33,7 +33,8 @@ import { GiSpikedDragonHead, GiTimeBomb } from "react-icons/gi";
 import readerfour from "../../media/characters/domino-reading-4.webp";
 import readertwo from "../../media/characters/domino-reading-2.webp";
 import readerthree from "../../media/characters/domino-reading-3.webp";
-import readerVideo from "../../media/characters/kate-and-domino.webm";
+import readerVideo from "../../media/characters/kate-and-domino-medium.webm";
+import { canPlayAlphaWebm } from "../../utils/alphaVideo.js";
 
 import i18n from "../../i18n/i18n.js";
 const frames = [
@@ -61,7 +62,8 @@ export const AnimatedCursor = ({ interval = 250, className = "" }) => {
     }
     return false;
   });
-  const [videoError, setVideoError] = useState(false);
+  // Safari не вміє прозоре відео — одразу показуємо кадри читання
+  const [videoError, setVideoError] = useState(!canPlayAlphaWebm);
   const videoRef = useRef(null);
 
   // Явно зупиняємо відео при демонтуванні — браузер не завжди робить це сам

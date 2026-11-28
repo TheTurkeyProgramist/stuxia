@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import styled, { keyframes } from "styled-components";
-import dominoVideo from "../../media/characters/kate-and-domino.webm";
+import dominoStill from "../../media/characters/kate-and-domino-still.webp?w=240&format=webp&quality=78";
 import i18n from "../../i18n/i18n.js";
 import { getPref, setPref } from "../../utils/prefsStore.js";
 import { WEATHER_VIEW_KEY } from "../../utils/betaFeatures.js";
@@ -17,13 +17,6 @@ const isBot = () =>
   (navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|bingpreview|facebookexternalhit/i.test(navigator.userAgent || ""));
 
 export const canOfferWeatherView = () => getPref(WEATHER_VIEW_OFFER_KEY) !== "true" && !isBot();
-
-// Safari не вміє прозорість у WebM — там показуємо емодзі (як у туторіалі Доміно)
-const canPlayAlphaWebm = (() => {
-  if (typeof navigator === "undefined") return false;
-  const ua = navigator.userAgent;
-  return !(/safari/i.test(ua) && !/chrome|chromium|crios|edg|android/i.test(ua));
-})();
 
 const fadeIn = keyframes`
   from { opacity: 0; transform: translateY(12px) scale(0.96); }
@@ -74,7 +67,7 @@ const Mascot = styled.div`
   background: radial-gradient(circle at 50% 60%, rgba(255, 179, 108, 0.35) 0%, rgba(255, 179, 108, 0.08) 70%);
   border: 1px solid rgba(255, 179, 108, 0.45);
 
-  video {
+  img {
     position: absolute;
     left: 50%;
     top: 50%;
@@ -165,7 +158,7 @@ export default function WeatherViewOffer({ open, onClose }) {
       <Panel role="dialog" aria-modal="true" aria-labelledby="weather-view-offer-title">
         <Head>
           <Mascot aria-hidden="true">
-            {canPlayAlphaWebm ? <video src={dominoVideo} autoPlay loop muted playsInline /> : <span>🦃</span>}
+            <img src={dominoStill} alt="" />
           </Mascot>
           <div>
             <Name>{i18n.t("ui.WeatherViewOffer.domino")}</Name>

@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". Windowson hozzáadhatsz hangot: Gépház → Idő és nyelv → Nyelv és régió → Ukrán → Beszéd. Vagy válts a «Piper neurális háló» lehetőségre.",
       "pokazatyHolosyInshykhMov": "Más nyelvek hangjainak megjelenítése ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Kártya beállításai",
-      "kartkaTeperVykorystovuieVkladky": "A kártya most füleket használ: Most / Óránként / Havonta / AI.",
-      "zakryty": "Bezárás"
-    },
     "ChartStyleModal": {
       "skhovaty": "elrejtés",
       "forma": "Alak",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Szia, Dominó vagyok! Nézzük meg az időjárást: írd be a városod nevét, és válaszd ki a megfelelő helyet a listából. Több várost is megérinthetsz egymás után.",
       "chudovoATeperDavai": "Szuper! Most görgessünk lejjebb az előrejelzésért.",
       "uTsiiKarttsiPokazano": "Ez a kártya a részletes előrejelzést mutatja. Érintsd meg a fogaskerék ikont a beállításokhoz.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Itt állíthatod be az előrejelzés részleteit, a fontos dátumokat, a háttereket és a kártyák sorrendjét. • Legfeljebb 9 kártya plusz egy GPS-kártya (5 fölött terheli az eszközt). • Naponta legfeljebb 20 új kártya.",
-      "tutUsiKartyV": "Minden térkép egy helyen: Windy és Ventusky az időjáráshoz, a légiriadó-térkép, DeepState és mások. • Válassz forrást a térképlistából. • Adj hozzá saját kereteket — beágyazást engedő oldalakat (ezt mi ellenőrizzük). • Számítógépen és tableten (fekvő helyzetben) két térképet is megnyithatsz egymás mellett.",
+      "tutUsiKartyV": "Minden térkép egy helyen: Windy és Ventusky az időjáráshoz, a légiriadó-térkép, DeepState és mások. • Válassz forrást a térképlistából. • Adj hozzá saját kereteket — beágyazást engedő oldalakat (ezt mi ellenőrizzük). • Számítógépen és tableten (fekvő helyzetben) két térképet is megnyithatsz egymás mellett. • Van saját Stihija-térképünk is: koppints egy városra az előrejelzésért és öltözködési tippért.",
       "dodavaiSvoiDzherelaNovyn": "Add hozzá a saját hírforrásaidat! Automatikusan blokkoljuk a kaszinókat, a 18+ tartalmat, a politikát és a bűnügyeket. Később itt YouTube-ot, Telegramot és más csatornákat is köthetsz be.",
       "personalizuiSaitObyraiTematychni": "Szabd személyre az oldalt: válassz tematikus háttereket (Dinofroz, természet, mozi), és állítsd be az oldal általános témáját.",
       "diakuiemoShchoTyZ": "Köszönjük, hogy velünk vagy! Élvezd az oldalt.",

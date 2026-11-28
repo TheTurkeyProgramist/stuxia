@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". W Windows możesz dodać głos: Ustawienia → Czas i język → Język i region → Ukraiński → Mowa. Albo przełącz się na «Sieć neuronową Piper».",
       "pokazatyHolosyInshykhMov": "Pokaż głosy innych języków ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Ustawienia karty",
-      "kartkaTeperVykorystovuieVkladky": "Karta używa teraz kart: Teraz / Godzinowa / Miesięczna / AI.",
-      "zakryty": "Zamknij"
-    },
     "ChartStyleModal": {
       "skhovaty": "ukryj",
       "forma": "Kształt",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Cześć, jestem Domino! Sprawdźmy pogodę: wpisz nazwę swojego miasta i wybierz właściwe miejsce z listy. Możesz kliknąć kilka miast po kolei.",
       "chudovoATeperDavai": "Świetnie! A teraz zjedźmy niżej, by zobaczyć prognozę.",
       "uTsiiKarttsiPokazano": "Ta karta pokazuje szczegółową prognozę. Kliknij ikonę zębatki, by otworzyć ustawienia.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Tu ustawiasz szczegóły prognozy, ważne daty, tła i kolejność kart. • Do 9 kart plus karta GPS (ponad 5 obciąża urządzenie). • Do 20 nowych kart na dobę.",
-      "tutUsiKartyV": "Wszystkie mapy w jednym miejscu: Windy i Ventusky dla pogody, mapa alarmów, DeepState i inne. • Wybierz źródło z listy map. • Dodawaj własne ramki — strony, które pozwalają się osadzać (sprawdzimy to za ciebie). • Na komputerze i tablecie (poziomo) możesz otworzyć dwie mapy obok siebie.",
+      "tutUsiKartyV": "Wszystkie mapy w jednym miejscu: Windy i Ventusky dla pogody, mapa alarmów, DeepState i inne. • Wybierz źródło z listy map. • Dodawaj własne ramki — strony, które pozwalają się osadzać (sprawdzimy to za ciebie). • Na komputerze i tablecie (poziomo) możesz otworzyć dwie mapy obok siebie. • Jest też nasza własna Mapa Stychii: dotknij miasta, a zobaczysz prognozę i co włożyć.",
       "dodavaiSvoiDzherelaNovyn": "Dodawaj własne źródła wiadomości! Automatycznie blokujemy kasyna, 18+, politykę i kryminał. Później będzie tu można podłączyć YouTube, Telegram i inne kanały.",
       "personalizuiSaitObyraiTematychni": "Spersonalizuj stronę: wybieraj tematyczne tła (Dinofroz, przyroda, kino) i ustaw ogólny motyw strony.",
       "diakuiemoShchoTyZ": "Dziękujemy, że jesteś z nami! Miłego korzystania.",

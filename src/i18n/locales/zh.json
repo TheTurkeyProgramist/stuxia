@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": "中。在 Windows 上可以添加语音：设置 → 时间和语言 → 语言和区域 → 乌克兰语 → 语音。或者切换到“Piper 神经网络”。",
       "pokazatyHolosyInshykhMov": "显示其他语言的语音（"
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "卡片设置",
-      "kartkaTeperVykorystovuieVkladky": "卡片现在使用标签页：现在 / 逐时 / 逐月 / AI。",
-      "zakryty": "关闭"
-    },
     "ChartStyleModal": {
       "skhovaty": "隐藏",
       "forma": "形状",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "你好，我是多米诺！我们来看看天气：输入你所在城市的名称，并在列表中选择正确的地点。可以连续点选多个城市。",
       "chudovoATeperDavai": "太好了！现在往下滚动看看预报。",
       "uTsiiKarttsiPokazano": "这张卡片显示详细预报。点击齿轮图标进入设置。",
-      "tutNalashtovuiutsiaDetaliProhnozu": "在这里设置预报细节、重要日期、背景和卡片顺序。• 最多 9 张卡片外加 1 张 GPS 卡片（超过 5 张会增加设备负担）。• 每天最多新增 20 张卡片。",
-      "tutUsiKartyV": "所有地图都在这里：天气看 Windy 和 Ventusky，还有防空警报地图、DeepState 等。• 在地图列表中选择来源。• 添加你自己的框架——允许嵌入的网站（我们会替你检查）。• 在电脑和平板（横屏）上可以并排打开两张地图。",
+      "tutUsiKartyV": "所有地图都在这里：天气看 Windy 和 Ventusky，还有防空警报地图、DeepState 等。• 在地图列表中选择来源。• 添加你自己的框架——允许嵌入的网站（我们会替你检查）。• 在电脑和平板（横屏）上可以并排打开两张地图。 • 还有我们自己的天气地图：点按城市即可查看预报和穿衣建议。",
       "dodavaiSvoiDzherelaNovyn": "添加你自己的新闻来源！我们会自动屏蔽赌场、18+、政治和犯罪内容。以后还可以在这里接入 YouTube、Telegram 等频道。",
       "personalizuiSaitObyraiTematychni": "个性化网站：选择主题背景（Dinofroz、自然、电影），并设置网站整体主题。",
       "diakuiemoShchoTyZ": "感谢你与我们同在！尽情享受网站吧。",

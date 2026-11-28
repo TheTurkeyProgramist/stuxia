@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". Unter Windows kannst du eine Stimme hinzufügen: Einstellungen → Zeit und Sprache → Sprache und Region → Ukrainisch → Sprachausgabe. Oder wechsle zum «Neuronalen Netz Piper».",
       "pokazatyHolosyInshykhMov": "Stimmen anderer Sprachen anzeigen ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Karteneinstellungen",
-      "kartkaTeperVykorystovuieVkladky": "Die Karte nutzt jetzt Tabs: Jetzt / Stündlich / Monatlich / KI.",
-      "zakryty": "Schließen"
-    },
     "ChartStyleModal": {
       "skhovaty": "ausblenden",
       "forma": "Form",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Hallo, ich bin Domino! Schauen wir uns das Wetter an: Gib den Namen deiner Stadt ein und wähle den richtigen Ort in der Liste. Du kannst mehrere Städte nacheinander antippen.",
       "chudovoATeperDavai": "Super! Jetzt scrollen wir nach unten zur Vorhersage.",
       "uTsiiKarttsiPokazano": "Diese Karte zeigt die detaillierte Vorhersage. Tippe auf das Zahnrad für die Einstellungen.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Hier stellst du Vorhersagedetails, wichtige Daten, Hintergründe und die Reihenfolge der Karten ein. • Bis zu 9 Karten plus eine GPS-Karte (mehr als 5 belasten das Gerät). • Bis zu 20 neue Karten pro Tag.",
-      "tutUsiKartyV": "Alle Karten an einem Ort: Windy und Ventusky fürs Wetter, die Luftalarmkarte, DeepState und mehr. • Wähle eine Quelle in der Kartenliste. • Füge eigene Frames hinzu — Websites, die Einbettung erlauben (wir prüfen das für dich). • Auf Computer und Tablet (quer) kannst du zwei Karten nebeneinander öffnen.",
+      "tutUsiKartyV": "Alle Karten an einem Ort: Windy und Ventusky fürs Wetter, die Luftalarmkarte, DeepState und mehr. • Wähle eine Quelle in der Kartenliste. • Füge eigene Frames hinzu — Websites, die Einbettung erlauben (wir prüfen das für dich). • Auf Computer und Tablet (quer) kannst du zwei Karten nebeneinander öffnen. • Dazu gibt es unsere eigene Stichija-Karte: Tippe auf eine Stadt für Vorhersage und Kleidungstipp.",
       "dodavaiSvoiDzherelaNovyn": "Füge eigene Nachrichtenquellen hinzu! Wir blockieren automatisch Casinos, 18+, Politik und Kriminalität. Später kannst du hier YouTube, Telegram und andere Kanäle verbinden.",
       "personalizuiSaitObyraiTematychni": "Personalisiere die Website: Wähle Themenhintergründe (Dinofroz, Natur, Kino) und stelle das allgemeine Design ein.",
       "diakuiemoShchoTyZ": "Danke, dass du bei uns bist! Viel Spaß mit der Website.",

@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". On Windows you can add a voice: Settings → Time & language → Language & region → Ukrainian → Speech. Or switch to the «Piper neural network».",
       "pokazatyHolosyInshykhMov": "Show voices of other languages ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Card settings",
-      "kartkaTeperVykorystovuieVkladky": "The card now uses tabs: Now / Hourly / Monthly / AI.",
-      "zakryty": "Close"
-    },
     "ChartStyleModal": {
       "skhovaty": "hide",
       "forma": "Shape",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Hi, I'm Domino! Let's check the weather: type your city name and pick the right place in the list. You can tap several cities in a row.",
       "chudovoATeperDavai": "Great! Now let's scroll down to see the forecast.",
       "uTsiiKarttsiPokazano": "This card shows the detailed forecast. Tap the gear icon for settings.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Here you set up forecast details, important dates, backgrounds and card order. • Up to 9 cards plus a GPS card (more than 5 puts load on the device). • Up to 20 new cards per day.",
-      "tutUsiKartyV": "All maps in one place: Windy and Ventusky for weather, the air-raid alert map, DeepState and more. • Pick a source in the map list. • Add your own frames — sites that allow embedding (we'll check that for you). • On a computer or tablet (landscape) you can open two maps side by side.",
+      "tutUsiKartyV": "All maps in one place: Windy and Ventusky for weather, the air-raid alert map, DeepState and more. • Pick a source in the map list. • Add your own frames — sites that allow embedding (we'll check that for you). • On a computer or tablet (landscape) you can open two maps side by side. • There is also our own Stykhiia Map: tap a city to see its forecast and what to wear.",
       "dodavaiSvoiDzherelaNovyn": "Add your own news sources! We automatically block casinos, 18+, politics and crime. Later you'll be able to connect YouTube, Telegram and other channels here.",
       "personalizuiSaitObyraiTematychni": "Personalize the site: pick themed backgrounds (Dinofroz, nature, movies) and set up the overall site theme.",
       "diakuiemoShchoTyZ": "Thanks for being with us! Enjoy the site.",

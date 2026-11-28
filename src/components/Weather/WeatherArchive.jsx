@@ -3,7 +3,8 @@ import styled from "styled-components";
 import { FaSnowflake, FaCloud, FaCloudRain, FaWind, FaSun } from "react-icons/fa";
 import { FaDroplet, FaTemperatureHalf } from "react-icons/fa6";
 import i18n from "../../i18n/i18n.js";
-import { fetchArchiveMonths, getArchiveRecords } from "../../utils/weatherArchive.js";
+import { archiveMonthName } from "./useArchiveMonths.js";
+import { getArchiveRecords } from "../../utils/weatherArchive.js";
 import {
   fetchHolidayPage,
   holidayPageYears,
@@ -16,28 +17,6 @@ import {
 // Тут — завантаження даних, а також «таблиця» і «рядки» (лінійний вигляд по місяцях).
 
 const t = (key, opts) => i18n.t(`newsWeather.WeatherArchive.${key}`, opts);
-
-// Завантаження помісячних підсумків; enabled — лише коли вкладка відкрита
-export const useArchiveMonths = (lat, lon, enabled) => {
-  const [months, setMonths] = useState(null);
-  const [error, setError] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    if (!enabled || lat == null || lon == null) return undefined;
-    const controller = new AbortController();
-    setError(false);
-    setMonths(null);
-    fetchArchiveMonths(lat, lon, { signal: controller.signal })
-      .then(setMonths)
-      .catch((e) => {
-        if (e?.name !== "AbortError") setError(true);
-      });
-    return () => controller.abort();
-  }, [lat, lon, enabled, attempt]);
-
-  return { months, error, retry: () => setAttempt((n) => n + 1) };
-};
 
 // Погода на свята сторінками по 10 років — як пагінація: нічого не качаємо, доки людина не натисне.
 // error: "rate" — ліміт Open-Meteo на хвилину, "other" — інша помилка
@@ -74,9 +53,6 @@ export const useHolidayPages = (lat, lon) => {
 
   return { pages, loading, error, loadNext, nextYears: holidayPageYears(pages.length) };
 };
-
-export const archiveMonthName = (m) =>
-  new Intl.DateTimeFormat(i18n.language || "uk", { month: "short" }).format(new Date(m.year, m.month - 1, 1));
 
 const Wrap = styled.div`
   display: flex;

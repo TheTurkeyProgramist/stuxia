@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". Su Windows puoi aggiungere una voce: Impostazioni → Data/ora e lingua → Lingua e area geografica → Ucraino → Voce. Oppure passa alla «Rete neurale Piper».",
       "pokazatyHolosyInshykhMov": "Mostra voci di altre lingue ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Impostazioni della scheda",
-      "kartkaTeperVykorystovuieVkladky": "La scheda ora usa le schede: Ora / Orario / Mensile / IA.",
-      "zakryty": "Chiudi"
-    },
     "ChartStyleModal": {
       "skhovaty": "nascondi",
       "forma": "Forma",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Ciao, sono Domino! Vediamo il meteo: scrivi il nome della tua città e scegli il punto giusto nell'elenco. Puoi toccare più città di fila.",
       "chudovoATeperDavai": "Ottimo! Ora scendiamo per vedere le previsioni.",
       "uTsiiKarttsiPokazano": "Questa scheda mostra le previsioni dettagliate. Tocca l'icona dell'ingranaggio per le impostazioni.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Qui imposti i dettagli delle previsioni, le date importanti, gli sfondi e l'ordine delle schede. • Fino a 9 schede più una scheda GPS (oltre 5 affaticano il dispositivo). • Fino a 20 nuove schede al giorno.",
-      "tutUsiKartyV": "Tutte le mappe in un unico posto: Windy e Ventusky per il meteo, la mappa degli allarmi, DeepState e altre. • Scegli una fonte nell'elenco delle mappe. • Aggiungi i tuoi frame — siti che consentono l'incorporamento (lo verifichiamo noi). • Su computer e tablet (in orizzontale) puoi aprire due mappe affiancate.",
+      "tutUsiKartyV": "Tutte le mappe in un unico posto: Windy e Ventusky per il meteo, la mappa degli allarmi, DeepState e altre. • Scegli una fonte nell'elenco delle mappe. • Aggiungi i tuoi frame — siti che consentono l'incorporamento (lo verifichiamo noi). • Su computer e tablet (in orizzontale) puoi aprire due mappe affiancate. • C’è anche la nostra Mappa Stykhiia: tocca una città per previsione e consiglio su cosa indossare.",
       "dodavaiSvoiDzherelaNovyn": "Aggiungi le tue fonti di notizie! Blocchiamo automaticamente casinò, 18+, politica e cronaca nera. In seguito qui potrai collegare YouTube, Telegram e altri canali.",
       "personalizuiSaitObyraiTematychni": "Personalizza il sito: scegli sfondi a tema (Dinofroz, natura, cinema) e imposta il tema generale del sito.",
       "diakuiemoShchoTyZ": "Grazie per essere con noi! Goditi il sito.",

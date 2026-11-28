@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". Windows-ka waxaad ku dari kartaa cod: Settings → Time & language → Language & region → Ukrainian → Speech. Ama u beddel «Shabakadda neerfaha Piper».",
       "pokazatyHolosyInshykhMov": "Muuji codadka luqadaha kale ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Dejinta kaarka",
-      "kartkaTeperVykorystovuieVkladky": "Kaarku hadda wuxuu leeyahay tabs: Hadda / Saacad kasta / Bil kasta / AI.",
-      "zakryty": "Xir"
-    },
     "ChartStyleModal": {
       "skhovaty": "qari",
       "forma": "Qaab",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Salaan, waxaan ahay Domino! Aan ogaanno cimilada: qor magaca magaaladaada oo ka dooro meesha saxda ah liiska. Waxaad riixi kartaa dhowr magaalo oo isku xiga.",
       "chudovoATeperDavai": "Aad u fiican! Hadda aan hoos u degno si aan u aragno saadaasha.",
       "uTsiiKarttsiPokazano": "Kaarkan wuxuu muujinayaa saadaal faahfaahsan. Riix calaamadda giirka si aad u furto dejinta.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Halkan waxaad ku dejisaa faahfaahinta saadaasha, taariikhaha muhiimka ah, asallada iyo kala horreynta kaararka. • Ilaa 9 kaar oo lagu daray kaar GPS (in ka badan 5 waxay culays saaraan qalabka). • Ilaa 20 kaar oo cusub maalintii.",
-      "tutUsiKartyV": "Dhammaan khariidadaha meel keliya: Windy iyo Ventusky cimilada, khariidadda digniinaha, DeepState iyo kuwo kale. • Ka dooro il liiska khariidadaha. • Ku dar qaabab adiga kuu gaar ah — bogag oggol in la geliyo (annagaa kuu hubin doona). • Kumbiyuutar iyo tablet (jiif) waxaad ku furi kartaa laba khariidadood oo is barbar yaal.",
+      "tutUsiKartyV": "Dhammaan khariidadaha meel keliya: Windy iyo Ventusky cimilada, khariidadda digniinaha, DeepState iyo kuwo kale. • Ka dooro il liiska khariidadaha. • Ku dar qaabab adiga kuu gaar ah — bogag oggol in la geliyo (annagaa kuu hubin doona). • Kumbiyuutar iyo tablet (jiif) waxaad ku furi kartaa laba khariidadood oo is barbar yaal. • Waxaa kale oo jira khariidaddeenna Stykhiia: taabo magaalo si aad u aragto saadaasha iyo waxaad xiran lahayd.",
       "dodavaiSvoiDzherelaNovyn": "Ku dar ilaha wararka adiga kuu gaar ah! Si toos ah ayaan u xannibnaa khamaarka, 18+, siyaasadda iyo dembiyada. Hadhow halkan waxaad ku xiri kartaa YouTube, Telegram iyo kanaalo kale.",
       "personalizuiSaitObyraiTematychni": "Bogga u habee sidaad rabto: dooro asallo mawduuc leh (Dinofroz, dabeecadda, shineemo) oo deji mawduuca guud ee bogga.",
       "diakuiemoShchoTyZ": "Mahadsanid inaad nala joogto! Ku raaxayso bogga.",

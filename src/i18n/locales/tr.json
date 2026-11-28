@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". Windows'ta ses ekleyebilirsiniz: Ayarlar → Saat ve dil → Dil ve bölge → Ukraynaca → Konuşma. Ya da «Piper sinir ağı»na geçin.",
       "pokazatyHolosyInshykhMov": "Diğer dillerin seslerini göster ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Kart ayarları",
-      "kartkaTeperVykorystovuieVkladky": "Kart artık sekmeler kullanıyor: Şimdi / Saatlik / Aylık / YZ.",
-      "zakryty": "Kapat"
-    },
     "ChartStyleModal": {
       "skhovaty": "gizle",
       "forma": "Şekil",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Merhaba, ben Domino! Hadi havaya bakalım: şehrinin adını yaz ve listeden doğru yeri seç. Art arda birkaç şehre dokunabilirsin.",
       "chudovoATeperDavai": "Harika! Şimdi tahmini görmek için aşağı inelim.",
       "uTsiiKarttsiPokazano": "Bu kart ayrıntılı tahmini gösteriyor. Ayarlar için dişli simgesine dokun.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Burada tahmin ayrıntılarını, önemli tarihleri, arka planları ve kartların sırasını ayarlarsın. • En fazla 9 kart artı bir GPS kartı (5'ten fazlası cihazı yorar). • Günde en fazla 20 yeni kart.",
-      "tutUsiKartyV": "Tüm haritalar tek yerde: hava için Windy ve Ventusky, hava saldırısı uyarı haritası, DeepState ve diğerleri. • Harita listesinden bir kaynak seç. • Kendi çerçevelerini ekle — gömülmeye izin veren siteler (bunu senin için kontrol ederiz). • Bilgisayar ve tablette (yatay) iki haritayı yan yana açabilirsin.",
+      "tutUsiKartyV": "Tüm haritalar tek yerde: hava için Windy ve Ventusky, hava saldırısı uyarı haritası, DeepState ve diğerleri. • Harita listesinden bir kaynak seç. • Kendi çerçevelerini ekle — gömülmeye izin veren siteler (bunu senin için kontrol ederiz). • Bilgisayar ve tablette (yatay) iki haritayı yan yana açabilirsin. • Kendi Stihiya Haritamız da var: bir şehre dokunun, tahmini ve ne giyeceğinizi görün.",
       "dodavaiSvoiDzherelaNovyn": "Kendi haber kaynaklarını ekle! Kumarhaneleri, +18 içeriği, siyaseti ve suç haberlerini otomatik engelliyoruz. İleride buraya YouTube, Telegram ve diğer kanalları bağlayabileceksin.",
       "personalizuiSaitObyraiTematychni": "Siteyi kişiselleştir: temalı arka planlar seç (Dinofroz, doğa, sinema) ve sitenin genel temasını ayarla.",
       "diakuiemoShchoTyZ": "Bizimle olduğun için teşekkürler! Sitenin tadını çıkar.",

@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". In Windows kun je een stem toevoegen: Instellingen → Tijd en taal → Taal en regio → Oekraïens → Spraak. Of schakel over naar het ‘Neurale netwerk Piper’.",
       "pokazatyHolosyInshykhMov": "Stemmen van andere talen tonen ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Kaartinstellingen",
-      "kartkaTeperVykorystovuieVkladky": "De kaart gebruikt nu tabbladen: Nu / Per uur / Maand / AI.",
-      "zakryty": "Sluiten"
-    },
     "ChartStyleModal": {
       "skhovaty": "verbergen",
       "forma": "Vorm",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Hoi, ik ben Domino! Laten we het weer bekijken: typ de naam van je stad en kies de juiste plek in de lijst. Je kunt meerdere steden achter elkaar aantikken.",
       "chudovoATeperDavai": "Top! Laten we nu naar beneden scrollen voor de voorspelling.",
       "uTsiiKarttsiPokazano": "Deze kaart toont de gedetailleerde voorspelling. Tik op het tandwiel voor de instellingen.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Hier stel je voorspellingsdetails, belangrijke datums, achtergronden en de volgorde van kaarten in. • Tot 9 kaarten plus een GPS-kaart (meer dan 5 belast het apparaat). • Tot 20 nieuwe kaarten per dag.",
-      "tutUsiKartyV": "Alle kaarten op één plek: Windy en Ventusky voor het weer, de luchtalarmkaart, DeepState en meer. • Kies een bron in de kaartenlijst. • Voeg eigen frames toe — sites die insluiten toestaan (wij controleren het voor je). • Op computer en tablet (liggend) kun je twee kaarten naast elkaar openen.",
+      "tutUsiKartyV": "Alle kaarten op één plek: Windy en Ventusky voor het weer, de luchtalarmkaart, DeepState en meer. • Kies een bron in de kaartenlijst. • Voeg eigen frames toe — sites die insluiten toestaan (wij controleren het voor je). • Op computer en tablet (liggend) kun je twee kaarten naast elkaar openen. • Er is ook onze eigen Stykhiia-kaart: tik op een stad voor de verwachting en kledingadvies.",
       "dodavaiSvoiDzherelaNovyn": "Voeg je eigen nieuwsbronnen toe! We blokkeren automatisch casino's, 18+, politiek en misdaad. Later kun je hier YouTube, Telegram en andere kanalen koppelen.",
       "personalizuiSaitObyraiTematychni": "Personaliseer de site: kies thema-achtergronden (Dinofroz, natuur, film) en stel het algemene thema van de site in.",
       "diakuiemoShchoTyZ": "Bedankt dat je bij ons bent! Veel plezier met de site.",

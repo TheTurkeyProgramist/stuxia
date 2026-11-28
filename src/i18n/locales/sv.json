@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". I Windows kan du lägga till en röst: Inställningar → Tid och språk → Språk och region → Ukrainska → Tal. Eller byt till ”Neuralt nätverk Piper”.",
       "pokazatyHolosyInshykhMov": "Visa röster för andra språk ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Kortinställningar",
-      "kartkaTeperVykorystovuieVkladky": "Kortet använder nu flikar: Nu / Per timme / Månad / AI.",
-      "zakryty": "Stäng"
-    },
     "ChartStyleModal": {
       "skhovaty": "dölj",
       "forma": "Form",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Hej, jag är Domino! Låt oss kolla vädret: skriv namnet på din stad och välj rätt plats i listan. Du kan trycka på flera städer i rad.",
       "chudovoATeperDavai": "Toppen! Nu scrollar vi ner för att se prognosen.",
       "uTsiiKarttsiPokazano": "Det här kortet visar den detaljerade prognosen. Tryck på kugghjulet för inställningar.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Här ställer du in prognosdetaljer, viktiga datum, bakgrunder och kortens ordning. • Upp till 9 kort plus ett GPS-kort (fler än 5 belastar enheten). • Upp till 20 nya kort per dygn.",
-      "tutUsiKartyV": "Alla kartor på ett ställe: Windy och Ventusky för vädret, flyglarmskartan, DeepState och fler. • Välj källa i kartlistan. • Lägg till egna ramar — webbplatser som tillåter inbäddning (vi kollar det åt dig). • På dator och surfplatta (liggande) kan du öppna två kartor bredvid varandra.",
+      "tutUsiKartyV": "Alla kartor på ett ställe: Windy och Ventusky för vädret, flyglarmskartan, DeepState och fler. • Välj källa i kartlistan. • Lägg till egna ramar — webbplatser som tillåter inbäddning (vi kollar det åt dig). • På dator och surfplatta (liggande) kan du öppna två kartor bredvid varandra. • Dessutom finns vår egen Stykhiia-karta: tryck på en stad för prognos och klädtips.",
       "dodavaiSvoiDzherelaNovyn": "Lägg till egna nyhetskällor! Vi blockerar automatiskt kasinon, 18+, politik och brott. Senare kan du ansluta YouTube, Telegram och andra kanaler här.",
       "personalizuiSaitObyraiTematychni": "Anpassa webbplatsen: välj tematiska bakgrunder (Dinofroz, natur, film) och ställ in webbplatsens övergripande tema.",
       "diakuiemoShchoTyZ": "Tack för att du är med oss! Njut av webbplatsen.",

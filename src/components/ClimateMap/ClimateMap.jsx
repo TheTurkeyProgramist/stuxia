@@ -17,7 +17,9 @@ import { FaMapLocationDot } from "react-icons/fa6";
 import { LuFullscreen } from "react-icons/lu";
 import { CgMiniPlayer } from "react-icons/cg";
 import { GiLockedChest } from "react-icons/gi";
-import turkey from "../../media/characters/kate-and-domino.webm";
+import turkey from "../../media/characters/kate-and-domino-medium.webm";
+import turkeyStill from "../../media/characters/kate-and-domino-still.webp";
+import { canPlayAlphaWebm } from "../../utils/alphaVideo.js";
 import toast, { Toaster } from "react-hot-toast";
 // Обкладинки карток показуються ~170–240 px — збираємо копії шириною 360 px (оригінали ~1400 px)
 import coverVentusky from "../../media/third-party/services/ventusky.webp?w=180;360&format=webp&quality=62&as=srcset";
@@ -3410,7 +3412,11 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
               aria-hidden={!shouldShowLoader}
               style={{ visibility: shouldShowLoader ? "visible" : "hidden" }}
             >
-                {!videoError && (
+                {!canPlayAlphaWebm ? (
+                  <TurkeyVideoFrame>
+                    <TurkeyVideo as="img" src={turkeyStill} alt="" />
+                  </TurkeyVideoFrame>
+                ) : !videoError && (
                   <TurkeyVideoFrame>
                     <TurkeyVideo
                       ref={turkeyVideoRef}

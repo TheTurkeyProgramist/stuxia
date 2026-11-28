@@ -53,7 +53,7 @@ import {
   serializeTabAutoplay,
 } from "../../utils/betaFeatures";
 import TabAutoplayControl from "./TabAutoplayControl";
-import WeatherArchive, { useArchiveMonths, ArchiveStatus, ArchiveRecords, HolidayWeather, archiveMonthName } from "./WeatherArchive";
+import { useArchiveMonths, archiveMonthName } from "./useArchiveMonths.js";
 import SimpleNowView from "./SimpleNowView.jsx";
 import { WEATHER_VIEW_KEY } from "../../utils/betaFeatures";
 import { getPref, setPref, removePref, subscribePrefs } from "../../utils/prefsStore";
@@ -86,7 +86,6 @@ import { fadePlugin } from "../../utils/chartFade";
 import { syncAndroidWidget } from "../../utils/androidWidget";
 import { metricGradient, metricPointColor, metricScale } from "../../utils/metricColors";
 import { tempScale, tempGradient, tempColorRgb, hotOutlinePlugin, TEMP_LEGEND_GRADIENT } from "../../utils/tempColors";
-import CardSettingsModal from "../Modals/CardSettingsModal";
 import {
   FaCalendarPlus,
   FaClock,
@@ -105,6 +104,15 @@ import {
   FaGaugeHigh,
 } from "react-icons/fa6";
 // Модалки картки вантажаться лише при відкритті, а не на старті
+// Вкладка «Архів» — лише коли її відкривають
+const loadArchive = () => import("./WeatherArchive");
+const fromArchive = (name) => lazyWithRetry(() => loadArchive().then((module) => ({ default: module[name] })));
+const WeatherArchive = fromArchive("default");
+const ArchiveStatus = fromArchive("ArchiveStatus");
+const ArchiveRecords = fromArchive("ArchiveRecords");
+const HolidayWeather = fromArchive("HolidayWeather");
+// Індик у шапці картки — прикраса: довантажується окремо, місце під нього зарезервоване
+const WeatherTurkey = lazyWithRetry(() => import("./WeatherTurkey.jsx"));
 const ChartStyleModal = lazyWithRetry(() => import("../Modals/ChartStyleModal"));
 const ForecastReportModal = lazyWithRetry(() => import("../Modals/ForecastReportModal"));
 const WeatherBgModal = lazyWithRetry(() => import("../Modals/WeatherBgModal"));
@@ -124,7 +132,6 @@ import { AnimWind, AnimSpin, AnimHourglass, AnimTwinkle, AnimCompass, MoonPhaseI
 import { HumidityGlass, TempThermometer, PressureGauge, VisibilityFog, UvSun, CloudWithTrend, WindArrow, getCloudTrend, getSnowStyle } from "./AnimatedWeatherIcons.jsx"; //Анімовані іконки
 import { WeatherIcon, stripEmoji, ICON_HALO_FILTER } from "./WeatherConditionIcon.jsx"; //Власні іконки погоди
 import DailyTips from "./DailyTips.jsx"; // Повітря, ожеледиця вранці, сніг на машині
-import WeatherTurkey from "./WeatherTurkey.jsx"; //Доміно — індик-талісман, що реагує на погоду
 import { BiWind, BiWater } from "react-icons/bi";
 import { FaCloudShowersHeavy } from "react-icons/fa"; //Пориви Вітру
 import { GiGrassMushroom } from "react-icons/gi"; //Точка роси
@@ -2091,7 +2098,6 @@ const WeatherCardComponent = ({
   };
   const [isCustomDatesModalOpen, setIsCustomDatesModalOpen] = useState(false);
   const [newCustomDate, setNewCustomDate] = useState({ date: "", time: "", reason: "", duration: 1, durationUnit: "hours", targetCard: "all" });
-  const [isCardSettingsOpen, setIsCardSettingsOpen] = useState(false);
   // Сповіщення про небезпечну погоду саме для цієї картки (загальний перемикач — у Налаштуваннях)
   const [cardAlertsOn, setCardAlertsOn] = useState(() => isCardWeatherAlertsOn(card.id));
   const toggleCardAlerts = () => {
@@ -2121,12 +2127,10 @@ const WeatherCardComponent = ({
   useEffect(() => {
     // Only main card responds to tutorial
     if (!card.isMain) return;
-    const openSettings = () => setIsCardSettingsOpen(true);
-    const closeSettings = () => setIsCardSettingsOpen(false);
-    window.addEventListener('domino-open-weather-settings', openSettings);
+    // Навчання йде далі — меню шестерні, яке людина відкрила, закриваємо
+    const closeSettings = () => setIsDropdownOpen(false);
     window.addEventListener('domino-close-weather-settings', closeSettings);
     return () => {
-      window.removeEventListener('domino-open-weather-settings', openSettings);
       window.removeEventListener('domino-close-weather-settings', closeSettings);
     };
   }, [card.isMain]);
@@ -5135,8 +5139,10 @@ const HOLIDAYS_2027 = {
           </div>
           <CardHeaderRight>
             {card.current && (
-              <div style={{ flexShrink: 0, display: "flex", alignItems: "center" }}>
-                <WeatherTurkey item={card.current} isDarkMode={isDarkMode} size={isNarrowScreen ? 36 : 46} />
+              <div style={{ flexShrink: 0, display: "flex", alignItems: "center", minWidth: isNarrowScreen ? 36 : 46, minHeight: isNarrowScreen ? 36 : 46 }}>
+                <Suspense fallback={null}>
+                  <WeatherTurkey item={card.current} isDarkMode={isDarkMode} size={isNarrowScreen ? 36 : 46} />
+                </Suspense>
               </div>
             )}
             <ActionButtons $isDarkMode={isDarkMode} style={{ position: "relative", zIndex: 2 }}>
@@ -6419,6 +6425,7 @@ const HOLIDAYS_2027 = {
 
           {/* Архів погоди: помісячні підсумки за ~14 місяців (Open-Meteo Archive) */}
           {activeTab === "archive" && (
+            <Suspense fallback={<div style={{ minHeight: "260px" }} aria-busy="true" />}>
             <div>
               <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "6px" }}>
                 <ViewToggleGroup $isDarkMode={isDarkMode}>
@@ -6456,6 +6463,7 @@ const HOLIDAYS_2027 = {
                 <HolidayWeather lat={card.lat} lon={card.lon} fmt={fmt} formatTemp={formatTemp} isDarkMode={isDarkMode} />
               </div>
             </div>
+            </Suspense>
           )}
 
         </TabContentArea>
@@ -6602,13 +6610,12 @@ const HOLIDAYS_2027 = {
       </WeatherCard>
 
       <ModalSuspense
-        active={isAiModalOpen || isCustomDatesModalOpen || !!styleModalChart || isUnitsModalOpen || isCardSettingsOpen || isBgModalOpen}
+        active={isAiModalOpen || isCustomDatesModalOpen || !!styleModalChart || isUnitsModalOpen || isBgModalOpen}
         onCancel={() => {
           setIsAiModalOpen(false);
           setIsCustomDatesModalOpen(false);
           setStyleModalChart(null);
           setIsUnitsModalOpen(false);
-          setIsCardSettingsOpen(false);
           setIsBgModalOpen(false);
         }}
       >
@@ -6674,14 +6681,6 @@ const HOLIDAYS_2027 = {
           onToggleAllCards={toggleUnitsGlobal}
           isDarkMode={isDarkMode}
           onClose={() => setIsUnitsModalOpen(false)}
-        />
-      )}
-
-      {isCardSettingsOpen && (
-        <CardSettingsModal
-          isDarkMode={isDarkMode}
-          onClose={() => setIsCardSettingsOpen(false)}
-          contentRef={(el) => { if (card.isMain && registerRef) registerRef('weatherModal', el); }}
         />
       )}
 

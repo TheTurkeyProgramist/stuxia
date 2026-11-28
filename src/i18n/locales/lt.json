@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". Windows sistemoje galite pridėti balsą: Parametrai → Laikas ir kalba → Kalba ir regionas → Ukrainiečių → Kalba. Arba perjunkite į «Piper neuroninį tinklą».",
       "pokazatyHolosyInshykhMov": "Rodyti kitų kalbų balsus ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Kortelės nustatymai",
-      "kartkaTeperVykorystovuieVkladky": "Kortelėje dabar yra skirtukai: Dabar / Kas valandą / Kas mėnesį / AI.",
-      "zakryty": "Uždaryti"
-    },
     "ChartStyleModal": {
       "skhovaty": "slėpti",
       "forma": "Forma",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Labas, aš Domino! Pažiūrėkime orus: įvesk savo miesto pavadinimą ir pasirink tinkamą vietą sąraše. Gali paspausti kelis miestus iš eilės.",
       "chudovoATeperDavai": "Puiku! O dabar nusileiskime žemiau pažiūrėti prognozės.",
       "uTsiiKarttsiPokazano": "Šioje kortelėje rodoma išsami prognozė. Paspausk krumpliaračio piktogramą nustatymams.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Čia nustatomos prognozės detalės, svarbios datos, fonai ir kortelių tvarka. • Iki 9 kortelių ir GPS kortelė (daugiau nei 5 apkrauna įrenginį). • Iki 20 naujų kortelių per parą.",
-      "tutUsiKartyV": "Visi žemėlapiai vienoje vietoje: Windy ir Ventusky orams, oro pavojaus žemėlapis, DeepState ir kiti. • Pasirink šaltinį žemėlapių sąraše. • Pridėk savo rėmelius — svetaines, leidžiančias įterpimą (patikrinsime už tave). • Kompiuteryje ir planšetėje (horizontaliai) gali atidaryti du žemėlapius greta.",
+      "tutUsiKartyV": "Visi žemėlapiai vienoje vietoje: Windy ir Ventusky orams, oro pavojaus žemėlapis, DeepState ir kiti. • Pasirink šaltinį žemėlapių sąraše. • Pridėk savo rėmelius — svetaines, leidžiančias įterpimą (patikrinsime už tave). • Kompiuteryje ir planšetėje (horizontaliai) gali atidaryti du žemėlapius greta. • Turime ir savo Stichijos žemėlapį: paliesk miestą ir pamatysi prognozę bei ką vilktis.",
       "dodavaiSvoiDzherelaNovyn": "Pridėk savo naujienų šaltinius! Automatiškai blokuojame kazino, 18+, politiką ir kriminalą. Vėliau čia galėsi prijungti YouTube, Telegram ir kitus kanalus.",
       "personalizuiSaitObyraiTematychni": "Pritaikyk svetainę sau: rinkis teminius fonus (Dinofroz, gamta, kinas) ir nustatyk bendrą svetainės temą.",
       "diakuiemoShchoTyZ": "Ačiū, kad esi su mumis! Mėgaukis svetaine.",

@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": ". Sous Windows, vous pouvez ajouter une voix : Paramètres → Heure et langue → Langue et région → Ukrainien → Voix. Ou passez au « Réseau neuronal Piper ».",
       "pokazatyHolosyInshykhMov": "Afficher les voix d'autres langues ("
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "Paramètres de la carte",
-      "kartkaTeperVykorystovuieVkladky": "La carte utilise maintenant des onglets : Maintenant / Horaire / Mensuel / IA.",
-      "zakryty": "Fermer"
-    },
     "ChartStyleModal": {
       "skhovaty": "masquer",
       "forma": "Forme",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "Salut, je suis Domino ! Regardons la météo : tape le nom de ta ville et choisis le bon lieu dans la liste. Tu peux toucher plusieurs villes d'affilée.",
       "chudovoATeperDavai": "Super ! Maintenant descendons pour voir les prévisions.",
       "uTsiiKarttsiPokazano": "Cette carte affiche les prévisions détaillées. Touche l'icône d'engrenage pour les réglages.",
-      "tutNalashtovuiutsiaDetaliProhnozu": "Ici tu règles les détails des prévisions, les dates importantes, les fonds et l'ordre des cartes. • Jusqu'à 9 cartes plus une carte GPS (au-delà de 5, l'appareil est sollicité). • Jusqu'à 20 nouvelles cartes par jour.",
-      "tutUsiKartyV": "Toutes les cartes au même endroit : Windy et Ventusky pour la météo, la carte des alertes, DeepState et d'autres. • Choisis une source dans la liste des cartes. • Ajoute tes propres cadres — des sites qui autorisent l'intégration (on le vérifie pour toi). • Sur ordinateur et tablette (à l'horizontale), tu peux ouvrir deux cartes côte à côte.",
+      "tutUsiKartyV": "Toutes les cartes au même endroit : Windy et Ventusky pour la météo, la carte des alertes, DeepState et d'autres. • Choisis une source dans la liste des cartes. • Ajoute tes propres cadres — des sites qui autorisent l'intégration (on le vérifie pour toi). • Sur ordinateur et tablette (à l'horizontale), tu peux ouvrir deux cartes côte à côte. • Il y a aussi notre propre carte Stykhiia : touchez une ville pour la prévision et la tenue conseillée.",
       "dodavaiSvoiDzherelaNovyn": "Ajoute tes propres sources d'actualités ! Nous bloquons automatiquement les casinos, le 18+, la politique et les faits divers. Plus tard, tu pourras connecter ici YouTube, Telegram et d'autres chaînes.",
       "personalizuiSaitObyraiTematychni": "Personnalise le site : choisis des fonds thématiques (Dinofroz, nature, cinéma) et règle le thème général du site.",
       "diakuiemoShchoTyZ": "Merci d'être avec nous ! Profite du site.",

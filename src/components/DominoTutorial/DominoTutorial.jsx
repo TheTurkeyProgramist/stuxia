@@ -1,23 +1,12 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { useTutorial } from './TutorialContext.jsx';
-import dominoVideo from '../../media/characters/kate-and-domino.webm';
+import dominoStill from '../../media/characters/kate-and-domino-still.webp?w=240&format=webp&quality=78';
 import { getPageScroller } from '../../utils/siteMirror';
 
 import i18n from "../../i18n/i18n.js";
 const ACCENT = '#ffb36c';
-const TOTAL_STEPS = 8;
-
-// Safari не вміє прозорість у WebM (VP9 alpha) — там індик був би на чорному тлі, тож показуємо емодзі
-const canPlayAlphaWebm = (() => {
-  if (typeof navigator === 'undefined') return false;
-  const ua = navigator.userAgent;
-  const isSafari = /safari/i.test(ua) && !/chrome|chromium|crios|edg|android/i.test(ua);
-  return !isSafari;
-})();
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TOTAL_STEPS = 7;
 
 const fadeIn = keyframes`
   from { opacity: 0; transform: scale(0.9); }
@@ -177,26 +166,16 @@ const MascotFrame = styled.div`
   border: 1px solid rgba(255,179,108,0.45);
   animation: ${bob} 2.6s ease-in-out infinite;
 
-  video {
+  img {
     position: absolute;
     left: 50%;
     top: 50%;
     width: 170%;
     transform: translate(-50%, -50%);
-    image-rendering: pixelated;
     pointer-events: none;
   }
 
   @media (prefers-reduced-motion: reduce) { animation: none; }
-`;
-
-const MascotFallback = styled.span`
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: ${(p) => Math.round(p.$size * 0.5)}px;
 `;
 
 const PopoverContainer = styled.div`
@@ -395,26 +374,12 @@ const DominoQuip = () => {
   );
 };
 
-const DominoMascot = ({ size }) => {
-  const [failed, setFailed] = useState(!canPlayAlphaWebm);
-  return (
-    <MascotFrame $size={size} aria-hidden="true">
-      {failed ? (
-        <MascotFallback $size={size}>🦃</MascotFallback>
-      ) : (
-        <video
-          src={dominoVideo}
-          autoPlay={!prefersReducedMotion()}
-          loop
-          muted
-          playsInline
-          preload="auto"
-          onError={() => setFailed(true)}
-        />
-      )}
-    </MascotFrame>
-  );
-};
+// Кружечок замалий, щоб заради нього крутити відео — досить картинки (і працює в Safari)
+const DominoMascot = ({ size }) => (
+  <MascotFrame $size={size} aria-hidden="true">
+    <img src={dominoStill} alt="" />
+  </MascotFrame>
+);
 
 const DominoTutorial = ({ user }) => {
   const {
@@ -494,10 +459,11 @@ const DominoTutorial = ({ user }) => {
 
     if (targetEl) {
       targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      const t = setTimeout(() => recalcPosition(targetEl), 500);
       const onResize = () => recalcPosition(targetEl);
+      // Прокрутка плавна, а сторінка ще довантажується й зсувається — перевіряємо місце кілька разів
+      const timers = [500, 1000, 1800].map((ms) => setTimeout(onResize, ms));
       window.addEventListener('resize', onResize);
-      return () => { clearTimeout(t); window.removeEventListener('resize', onResize); };
+      return () => { timers.forEach(clearTimeout); window.removeEventListener('resize', onResize); };
     } else {
       setHighlightStyle({ display: 'none' });
       setPopoverStyle({ top: '50%', left: '50%', transform: 'translate(-50%, -50%)' });
@@ -574,30 +540,26 @@ const DominoTutorial = ({ user }) => {
     },
     {
       step: 4,
-      targetName: 'weatherModal',
-      text: i18n.t("ui.DominoTutorial.tutNalashtovuiutsiaDetaliProhnozu")
-    },
-    {
-      step: 5,
       // Секція карт у App має id="map" — спускаємось до неї й підсвічуємо
       targetId: 'map',
       text: i18n.t("ui.DominoTutorial.tutUsiKartyV"),
       onEnter: () => {
         window.dispatchEvent(new CustomEvent('domino-close-weather-settings'));
+        window.dispatchEvent(new CustomEvent('domino-close-search'));
       }
     },
     {
-      step: 6,
+      step: 5,
       targetName: 'newsHeader',
       text: i18n.t("ui.DominoTutorial.dodavaiSvoiDzherelaNovyn")
     },
     {
-      step: 7,
+      step: 6,
       targetName: 'headerBgTheme',
       text: i18n.t("ui.DominoTutorial.personalizuiSaitObyraiTematychni")
     },
     {
-      step: 8,
+      step: 7,
       targetName: null,
       text: user ? i18n.t("ui.DominoTutorial.diakuiemoShchoTyZ") : i18n.t("ui.DominoTutorial.uviidyShchobOtrymatyPovnyi"),
       isLast: true,
@@ -623,9 +585,6 @@ const DominoTutorial = ({ user }) => {
         setTimeout(() => setSkipDisabled(false), 500);
         return;
       }
-    } else if (currentStep === 3) {
-      window.dispatchEvent(new CustomEvent('domino-open-weather-settings'));
-      nextStep();
     } else {
       nextStep();
     }
@@ -659,7 +618,7 @@ const DominoTutorial = ({ user }) => {
   const currentStepData = steps.find(s => s.step === currentStep);
   if (!currentStepData) return null;
   const showHighlight = highlightStyle.display !== 'none';
-  const showSkipToEnd = !currentStepData.isLast && !currentStepData.noSkip && currentStep <= 6;
+  const showSkipToEnd = !currentStepData.isLast && !currentStepData.noSkip && currentStep <= 5;
 
   return (
     <>

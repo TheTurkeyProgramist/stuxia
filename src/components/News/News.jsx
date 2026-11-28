@@ -4021,7 +4021,7 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
         <NewsSidePanel>
           {/* Новини недоступні — лишається тільки «Додати стрічку» */}
           {(loading || hasNews) && (
-            <NewsTitleTile $isDarkMode={$isDarkMode} ref={(el) => registerRef('newsHeader', el)}>
+            <NewsTitleTile $isDarkMode={$isDarkMode}>
               <NewsTitleIcon count={filteredNewsCount} $isDarkMode={$isDarkMode} />
               <span>
                 {i18n.t("modals.UserSettingsModal.novyny")}
@@ -4033,7 +4033,7 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
               </span>
             </NewsTitleTile>
           )}
-          <NewsActionTile type="button" $tall $isDarkMode={$isDarkMode} onClick={openFeedSettings}>
+          <NewsActionTile type="button" $tall $isDarkMode={$isDarkMode} onClick={openFeedSettings} ref={(el) => registerRef('newsHeader', el)}>
             <FiPlus aria-hidden="true" />
             {i18n.t("newsWeather.News.dodatyStrichku")}
           </NewsActionTile>

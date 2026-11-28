@@ -490,11 +490,6 @@
       "uWindowsMozhnaDodaty": "にあります。Windows では音声を追加できます：設定 → 時刻と言語 → 言語と地域 → ウクライナ語 → 音声認識。または「Piper ニューラルネットワーク」に切り替えてください。",
       "pokazatyHolosyInshykhMov": "他の言語の音声を表示（"
     },
-    "CardSettingsModal": {
-      "nalashtuvanniaKartky": "カードの設定",
-      "kartkaTeperVykorystovuieVkladky": "カードはタブ式になりました：現在 / 1時間ごと / 月ごと / AI。",
-      "zakryty": "閉じる"
-    },
     "ChartStyleModal": {
       "skhovaty": "非表示",
       "forma": "形状",
@@ -2460,8 +2455,7 @@
       "pryvitIaDominoDavai": "やあ、ドミノだよ！天気を見てみよう：街の名前を入力して、リストから正しい地点を選んでね。続けて複数の街を選ぶこともできるよ。",
       "chudovoATeperDavai": "いいね！じゃあ下にスクロールして予報を見よう。",
       "uTsiiKarttsiPokazano": "このカードには詳しい予報が表示されるよ。歯車アイコンをタップすると設定が開くよ。",
-      "tutNalashtovuiutsiaDetaliProhnozu": "ここでは予報の詳細、大切な日付、背景、カードの順番を設定できるよ。• カードは最大 9 枚＋GPS カード 1 枚（5 枚を超えると端末に負荷がかかる）。• 新しいカードは 1 日 20 枚まで。",
-      "tutUsiKartyV": "すべての地図がひとつの場所に：天気用の Windy と Ventusky、空襲警報マップ、DeepState など。• 地図リストからソースを選んでね。• 埋め込みを許可しているサイトを独自のフレームとして追加できるよ（チェックはこちらでするね）。• パソコンやタブレット（横向き）なら地図を 2 つ並べて開けるよ。",
+      "tutUsiKartyV": "すべての地図がひとつの場所に：天気用の Windy と Ventusky、空襲警報マップ、DeepState など。• 地図リストからソースを選んでね。• 埋め込みを許可しているサイトを独自のフレームとして追加できるよ（チェックはこちらでするね）。• パソコンやタブレット（横向き）なら地図を 2 つ並べて開けるよ。 • 独自の「スティヒヤ・マップ」もあります。都市をタップすると予報と服装の目安が表示されます。",
       "dodavaiSvoiDzherelaNovyn": "自分のニュースソースを追加しよう！カジノ、18 禁、政治、犯罪は自動でブロックするよ。そのうち YouTube や Telegram などのチャンネルもつなげられるようになるよ。",
       "personalizuiSaitObyraiTematychni": "サイトをカスタマイズ：テーマ背景（ダイノフローズ、自然、映画）を選んで、サイト全体のテーマを設定しよう。",
       "diakuiemoShchoTyZ": "一緒にいてくれてありがとう！サイトを楽しんでね。",

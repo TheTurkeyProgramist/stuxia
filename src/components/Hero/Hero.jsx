@@ -1951,6 +1951,12 @@ const Hero = ({
   const [searchEmpty, setSearchEmpty] = useState(null);
   const [limit, setLimit] = useState(3);
   const [showList, setShowList] = useState(false);
+  // Навчання йде далі — список підказок пошуку закриваємо, інакше він накриває новини
+  useEffect(() => {
+    const close = () => setShowList(false);
+    window.addEventListener("domino-close-search", close);
+    return () => window.removeEventListener("domino-close-search", close);
+  }, []);
   // Міста, додані з поточного списку підказок (ключ — координати); ref захищає від подвійного кліку
   const [addedCityKeys, setAddedCityKeys] = useState([]);
   const addedCityKeysRef = useRef(new Set());
