@@ -74,7 +74,8 @@ export const statesFromAlerts = (alerts) => {
     const uid = own || uidByTitle(alert.location_oblast);
     if (!uid) continue;
     const full = Boolean(own) && alert.alert_level !== "yellow";
-    const entry = (found[uid] ||= { full: [], partial: [], yellow: false });
+    const entry = (found[uid] ||= { full: [], partial: [], yellow: false, alerts: [] });
+    entry.alerts.push(alert);
     if (own && !full) entry.yellow = true;
     if (!own && alert.alert_level !== "yellow") entry.partRed = true;
     entry[full ? "full" : "partial"].push(Date.parse(alert.started_at));
@@ -93,6 +94,7 @@ export const statesFromAlerts = (alerts) => {
           // Серед тривог в окремих районах є червона
           partRed: !full.length && partRed,
           changed: starts.length ? kyivStamp(Math.min(...starts)) : "",
+          threats: threatsOf(found[uid]?.alerts || []),
         },
       ];
     }),
@@ -120,11 +122,22 @@ export const raionsFromAlerts = (alerts) => {
     // Важливіша та, що на весь район, далі — червона, далі — давніша
     const rank = (a) => (a.part ? 0 : 2) + (a.level === "red" ? 1 : 0);
     const old = found[key];
+    next.alerts = [...(old?.alerts || []), alert];
+    if (old) old.alerts = next.alerts;
     if (!old || rank(next) > rank(old) || (rank(next) === rank(old) && next.started < old.started)) found[key] = next;
   }
   return Object.fromEntries(
-    Object.entries(found).map(([key, { level, part, started }]) => [key, { level, part, changed: kyivStamp(started) }]),
+    Object.entries(found).map(([key, { level, part, started, alerts: list }]) => [
+      key,
+      { level, part, changed: kyivStamp(started), threats: threatsOf(list) },
+    ]),
   );
+};
+
+// Типи загроз (дрони, балістика…) з кількох тривог без повторів; немає — поле не додається
+const threatsOf = (list) => {
+  const types = [...new Set(list.flatMap((alert) => (alert.threats || []).map((threat) => threat.threat_type)))];
+  return types.length ? types : undefined;
 };
 
 const fromAlertsInUa = async (token, previous) => {

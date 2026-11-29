@@ -19,6 +19,16 @@ describe("тривоги alerts.in.ua", () => {
     expect(raionsFromAlerts([hromada, raion])["Сумська область|Сумський район"]).toMatchObject({ level: "yellow", part: false });
   });
 
+  test("типи загроз збираються з усіх тривог району без повторів", () => {
+    const base = { location_type: "hromada", location_oblast: "Сумська область", location_raion: "Сумський район" };
+    const list = [
+      alert({ ...base, threats: [{ threat_type: "drones" }] }),
+      alert({ ...base, location_type: "raion", location_title: "Сумський район", threats: [{ threat_type: "drones" }, { threat_type: "ballistic_missiles" }] }),
+    ];
+    expect(raionsFromAlerts(list)["Сумська область|Сумський район"].threats).toEqual(["drones", "ballistic_missiles"]);
+    expect(statesFromAlerts(list)["Сумська область"].threats).toEqual(["drones", "ballistic_missiles"]);
+  });
+
   test("уся область, частина області, жовтий рівень і спокій", () => {
     const states = statesFromAlerts([
       alert({ location_uid: "14", location_oblast: "Київська область" }),

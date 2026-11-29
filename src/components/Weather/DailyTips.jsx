@@ -1,6 +1,8 @@
 import React, { memo, useEffect, useMemo, useState } from "react";
 import { FaCar, FaSnowflake } from "react-icons/fa";
 import { MdAir } from "react-icons/md";
+import { FiAlertTriangle } from "react-icons/fi";
+import { useCityAlert } from "../../utils/useCityAlert.js";
 import { GiMagnet } from "react-icons/gi";
 import { GiIceCube } from "react-icons/gi";
 import i18n from "../../i18n/i18n.js";
@@ -25,6 +27,7 @@ function DailyTips({ hourly, current, lat, lon, utcOffsetSeconds, isDarkMode, ui
   const [nowKey, setNowKey] = useState(() => localNowKey(utcOffsetSeconds));
   const [air, setAir] = useState({ state: "loading", data: null });
   const [geo, setGeo] = useState({ state: "loading", data: null });
+  const cityAlert = useCityAlert(lat, lon);
 
   // «Зараз» у місті оновлюємо раз на 5 хвилин — картка рендериться щосекунди
   useEffect(() => {
@@ -74,6 +77,18 @@ function DailyTips({ hourly, current, lat, lon, utcOffsetSeconds, isDarkMode, ui
   }, [hourly, current, nowKey]);
 
   const items = [];
+
+  // Тривога — лише коли вона є: «немає» могло б заспокоїти даремно, якщо дані запізнюються
+  if (cityAlert) {
+    items.push({
+      key: "alert",
+      icon: <FiAlertTriangle />,
+      title: cityAlert.title,
+      value: cityAlert.details,
+      color: cityAlert.level === "red" ? BAD : WARN,
+      advice: i18n.t("climateMap.styxia.alertsDisclaimer"),
+    });
+  }
 
   // Повітря
   const d = air.data;

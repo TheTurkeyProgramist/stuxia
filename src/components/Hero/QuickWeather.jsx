@@ -17,6 +17,8 @@ import {
 import { GiMonclerJacket, GiTShirt, GiShorts } from "react-icons/gi";
 import { MdPlace, MdAir, MdWaterDrop, MdSpeed, MdWbSunny } from "react-icons/md";
 import { TbUmbrella, TbUmbrellaOff, TbCloudOff } from "react-icons/tb";
+import { FiAlertTriangle } from "react-icons/fi";
+import { useCityAlert } from "../../utils/useCityAlert.js";
 
 import i18n from "../../i18n/i18n.js";
 import { displayPlace, useShortPlaceNames } from "../../utils/placeName.js";
@@ -205,6 +207,7 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
   const hour12 = useHour12();
   // Спільні одиниці вимірювання (ті самі, що в картках погоди)
   const [units] = useMapUnits();
+  const cityAlert = useCityAlert(card?.lat, card?.lon);
   // Прогноз не прийшов за LOAD_TIMEOUT_MS (або немає інтернету) — показуємо помилку замість вічного «Завантажуємо…»
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -359,13 +362,24 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
         type="button"
         $stack
         onClick={onOpen}
-        aria-label={i18n.t("newsWeather.QuickWeather.pokazatyPovnyiProhnoz", { place: place, temp: temp, condition: condition, v3: precipitation ? `, ${precipitation.text}` : "", v4: outfit ? `. ${outfit.text}` : "" })}
+        aria-label={(cityAlert ? `${cityAlert.title}. ${cityAlert.details}. ` : "") + i18n.t("newsWeather.QuickWeather.pokazatyPovnyiProhnoz", { place: place, temp: temp, condition: condition, v3: precipitation ? `, ${precipitation.text}` : "", v4: outfit ? `. ${outfit.text}` : "" })}
       >
         <WeatherIcon aria-hidden="true" style={{ color: conditionColor }}>
           <ConditionIcon />
         </WeatherIcon>
         <Temp>{temp}</Temp>
         <Main>
+          {cityAlert && (
+            <Line $wrap>
+              <AlertLine $level={cityAlert.level} $isDarkMode={isDarkMode} role="status" title={i18n.t("climateMap.styxia.alertsDisclaimer")}>
+                <FiAlertTriangle aria-hidden="true" />
+                <span>
+                  {cityAlert.title}
+                  {cityAlert.details && ` · ${cityAlert.details}`}
+                </span>
+              </AlertLine>
+            </Line>
+          )}
           <Line>
             <strong>{condition}</strong>
             {feels && <Muted $isDarkMode={isDarkMode}> {i18n.t("newsWeather.QuickWeather.vidchuvaietsia")} {feels}</Muted>}
@@ -701,6 +715,14 @@ const Precip = styled.span`
   }
   color: ${(p) =>
     p.$wet ? (p.$isDarkMode ? "#7dd3fc" : "#0369a1") : p.$isDarkMode ? "#86efac" : "#15803d"};
+`;
+
+const AlertLine = styled.span`
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-weight: 700;
+  color: ${(p) => (p.$level === "red" ? (p.$isDarkMode ? "#ff6b6b" : "#b91c1c") : p.$isDarkMode ? "#ffd93b" : "#854d0e")};
 `;
 
 const Outfit = styled.span`

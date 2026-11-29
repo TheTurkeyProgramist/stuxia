@@ -20,6 +20,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { fade, riseIn, sideIn } from "./mapMotion.js";
 import { altitudeText } from "./styxiaDays.js";
 import { sampleGrid } from "./styxiaWeather.js";
+import { threatList } from "../../utils/useCityAlert.js";
 import {
   DATA_URL, MERCATOR_LIMIT, fetchData, loadMeta, nearestFrame, loadRgba, windPlanes, channelPlane, speedPlane,
   layerBlobUrl, startParticles,
@@ -2196,7 +2197,12 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
       const box = popupContent({
         name: `${name}, ${oblast}`,
         accent: "#ffb347",
-        subtitle: tRef.current(`climateMap.styxia.${key}`, { time: sinceLabel(since, alertsRef.current?.cachedAt) }),
+        subtitle: [
+          tRef.current(`climateMap.styxia.${key}`, { time: sinceLabel(since, alertsRef.current?.cachedAt) }),
+          threatList(alertsRef.current?.raions?.[`${oblast}|${name}`]?.threats),
+        ]
+          .filter(Boolean)
+          .join(" · "),
       });
       popupRef.current?.setLngLat(event.lngLat).setDOMContent(box).addTo(map);
     });
@@ -2220,6 +2226,12 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
             ? translate("climateMap.styxia.alertPartial", { time: sinceLabel(since, alertsRef.current?.cachedAt) })
             : translate(alert === false || alert === "false" ? "climateMap.styxia.alertOff" : "climateMap.styxia.alertNoData"),
       });
+      const threats = threatList(alertsRef.current?.states?.[name]?.threats);
+      if (threats) {
+        const line = document.createElement("div");
+        line.textContent = threats;
+        box.append(line);
+      }
       popupRef.current?.setLngLat(event.lngLat).setDOMContent(box).addTo(map);
     });
     map.on("mouseenter", "styxia-alerts-fill", () => (map.getCanvas().style.cursor = "pointer"));
