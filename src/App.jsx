@@ -132,7 +132,7 @@ import {
   usedTodayFromCloud,
   writeWithDailyCounter,
 } from "./utils/cloudCounter";
-import { MotionConfig, Reorder, useDragControls } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, Reorder, useDragControls } from "framer-motion";
 import { useAnimationsDisabled } from "./utils/animationsPref";
 import MapScrollButton from "./components/MapScrollButton";
 import { displayPlace, useShortPlaceNames } from "./utils/placeName.js";
@@ -155,7 +155,7 @@ import {
 import { deriveFromHourly } from "./utils/openMeteoDerive";
 import { getStykhiiaFont } from "./utils/stykhiiaFont";
 import { getFontPackId, ensureFontPack } from "./utils/customFonts";
-import { FaMagnifyingGlass, FaGripVertical, FaArrowsUpDown } from "react-icons/fa6";
+import { FaMagnifyingGlass, FaGripVertical, FaArrowsUpDown, FaTrashCan } from "react-icons/fa6";
 import { LOADING_PHRASES } from "./utils/funPhrases";
 import { useFunPhrases } from "./i18n/useFunPhrases.js";
 // Вартість однієї картки в квоті Open-Meteo (виміряно заголовком X-RateLimit-Cost, 17.11.2026):
@@ -833,7 +833,7 @@ const ReorderToggle = styled.button`
   align-items: center;
   gap: 2px;
   padding: 4px 5px;
-  border-radius: 12px;
+  border-radius: 5px;
   border: 1px solid ${(props) => (props.$active ? "#00ffe5" : "rgba(0, 255, 229, 0.4)")};
   background: ${(props) =>
     props.$active
@@ -863,7 +863,7 @@ const CarouselSwitchButton = styled.button`
   justify-content: center;
   min-width: 46px;
   padding: 4px 5px;
-  border-radius: 12px;
+  border-radius: 5px;
   border: 1px solid ${(props) => (props.$active ? "#00ffe5" : "rgba(0, 255, 229, 0.4)")};
   background: ${(props) =>
     props.$active
@@ -874,7 +874,7 @@ const CarouselSwitchButton = styled.button`
         ? "rgba(6, 18, 22, 0.92)"
         : "rgba(255, 255, 255, 0.95)"};
   color: ${(props) => (props.$isDarkMode ? (props.$active ? "#00ffe5" : "rgba(214, 255, 250, 0.65)") : "#006b61")};
-  font-size: 13px;
+  font-size: 14px;
   font-weight: bold;
   letter-spacing: -0.5px;
   cursor: pointer;
@@ -908,12 +908,12 @@ const ReorderRowItem = styled(Reorder.Item)`
   gap: 8px;
   padding: 6px 8px;
   margin-bottom: 4px;
-  border-radius: 6px;
+  border-radius: 5px;
   list-style: none;
   border: 1px solid rgba(0, 255, 229, 0.35);
   background: ${(props) => (props.$isDarkMode ? "#111" : "#f5f8fc")};
   color: ${(props) => (props.$isDarkMode ? "#e6fffc" : "#111")};
-  font-size: 14px;
+  font-size: 15px;
   user-select: none;
 
   & > span {
@@ -959,7 +959,7 @@ const DragHandle = styled.button`
   height: 28px;
   flex-shrink: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: 5px;
   background: rgba(0, 255, 229, 0.15);
   color: inherit;
   cursor: grab;
@@ -1103,11 +1103,11 @@ const CityJumpToggle = styled.button`
     min-width: 0;
     text-align: left;
   }
-  border-radius: 12px;
+  border-radius: 5px;
   border: 1px solid rgba(0, 255, 229, 0.55);
   background: ${(props) => (props.$isDarkMode ? "rgba(6, 18, 22, 0.92)" : "rgba(255, 255, 255, 0.95)")};
   color: ${(props) => (props.$isDarkMode ? "#00ffe5" : "#006b61")};
-  font-size: 14px;
+  font-size: 15px;
   font-weight: bold;
   cursor: pointer;
   box-shadow: inset 0 0 12px rgba(0, 255, 229, 0.12);
@@ -1134,9 +1134,9 @@ const CityJumpLabel = styled.span`
     text-overflow: ellipsis;
   }
   & > small {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 500;
-    opacity: 0.8;
+    opacity: 0.95;
   }
 `;
 
@@ -1166,7 +1166,7 @@ const WeatherTitleContent = styled.span`
 
 /* Підпис під іконкою перемикача */
 const SwitchCaption = styled.span`
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1.1;
@@ -1181,7 +1181,7 @@ const CityJumpTitle = styled.h2`
   margin: 0;
   justify-content: center;
   padding: 3px 8px;
-  border-radius: 12px;
+  border-radius: 5px;
   border: 1px solid rgba(0, 255, 229, 0.4);
   background: ${(props) =>
     props.$isDarkMode
@@ -1189,10 +1189,27 @@ const CityJumpTitle = styled.h2`
       : "linear-gradient(135deg, rgba(0, 255, 229, 0.3), rgba(255, 255, 255, 0.95))"};
   color: ${(props) => (props.$isDarkMode ? "#fff" : "#00453e")};
   font-family: var(--font-family);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
 `;
+
+const cityDeleteAsk = keyframes`
+  0% { transform: scale(0.8); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+`;
+
+// Поява міста в списку й «виліт» при видаленні: вправо, а рядки нижче плавно підтягуються
+const cityRowMotion = (disabled) =>
+  disabled
+    ? {}
+    : {
+        initial: { opacity: 0, height: 0 },
+        animate: { opacity: 1, height: "auto" },
+        exit: { opacity: 0, x: 80, height: 0, marginBottom: 0, overflow: "hidden" },
+        transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] },
+      };
 
 const CityJumpDropdown = styled.div`
   position: absolute;
@@ -1200,31 +1217,45 @@ const CityJumpDropdown = styled.div`
   left: 0;
   right: 0;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: 5px;
   border: 2px solid #00ffe5;
   background: ${(props) => (props.$isDarkMode ? "#0a0a0a" : "#fff")};
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  transform-origin: top center;
 `;
+
+// Плавні відкриття й закриття випадаючих списків («Знайти місто» та «Порядок»)
+const cityDropdownMotion = (disabled) =>
+  disabled
+    ? {}
+    : {
+        initial: { opacity: 0, y: -8, scale: 0.97 },
+        animate: { opacity: 1, y: 0, scale: 1 },
+        // Список, що закривається, уже не ловить дотики
+        exit: { opacity: 0, y: -8, scale: 0.97, pointerEvents: "none" },
+        transition: { duration: 0.22, ease: [0.4, 0, 0.2, 1] },
+      };
 
 const CityJumpInput = styled.input`
   width: 100%;
   box-sizing: border-box;
-  padding: 7px 10px;
-  margin-bottom: 6px;
-  border-radius: 6px;
+  padding: 9px 10px;
+  margin-bottom: 8px;
+  border-radius: 5px;
   border: 1.5px solid rgba(0, 255, 229, 0.6);
   background: ${(props) => (props.$isDarkMode ? "#000" : "#f5f8fc")};
-  color: ${(props) => (props.$isDarkMode ? "#00ffe5" : "#000")};
-  font-size: 14px;
+  color: ${(props) => (props.$isDarkMode ? "#fff" : "#000")};
+  font-size: 16px;
   outline: none;
 
   &::placeholder {
-    color: ${(props) => (props.$isDarkMode ? "rgba(0, 255, 229, 0.55)" : "#6b7280")};
+    color: ${(props) => (props.$isDarkMode ? "rgba(214, 255, 250, 0.7)" : "#4b5563")};
     opacity: 1;
   }
 
   &:focus {
     border-color: #00ffe5;
+    box-shadow: 0 0 0 3px rgba(0, 255, 229, 0.22);
   }
 `;
 
@@ -1269,7 +1300,7 @@ const CityJumpList = styled.ul`
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 240px;
+  max-height: 320px;
   overflow-y: auto;
   /* Лише вертикальна прокрутка: довга назва не розтягує список і не дає нижньої смужки */
   overflow-x: hidden;
@@ -1277,30 +1308,106 @@ const CityJumpList = styled.ul`
 `;
 
 const CityJumpItem = styled.li`
-  & > button {
-    width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+
+  & > button:first-child {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
     text-align: left;
-    padding: 7px 10px;
+    padding: 8px 10px;
     border: none;
-    border-radius: 6px;
+    border-radius: 5px;
     background: ${(props) => (props.$active ? "#fc7a00" : "transparent")};
-    color: ${(props) => (props.$active ? "#000" : props.$isDarkMode ? "#e6fffc" : "#111")};
-    font-size: 14px;
+    color: ${(props) => (props.$active ? "#000" : props.$isDarkMode ? "#fff" : "#111")};
+    font-size: 16px;
+    font-weight: ${(props) => (props.$active ? 700 : 500)};
     cursor: pointer;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  & > button:hover {
+  & > button:first-child:hover {
     background: ${(props) => (props.$active ? "#fdd9b6" : "rgba(0, 255, 229, 0.2)")};
+  }
+`;
+
+/* Лупа всередині поля пошуку (випадаючий список на телефоні) */
+const CityJumpSearchBox = styled.div`
+  position: relative;
+
+  & > svg {
+    position: absolute;
+    left: 11px;
+    top: calc(50% - 4px);
+    transform: translateY(-50%);
+    color: ${(props) => (props.$isDarkMode ? "#00ffe5" : "#006b61")};
+    pointer-events: none;
+  }
+  & > input {
+    padding-left: 34px;
+  }
+`;
+
+/* Видалення міста зі списку: перший дотик — запит «Видалити?», другий — видаляє */
+const CityDeleteButton = styled.button`
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid ${(props) => (props.$confirm ? "#d32f2f" : "rgba(255, 82, 82, 0.6)")};
+  background: ${(props) => (props.$confirm ? "#d32f2f" : "transparent")};
+  color: ${(props) => (props.$confirm ? "#fff" : "#ff5252")};
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  ${(props) =>
+    props.$confirm &&
+    css`
+      animation: ${cityDeleteAsk} 0.25s ease-out;
+    `}
+
+  &:hover {
+    box-shadow: 0 0 10px rgba(255, 82, 82, 0.6);
+  }
+  &:active {
+    transform: scale(0.9);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    transition: none;
+  }
+`;
+
+/* У боковій панелі кнопка видалення лежить у куті плитки міста */
+const CitySidebarItem = styled.li`
+  position: relative;
+
+  & > button + button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 5px;
+    font-size: 12px;
+    background: ${(props) => (props.$confirm ? "#d32f2f" : "rgba(0, 0, 0, 0.75)")};
   }
 `;
 
 const CityJumpEmpty = styled.div`
   padding: 7px 10px;
-  font-size: 13px;
-  opacity: 0.7;
+  font-size: 15px;
+  opacity: 0.9;
   color: ${(props) => (props.$isDarkMode ? "#e6fffc" : "#111")};
 `;
 
@@ -1367,7 +1474,7 @@ const CitySidebar = styled.aside`
   flex-direction: column;
   gap: 6px;
   padding: 6px;
-  border-radius: 10px;
+  border-radius: 5px;
   border: 2px solid #00ffe5;
   background: ${(props) => (props.$isDarkMode ? "rgba(0, 0, 0, 0.93)" : "#fff")};
   color: ${(props) => (props.$isDarkMode ? "#00ffe5" : "#006b61")};
@@ -1464,7 +1571,7 @@ const CitySidebarIconButton = styled.button`
   width: 28px;
   height: 28px;
   padding: 0;
-  border-radius: 6px;
+  border-radius: 5px;
   border: 1.5px solid #00ffe5;
   background: ${(props) => (props.$active ? "#00ffe5" : "transparent")};
   color: ${(props) => (props.$active ? "#000" : "inherit")};
@@ -1514,7 +1621,7 @@ const CitySidebarList = styled(CityJumpList)`
 const CitySidebarTile = styled.button`
   width: 100%;
   max-width: 100%;
-  min-height: 52px;
+  min-height: 58px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -1523,7 +1630,7 @@ const CitySidebarTile = styled.button`
   gap: 1px;
   margin-bottom: 6px;
   padding: 6px;
-  border-radius: 8px;
+  border-radius: 5px;
   border: 2px solid ${(props) => (props.$active ? "#fc7a00" : "rgba(0, 255, 229, 0.35)")};
   background:
     linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.8)),
@@ -1542,22 +1649,35 @@ const CitySidebarTile = styled.button`
   }
 
   ${CITY_SIDEBAR_DESKTOP_MEDIA} {
-    min-height: 68px;
+    min-height: 76px;
     padding: 8px 10px;
   }
 `;
 
 /* ⚡ біля міста, погоду для якого готує сервер Стихії (як у пошуку міст у Hero) */
+const serverBoltGlow = keyframes`
+  0%, 100% { box-shadow: 0 0 3px rgba(250, 204, 21, 0.35); }
+  50% { box-shadow: 0 0 9px rgba(250, 204, 21, 0.9); }
+`;
 const ServerBoltMark = styled.span`
   display: inline-flex;
   align-items: center;
-  margin-left: 5px;
-  vertical-align: -1px;
-  color: #facc15;
-  filter: drop-shadow(0 0 2px rgba(250, 204, 21, 0.45));
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  margin-left: 7px;
+  vertical-align: -4px;
+  border-radius: 50%;
+  border: 1px solid #ffd60a;
+  background: #14110a;
+  color: #ffd60a;
+  animation: ${serverBoltGlow} 2.4s ease-in-out infinite;
   svg {
-    width: 0.95em;
-    height: 0.95em;
+    width: 11px;
+    height: 11px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 `;
 const ServerBolt = () => (
@@ -1571,7 +1691,7 @@ const CitySidebarTileName = styled.span`
   align-items: center;
   max-width: 100%;
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: bold;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 
@@ -1587,7 +1707,7 @@ const CitySidebarTileName = styled.span`
   }
 
   ${CITY_SIDEBAR_DESKTOP_MEDIA} {
-    font-size: 15px;
+    font-size: 16px;
   }
 `;
 
@@ -1598,8 +1718,8 @@ const CitySidebarTileSub = styled.span`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
-  opacity: 0.85;
+  font-size: 13px;
+  opacity: 0.95;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 
   ${CITY_SIDEBAR_DESKTOP_MEDIA} {
@@ -1642,7 +1762,7 @@ const findDuplicateCityCard = (cards, lat, lon) => {
 // Скільки карток ліворуч і праворуч від видимої тримати змонтованими
 const CAROUSEL_MOUNT_RADIUS = 1;
 
-const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap, isDarkMode, title }) => {
+const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap, onDelete, isDarkMode, title }) => {
   // З 768px (планшет/ПК) пошук міст — бокова панель зліва, на телефоні — випадаючий список
   const isWideRow = useMediaQuery(WIDE_WEATHER_ROW_QUERY);
   const [isSidebarReorder, setIsSidebarReorder] = useState(false);
@@ -1864,6 +1984,51 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
     // Спрацьовує, коли App застосував новий порядок карток
   }, [itemsKey]);
 
+  // Яке місто чекає на підтвердження видалення (id картки)
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  useEffect(() => {
+    if (confirmDeleteId === null) return undefined;
+    const timer = setTimeout(() => setConfirmDeleteId(null), 4000);
+    return () => clearTimeout(timer);
+  }, [confirmDeleteId]);
+  useEffect(() => {
+    setConfirmDeleteId(null);
+  }, [isCityJumpOpen]);
+  useEffect(() => {
+    if (childCount < 2) setIsCityJumpOpen(false);
+  }, [childCount]);
+
+  // GPS-картку не видаляють — у неї кнопки немає
+  const renderDeleteButton = (index) => {
+    const item = items[index];
+    if (!onDelete || !item || item.isMain) return null;
+    const isConfirm = confirmDeleteId === item.id;
+    const deleteText = i18n.t("newsWeather.Weather.vydalyty");
+    const hint = `${deleteText}: ${item.label}`;
+    return (
+      <CityDeleteButton
+        type="button"
+        $confirm={isConfirm}
+        title={hint}
+        aria-label={isConfirm ? `${hint}?` : hint}
+        onClick={() => {
+          if (!isConfirm) {
+            setConfirmDeleteId(item.id);
+            return;
+          }
+          setConfirmDeleteId(null);
+          // Лишаємо на екрані ту саму картку (або сусідню, якщо видаляють поточну)
+          const neighbor = items[index + 1] ? index + 1 : index - 1;
+          const stayIndex = index === activeIndex ? neighbor : activeIndex;
+          pendingActiveIdRef.current = items[stayIndex]?.id ?? null;
+          onDelete(item.id);
+        }}
+      >
+        {isConfirm ? `${deleteText}?` : <FaTrashCan aria-hidden="true" />}
+      </CityDeleteButton>
+    );
+  };
+
   // Номери карток під каруселлю: затиснув і перетягнув — картки міняються місцями
   const pageIds = items.map((item) => String(item.id));
   const pageDrag = useHoldReorder(pageIds, (next) => {
@@ -1994,8 +2159,14 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
             123
             <SwitchCaption>{i18n.t("ui.App.nomeryKorotko")}</SwitchCaption>
           </CarouselSwitchButton>
+          <AnimatePresence>
           {isReorderOpen && onReorder && (
-            <CityJumpDropdown $isDarkMode={isDarkMode}>
+            <CityJumpDropdown
+              key="reorder"
+              as={motion.div}
+              {...cityDropdownMotion(animationsDisabled)}
+              $isDarkMode={isDarkMode}
+            >
               <ReorderHint $isDarkMode={isDarkMode}>
                 {i18n.t("ui.App.potiahnitZaShchobZminyty")}
               </ReorderHint>
@@ -2022,7 +2193,14 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
             </CityJumpDropdown>
           )}
           {isCityJumpOpen && (
-            <CityJumpDropdown $isDarkMode={isDarkMode}>
+            <CityJumpDropdown
+              key="search"
+              as={motion.div}
+              {...cityDropdownMotion(animationsDisabled)}
+              $isDarkMode={isDarkMode}
+            >
+              <CityJumpSearchBox $isDarkMode={isDarkMode}>
+              <FaMagnifyingGlass aria-hidden="true" />
               <CityJumpInput
                 type="search"
                 autoFocus
@@ -2037,10 +2215,14 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
                   }
                 }}
               />
+              </CityJumpSearchBox>
               <CityJumpList>
+                <AnimatePresence initial={false}>
                 {matchingCities.map(({ label, index }) => (
                   <CityJumpItem
-                    key={`city-jump-${index}`}
+                    as={motion.li}
+                    {...cityRowMotion(animationsDisabled)}
+                    key={`city-jump-${items[index]?.id ?? index}`}
                     $active={index === activeIndex}
                     $isDarkMode={isDarkMode}
                   >
@@ -2048,14 +2230,17 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
                       {index + 1}. {shownName(label)}
                       {items[index]?.isServer && <ServerBolt />}
                     </button>
+                    {renderDeleteButton(index)}
                   </CityJumpItem>
                 ))}
+                </AnimatePresence>
               </CityJumpList>
               {matchingCities.length === 0 && (
                 <CityJumpEmpty $isDarkMode={isDarkMode}>{i18n.t("ui.App.takohoMistaNemaieSered")}</CityJumpEmpty>
               )}
             </CityJumpDropdown>
           )}
+          </AnimatePresence>
         </CityJumpWrapper>
       );
 
@@ -2247,6 +2432,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
             }}
           />
           <CitySidebarList ref={sidebarListRef}>
+            <AnimatePresence initial={false}>
             {matchingCities.map(({ label, index }) => {
               const isActive = index === activeIndex;
               // «Жмеринка (Вінницька обл., Україна)» → назва + «Вінницька обл., Україна»;
@@ -2260,7 +2446,13 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
               const cityRest = isShort ? "" : paren ? paren[2].trim() : rest.join(",").trim();
               const cardId = items[index]?.id;
               return (
-                <li key={`city-sidebar-${index}`} data-active={isActive ? "true" : undefined}>
+                <CitySidebarItem
+                  as={motion.li}
+                  {...cityRowMotion(animationsDisabled)}
+                  key={`city-sidebar-${cardId ?? index}`}
+                  data-active={isActive ? "true" : undefined}
+                  $confirm={confirmDeleteId === cardId}
+                >
                   <CitySidebarTile
                     type="button"
                     title={label}
@@ -2275,9 +2467,11 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
                     </CitySidebarTileName>
                     {cityRest && <CitySidebarTileSub>{cityRest}</CitySidebarTileSub>}
                   </CitySidebarTile>
-                </li>
+                  {renderDeleteButton(index)}
+                </CitySidebarItem>
               );
             })}
+            </AnimatePresence>
           </CitySidebarList>
           {matchingCities.length === 0 && (
             <CityJumpEmpty $isDarkMode={isDarkMode}>{i18n.t("ui.App.nemaieTakohoMista")}</CityJumpEmpty>
@@ -2601,6 +2795,7 @@ const SectionContent = memo(
             }))}
             onReorder={onReorderCards}
             onSwap={onSwapCards}
+            onDelete={handleDeleteCard}
             title={i18n.t("ui.App.pohoda")}
           >
             {weatherCards.length === 0 && !hideGpsCard && (
