@@ -85,7 +85,7 @@ function DailyTips({ hourly, current, lat, lon, utcOffsetSeconds, isDarkMode, ui
       icon: <FiAlertTriangle />,
       title: cityAlert.title,
       value: cityAlert.details,
-      color: cityAlert.level === "red" ? BAD : WARN,
+      color: cityAlert.level === "paused" ? NEUTRAL : cityAlert.level === "red" ? BAD : WARN,
       advice: i18n.t("climateMap.styxia.alertsDisclaimer"),
     });
   }

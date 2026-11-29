@@ -178,6 +178,7 @@
       "alertsSummary": "Alert: {{active}} of {{total}} regions",
       "alertSince": "Alert since {{time}}",
       "alertPartial": "Partial alert or threat since {{time}}",
+      "alertsPaused": "Alerts paused: move the mouse or touch the screen",
       "cityAlertRed": "Air raid alert",
       "cityAlertYellow": "Yellow threat level",
       "cityAlertPart": "in part of the district",

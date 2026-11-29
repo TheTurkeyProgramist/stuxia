@@ -722,7 +722,7 @@ const AlertLine = styled.span`
   align-items: flex-start;
   gap: 4px;
   font-weight: 700;
-  color: ${(p) => (p.$level === "red" ? (p.$isDarkMode ? "#ff6b6b" : "#b91c1c") : p.$isDarkMode ? "#ffd93b" : "#854d0e")};
+  color: ${(p) => (p.$level === "paused" ? (p.$isDarkMode ? "#cbd5e1" : "#4b5260") : p.$level === "red" ? (p.$isDarkMode ? "#ff6b6b" : "#b91c1c") : p.$isDarkMode ? "#ffd93b" : "#854d0e")};
 `;
 
 const Outfit = styled.span`

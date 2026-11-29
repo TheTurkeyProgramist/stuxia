@@ -44,6 +44,21 @@ export const fetchAirAlerts = async (signal) => {
   return { states: data.states, raions: data.raions || {}, source: data.source || "", cachedAt: data.cachedat || "", fetchedAt: Date.now() };
 };
 
+// Спільна відповідь для карти й картки міста: скільки б місць не питало, запит один на ~хвилину
+const SHARED_MS = 55 * 1000;
+let shared = { time: 0, promise: null };
+export const sharedAirAlerts = () => {
+  if (!shared.promise || Date.now() - shared.time >= SHARED_MS) {
+    const promise = fetchAirAlerts();
+    shared = { time: Date.now(), promise };
+    // Невдалу відповідь не тримаємо
+    promise.catch(() => {
+      if (shared.promise === promise) shared = { time: 0, promise: null };
+    });
+  }
+  return shared.promise;
+};
+
 // Час в обох джерелах приведений до київського і без пояса, тож рахуємо різницю двох таких позначок між собою
 const parseStamp = (stamp) => {
   const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(stamp || "");

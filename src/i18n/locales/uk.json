@@ -178,6 +178,7 @@
       "alertsSummary": "Тривога: {{active}} з {{total}} областей",
       "alertSince": "Тривога з {{time}}",
       "alertPartial": "Часткова тривога або загроза з {{time}}",
+      "alertsPaused": "Тривоги на паузі: поворушіть мишею чи торкніться екрана",
       "cityAlertRed": "Повітряна тривога",
       "cityAlertYellow": "Жовтий рівень загрози",
       "cityAlertPart": "у частині району",

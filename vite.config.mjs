@@ -132,6 +132,8 @@ function newsFeedPlugin() {
 // (functions/api/air-alerts.js). Токен — рядок ALERTS_TOKEN у .env.local (без VITE_); без нього — ubilling
 function airAlertsPlugin() {
   let cached = null;
+  let retryAt = 0;
+  let inflight = null;
   return {
     name: 'vite-plugin-air-alerts',
     configureServer(server) {
@@ -139,11 +141,23 @@ function airAlertsPlugin() {
       server.middlewares.use('/api/air-alerts', async (req, res) => {
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
         try {
-          if (!cached || Date.now() - cached.time > 30_000) {
+          if (!cached || (Date.now() - cached.time > 30_000 && Date.now() >= retryAt)) {
             const recent = cached && Date.now() - cached.time < 5 * 60_000 ? cached : null;
-            const fresh = await loadAirAlerts(token, recent);
-            cached = { time: Date.now(), ...fresh };
+            inflight ||= loadAirAlerts(token, recent)
+              .then((fresh) => {
+                cached = { time: Date.now(), ...fresh };
+              })
+              .catch((error) => {
+                // Після помилки джерело не смикаємо ще 30 с
+                retryAt = Date.now() + 30_000;
+                throw error;
+              })
+              .finally(() => {
+                inflight = null;
+              });
+            await inflight;
           }
+          if (Date.now() - cached.time >= 5 * 60_000) throw new Error('Тривоги застаріли');
           res.end(cached.body);
         } catch (err) {
           // Старі дані краще за порожнечу, але лише якщо вони не застарілі зовсім

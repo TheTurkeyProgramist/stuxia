@@ -21,11 +21,12 @@ import { fade, riseIn, sideIn } from "./mapMotion.js";
 import { altitudeText } from "./styxiaDays.js";
 import { sampleGrid } from "./styxiaWeather.js";
 import { threatList } from "../../utils/useCityAlert.js";
+import { useIdle } from "../../utils/useIdle.js";
 import {
   DATA_URL, MERCATOR_LIMIT, fetchData, loadMeta, nearestFrame, loadRgba, windPlanes, channelPlane, speedPlane,
   layerBlobUrl, startParticles,
 } from "./styxiaRender.js";
-import { oblastLevels, raionLevels, RAIONS_URL, raionsWithAlerts, fetchAirAlerts, regionsWithAlerts, alertLabels, alertSummary, sinceLabel } from "./styxiaAlerts.js";
+import { oblastLevels, raionLevels, RAIONS_URL, raionsWithAlerts, sharedAirAlerts, regionsWithAlerts, alertLabels, alertSummary, sinceLabel } from "./styxiaAlerts.js";
 import { isobarFeatures } from "./styxiaIsolines.js";
 import { collectPlaces, buildGrids, createTaken, placeFeatures } from "./styxiaPlaces.js";
 import { uniquePoints, notDuplicate, atFrame } from "./styxiaDedupe.js";
@@ -1077,6 +1078,7 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
   const [alertsError, setAlertsError] = useState(false);
   const [alertsReady, setAlertsReady] = useState(false);
   const [raions, setRaions] = useState(null);
+  const idle = useIdle();
   const [alertStyle, setAlertStyle] = useState(() => {
     try {
       const saved = localStorage.getItem(ALERT_STYLE_KEY);
@@ -2081,10 +2083,16 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
 
   useEffect(() => {
     if (!alertsOn) return undefined;
+    // Людина відійшла: прибираємо тривоги з карти, щоб не показувати застарілі
+    if (idle) {
+      setAlerts(null);
+      return undefined;
+    }
     const controller = new AbortController();
     const load = () =>
-      fetchAirAlerts(controller.signal)
+      sharedAirAlerts()
         .then((data) => {
+          if (controller.signal.aborted) return;
           setAlerts(data);
           setAlertsError(false);
         })
@@ -2100,7 +2108,7 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
       controller.abort();
       clearInterval(timer);
     };
-  }, [alertsOn]);
+  }, [alertsOn, idle]);
 
   useEffect(() => {
     if (!mapLoaded || !regions || alertsReady) return;
@@ -2636,9 +2644,11 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
 
       <BottomLeft data-bottom-cards $hidden={clean} inert={clean}>
         <AnimatePresence>
-        {alertsOn && (summary || alertsError) && (
+        {alertsOn && (summary || alertsError || idle) && (
           <AlertChip key="alerts" as={motion.div} {...riseIn} $active={Boolean(summary?.active || (alerts && Object.keys(alerts.raions).length))}>
-            {summary
+            {idle
+              ? t("climateMap.styxia.alertsPaused")
+              : summary
               ? alerts.source === "alerts.in.ua"
                 ? t(byRaions && raions ? "climateMap.styxia.alertsLevelsRaions" : "climateMap.styxia.alertsLevelsOblasts", byRaions && raions ? raionLevels(raions, alerts.raions, alerts.states) : oblastLevels(alerts.states))
                 : t("climateMap.styxia.alertsSummary", { active: summary.active, total: summary.total })
