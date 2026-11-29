@@ -151,6 +151,8 @@ const StyxiaAttribution = ({ t, ukrainian, lifted, satellite }) => {
               {" · "}
               {link("https://www.geoboundaries.org/", "geoBoundaries")}
               {" · "}
+              {link("https://alerts.in.ua/", "alerts.in.ua")}
+              {" · "}
               {link("https://ubilling.net.ua/", "ubilling.net.ua")}
             </>
           )}

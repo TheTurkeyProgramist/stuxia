@@ -1,4 +1,4 @@
-import { REGION_NAMES, regionsWithAlerts, alertSummary, sinceLabel, durationMinutes, alertLabels, regionLabelPoint } from "./styxiaAlerts.js";
+import { oblastLevels, raionLevels, REGION_NAMES, regionsWithAlerts, alertSummary, sinceLabel, durationMinutes, alertLabels, regionLabelPoint } from "./styxiaAlerts.js";
 
 const regions = {
   features: [
@@ -64,6 +64,13 @@ describe("тривоги на карті", () => {
     expect(labels.map((f) => f.properties.long)).toEqual([false, true]);
     const regionsStyled = regionsWithAlerts(withGeometry, { "Луганська область": { alertnow: true, changed: "2022-04-04 19:45:39" } }, now);
     expect(regionsStyled.features[2].properties.long).toBe(true);
+  });
+
+  test("червоні й жовті рахуються окремо по областях і районах", () => {
+    const levels = { "Київська область": { alertnow: true }, "Львівська область": { partial: true, partRed: false } };
+    expect(oblastLevels(levels)).toEqual({ red: 1, yellow: 1 });
+    const geo = { features: [{ properties: { oblast: "Київська область", name: "А" } }, { properties: { oblast: "Львівська область", name: "Б" } }] };
+    expect(raionLevels(geo, { "Львівська область|Б": { level: "yellow" } }, levels)).toEqual({ red: 1, yellow: 1 });
   });
 
   test("усі 27 областей geoBoundaries мають назву", () => {

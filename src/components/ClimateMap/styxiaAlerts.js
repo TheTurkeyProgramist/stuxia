@@ -1,9 +1,9 @@
-// Повітряні тривоги на «Карті Стихії»: безкоштовно, без ключа.
-// Стан областей — ubilling.net.ua (неофіційний агрегатор), межі — geoBoundaries (OSM, ODbL).
-// Браузер не може читати ubilling напряму (немає CORS), тому запит іде через /api/air-alerts
-// (у dev — проксі з vite.config.mjs, у проді — functions/api/air-alerts.js).
+// Повітряні тривоги на «Карті Стихії». Стан областей — alerts.in.ua (запасне — ubilling.net.ua),
+// межі — geoBoundaries (OSM, ODbL). Браузер питає лише /api/air-alerts, а токен лишається на сервері
+// (src/utils/airAlertsSource.js; у dev — плагін із vite.config.mjs, у проді — functions/api/air-alerts.js).
 
 export const ALERTS_URL = "/api/air-alerts";
+export const RAIONS_URL = "/raions.json";
 
 // ISO 3166-2 області (як у geoBoundaries) → її назва в ubilling
 export const REGION_NAMES = {
@@ -41,10 +41,10 @@ export const fetchAirAlerts = async (signal) => {
   if (!res.ok) throw new Error(`Тривоги: ${res.status}`);
   const data = await res.json();
   if (!data || typeof data.states !== "object") throw new Error("Тривоги: незрозуміла відповідь");
-  return { states: data.states, cachedAt: data.cachedat || "", fetchedAt: Date.now() };
+  return { states: data.states, raions: data.raions || {}, source: data.source || "", cachedAt: data.cachedat || "", fetchedAt: Date.now() };
 };
 
-// Час у ubilling — київський і без пояса, тож рахуємо різницю двох таких позначок між собою
+// Час в обох джерелах приведений до київського і без пояса, тож рахуємо різницю двох таких позначок між собою
 const parseStamp = (stamp) => {
   const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(stamp || "");
   return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : null;
@@ -121,11 +121,47 @@ export const regionsWithAlerts = (regions, states, cachedAt) => ({
         name: name || feature.properties.name,
         alert: state ? Boolean(state.alertnow) : null,
         since: state?.changed || "",
+        partial: Boolean(state?.partial),
+        yellow: Boolean(state?.yellow),
+        partRed: Boolean(state?.partRed),
         long: Boolean(state?.alertnow) && (durationMinutes(state.changed, cachedAt) ?? 0) >= LONG_ALERT_MINUTES,
       },
     };
   }),
 });
+
+/** Лише ті райони, де є тривога чи загроза (public/raions.json + raions із /api/air-alerts). */
+export const raionsWithAlerts = (geo, raions) => ({
+  type: "FeatureCollection",
+  features: (geo?.features || []).flatMap((feature) => {
+    const { name, oblast } = feature.properties;
+    const state = raions?.[`${oblast}|${name}`];
+    return state ? [{ ...feature, properties: { name, oblast, level: state.level, part: state.part, since: state.changed } }] : [];
+  }),
+});
+
+/** Скільки областей у червоній і жовтій тривозі (хоч десь в області; червона важливіша). */
+export const oblastLevels = (states) => {
+  const count = { red: 0, yellow: 0 };
+  for (const name of Object.values(REGION_NAMES)) {
+    const state = states?.[name];
+    if (state?.alertnow || state?.partRed) count.red += 1;
+    else if (state?.yellow || state?.partial) count.yellow += 1;
+  }
+  return count;
+};
+
+/** Те саме по районах: власна тривога району або тривога на всю його область. */
+export const raionLevels = (geo, raions, states) => {
+  const count = { red: 0, yellow: 0 };
+  for (const { properties } of geo?.features || []) {
+    const own = raions?.[`${properties.oblast}|${properties.name}`];
+    const state = states?.[properties.oblast];
+    if (state?.alertnow || own?.level === "red") count.red += 1;
+    else if (state?.yellow || own) count.yellow += 1;
+  }
+  return count;
+};
 
 /** Скільки областей із даними і скільки з них у тривозі. */
 export const alertSummary = (states) => {

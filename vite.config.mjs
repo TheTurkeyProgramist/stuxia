@@ -24,6 +24,7 @@ import { visualizer } from 'rollup-plugin-visualizer';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { loadAirAlerts } from './src/utils/airAlertsSource.js';
 import { DATA_VERSION } from './src/components/ClimateMap/styxiaLayers.js';
 
 const SIZE_GROUPS = [
@@ -127,20 +128,21 @@ function newsFeedPlugin() {
   };
 }
 
-// Повітряні тривоги для «Карти Стихії» : ubilling.net.ua не віддає CORS,
-// тож dev-сервер ходить по дані сам і кешує їх на 30 секунд. У проді це functions/api/air-alerts.js
+// Повітряні тривоги для «Карти Стихії» на localhost: той самий модуль, що й у проді
+// (functions/api/air-alerts.js). Токен — рядок ALERTS_TOKEN у .env.local (без VITE_); без нього — ubilling
 function airAlertsPlugin() {
   let cached = null;
   return {
     name: 'vite-plugin-air-alerts',
     configureServer(server) {
+      const token = loadEnv(server.config.mode, process.cwd(), 'ALERTS_').ALERTS_TOKEN;
       server.middlewares.use('/api/air-alerts', async (req, res) => {
         res.setHeader('Content-Type', 'application/json; charset=utf-8');
         try {
           if (!cached || Date.now() - cached.time > 30_000) {
-            const upstream = await fetch('https://ubilling.net.ua/aerialalerts/', { signal: AbortSignal.timeout(10_000) });
-            if (!upstream.ok) throw new Error(`ubilling ${upstream.status}`);
-            cached = { time: Date.now(), body: await upstream.text() };
+            const recent = cached && Date.now() - cached.time < 5 * 60_000 ? cached : null;
+            const fresh = await loadAirAlerts(token, recent);
+            cached = { time: Date.now(), ...fresh };
           }
           res.end(cached.body);
         } catch (err) {

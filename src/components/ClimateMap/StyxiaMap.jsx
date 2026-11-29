@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { isHour12 } from "../../utils/timeFormat.js";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
-import { FiAlertTriangle, FiChevronUp, FiEye, FiEyeOff, FiHeart, FiLayers, FiPlus, FiSun, FiX } from "react-icons/fi";
+import { FiAlertTriangle, FiChevronUp, FiEye, FiEyeOff, FiHeart, FiLayers, FiPlus, FiSun, FiX, FiMenu, FiRefreshCw, FiSquare, FiGrid, FiMap } from "react-icons/fi";
 import { Map as MapLibreMap, NavigationControl, Popup, setWorkerUrl } from "maplibre-gl";
 import StyxiaForecastSheet, { SHEET_HEIGHT, SHEET_HEIGHT_PHONE } from "./StyxiaForecastSheet.jsx";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
@@ -24,7 +24,7 @@ import {
   DATA_URL, MERCATOR_LIMIT, fetchData, loadMeta, nearestFrame, loadRgba, windPlanes, channelPlane, speedPlane,
   layerBlobUrl, startParticles,
 } from "./styxiaRender.js";
-import { fetchAirAlerts, regionsWithAlerts, alertLabels, alertSummary, sinceLabel } from "./styxiaAlerts.js";
+import { oblastLevels, raionLevels, RAIONS_URL, raionsWithAlerts, fetchAirAlerts, regionsWithAlerts, alertLabels, alertSummary, sinceLabel } from "./styxiaAlerts.js";
 import { isobarFeatures } from "./styxiaIsolines.js";
 import { collectPlaces, buildGrids, createTaken, placeFeatures } from "./styxiaPlaces.js";
 import { uniquePoints, notDuplicate, atFrame } from "./styxiaDedupe.js";
@@ -78,7 +78,31 @@ const TIERS = [
   { order: 6, minzoom: 0 },
 ];
 const POINT_LAYERS = TIERS.flatMap((_, i) => [`styxia-points-circle-${i}`, `styxia-points-label-${i}`, `styxia-points-icon-${i}`]);
-const ALERT_LAYERS = ["styxia-alerts-fill", "styxia-alerts-line", "styxia-alerts-label"];
+const ALERT_LAYERS = [
+  "styxia-alerts-fill",
+  "styxia-alerts-stripes",
+  "styxia-alerts-raions",
+  "styxia-alerts-raions-casing",
+  "styxia-alerts-raions-line",
+  "styxia-alerts-casing",
+  "styxia-alerts-line",
+  "styxia-alerts-label",
+];
+// Смуги, а не суцільний колір: на спеці поле температури теж жовте й червоне, але смуг не має
+const stripes = (light, dark) => {
+  const size = 16;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d");
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      context.fillStyle = (x + y) % size < size / 2 ? light : dark;
+      context.fillRect(x, y, 1, 1);
+    }
+  }
+  return context.getImageData(0, 0, size, size);
+};
 const ISOBAR_LAYERS = ["styxia-isobars", "styxia-isobar-labels"];
 
 // Шари знизу вгору. Вище — раніше займає місце під підписи, тож назви міст важливіші за час тривоги
@@ -86,6 +110,11 @@ const ISOBAR_LAYERS = ["styxia-isobars", "styxia-isobar-labels"];
 const LAYER_ORDER = [
   "styxia-field",
   "styxia-alerts-fill",
+  "styxia-alerts-stripes",
+  "styxia-alerts-raions",
+  "styxia-alerts-raions-casing",
+  "styxia-alerts-raions-line",
+  "styxia-alerts-casing",
   "styxia-alerts-line",
   ...ISOBAR_LAYERS,
   "styxia-alerts-label",
@@ -96,7 +125,17 @@ const LAYER_ORDER = [
 ];
 // Растр, заливка тривог і лінії ізобар лежать ПІД кордонами й підписами підкладки — раніше вони були над ними
 // й затуляли їх на 50–75% (тому кордони й назви країн та областей виглядали бляклими)
-const UNDER_BASE = new Set(["styxia-field", "styxia-alerts-fill", "styxia-alerts-line", "styxia-isobars"]);
+const UNDER_BASE = new Set([
+  "styxia-field",
+  "styxia-alerts-fill",
+  "styxia-alerts-stripes",
+  "styxia-alerts-raions",
+  "styxia-alerts-raions-casing",
+  "styxia-alerts-raions-line",
+  "styxia-alerts-casing",
+  "styxia-alerts-line",
+  "styxia-isobars",
+]);
 const baseAnchor = (map) => {
   const layers = map.getStyle().layers;
   return (layers.find((l) => l.id.includes("boundary")) || layers.find((l) => l.type === "symbol"))?.id;
@@ -117,6 +156,16 @@ const ALERTS_STORAGE_KEY = "styxia_map_alerts";
 const ISOBARS_STORAGE_KEY = "styxia_map_isobars";
 const WATERMARK_STORAGE_KEY = "styxia_map_watermark";
 const ALERTS_REFRESH_MS = 60 * 1000;
+// Вигляд тривог: суцільна заливка або смуги. «Авто» — смуги, коли на шарі температури Україна
+// тепла (від +5° тло вже зелене, далі жовте й червоне — суцільний колір на ньому губиться)
+const ALERT_STYLES = ["auto", "solid", "stripes"];
+const ALERT_STYLE_KEY = "styxia_map_alert_style";
+const ALERT_STYLE_ICONS = { auto: FiRefreshCw, solid: FiSquare, stripes: FiMenu };
+const WARM_FROM_C = 5;
+// Тривоги по районах (як є) чи лише по областях
+const ALERT_SCOPE_KEY = "styxia_map_alert_scope";
+// [довгота, широта]: захід, північ, центр, південь, схід
+const UKRAINE_SAMPLES = [[24, 49.8], [30.5, 50.4], [34.8, 50.9], [32.3, 48.5], [30.7, 46.5], [35.1, 47.8], [36.2, 50]];
 // Швидкість — у кадрах прогнозу за секунду: ×1 = 2 кадри/с (6 годин прогнозу за секунду)
 const SPEEDS = [0.5, 1, 2, 4];
 // Infinity — «Авто»: без ліміту, скільки дає екран
@@ -1026,6 +1075,24 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
   const [alerts, setAlerts] = useState(null);
   const [alertsError, setAlertsError] = useState(false);
   const [alertsReady, setAlertsReady] = useState(false);
+  const [raions, setRaions] = useState(null);
+  const [alertStyle, setAlertStyle] = useState(() => {
+    try {
+      const saved = localStorage.getItem(ALERT_STYLE_KEY);
+      return ALERT_STYLES.includes(saved) ? saved : ALERT_STYLES[0];
+    } catch {
+      return ALERT_STYLES[0];
+    }
+  });
+  const [warm, setWarm] = useState(false);
+  const [byRaions, setByRaions] = useState(() => {
+    try {
+      return localStorage.getItem(ALERT_SCOPE_KEY) !== "oblasts";
+    } catch {
+      return true;
+    }
+  });
+  const striped = alertStyle === "stripes" || (alertStyle === "auto" && warm);
 
   const popupRef = useRef(null);
   // Кліматичний сценарій (ілюстрація поверх шару температури); не запам'ятовується між відкриттями
@@ -1475,6 +1542,28 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
       cancelled = true;
     };
   }, [mapLoaded, meta, layer, frame, ensureImage, fail, scenario, ensurePlane]);
+
+  // «Авто»-вигляд тривог: середня температура по Україні в показаному кадрі
+  useEffect(() => {
+    if (!alertsOn || !meta || layer?.id !== "temperature") {
+      setWarm(false);
+      return undefined;
+    }
+    let cancelled = false;
+    ensurePlane(layer, frame)
+      .then((plane) => {
+        if (cancelled) return;
+        const sum = UKRAINE_SAMPLES.reduce((total, [lon, lat]) => {
+          const value = decodeValue(Math.round(sampleGrid(plane, meta.width, meta.height, lon + 180, lat)), layer);
+          return total + value + (scenario ? scenarioDelta(scenario, lat) : 0);
+        }, 0);
+        setWarm(sum / UKRAINE_SAMPLES.length >= WARM_FROM_C);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [alertsOn, meta, layer, frame, scenario, ensurePlane]);
 
   // Ізобари на шарі тиску: рахуємо з даних кадру й кешуємо
   useEffect(() => {
@@ -1978,6 +2067,17 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
     return () => controller.abort();
   }, [alertsOn, mapLoaded, regions]);
 
+  // Межі районів необов'язкові: без них тривоги видно по областях
+  useEffect(() => {
+    if (!alertsOn || !mapLoaded || raions) return undefined;
+    const controller = new AbortController();
+    fetch(RAIONS_URL, { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`raions ${res.status}`))))
+      .then(setRaions)
+      .catch(() => {});
+    return () => controller.abort();
+  }, [alertsOn, mapLoaded, raions]);
+
   useEffect(() => {
     if (!alertsOn) return undefined;
     const controller = new AbortController();
@@ -2007,22 +2107,66 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
     map.addSource("styxia-regions", { type: "geojson", data: regionsWithAlerts(regions, null) });
     map.addSource("styxia-alert-labels", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     const active = ["==", ["get", "alert"], true];
+    const yellow = ["==", ["get", "yellow"], true];
+    const long = ["==", ["get", "long"], true];
+    if (!map.hasImage("styxia-stripes-red")) map.addImage("styxia-stripes-red", stripes("#ff1744", "#8e0000"), { pixelRatio: 2 });
+    if (!map.hasImage("styxia-stripes-yellow")) map.addImage("styxia-stripes-yellow", stripes("#ffea00", "#3a2f00"), { pixelRatio: 2 });
+    // «Суцільна» заливка — той самий візерунок з однаковими смугами, тож перемикається лише картинка
+    if (!map.hasImage("styxia-solid-red")) map.addImage("styxia-solid-red", stripes("#e53935", "#e53935"), { pixelRatio: 2 });
+    if (!map.hasImage("styxia-solid-yellow")) map.addImage("styxia-solid-yellow", stripes("#ffb300", "#ffb300"), { pixelRatio: 2 });
+    map.addSource("styxia-raions", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     // Заливка є в усіх областей (прозора, де спокійно) — щоб по будь-якій можна було клацнути
     addInOrder(map, {
       id: "styxia-alerts-fill",
       type: "fill",
       source: "styxia-regions",
       paint: {
-        "fill-color": ["case", ["==", ["get", "long"], true], LONG_ALERT_COLOR, active, ALERT_COLOR, "#000000"],
-        "fill-opacity": ["case", ["==", ["get", "long"], true], 0.6, active, 0.5, 0.001],
+        "fill-color": ["case", long, LONG_ALERT_COLOR, "#000000"],
+        "fill-opacity": ["case", long, 0.65, 0.001],
       },
+    });
+    // Смуги по області: тривога або жовтий рівень на всю область (fill-pattern не вміє бути «порожнім», тому окремий шар)
+    addInOrder(map, {
+      id: "styxia-alerts-casing",
+      type: "line",
+      source: "styxia-regions",
+      filter: ["any", active, yellow],
+      paint: { "line-color": "#ffffff", "line-width": 6 },
+    });
+    addInOrder(map, {
+      id: "styxia-alerts-stripes",
+      type: "fill",
+      source: "styxia-regions",
+      filter: ["all", ["any", active, yellow], ["!=", ["get", "long"], true]],
+      paint: { "fill-pattern": ["case", yellow, "styxia-stripes-yellow", "styxia-stripes-red"], "fill-opacity": 0.75 },
+    });
+    addInOrder(map, {
+      id: "styxia-alerts-raions",
+      type: "fill",
+      source: "styxia-raions",
+      paint: {
+        "fill-pattern": ["case", ["==", ["get", "level"], "yellow"], "styxia-stripes-yellow", "styxia-stripes-red"],
+        "fill-opacity": ["case", ["==", ["get", "part"], true], 0.45, 0.85],
+      },
+    });
+    addInOrder(map, {
+      id: "styxia-alerts-raions-casing",
+      type: "line",
+      source: "styxia-raions",
+      paint: { "line-color": "#ffffff", "line-width": 3.5 },
+    });
+    addInOrder(map, {
+      id: "styxia-alerts-raions-line",
+      type: "line",
+      source: "styxia-raions",
+      paint: { "line-color": ["case", ["==", ["get", "level"], "yellow"], "#3a2f00", "#8e0000"], "line-width": 1.5 },
     });
     addInOrder(map, {
       id: "styxia-alerts-line",
       type: "line",
       source: "styxia-regions",
-      filter: active,
-      paint: { "line-color": ["case", ["==", ["get", "long"], true], "#4a0a14", "#e65100"], "line-width": 2 },
+      filter: ["any", active, yellow],
+      paint: { "line-color": ["case", long, "#4a0a14", yellow, "#3a2f00", "#8e0000"], "line-width": 3 },
     });
     // Час і тривалість на карті, у центрі області — під назвами міст: тісно, то поступаються їм місцем
     addInOrder(map, {
@@ -2044,19 +2188,37 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
         "text-halo-width": 2,
       },
     });
+    map.on("click", "styxia-alerts-raions", (event) => {
+      if (pickingRef.current) return;
+      if (map.queryRenderedFeatures(event.point, { layers: POINT_LAYERS.filter((id) => map.getLayer(id)) }).length) return;
+      const { name, oblast, level, part, since } = event.features[0].properties;
+      const key = level === "yellow" || part === true || part === "true" ? "alertPartial" : "alertSince";
+      const box = popupContent({
+        name: `${name}, ${oblast}`,
+        accent: "#ffb347",
+        subtitle: tRef.current(`climateMap.styxia.${key}`, { time: sinceLabel(since, alertsRef.current?.cachedAt) }),
+      });
+      popupRef.current?.setLngLat(event.lngLat).setDOMContent(box).addTo(map);
+    });
+    map.on("mouseenter", "styxia-alerts-raions", () => (map.getCanvas().style.cursor = "pointer"));
+    map.on("mouseleave", "styxia-alerts-raions", () => (map.getCanvas().style.cursor = ""));
     map.on("click", "styxia-alerts-fill", (event) => {
       if (pickingRef.current) return;
+      if (map.getLayer("styxia-alerts-raions") && map.queryRenderedFeatures(event.point, { layers: ["styxia-alerts-raions"] }).length) return;
       // Точка міста важливіша за область під нею
       if (map.queryRenderedFeatures(event.point, { layers: POINT_LAYERS.filter((id) => map.getLayer(id)) }).length) return;
-      const { name, alert, since } = event.features[0].properties;
+      const { name, alert, since, partial } = event.features[0].properties;
       const translate = tRef.current;
       const active = alert === true || alert === "true";
+      const isPartial = partial === true || partial === "true";
       const box = popupContent({
         name,
-        accent: active ? "#ffb347" : undefined,
+        accent: active || isPartial ? "#ffb347" : undefined,
         subtitle: active
           ? translate("climateMap.styxia.alertSince", { time: sinceLabel(since, alertsRef.current?.cachedAt) })
-          : translate(alert === false || alert === "false" ? "climateMap.styxia.alertOff" : "climateMap.styxia.alertNoData"),
+          : isPartial
+            ? translate("climateMap.styxia.alertPartial", { time: sinceLabel(since, alertsRef.current?.cachedAt) })
+            : translate(alert === false || alert === "false" ? "climateMap.styxia.alertOff" : "climateMap.styxia.alertNoData"),
       });
       popupRef.current?.setLngLat(event.lngLat).setDOMContent(box).addTo(map);
     });
@@ -2081,6 +2243,37 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
       ),
     );
   }, [alertsReady, regions, alerts, t]);
+
+  useEffect(() => {
+    if (!alertsReady) return;
+    const map = mapRef.current;
+    const kind = striped ? "stripes" : "solid";
+    const pattern = (condition) => ["case", condition, `styxia-${kind}-yellow`, `styxia-${kind}-red`];
+    map.setPaintProperty("styxia-alerts-raions", "fill-pattern", pattern(["==", ["get", "level"], "yellow"]));
+  }, [alertsReady, striped]);
+
+  // Вибір «області / райони»: по областях часткова тривога фарбує всю область напівпрозоро
+  useEffect(() => {
+    if (!alertsReady) return;
+    const map = mapRef.current;
+    const yellow = ["==", ["get", "yellow"], true];
+    const partial = ["==", ["get", "partial"], true];
+    const whole = ["any", ["==", ["get", "alert"], true], yellow];
+    const shown = byRaions ? whole : ["any", whole, partial];
+    const kind = striped ? "stripes" : "solid";
+    const isYellow = byRaions ? yellow : ["any", yellow, ["all", partial, ["!=", ["get", "partRed"], true]]];
+    map.setFilter("styxia-alerts-stripes", ["all", shown, ["!=", ["get", "long"], true]]);
+    map.setFilter("styxia-alerts-casing", shown);
+    map.setFilter("styxia-alerts-line", shown);
+    map.setPaintProperty("styxia-alerts-stripes", "fill-pattern", ["case", isYellow, `styxia-${kind}-yellow`, `styxia-${kind}-red`]);
+    map.setPaintProperty("styxia-alerts-stripes", "fill-opacity", ["case", partial, 0.45, 0.75]);
+    map.setPaintProperty("styxia-alerts-line", "line-color", ["case", ["==", ["get", "long"], true], "#4a0a14", isYellow, "#3a2f00", "#8e0000"]);
+  }, [alertsReady, byRaions, striped]);
+
+  useEffect(() => {
+    if (!alertsReady) return;
+    mapRef.current.getSource("styxia-raions").setData(raionsWithAlerts(byRaions ? raions : null, alerts?.raions));
+  }, [alertsReady, raions, alerts, byRaions]);
 
   // Чистий вигляд: без точок, тривог і спливних карток (шар, ізобари й вітер лишаються)
   useEffect(() => {
@@ -2162,6 +2355,29 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
     setShowWatermark(value);
     saveFlag(WATERMARK_STORAGE_KEY, value);
   };
+  const nextAlertStyle = () => {
+    const next = ALERT_STYLES[(ALERT_STYLES.indexOf(alertStyle) + 1) % ALERT_STYLES.length];
+    setAlertStyle(next);
+    try {
+      localStorage.setItem(ALERT_STYLE_KEY, next);
+    } catch {
+      /* нема сховища — не біда */
+    }
+  };
+  const AlertStyleIcon = ALERT_STYLE_ICONS[alertStyle];
+  const alertStyleLabel = `${t("climateMap.styxia.alertStyle")}: ${t(`climateMap.styxia.alertStyle_${alertStyle}`)}`;
+
+  const changeScope = () => {
+    setByRaions(!byRaions);
+    try {
+      localStorage.setItem(ALERT_SCOPE_KEY, byRaions ? "oblasts" : "raions");
+    } catch {
+      /* нема сховища — не біда */
+    }
+  };
+  const ScopeIcon = byRaions ? FiGrid : FiMap;
+  const scopeLabel = t(byRaions ? "climateMap.styxia.alertsByRaions" : "climateMap.styxia.alertsByOblasts");
+
   const changeAlerts = (value) => {
     setShowAlerts(value);
     saveFlag(ALERTS_STORAGE_KEY, value);
@@ -2284,6 +2500,16 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
             <FiAlertTriangle aria-hidden="true" />
           </DockIcon>
         )}
+        {alertsOn && (
+          <DockIcon type="button" aria-label={alertStyleLabel} data-tip={alertStyleLabel} onClick={nextAlertStyle}>
+            <AlertStyleIcon aria-hidden="true" />
+          </DockIcon>
+        )}
+        {alertsOn && (
+          <DockIcon type="button" aria-label={scopeLabel} data-tip={scopeLabel} onClick={changeScope}>
+            <ScopeIcon aria-hidden="true" />
+          </DockIcon>
+        )}
         <DockIcon
           type="button"
           $on={showWind}
@@ -2399,9 +2625,11 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
       <BottomLeft data-bottom-cards $hidden={clean} inert={clean}>
         <AnimatePresence>
         {alertsOn && (summary || alertsError) && (
-          <AlertChip key="alerts" as={motion.div} {...riseIn} $active={Boolean(summary?.active)}>
+          <AlertChip key="alerts" as={motion.div} {...riseIn} $active={Boolean(summary?.active || (alerts && Object.keys(alerts.raions).length))}>
             {summary
-              ? t("climateMap.styxia.alertsSummary", { active: summary.active, total: summary.total })
+              ? alerts.source === "alerts.in.ua"
+                ? t(byRaions && raions ? "climateMap.styxia.alertsLevelsRaions" : "climateMap.styxia.alertsLevelsOblasts", byRaions && raions ? raionLevels(raions, alerts.raions, alerts.states) : oblastLevels(alerts.states))
+                : t("climateMap.styxia.alertsSummary", { active: summary.active, total: summary.total })
               : t("climateMap.styxia.alertsError")}
           </AlertChip>
         )}
