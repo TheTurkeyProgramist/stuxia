@@ -15,7 +15,7 @@ import { FaSun } from "react-icons/fa";
 // У шапці логотип 40 px заввишки — копія 120 px (×3 для різких екранів) замість оригіналу 1667×640
 import herotext from "../../media/brand/wordmark-stykhiia.webp?h=80&format=webp&quality=55";
 import { prefetchProps } from "../../utils/modalChunks.js";
-import { MdSettingsSuggest, MdMenu, MdAccountCircle, MdWallpaper, MdManageAccounts, MdCalendarMonth, MdClose } from "react-icons/md";
+import { MdSettingsSuggest, MdMenu, MdAccountCircle, MdWallpaper, MdManageAccounts, MdCalendarMonth, MdClose, MdKeyboardArrowDown, MdKeyboardArrowUp } from "react-icons/md";
 import { loadFirebase } from "../../firebaseLazy.js";
 import { FaBookOpen } from "react-icons/fa6";
 import { IoColorPalette } from "react-icons/io5";
@@ -37,6 +37,8 @@ import { isInviter, isInvitee } from "../../utils/referral.js";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { lazyWithRetry } from "../../utils/lazyWithRetry.js";
 import i18n from "../../i18n/i18n.js";
+import { useHeaderPosition, useHeaderAutoHide, headerEdges } from "../../utils/headerPosition.js";
+import { HEADER_POSITION_OPTIONS } from "./headerPositionOptions.jsx";
 import { dateLocale } from "../../utils/weatherText.js";
 // Консоль команд (/open, /soundtrack, /create…) — вантажиться лише при відкритті
 const CommandsModal = lazyWithRetry(() => import("../Commands/CommandsModal.jsx"));
@@ -47,56 +49,115 @@ const flow = keyframes`
   100% { background-position: 0% 50%; }
 `;
 
-const fadeInHeader = keyframes`
-  from { opacity: 0; transform: translateY(-100%); }
-  to { opacity: 1; transform: translateY(0); }
-`;
+// Розміщення шапки (див. utils/headerPosition.js): з якого краю вона виїжджає
+const OFFSCREEN = {
+  top: "translateY(-100%)",
+  bottom: "translateY(100%)",
+};
+const fadeInFrom = Object.fromEntries(
+  Object.entries(OFFSCREEN).map(([pos, off]) => [
+    pos,
+    keyframes`
+      from { opacity: 0; transform: ${off}; }
+      to { opacity: 1; transform: translate(0, 0); }
+    `,
+  ]),
+);
+const slideInFrom = Object.fromEntries(
+  Object.entries(OFFSCREEN).map(([pos, off]) => [
+    pos,
+    keyframes`
+      from { transform: ${off}; }
+      to   { transform: translate(0, 0); }
+    `,
+  ]),
+);
+const slideOutTo = Object.fromEntries(
+  Object.entries(OFFSCREEN).map(([pos, off]) => [
+    pos,
+    keyframes`
+      from { transform: translate(0, 0); }
+      to   { transform: ${off}; }
+    `,
+  ]),
+);
+// Тло як у шапки, лише щільніше (для язичка автоприховування)
+function headerLikeBgFor(p) {
+  if (!p.$accentColor) return p.$isDarkMode ? "rgba(0, 0, 0, 0.82)" : "rgba(255, 255, 255, 0.94)";
+  return p.$isDarkMode
+    ? `color-mix(in srgb, ${p.$accentColor} 35%, #0d0d0d)`
+    : `color-mix(in srgb, ${p.$accentColor} 35%, #ffffff)`;
+}
+const headerBorder = (p) =>
+  p.$accentColor ? `3px solid ${p.$accentColor}` : `2px solid ${p.$isDarkMode ? "white" : "#000000"}`;
+const headerGlow = (p, offset) => (p.$accentColor ? `${offset} 14px ${p.$accentColor}66` : "none");
+
+// Розмір, край і рамка шапки — залежно від розміщення
+const headerPlacement = (p) => {
+  switch (p.$pos) {
+    case "bottom":
+      return css`
+        width: 100%;
+        height: var(--header-bar, 48px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        top: auto;
+        bottom: 0;
+        left: 0;
+        border-top: ${headerBorder(p)};
+        box-shadow: ${headerGlow(p, "0 -3px")};
+      `;
+    default:
+      return css`
+        width: 100%;
+        height: 48px;
+        top: 0;
+        left: 0;
+        border-bottom: ${headerBorder(p)};
+        box-shadow: ${headerGlow(p, "0 3px")};
+      `;
+  }
+};
 
 const HeaderDiv = styled.div`
-  height: 48px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
-  border-bottom: ${(props) =>
-    props.$accentColor
-      ? `3px solid ${props.$accentColor}`
-      : `2px solid ${props.$isDarkMode ? "white" : "#000000"}`};
   position: fixed;
   background-color: ${(props) => {
     if (!props.$accentColor) {
-      return props.$isDarkMode ? "rgba(0, 0, 0, 0.45)" : "rgba(255, 255, 255, 0.86)";
+      // Щільне «скло»: при 0.45 яскраві картки під шапкою просвічували й підписи не читались
+      return props.$isDarkMode ? "rgba(10, 12, 16, 0.8)" : "rgba(255, 255, 255, 0.92)";
     }
     // color-mix створює гарний, насичений і гарантовано помітний колір і для білої, і для чорної теми
     return props.$isDarkMode
       ? `color-mix(in srgb, ${props.$accentColor} 35%, #0d0d0d)`
       : `color-mix(in srgb, ${props.$accentColor} 35%, #ffffff)`;
   }};
-  box-shadow: ${(props) =>
-    props.$accentColor
-      ? `0 3px 14px ${props.$accentColor}66`
-      : "none"};
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: ${(props) => (props.$isStickyBgMode ? "blur(10px)" : "blur(8px)")};
+  ${headerPlacement}
+  --header-hl: ${(p) => p.$accentColor || "#ff9d3b"};
+  /* сильніше розмиття + насиченість: під шапкою лишається колір, але без різких деталей */
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   color: ${(props) => (props.$isDarkMode ? "white" : "#000000")};
-  top: 0;
-  left: 0;
   z-index: 1900;
+  /* Автоприховування: окрема властивість translate, бо transform зайнятий анімацією появи */
+  translate: ${(p) => (!p.$hidden ? "0 0" : p.$pos === "bottom" ? "0 100%" : "0 -100%")};
   transition:
     background-color 0.35s ease,
     border-color 0.35s ease,
     box-shadow 0.35s ease,
-    backdrop-filter 0.4s ease;
+    backdrop-filter 0.4s ease,
+    translate 0.3s ease;
   box-sizing: border-box;
   /* Виїжджає, щойно лоадер почав зникати ($ready), а не за фіксованим таймером */
   ${(p) =>
     p.$ready
       ? css`
-          animation: ${fadeInHeader} 0.6s ease-out 0.15s both;
+          animation: ${fadeInFrom[p.$pos] || fadeInFrom.top} 0.6s ease-out 0.15s both;
         `
       : css`
           opacity: 0;
-          transform: translateY(-100%);
+          transform: ${OFFSCREEN[p.$pos] || OFFSCREEN.top};
           pointer-events: none;
         `}
 
@@ -105,6 +166,43 @@ const HeaderDiv = styled.div`
     animation-delay: 0s;
   }
   margin: 0;
+`;
+
+// Язичок біля краю екрана, поки шапка схована: тиснеш — шапка повертається.
+// Він усередині шапки, але виступає за її край, тож лишається видимим, коли вона виїхала за екран.
+const RevealTab = styled.button`
+  position: absolute;
+  left: 50%;
+  ${(p) => (p.$pos === "bottom" ? "bottom: 100%;" : "top: 100%;")}
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: ${(p) => (p.$pos === "bottom" ? "10px 10px 0 0" : "0 0 10px 10px")};
+  background: ${headerLikeBgFor};
+  color: ${(p) => (p.$isDarkMode ? "#fff" : "#000")};
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  opacity: ${(p) => (p.$show ? 1 : 0)};
+  visibility: ${(p) => (p.$show ? "visible" : "hidden")};
+  transition:
+    opacity 0.2s ease,
+    visibility 0s linear ${(p) => (p.$show ? "0s" : "0.2s")};
+
+  /* більша зона дотику, ніж сам язичок */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -10px -14px;
+  }
+  &:focus-visible {
+    outline: 2px solid #00afce;
+    outline-offset: 2px;
+  }
 `;
 
 const HeaderFix = styled.div`
@@ -118,8 +216,8 @@ const HeaderFix = styled.div`
 `;
 
 const IconButton = styled.button`
-  background: transparent;
-  border: none;
+  background: ${(props) => (props.$isDarkMode ? "rgba(255, 255, 255, 0.07)" : "rgba(0, 0, 0, 0.045)")};
+  border: 1px solid ${(props) => (props.$isDarkMode ? "rgba(255, 255, 255, 0.12)" : "rgba(0, 0, 0, 0.1)")};
   cursor: pointer;
   display: flex;
   color: ${(props) => (props.$isDarkMode ? "#fff" : "#1a1a1a")};
@@ -127,28 +225,41 @@ const IconButton = styled.button`
   /* іконка + підпис під нею */
   flex-direction: column;
   gap: 1px;
-  height: 40px;
+  height: 42px;
+  box-sizing: border-box;
   min-width: 0;
   justify-content: center;
   /* займає свою комірку в ButtonsGroup (до 76px) */
   flex: 1;
-  padding: 2px 0;
-  border-radius: 8px;
-  transition: background-color 0.15s ease, outline 0.15s ease;
+  padding: 2px;
+  border-radius: 12px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 
   &:hover,
   &[aria-expanded="true"] {
-    background-color: ${(props) => (props.$isDarkMode ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.06)")};
+    /* колір підсвічування — акцент шапки (--header-hl ставить HeaderDiv), без акценту — помаранчевий */
+    background-color: color-mix(in srgb, var(--header-hl, #ff9d3b) ${(props) => (props.$isDarkMode ? "22%" : "18%")}, transparent);
+    border-color: var(--header-hl, #ff9d3b);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--header-hl, #ff9d3b) 30%, transparent);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
   }
 
   &:focus-visible {
     outline: 2px solid #00afce;
-    outline-offset: 2px;
+    outline-offset: 1px;
   }
 `;
 
+// Однакова висота для SVG-іконок і текстових символів («?», «/»), щоб підписи стояли в одну лінію
 const EmojiWrapper = styled.span`
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
   font-size: 21px;
   line-height: 1;
 `;
@@ -168,7 +279,7 @@ const ActiveDot = styled.span`
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #ff9d3b;
+    background: var(--header-hl, #ff9d3b);
     box-shadow: 0 0 0 2px ${(p) => (p.$isDarkMode ? "#0b1220" : "#ffffff")};
   }
 `;
@@ -238,16 +349,6 @@ const BurgerWrap = styled.div`
   position: static;
 `;
 
-const burgerSlide = keyframes`
-  from { transform: translateY(-100%); }
-  to   { transform: translateY(0); }
-`;
-
-const burgerSlideUp = keyframes`
-  from { transform: translateY(0); }
-  to   { transform: translateY(-100%); }
-`;
-
 // Той самий колір, що й у шапки (HeaderDiv), лише щільніший без акценту — щоб текст читався
 const headerLikeBg = (p) => {
   if (!p.$accentColor) {
@@ -288,16 +389,31 @@ const BurgerBackdrop = styled.div`
   }
 `;
 
-// Зовнішня «щілина» під шапкою: обрізає панель, тож вона виїжджає саме з-під хедера
+// Зовнішня «щілина» біля шапки: обрізає панель, тож вона виїжджає саме з-під хедера
+// (з-під верхньої — вниз, з-під нижньої — вгору)
 const BurgerMenu = styled.div`
   position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
   z-index: 2100;
   overflow: hidden;
-  padding-bottom: 28px; /* місце для тіні, щоб overflow її не різав */
   pointer-events: none;
+  ${(p) => {
+    switch (p.$pos) {
+      case "bottom":
+        return css`
+          bottom: 100%;
+          left: 0;
+          right: 0;
+          padding-top: 28px; /* місце для тіні, щоб overflow її не різав */
+        `;
+      default:
+        return css`
+          top: 100%;
+          left: 0;
+          right: 0;
+          padding-bottom: 28px; /* місце для тіні, щоб overflow її не різав */
+        `;
+    }
+  }}
 `;
 
 const BurgerPanel = styled.div`
@@ -309,11 +425,21 @@ const BurgerPanel = styled.div`
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   padding: 10px;
   gap: 6px;
-  border-radius: 0 0 16px 16px;
-  border-bottom: ${(p) =>
-    p.$accentColor
-      ? `3px solid ${p.$accentColor}`
-      : `2px solid ${p.$isDarkMode ? "white" : "#000000"}`};
+  ${(p) => {
+    const border = headerBorder(p);
+    switch (p.$pos) {
+      case "bottom":
+        return css`
+          border-radius: 16px 16px 0 0;
+          border-top: ${border};
+        `;
+      default:
+        return css`
+          border-radius: 0 0 16px 16px;
+          border-bottom: ${border};
+        `;
+    }
+  }}
   background: ${headerLikeBg};
   color: ${(p) => (p.$isDarkMode ? "white" : "#000000")};
   box-shadow: ${(p) =>
@@ -322,8 +448,8 @@ const BurgerPanel = styled.div`
   -webkit-backdrop-filter: blur(10px);
   animation: ${(p) =>
     p.$closing
-      ? css`${burgerSlideUp} 0.22s cubic-bezier(0.55, 0, 0.75, 0.2) forwards`
-      : css`${burgerSlide} 0.28s cubic-bezier(0.22, 1, 0.36, 1)`};
+      ? css`${slideOutTo[p.$pos] || slideOutTo.top} 0.22s cubic-bezier(0.55, 0, 0.75, 0.2) forwards`
+      : css`${slideInFrom[p.$pos] || slideInFrom.top} 0.28s cubic-bezier(0.22, 1, 0.36, 1)`};
   ${(p) => p.$closing && "pointer-events: none;"}
 
   /* Не "none": onAnimationEnd має спрацювати, щоб меню прибралось із DOM */
@@ -555,6 +681,17 @@ const ProfileModal = styled.div`
   position: absolute;
   top: 42px;
   right: 0;
+  ${(p) => {
+    switch (p.$pos) {
+      case "bottom":
+        return css`
+          top: auto;
+          bottom: 42px;
+        `;
+      default:
+        return "";
+    }
+  }}
   z-index: 2001;
   min-width: 290px;
   max-width: min(340px, calc(100vw - 20px));
@@ -569,7 +706,7 @@ const ProfileModal = styled.div`
   /* Плавна поява/зникнення: модалка завжди в DOM, ховається через opacity + visibility.
      visibility з затримкою при закритті — щоб анімація встигла програтися,
      а приховані кнопки не ловили клік і Tab. */
-  transform-origin: top right;
+  transform-origin: ${(p) => (p.$pos === "bottom" ? "bottom right" : "top right")};
   opacity: ${(p) => (p.$open ? 1 : 0)};
   transform: ${(p) => (p.$open ? "translateY(0) scale(1)" : "translateY(-6px) scale(0.97)")};
   visibility: ${(p) => (p.$open ? "visible" : "hidden")};
@@ -739,7 +876,7 @@ const SupporterChip = styled.div`
 const ButtonsGroup = styled.div`
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: ${(p) => (p.$centered ? "center" : "flex-end")};
   flex: 1;
   min-width: 0;
   gap: 4px;
@@ -826,9 +963,15 @@ const FilterButton = styled.button`
 `;
 
 // ── Theme Picker Modal ─────────────────────────────────────────────────────
+// Поява — з легкою пружинкою; зникнення — стискається й тане в бік кнопки «Тема»
 const themePickerIn = keyframes`
-  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+  0%   { opacity: 0; transform: translateY(var(--tp-dy, -10px)) scale(0.94); filter: blur(4px); }
+  60%  { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+`;
+const themePickerOut = keyframes`
+  from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  to   { opacity: 0; transform: translateY(var(--tp-dy, -10px)) scale(0.92); filter: blur(3px); }
 `;
 
 const ThemePickerModal = styled.div`
@@ -851,11 +994,31 @@ const ThemePickerModal = styled.div`
   padding: 14px;
   color: ${(props) => (props.$isDarkMode ? "#e8eaf0" : "#111")};
   min-width: 232px;
-  max-width: calc(100vw - 16px);
+  max-width: calc(100vw - 32px);
+  /* не влазить по висоті — власна прокрутка, а не обрізаний низ */
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* місце під скролбар зарезервоване — вміст і хрестик на нього не налазять */
+  scrollbar-gutter: stable;
+  /* ПК/планшет: ширина за вмістом (дві колонки), а не за вузькою кнопкою «Тема»,
+     від якої вікно позиціоноване; за край екрана не вилазить — зсуває Header */
+  @media (min-width: 768px) {
+    width: max-content;
+  }
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: ${(props) => (props.$isDarkMode ? "rgba(255,255,255,0.35) transparent" : "rgba(0,0,0,0.3) transparent")};
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    background-color: ${(props) => (props.$isDarkMode ? "rgba(255,255,255,0.3)" : "rgba(0,0,0,0.28)")};
+  }
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   outline: none;
 
   /* телефон: кнопка теми стоїть посередині шапки — вікно притискаємо до правого краю екрана
@@ -866,7 +1029,32 @@ const ThemePickerModal = styled.div`
     left: auto;
     right: 8px;
   }
-  animation: ${themePickerIn} 0.16s ease-out;
+
+  /* шапка внизу: вікно відкривається над нею */
+  ${(p) =>
+    p.$pos === "bottom" &&
+    css`
+      top: auto;
+      bottom: 50px;
+      @media (max-width: 767px) {
+        top: auto;
+        bottom: calc(100% + 4px);
+      }
+    `}
+  /* вікно «виростає» з боку кнопки: згори вниз, а при шапці внизу — знизу вгору */
+  transform-origin: ${(p) => (p.$pos === "bottom" ? "bottom left" : "top left")};
+  --tp-dy: ${(p) => (p.$pos === "bottom" ? "10px" : "-10px")};
+  @media (max-width: 767px) {
+    transform-origin: ${(p) => (p.$pos === "bottom" ? "bottom right" : "top right")};
+  }
+  animation: ${(p) =>
+    p.$closing
+      ? css`${themePickerOut} 0.18s cubic-bezier(0.4, 0, 1, 1) forwards`
+      : css`${themePickerIn} 0.32s cubic-bezier(0.22, 1.2, 0.36, 1) both`};
+  ${(p) => p.$closing && "pointer-events: none;"}
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 0.01s;
+  }
 `;
 
 const ThemePickerSection = styled.div`
@@ -885,13 +1073,21 @@ const ThemeBaseRow = styled.div`
   border: 1px solid ${(props) => (props.$isDarkMode ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)")};
 `;
 
+// Кнопка у вікні «Тема»: іконка, під нею підпис (як у шапці)
 const ThemeBaseBtn = styled.button`
   flex: 1;
+  min-width: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 7px 10px;
+  gap: 3px;
+  /* вертикальний відступ — 7 px / 1.3 */
+  padding: 5px 4px;
+  /* підпис у два рядки — щільніше */
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
   border-radius: 9px;
   border: 1px solid transparent;
   cursor: pointer;
@@ -902,7 +1098,7 @@ const ThemeBaseBtn = styled.button`
   color: ${(props) => (props.$isDarkMode ? "rgba(232,234,240,0.6)" : "rgba(17,17,17,0.6)")};
 
   svg {
-    font-size: 14px;
+    font-size: 18px;
     color: ${(props) => props.$iconColor};
     opacity: ${(props) => (props.$active ? 1 : 0.7)};
     transition: opacity 0.18s;
@@ -952,26 +1148,70 @@ const AccentChip = styled.span`
   border: ${(props) => (props.$color ? "none" : "1px dashed currentColor")};
 `;
 
-// Заголовок «Базова тема» з хрестиком закриття праворуч
+// Вміст вікна «Тема»: телефон — одна колонка; ПК і планшет — дві
+// (зліва тема, фон і розміщення шапки; справа акцентний колір і власні кольори)
+const ThemePickerCols = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  @media (min-width: 768px) {
+    display: grid;
+    grid-template-columns: minmax(230px, 250px) auto;
+    align-items: start;
+    column-gap: 18px;
+  }
+`;
+
+const ThemePickerCol = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+
+  @media (min-width: 768px) {
+    & + & {
+      padding-left: 18px;
+      border-left: 1px solid ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)")};
+    }
+  }
+`;
+
+// Заголовок колонки з хрестиком закриття праворуч. Хрестик один на екран:
+// телефон — біля «Базова тема» ($at="phone"), ПК/планшет — біля «Акцентний колір» ($at="wide")
 const ThemePickerHead = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+
+  & > button {
+    margin: -6px -4px -6px 0;
+  }
+  @media (min-width: 768px) {
+    & > button {
+      display: ${(p) => (p.$at === "phone" ? "none" : "grid")};
+    }
+  }
+  @media (max-width: 767px) {
+    & > button {
+      display: ${(p) => (p.$at === "wide" ? "none" : "grid")};
+    }
+  }
 `;
 
 const ThemePickerClose = styled.button`
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
   padding: 0;
   border: none;
   border-radius: 50%;
   background: transparent;
   color: inherit;
-  font-size: 18px;
+  font-size: 24px;
   opacity: 0.65;
   cursor: pointer;
   transition: background 0.15s, opacity 0.15s;
@@ -985,12 +1225,35 @@ const ThemePickerClose = styled.button`
   }
 `;
 
+// Ряд «Розміщення шапки»: три маленькі кнопки «іконка над підписом»
+const HeaderPosGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: ${(props) => (props.$isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.05)")};
+  border: 1px solid ${(props) => (props.$isDarkMode ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)")};
+
+`;
+
 // Рендер вмісту модалки вибору теми (спільний для десктопу та мобільного)
-const ThemePickerContent = ({ isDarkMode, accentColor, isStickyBgMode, onPickTheme, onPickAccent, onPickStickyBg, onClose }) => {
+const ThemePickerContent = ({
+  isDarkMode,
+  accentColor,
+  isStickyBgMode,
+  onPickTheme,
+  onPickAccent,
+  onPickStickyBg,
+  onClose,
+  headerPos,
+  onPickHeaderPos,
+}) => {
   const ring = accentColor || "#00afce";
   return (
-    <>
-      <ThemePickerHead>
+    <ThemePickerCols>
+      <ThemePickerCol $isDarkMode={isDarkMode}>
+      <ThemePickerHead $at="phone">
         <ThemePickerSection>{i18n.t("ui.Header.bazovaTema")}</ThemePickerSection>
         <ThemePickerClose
           type="button"
@@ -1025,26 +1288,6 @@ const ThemePickerContent = ({ isDarkMode, accentColor, isStickyBgMode, onPickThe
         </ThemeBaseBtn>
       </ThemeBaseRow>
 
-      <ThemePickerSection>
-        {i18n.t("ui.Header.aktsentnyiKolir")}
-        <AccentState>
-          (<AccentChip $color={accentColor} />
-          {accentColor ? getAccentLabel(accentColor).toLowerCase() : i18n.t("ui.Header.bezKoloru")})
-        </AccentState>
-      </ThemePickerSection>
-      <AccentSwatches
-        isDarkMode={isDarkMode}
-        accentColor={accentColor}
-        onPick={onPickAccent}
-        columns={ACCENT_COLORS.length}
-        gap={4}
-        wrapItem={(ac, node) => (
-          <Tooltip key={ac.id} content={ac.label} isDarkMode={isDarkMode} placement="top">
-            {node}
-          </Tooltip>
-        )}
-      />
-
       <ThemePickerSection>{i18n.t("ui.Header.fonNaUvesSait")}</ThemePickerSection>
       <ThemeBaseRow $isDarkMode={isDarkMode}>
         {[true, false].map((on) => (
@@ -1058,12 +1301,67 @@ const ThemePickerContent = ({ isDarkMode, accentColor, isStickyBgMode, onPickThe
             aria-pressed={isStickyBgMode === on}
             onClick={() => onPickStickyBg(on)}
           >
-            {on ? <MdWallpaper aria-hidden="true" /> : <MdClose aria-hidden="true" />}
+            {/* MdClose малює хрестик дрібніше за інші іконки — трохи збільшуємо */}
+            {on ? <MdWallpaper aria-hidden="true" /> : <MdClose aria-hidden="true" style={{ fontSize: 21 }} />}
             {on ? i18n.t("ui.Header.uvimkneno") : i18n.t("ui.Header.vymkneno")}
           </ThemeBaseBtn>
         ))}
       </ThemeBaseRow>
-    </>
+
+      <ThemePickerSection>{i18n.t("ui.Header.headerPos")}</ThemePickerSection>
+      <HeaderPosGrid role="radiogroup" aria-label={i18n.t("ui.Header.headerPos")} $isDarkMode={isDarkMode}>
+        {HEADER_POSITION_OPTIONS.map(({ id, Icon, label }) => (
+          <ThemeBaseBtn
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={headerPos === id}
+            $isDarkMode={isDarkMode}
+            $active={headerPos === id}
+            $accent={ring}
+            $iconColor={ring}
+            onClick={() => onPickHeaderPos(id)}
+          >
+            <Icon aria-hidden="true" />
+            {label}
+          </ThemeBaseBtn>
+        ))}
+      </HeaderPosGrid>
+      </ThemePickerCol>
+
+      <ThemePickerCol $isDarkMode={isDarkMode}>
+      <ThemePickerHead $at="wide">
+      <ThemePickerSection>
+        {i18n.t("ui.Header.aktsentnyiKolir")}
+        <AccentState>
+          (<AccentChip $color={accentColor} />
+          {accentColor ? getAccentLabel(accentColor).toLowerCase() : i18n.t("ui.Header.bezKoloru")})
+        </AccentState>
+      </ThemePickerSection>
+        <ThemePickerClose
+          type="button"
+          $isDarkMode={isDarkMode}
+          aria-label={i18n.t("ui.Header.zakrytyVybirTemy")}
+          title={i18n.t("ui.Header.zakrytyEsc")}
+          onClick={onClose}
+        >
+          <MdClose aria-hidden="true" />
+        </ThemePickerClose>
+      </ThemePickerHead>
+      <AccentSwatches
+        isDarkMode={isDarkMode}
+        accentColor={accentColor}
+        onPick={onPickAccent}
+        columns={ACCENT_COLORS.length}
+        gap={4}
+        wrapItem={(ac, node) => (
+          <Tooltip key={ac.id} content={ac.label} isDarkMode={isDarkMode} placement="top">
+            {node}
+          </Tooltip>
+        )}
+      />
+      </ThemePickerCol>
+    </ThemePickerCols>
   );
 };
 
@@ -1098,18 +1396,125 @@ const Header = ({
   const [showUltra, setShowUltra] = useState(false);
   const [showVisualSettings, setShowVisualSettings] = useState(false);
   const [showThemePicker, setShowThemePicker] = useState(false);
+  // Вікно «Тема» лишається в DOM, поки грає анімація закриття
+  const [isThemePickerRendered, setIsThemePickerRendered] = useState(false);
+  if (showThemePicker && !isThemePickerRendered) setIsThemePickerRendered(true);
   const [isBurgerOpen, setIsBurgerOpen] = useState(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isCommandsOpen, setIsCommandsOpen] = useState(false);
   // Меню лишається в DOM, поки грає анімація закриття (ховається назад під шапку)
   const [isBurgerRendered, setIsBurgerRendered] = useState(false);
   if (isBurgerOpen && !isBurgerRendered) setIsBurgerRendered(true);
   const burgerRef = useRef(null);
   const burgerBtnRef = useRef(null);
   const [accentColor, setAccentColor] = useAccentColor(); // null = без накладення
+  // Розміщення шапки: де кнопки (barPos), а де логотип із профілем (topPos)
+  const [pos, setHeaderPos] = useHeaderPosition();
+  const { buttons: barPos, logo: topPos } = headerEdges(pos);
+  const isSplit = barPos !== topPos; // дві смужки: угорі й унизу
+  const TIP = { top: "bottom", bottom: "top" };
+
+  // Автоприховування: гортаєш униз — шапка ховається; вгору, біля верху сторінки,
+  // мишка біля краю, язичок чи фокус клавіатури всередині — повертається
+  const [autoHide] = useHeaderAutoHide();
+  const [isHidden, setIsHidden] = useState(false);
+  const pinnedRef = useRef({ hover: false, focus: false }); // мишка/фокус у шапці — не ховаємо
+  const isPinned = () => pinnedRef.current.hover || pinnedRef.current.focus;
+
+  // Відкрите меню, вікно теми, профіль чи консоль тримають шапку на місці
+  const holdOpen = isBurgerOpen || showThemePicker || isProfileModalOpen || isCommandsOpen;
+  const hidden = autoHide && isIntroDone && isHidden && !holdOpen;
+
+  useEffect(() => {
+    if (!autoHide) {
+      setIsHidden(false);
+      return undefined;
+    }
+    let lastY = null;
+    // Лише прокрутка самої сторінки (window; у дзеркальному режимі — body), не каруселей усередині
+    const readY = (target) => {
+      if (target === document || target === document.documentElement) return window.scrollY;
+      if (target === document.body) return document.body.scrollTop;
+      return null;
+    };
+    const onScroll = (e) => {
+      const y = readY(e.target);
+      if (y == null) return;
+      if (lastY == null || y < 80) {
+        lastY = y;
+        if (y < 80) setIsHidden(false);
+        return;
+      }
+      const dy = y - lastY;
+      if (Math.abs(dy) < 12) return; // дрібне тремтіння не рахуємо (lastY не рухаємо — накопичується)
+      if (dy > 0) {
+        if (!isPinned()) setIsHidden(true);
+      } else {
+        setIsHidden(false);
+      }
+      lastY = y;
+    };
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", onScroll, { capture: true });
+  }, [autoHide]);
+
+  // Мишка біля краю, де схована шапка, — показуємо (на дотику цю роль грає язичок)
+  useEffect(() => {
+    if (!hidden) return undefined;
+    const EDGE = 14;
+    const onMove = (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      const nearTop = e.clientY <= EDGE && (barPos === "top" || topPos === "top");
+      const nearBottom = e.clientY >= window.innerHeight - EDGE && (barPos === "bottom" || topPos === "bottom");
+      if (nearTop || nearBottom) setIsHidden(false);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [hidden, barPos, topPos]);
+
+  // Спільні для обох смужок обробники: мишка й фокус у шапці тримають її відкритою
+  const barHandlers = {
+    onPointerEnter: (e) => { if (e.pointerType === "mouse") pinnedRef.current.hover = true; },
+    onPointerLeave: () => { pinnedRef.current.hover = false; },
+    onFocus: () => { pinnedRef.current.focus = true; setIsHidden(false); },
+    onBlur: (e) => {
+      if (!e.currentTarget.contains(e.relatedTarget)) pinnedRef.current.focus = false;
+    },
+  };
+  const revealTab = (edge) =>
+    autoHide && (
+      <RevealTab
+        type="button"
+        $pos={edge}
+        $show={hidden}
+        $isDarkMode={isDarkMode}
+        $accentColor={accentColor}
+        tabIndex={hidden ? 0 : -1}
+        aria-hidden={!hidden || undefined}
+        aria-label={i18n.t("ui.Header.headerShow")}
+        title={i18n.t("ui.Header.headerShow")}
+        onClick={() => setIsHidden(false)}
+      >
+        {edge === "bottom" ? <MdKeyboardArrowUp aria-hidden="true" /> : <MdKeyboardArrowDown aria-hidden="true" />}
+      </RevealTab>
+    );
+
+  // Плаваючі кнопки опускаються до краю, коли шапка схована (App.css)
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (hidden) root.dataset.headerHidden = "";
+    else delete root.dataset.headerHidden;
+  }, [hidden]);
+
+  // Відступи сторінки й плаваючих кнопок рахує CSS (App.css) за цим атрибутом
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (pos === "top") delete root.dataset.headerPos;
+    else root.dataset.headerPos = pos;
+  }, [pos]);
   const themePickerRef = useRef(null);
   const themePickerBtnRef = useRef(null);
   const avatarSource = user?.photoURL || user?.avatar || currentAvatar || userDefault;
-  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
-  const [isCommandsOpen, setIsCommandsOpen] = useState(false);
   const networkStatus = useNetworkStatus();
   const supporter = isSupporter(user);
   const inviter = isInviter(user);
@@ -1241,6 +1646,40 @@ const Header = ({
     window.addEventListener("keydown", handleSlash);
     return () => window.removeEventListener("keydown", handleSlash);
   }, []);
+
+  // ПК/планшет: широке вікно «Тема» не має вилазити за правий край екрана — зсуваємо вліво
+  useLayoutEffect(() => {
+    const el = themePickerRef.current;
+    if (!showThemePicker || !el) return undefined;
+    const fit = () => {
+      el.style.translate = "";
+      if (!window.matchMedia("(min-width: 768px)").matches) {
+        el.style.maxWidth = "";
+        return;
+      }
+      // не впритул до краю (і до скролбара сторінки) — 20 px повітря з обох боків
+      const GAP = 20;
+      // innerWidth / 100vw включають скролбар — беремо ширину БЕЗ нього (у дзеркальному режимі гортається body)
+      const docW = document.documentElement.clientWidth || window.innerWidth;
+      const bodyW = document.body?.clientWidth || docW;
+      const viewW = Math.min(docW, bodyW, window.innerWidth);
+      // вікно не ширше за видиму область мінус відступи з обох боків
+      const maxW = `${Math.max(0, viewW - GAP * 2)}px`;
+      if (el.style.maxWidth !== maxW) el.style.maxWidth = maxW;
+      const r = el.getBoundingClientRect();
+      const over = r.right - (viewW - GAP);
+      if (over > 0) el.style.translate = `${-Math.min(over, Math.max(0, r.left - GAP))}px 0`;
+    };
+    fit();
+    // вміст може розширити вікно вже після відкриття (власні кольори тощо)
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    ro?.observe(el);
+    window.addEventListener("resize", fit);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, [showThemePicker]);
 
   // Фокус на першу кнопку при відкритті модалки
   useEffect(() => {
@@ -1486,7 +1925,7 @@ const Header = ({
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [headerActionCount]);
+  }, [headerActionCount, pos]);
   const barActions = headerActions.slice(0, barCount);
   const burgerActions = headerActions.slice(barCount);
   // Бургер зник (усе вмістилось) — закриваємо відкрите меню
@@ -1494,181 +1933,9 @@ const Header = ({
     if (burgerActions.length === 0) setIsBurgerOpen(false);
   }, [burgerActions.length]);
 
-  return (
-    <><HeaderDiv
-  $ready={isIntroDone}
-  $isDarkMode={isDarkMode}
-  $isStickyBgMode={isStickyBgMode}
-  $accentColor={accentColor}
-  data-decorator-ignore="true"
->
-  <HeaderFix>
-    {/* Логотип — як у погодних сайтах: зліва в шапці, веде на початок сторінки */}
-    <LogoButton
-      type="button"
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      aria-label={i18n.t("ui.Header.stykhiiaNaPochatokStorinky")}
-    >
-      <LogoImg src={herotext} alt={i18n.t("ui.Header.stykhiia")} width="212" height="78" decoding="async" />
-    </LogoButton>
-
-    <ButtonsGroup ref={(el) => { buttonsGroupRef.current = el; registerRef('headerBgTheme', el); }} onKeyDown={handleHeaderKeyDown}>
-      {/* Тема — завжди в шапці (її міні-модалка прив'язана до кнопки) */}
-      <ThemePickerWrap>
-        <Tooltip content={i18n.t("ui.Header.vybirTemy")} isDarkMode={isDarkMode}>
-          <IconButton
-            ref={themePickerBtnRef}
-            onClick={() => { playSfx(bell); setShowThemePicker(p => !p); }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
-                if (e.key === "ArrowDown") e.preventDefault();
-                setShowThemePicker(true);
-              }
-            }}
-            $isDarkMode={isDarkMode}
-            aria-label={i18n.t("ui.Header.vybirTemyAltT")}
-            aria-expanded={showThemePicker}
-            style={{ position: "relative" }}
-          >
-            <EmojiWrapper style={{ fontSize: "19px" }}>
-              <IoColorPalette />
-            </EmojiWrapper>
-            {/* маленька крапка акценту */}
-            {accentColor && (
-              <span style={{
-                position: "absolute",
-                top: 3, right: "calc(50% - 15px)", pointerEvents: "none",
-                width: 6, height: 6,
-                borderRadius: "50%",
-                background: accentColor,
-                border: "1px solid rgba(0,0,0,0.3)"
-              }} />
-            )}
-            <IconLabel aria-hidden="true">{i18n.t("ui.Header.tema")}</IconLabel>
-          </IconButton>
-        </Tooltip>
-
-        {showThemePicker && (
-          <ThemePickerModal
-            ref={themePickerRef}
-            $isDarkMode={isDarkMode}
-            tabIndex={-1}
-            onKeyDown={handleModalKeyDown}
-          >
-            <ThemePickerContent
-              isDarkMode={isDarkMode}
-              accentColor={accentColor}
-              onPickTheme={(dark) => { if (dark !== isDarkMode) { playSfx(bell); toggleTheme(); } }}
-              onPickAccent={(c) => { playSfx(relax); setAccentColor(c); }}
-              isStickyBgMode={Boolean(isStickyBgMode)}
-              onPickStickyBg={(on) => { if (on !== Boolean(isStickyBgMode)) handleStickyBgToggle(); }}
-              onClose={() => setShowThemePicker(false)}
-            />
-          </ThemePickerModal>
-        )}
-      </ThemePickerWrap>
-
-      {/* Кнопки, що виїжджають із бургера, коли в шапці є місце (за важливістю — порядок у headerActions) */}
-      {barActions.map((action) => (
-        <BarSlot key={action.key}>
-          <Tooltip content={action.tooltip} isDarkMode={isDarkMode}>
-            <IconButton
-              onClick={action.onClick}
-              {...(action.prefetch ? prefetchProps(action.prefetch) : action.prefetchFn ? { onPointerEnter: action.prefetchFn, onFocus: action.prefetchFn, onTouchStart: action.prefetchFn } : null)}
-              $isDarkMode={isDarkMode}
-              aria-label={action.tooltip}
-              aria-pressed={action.pressed}
-            >
-              <EmojiWrapper style={action.iconStyle}>
-                {action.pressed ? (
-                  <ActiveDot $isDarkMode={isDarkMode}>{action.icon}</ActiveDot>
-                ) : (
-                  action.icon
-                )}
-              </EmojiWrapper>
-              <IconLabel aria-hidden="true">{action.label}</IconLabel>
-            </IconButton>
-          </Tooltip>
-        </BarSlot>
-      ))}
-
-      {/* Параметри — завжди в шапці; доступні й гостям (вкладка «Безпека» для них заблокована) */}
-      <Tooltip content={i18n.t("ui.Header.nalashtuvannia")} isDarkMode={isDarkMode}>
-        <IconButton
-          onClick={handleSettingsClick}
-          {...prefetchProps("settings")}
-          $isDarkMode={isDarkMode}
-          aria-label={i18n.t("ui.Header.nalashtuvannia")}
-        >
-          <EmojiWrapper>
-            <MdSettingsSuggest />
-          </EmojiWrapper>
-          <IconLabel aria-hidden="true">{i18n.t("ui.Header.parametry")}</IconLabel>
-        </IconButton>
-      </Tooltip>
-
-      {/* Бургер — усе, що не вмістилось у шапку; на найширших екранах зникає */}
-      {burgerActions.length > 0 && (
-      <BurgerWrap ref={burgerRef}>
-        <IconButton
-          ref={burgerBtnRef}
-          onClick={() => { playSfx(relax); setIsBurgerOpen((p) => !p); }}
-          $isDarkMode={isDarkMode}
-          aria-label={i18n.t("ui.Header.meniu")}
-          aria-expanded={isBurgerOpen}
-          aria-controls="header-burger-menu"
-        >
-          <EmojiWrapper>{isBurgerOpen ? <MdClose /> : <MdMenu />}</EmojiWrapper>
-          <IconLabel aria-hidden="true">{i18n.t("ui.Header.meniu")}</IconLabel>
-        </IconButton>
-        {isBurgerRendered &&
-          createPortal(
-            <BurgerBackdrop
-              aria-hidden="true"
-              $isDarkMode={isDarkMode}
-              $closing={!isBurgerOpen}
-              onClick={() => setIsBurgerOpen(false)}
-              onAnimationEnd={() => { if (!isBurgerOpen) setIsBurgerRendered(false); }}
-            />,
-            document.body,
-          )}
-        {isBurgerRendered && (
-          <BurgerMenu>
-          <BurgerPanel
-            id="header-burger-menu"
-            role="menu"
-            $isDarkMode={isDarkMode}
-            $accentColor={accentColor}
-            $closing={!isBurgerOpen}
-            aria-hidden={!isBurgerOpen || undefined}
-            onKeyDown={handleBurgerKeyDown}
-            onAnimationEnd={(e) => {
-              if (e.target === e.currentTarget && !isBurgerOpen) setIsBurgerRendered(false);
-            }}
-          >
-            {burgerActions.map((action) => (
-              <BurgerItem
-                key={action.key}
-                type="button"
-                role="menuitem"
-                $isDarkMode={isDarkMode}
-                onClick={() => { setIsBurgerOpen(false); action.onClick(); }}
-                {...(action.prefetch ? prefetchProps(action.prefetch) : action.prefetchFn ? { onPointerEnter: action.prefetchFn, onFocus: action.prefetchFn, onTouchStart: action.prefetchFn } : null)}
-              >
-                <BurgerIcon $isDarkMode={isDarkMode} style={action.iconStyle}>{action.icon}</BurgerIcon>
-                <BurgerLabel>{action.menuLabel}</BurgerLabel>
-                {action.state && (
-                  <BurgerState $on={action.pressed} $isDarkMode={isDarkMode}>{action.state}</BurgerState>
-                )}
-              </BurgerItem>
-            ))}
-          </BurgerPanel>
-          </BurgerMenu>
-        )}
-      </BurgerWrap>
-      )}
-
-      {user ? (
+  // Профіль / вхід: у «Обидва» — у верхній смужці, інакше — у кінці ряду кнопок
+  const accountNode = (
+user ? (
         <ProfileButtonWrap>
           <Tooltip
             content={[
@@ -1679,6 +1946,7 @@ const Header = ({
               NETWORK_LABELS[networkStatus],
             ].filter(Boolean).join(" · ")}
             isDarkMode={isDarkMode}
+            placement={TIP[topPos]}
           >
           <ProfileButton
             id="header-profile-button"
@@ -1703,6 +1971,7 @@ const Header = ({
          </Tooltip>
             <ProfileModal
               id="header-profile-modal"
+              $pos={topPos}
               $isDarkMode={isDarkMode}
               $open={isProfileModalOpen}
               aria-hidden={!isProfileModalOpen}
@@ -1777,9 +2046,218 @@ const Header = ({
           <MdAccountCircle aria-hidden="true" />
           <span>{i18n.t("ui.Header.uviity")}</span>
         </AccountButton>
+      )
+  );
+
+  // Кнопки шапки: у «Обидва» — у нижній смужці, інакше — поруч із логотипом
+  const buttonsNode = (
+    <ButtonsGroup
+      ref={(el) => { buttonsGroupRef.current = el; registerRef('headerBgTheme', el); }}
+      onKeyDown={handleHeaderKeyDown}
+      $centered={isSplit}
+    >
+      {/* Тема — завжди в шапці (її міні-модалка прив'язана до кнопки) */}
+      <ThemePickerWrap>
+        <Tooltip content={i18n.t("ui.Header.vybirTemy")} isDarkMode={isDarkMode} placement={TIP[barPos]}>
+          <IconButton
+            ref={themePickerBtnRef}
+            onClick={() => { playSfx(bell); setShowThemePicker(p => !p); }}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
+                if (e.key === "ArrowDown") e.preventDefault();
+                setShowThemePicker(true);
+              }
+            }}
+            $isDarkMode={isDarkMode}
+            aria-label={i18n.t("ui.Header.vybirTemyAltT")}
+            aria-expanded={showThemePicker}
+            style={{ position: "relative" }}
+          >
+            <EmojiWrapper style={{ fontSize: "19px" }}>
+              <IoColorPalette />
+            </EmojiWrapper>
+            {/* маленька крапка акценту */}
+            {accentColor && (
+              <span style={{
+                position: "absolute",
+                top: 3, right: "calc(50% - 15px)", pointerEvents: "none",
+                width: 6, height: 6,
+                borderRadius: "50%",
+                background: accentColor,
+                border: "1px solid rgba(0,0,0,0.3)"
+              }} />
+            )}
+            <IconLabel aria-hidden="true">{i18n.t("ui.Header.tema")}</IconLabel>
+          </IconButton>
+        </Tooltip>
+
+        {isThemePickerRendered && (
+          <ThemePickerModal
+            ref={themePickerRef}
+            $pos={barPos}
+            $isDarkMode={isDarkMode}
+            $closing={!showThemePicker}
+            aria-hidden={!showThemePicker || undefined}
+            tabIndex={-1}
+            onKeyDown={handleModalKeyDown}
+            onAnimationEnd={(e) => {
+              // лише власна анімація вікна, не кружечків усередині
+              if (e.target === e.currentTarget && !showThemePicker) setIsThemePickerRendered(false);
+            }}
+          >
+            <ThemePickerContent
+              isDarkMode={isDarkMode}
+              accentColor={accentColor}
+              onPickTheme={(dark) => { if (dark !== isDarkMode) { playSfx(bell); toggleTheme(); } }}
+              onPickAccent={(c) => { playSfx(relax); setAccentColor(c); }}
+              isStickyBgMode={Boolean(isStickyBgMode)}
+              onPickStickyBg={(on) => { if (on !== Boolean(isStickyBgMode)) handleStickyBgToggle(); }}
+              onClose={() => setShowThemePicker(false)}
+              headerPos={pos}
+              onPickHeaderPos={(next) => { if (next !== pos) { playSfx(relax); setHeaderPos(next); } }}
+            />
+          </ThemePickerModal>
+        )}
+      </ThemePickerWrap>
+
+      {/* Кнопки, що виїжджають із бургера, коли в шапці є місце (за важливістю — порядок у headerActions) */}
+      {barActions.map((action) => (
+        <BarSlot key={action.key}>
+          <Tooltip content={action.tooltip} isDarkMode={isDarkMode} placement={TIP[barPos]}>
+            <IconButton
+              onClick={action.onClick}
+              {...(action.prefetch ? prefetchProps(action.prefetch) : action.prefetchFn ? { onPointerEnter: action.prefetchFn, onFocus: action.prefetchFn, onTouchStart: action.prefetchFn } : null)}
+              $isDarkMode={isDarkMode}
+              aria-label={action.tooltip}
+              aria-pressed={action.pressed}
+            >
+              <EmojiWrapper style={action.iconStyle}>
+                {action.pressed ? (
+                  <ActiveDot $isDarkMode={isDarkMode}>{action.icon}</ActiveDot>
+                ) : (
+                  action.icon
+                )}
+              </EmojiWrapper>
+              <IconLabel aria-hidden="true">{action.label}</IconLabel>
+            </IconButton>
+          </Tooltip>
+        </BarSlot>
+      ))}
+
+      {/* Параметри — завжди в шапці; доступні й гостям (вкладка «Безпека» для них заблокована) */}
+      <Tooltip content={i18n.t("ui.Header.nalashtuvannia")} isDarkMode={isDarkMode} placement={TIP[barPos]}>
+        <IconButton
+          onClick={handleSettingsClick}
+          {...prefetchProps("settings")}
+          $isDarkMode={isDarkMode}
+          aria-label={i18n.t("ui.Header.nalashtuvannia")}
+        >
+          <EmojiWrapper>
+            <MdSettingsSuggest />
+          </EmojiWrapper>
+          <IconLabel aria-hidden="true">{i18n.t("ui.Header.parametry")}</IconLabel>
+        </IconButton>
+      </Tooltip>
+
+      {/* Бургер — усе, що не вмістилось у шапку; на найширших екранах зникає */}
+      {burgerActions.length > 0 && (
+      <BurgerWrap ref={burgerRef}>
+        <IconButton
+          ref={burgerBtnRef}
+          onClick={() => { playSfx(relax); setIsBurgerOpen((p) => !p); }}
+          $isDarkMode={isDarkMode}
+          aria-label={i18n.t("ui.Header.meniu")}
+          aria-expanded={isBurgerOpen}
+          aria-controls="header-burger-menu"
+        >
+          <EmojiWrapper>{isBurgerOpen ? <MdClose /> : <MdMenu />}</EmojiWrapper>
+          <IconLabel aria-hidden="true">{i18n.t("ui.Header.meniu")}</IconLabel>
+        </IconButton>
+        {isBurgerRendered &&
+          createPortal(
+            <BurgerBackdrop
+              aria-hidden="true"
+              $isDarkMode={isDarkMode}
+              $closing={!isBurgerOpen}
+              onClick={() => setIsBurgerOpen(false)}
+              onAnimationEnd={() => { if (!isBurgerOpen) setIsBurgerRendered(false); }}
+            />,
+            document.body,
+          )}
+        {isBurgerRendered && (
+          <BurgerMenu $pos={barPos}>
+          <BurgerPanel
+            id="header-burger-menu"
+            role="menu"
+            $pos={barPos}
+            $isDarkMode={isDarkMode}
+            $accentColor={accentColor}
+            $closing={!isBurgerOpen}
+            aria-hidden={!isBurgerOpen || undefined}
+            onKeyDown={handleBurgerKeyDown}
+            onAnimationEnd={(e) => {
+              if (e.target === e.currentTarget && !isBurgerOpen) setIsBurgerRendered(false);
+            }}
+          >
+            {burgerActions.map((action) => (
+              <BurgerItem
+                key={action.key}
+                type="button"
+                role="menuitem"
+                $isDarkMode={isDarkMode}
+                onClick={() => { setIsBurgerOpen(false); action.onClick(); }}
+                {...(action.prefetch ? prefetchProps(action.prefetch) : action.prefetchFn ? { onPointerEnter: action.prefetchFn, onFocus: action.prefetchFn, onTouchStart: action.prefetchFn } : null)}
+              >
+                <BurgerIcon $isDarkMode={isDarkMode} style={action.iconStyle}>{action.icon}</BurgerIcon>
+                <BurgerLabel>{action.menuLabel}</BurgerLabel>
+                {action.state && (
+                  <BurgerState $on={action.pressed} $isDarkMode={isDarkMode}>{action.state}</BurgerState>
+                )}
+              </BurgerItem>
+            ))}
+          </BurgerPanel>
+          </BurgerMenu>
+        )}
+      </BurgerWrap>
       )}
+
+      {!isSplit && accountNode}
     </ButtonsGroup>
-  </HeaderFix>
+  );
+
+  // Логотип — як у погодних сайтах: зліва в шапці, веде на початок сторінки
+  const logoNode = (
+    <LogoButton
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      aria-label={i18n.t("ui.Header.stykhiiaNaPochatokStorinky")}
+    >
+      <LogoImg src={herotext} alt={i18n.t("ui.Header.stykhiia")} width="212" height="78" decoding="async" />
+    </LogoButton>
+  );
+
+  // Вміст смужки біля краю edge: логотип (з профілем, якщо кнопки на іншій смужці) і/або кнопки
+  const barContent = (edge) => (
+    <>
+      {topPos === edge && logoNode}
+      {barPos === edge ? buttonsNode : accountNode}
+    </>
+  );
+  const firstEdge = isSplit ? "top" : pos;
+
+  return (
+    <><HeaderDiv
+  $pos={firstEdge}
+  $hidden={hidden}
+  {...barHandlers}
+  $ready={isIntroDone}
+  $isDarkMode={isDarkMode}
+  $isStickyBgMode={isStickyBgMode}
+  $accentColor={accentColor}
+  data-decorator-ignore="true"
+>
+  <HeaderFix>{barContent(firstEdge)}</HeaderFix>
+  {revealTab(firstEdge)}
   {showVisualSettings && (
     <VisualSettingsPanel $isDarkMode={isDarkMode}>
       <div>
@@ -1892,6 +2370,23 @@ const Header = ({
     </VisualSettingsPanel>
   )}
   </HeaderDiv>
+
+  {/* «Обидва» / «Навпаки»: друга смужка внизу */}
+  {isSplit && (
+    <HeaderDiv
+      $pos="bottom"
+      $hidden={hidden}
+      {...barHandlers}
+      $ready={isIntroDone}
+      $isDarkMode={isDarkMode}
+      $isStickyBgMode={isStickyBgMode}
+      $accentColor={accentColor}
+      data-decorator-ignore="true"
+    >
+      <HeaderFix>{barContent("bottom")}</HeaderFix>
+      {revealTab("bottom")}
+    </HeaderDiv>
+  )}
 
   {isCommandsOpen && (
     <Suspense fallback={null}>

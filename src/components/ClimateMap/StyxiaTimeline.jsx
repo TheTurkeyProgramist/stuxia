@@ -525,23 +525,29 @@ const Tooltip = styled.div`
   }
 `;
 
+// Поступ завантаження кадрів — тонка смужка по верху шкали: нічого над картою не затуляє
 const Loading = styled.span`
   position: absolute;
-  right: 0;
-  /* Над помаранчевою підказкою з часом: біля правого краю вони інакше накладаються */
-  bottom: calc(100% + 32px);
-  padding: 2px 10px;
-  border: 1px solid rgba(255, 214, 130, 0.3);
-  border-radius: 999px;
-  background: rgba(14, 17, 30, 0.9);
-  font-size: 10.5px;
-  color: #fff;
-  white-space: nowrap;
+  left: 28px;
+  right: 28px;
+  top: 2px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
   pointer-events: none;
-  animation: ${swap} 0.35s ${EASE};
+
+  i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #ffe29a, #ffb02e);
+    transition: width 0.3s ease;
+  }
 
   @media (prefers-reduced-motion: reduce) {
-    animation: none;
+    i {
+      transition: none;
+    }
   }
 `;
 
@@ -744,10 +750,18 @@ const StyxiaTimeline = ({ t, lang, runTime, hours, frame, onFrame, playing, onPl
             </span>
           ))}
         </Hours>
-        {loaded < total && (
-          <Loading>{t("climateMap.styxia.framesLoading", { done: loaded, total })}</Loading>
-        )}
       </TrackBox>
+      {loaded < total && (
+        <Loading
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={loaded}
+          aria-label={t("climateMap.styxia.framesLoading", { done: loaded, total })}
+        >
+          <i style={{ width: `${(loaded / total) * 100}%` }} />
+        </Loading>
+      )}
       <RoundButton type="button" disabled={!nextDay} aria-label={nextLabel} title={nextLabel} onClick={() => goToDay(nextDay)}>
         <FiSkipForward aria-hidden="true" />
       </RoundButton>

@@ -4,24 +4,103 @@ import styled, { keyframes, css } from "styled-components";
 import rawFaqData from "./faqData.json";
 import hills from "../../media/backgrounds/scenes/foggy-forest.webp";
 import texts from "../../media/backgrounds/scenes/egyptian-hieroglyphs.webp";
-import logofix from "../../media/brand/logo.webp";
-import { FiSearch, FiX, FiDownload, FiArrowUp } from "react-icons/fi";
-import info from "../../media/ui/information-sign.webp";
-import one from "../../media/drawings/two-brothers.webp";
-import two from "../../media/drawings/emperor-nitseron.webp";
-import might from "../../media/drawings/two-brothers.webp";
-import finance from "../../media/backgrounds/scenes/turkey-in-dragon-museum.webp";
-import newsImage from "../../media/backgrounds/scenes/night-river-burnt-tree.webp";
-import aiHelp from "../../media/characters/domino-reading.webp";
-import climate from "../../media/third-party/services/ventusky-map.webp";
-import registration from "../../media/ui/user-placeholder.webp";
+import {
+  FiSearch,
+  FiX,
+  FiDownload,
+  FiArrowUp,
+  FiArrowRight,
+  FiGrid,
+  FiFlag,
+  FiBookOpen,
+  FiInfo,
+  FiFileText,
+} from "react-icons/fi";
+import { useAccentColor } from "../Header/AccentColorPicker";
+// Фони карток — за темою розділу
+import launchImage from "../../media/characters/turkeys-team.webp";
+import weatherImage from "../../media/backgrounds/scenes/thunderstorm.webp";
+import newsImage from "../../media/characters/domino-reading-2.webp";
+import climateImage from "../../media/covers/styxia-map.webp";
+import aiHelpImage from "../../media/backgrounds/scenes/campfire.webp";
+import settingsImage from "../../media/backgrounds/scenes/gears.webp";
+import registrationImage from "../../media/turkeys/looking-for-a-friend.webp";
+import noAdsImage from "../../media/backgrounds/swamp/lake-of-freedom.webp";
+import limitsImage from "../../media/backgrounds/scenes/crystal-prison.webp";
+import aboutImage from "../../media/turkeys/autumn-pen.webp";
+import archiveImage from "../../media/backgrounds/scenes/day-night-clock.webp";
+import footerImage from "../../media/characters/kate-and-domino-still.webp";
 import { Tooltip } from "../Tooltip/Tooltip";
 import WhyUsModal from "./WhyUsModal";
 
 import i18n from "../../i18n/i18n.js";
+
+// Дата останньої зміни довідки — та сама, що й «Редакція від…» в Угоді.
+// Оновлюйте її разом із faqData.json; формат дати підлаштовується під мову.
+const FAQ_LAST_UPDATED = "2026-11-27";
+
+const formatUpdatedDate = () => {
+  const date = new Date(`${FAQ_LAST_UPDATED}T12:00:00`);
+  try {
+    return new Intl.DateTimeFormat(i18n.language || "uk", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(date);
+  } catch {
+    return FAQ_LAST_UPDATED;
+  }
+};
+
+// Категорії карток (поле category у faqData.json)
+const FAQ_CATEGORIES = [
+  { id: "all", key: "katUsi", Icon: FiGrid },
+  { id: "start", key: "katPochatok", Icon: FiFlag },
+  { id: "guides", key: "katPosibnyky", Icon: FiBookOpen },
+  { id: "about", key: "katProNas", Icon: FiInfo },
+  { id: "legal", key: "katPravove", Icon: FiFileText },
+];
+
+// Чорний чи білий текст на кольорі акценту — що читається краще
+const luminance = (hex) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+  if (!m) return 0;
+  const n = parseInt(m[1], 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const readableOn = (hex) => (luminance(hex) > 0.4 ? "#0b1a1d" : "#ffffff");
+
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const Mark = styled.mark`
+  padding: 0 2px;
+  border-radius: 3px;
+  background: ${({ $accent }) => `${$accent}cc`};
+  color: ${({ $accent }) => readableOn($accent)};
+`;
+
+// Підсвічує збіги пошукового запиту в тексті
+const highlight = (text, query, accent) => {
+  if (!query || !text) return text;
+  const parts = String(text).split(new RegExp(`(${escapeRegExp(query)})`, "gi"));
+  return parts.map((part, i) =>
+    i % 2 === 1 ? (
+      <Mark key={i} $accent={accent}>
+        {part}
+      </Mark>
+    ) : (
+      part
+    ),
+  );
+};
+
 const WhyUsLink = styled.button`
-  display: block;
-  margin: -6px auto 10px;
+  display: inline;
+  margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
@@ -98,15 +177,17 @@ const Overlay = styled.div`
 const Content = styled.div`
   background: ${(props) => (props.$isDarkMode ? "#174348b1" : "#ffd001")};
   padding: 5px;
-  border-radius: 10px;
-  max-width: 1200px;
-  width: 95%;
+  /* на весь екран, без відступів і заокруглень */
+  border-radius: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
   position: relative;
   font-family:
     "Inter",
     -apple-system,
     sans-serif;
-  max-height: 90vh;
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
@@ -115,20 +196,179 @@ const Content = styled.div`
 `;
 
 const Conten = styled.div`
-  background:  ${(props) => (props.$isDarkMode ? "#174348b1" : "#ffd001")};
+  position: relative;
+  background: ${(props) => (props.$isDarkMode ? "#174348b1" : "#ffd001")};
   z-index: 10;
+  padding: 8px 150px 10px;
+  text-align: center;
+
+  @media (max-width: 600px) {
+    padding: 52px 8px 10px;
+  }
+`;
+
+// Темніший відтінок акценту для наведення
+const darker = (color, amount = 30) => `color-mix(in srgb, ${color}, #000 ${amount}%)`;
+// Кнопки й активний чип — на 35% темніші за акцент, при наведенні — на 55%
+const BASE_DARK = 35;
+const HOVER_DARK = 55;
+// Текст на затемненому акценті: білий, крім зовсім світлих кольорів
+const onDarkened = (hex) => (luminance(hex) > 0.75 ? "#0b1a1d" : "#ffffff");
+
+const ModalTitle = styled.h1`
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  color: ${({ $isDarkMode }) => ($isDarkMode ? "#ffffff" : "#010101")};
+`;
+
+// Дата й посилання «Чому треба обрати нас?» — одним рядком
+const HeaderMeta = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: ${({ $isDarkMode }) =>
+    $isDarkMode ? "rgba(255, 255, 255, 0.78)" : "rgba(0, 0, 0, 0.75)"};
+
+  .dot {
+    opacity: 0.5;
+  }
+`;
+
+// «Зрозуміло!» — у правому верхньому куті
+const PrimaryButton = styled.button`
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 9px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: ${({ $accent }) => darker($accent, BASE_DARK)};
+  color: ${({ $accent }) => onDarkened($accent)};
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    background: ${({ $accent }) => darker($accent, HOVER_DARK)};
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  }
+  &:focus-visible {
+    outline: 2px solid #ffd001;
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+// Фільтри-чипи за розділами
+const ChipsRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+`;
+
+const Chip = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid
+    ${({ $active, $accent, $isDarkMode }) =>
+      $active
+        ? darker($accent, BASE_DARK)
+        : $isDarkMode
+          ? "rgba(255, 255, 255, 0.22)"
+          : "rgba(23, 67, 72, 0.3)"};
+  background: ${({ $active, $accent, $isDarkMode }) =>
+    $active
+      ? darker($accent, BASE_DARK)
+      : $isDarkMode
+        ? "rgba(5, 24, 29, 0.6)"
+        : "rgba(255, 255, 255, 0.7)"};
+  color: ${({ $active, $accent, $isDarkMode }) =>
+    $active ? onDarkened($accent) : $isDarkMode ? "#ffffff" : "#142326"};
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+  svg {
+    flex: 0 0 auto;
+    font-size: 15px;
+  }
+
+  /* наведення — темніший відтінок акценту */
+  &:hover {
+    border-color: ${({ $accent }) => darker($accent, HOVER_DARK)};
+    background: ${({ $accent }) => darker($accent, HOVER_DARK)};
+    color: #ffffff;
+  }
+  &:focus-visible {
+    outline: 2px solid #ffd001;
+    outline-offset: 2px;
+  }
+`;
+
+const ResultsCount = styled.span`
+  margin-left: auto;
+  font-size: 13px;
+  color: ${({ $isDarkMode }) =>
+    $isDarkMode ? "rgba(255, 255, 255, 0.7)" : "rgba(0, 0, 0, 0.65)"};
+`;
+
+const EmptyState = styled.div`
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 36px 16px;
+  text-align: center;
+  font-size: 15px;
+  color: ${({ $isDarkMode }) => ($isDarkMode ? "rgba(255, 255, 255, 0.8)" : "#142326")};
+
+  svg {
+    font-size: 32px;
+    opacity: 0.5;
+  }
 `;
 
 // Тиха примітка в самому низу угоди: як повернути одноразову пасхалку Доміно (DominoTutorial → DominoQuip)
+// Дно модалки — панель у стилі карток із фоном «Кейт і Доміно»
 const EasterEggNote = styled.p`
-  margin: 10px auto 4px;
-  max-width: 560px;
+  box-sizing: border-box;
+  margin: 16px auto 8px;
+  max-width: 820px;
+  padding: 16px 20px;
   text-align: center;
   text-wrap: balance;
-  font-size: 12px;
-  line-height: 1.35;
-  opacity: 0.6;
-  color: ${(p) => (p.$isDarkMode ? "#ffffff" : "#111111")};
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  background-color: #10262b;
+  background-image:
+    linear-gradient(rgba(6, 14, 18, 0.86), rgba(6, 14, 18, 0.9)),
+    url("${footerImage}");
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 
   .line {
     display: block;
@@ -146,7 +386,8 @@ const EasterEggNote = styled.p`
     font-size: 12px;
     word-break: break-all;
     user-select: all;
-    background: ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)")};
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
   }
 `;
 
@@ -209,23 +450,48 @@ const AccordionItem = styled.article`
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 190px;
+  min-height: 170px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 12px;
   background-color: #174348;
+  /* Темніший градієнт знизу: фото лишається настроєм, а не заважає читати */
   background-image: ${({ $image }) =>
     $image
-      ? `linear-gradient(135deg, rgba(10, 20, 25, 0.82), rgba(10, 20, 25, 0.54)), url("${$image}")`
+      ? `linear-gradient(to top, rgba(6, 14, 18, 0.96) 0%, rgba(6, 14, 18, 0.86) 55%, rgba(6, 14, 18, 0.66) 100%), url("${$image}")`
       : "linear-gradient(135deg, #174348, #263d5b)"};
   background-position: center;
   background-size: cover;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 
-  &:hover {
+  &:hover,
+  &:focus-within {
     transform: translateY(-3px);
+    border-color: ${({ $accent }) => $accent};
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  &:hover [data-read-more] svg {
+    transform: translateX(3px);
+  }
+
+  /* Неповний останній рядок: остання картка займає вільні колонки, без пустоти */
+  @media (min-width: 521px) {
+    &:last-child:nth-child(3n + 1) {
+      grid-column: span 3;
+    }
+    &:last-child:nth-child(3n + 2) {
+      grid-column: span 2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:hover,
+    &:focus-within {
+      transform: none;
+    }
   }
 
   ${animatedStyle}
@@ -261,15 +527,30 @@ const QuestionText = styled.div`
 
 const AnswerPreview = styled.div`
   overflow: hidden;
-  max-height: calc(1.45em * 6);
+  max-height: calc(1.45em * 4);
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 6;
-  line-clamp: 6;
-  color: rgba(255, 255, 255, 0.78);
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  color: rgba(255, 255, 255, 0.82);
   font-size: 12px;
   font-weight: 400;
   line-height: 1.45;
+`;
+
+// «Читати далі →» — показує, що картку можна відкрити
+const ReadMore = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: ${({ $accent }) => $accent};
+
+  svg {
+    transition: transform 0.2s ease;
+  }
 `;
 
 const AnswerImage = styled.img`
@@ -617,6 +898,13 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
     },
   });
   const [searchQuery, setSearchQuery] = useState("");
+  const [category, setCategory] = useState("all");
+
+  // Колір акценту з шапки; без нього — фірмовий бірюзовий
+  const [accentColor] = useAccentColor();
+  const accent = accentColor || (isDarkMode ? "#27b5b0" : "#174348");
+  // На темних картках занадто темний акцент не видно — беремо світлий бірюзовий
+  const cardAccent = luminance(accent) < 0.15 ? "#7ff3e6" : accent;
 
   const [previewImage, setPreviewImage] = useState(null);
 
@@ -700,6 +988,20 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
     }
   }, [isOpen, isClosing, handleClose]);
 
+  // Поки довідка відкрита — без скролбару сайту. Скролиться html, а в дзеркальному
+  // режимі (html.site-mirrored) — body, тож ховаємо на обох і повертаємо як було
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const { documentElement: html, body } = document;
+    const prev = [html.style.overflow, body.style.overflow];
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prev[0];
+      body.style.overflow = prev[1];
+    };
+  }, [isOpen]);
+
   const pastEvents = React.useMemo(() => {
     const today = new Date().toISOString().split("T")[0];
     return customDays
@@ -710,18 +1012,17 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
 
   const faqData = React.useMemo(() => {
     const imageMap = {
-      latestUpdate: info,
+      latestUpdate: launchImage,
       agreement: texts,
-      collaboration: might,
-      weather: hills,
-      noAds: finance,
+      weather: weatherImage,
       news: newsImage,
-      aiHelp,
-      climate,
-      general: one,
-      settings: logofix,
-      registration,
-      plans: two,
+      climate: climateImage,
+      aiHelp: aiHelpImage,
+      settings: settingsImage,
+      registration: registrationImage,
+      noAds: noAdsImage,
+      general: limitsImage,
+      about: aboutImage,
     };
     const baseFaqData = rawFaqData.map((item) => ({
       ...item,
@@ -733,9 +1034,10 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
         .map((e) => `• ${e.date}: ${e.reason}`)
         .join("\n");
       baseFaqData.unshift({
+        category: "start",
         q: i18n.t("modals.UserSearchModal.arkhivMynulykhPodiiLimit"),
         a: i18n.t("modals.UserSearchModal.tsePodiiIakiVy", { pastText: pastText }),
-        image: null,
+        image: archiveImage,
       });
     }
 
@@ -819,6 +1121,7 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
       ...item,
       originalIndex,
     }))
+    .filter((item) => category === "all" || item.category === category)
     .filter((item) => {
       if (!searchQuery) return true;
       const query = searchQuery.toLowerCase();
@@ -828,38 +1131,39 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
       );
     });
 
+  const trimmedQuery = searchQuery.trim();
+  const isFiltering = Boolean(trimmedQuery) || category !== "all";
+
   return (
     <Overlay $isClosing={isClosing} {...backdropProps("main", handleClose)}>
       <Content $isDarkMode={isDarkMode} $isClosing={isClosing} onClick={(e) => e.stopPropagation()}>
         <Conten $isDarkMode={isDarkMode}>
-          <CloseBtn onClick={handleClose}>{i18n.t("modals.UserSearchModal.zrozumilo")}</CloseBtn>
-         <h1
-  style={{
-    textAlign: "center",
-    fontSize: "26px",
-    color: isDarkMode ? "#ffffff" : "#010101",
-    marginTop: "-5px",
-  }}
->
-  {i18n.t("modals.UserSearchModal.navchannia")}
-</h1>
-<p
-  style={{
-    textAlign: "center",
-    fontSize: "13px",
-    color: isDarkMode ? "#ffffff" : "#000000",
-    marginTop: "-8px",
-  }}
->
-  {i18n.t("modals.UserSearchModal.ostannieOnovlennia30Serpnia")}
-</p>
-          <WhyUsLink
+          <PrimaryButton
             type="button"
-            $isDarkMode={isDarkMode}
-            onClick={() => setIsWhyUsOpen(true)}
+            $accent={accent}
+            title={i18n.t("modals.UserSearchModal.zakrytyEsc")}
+            onClick={handleClose}
           >
-            {i18n.t("modals.UserSearchModal.chomuTrebaObratyNas")}
-          </WhyUsLink>
+            {i18n.t("modals.UserSearchModal.zrozumilo")}
+          </PrimaryButton>
+          <ModalTitle $isDarkMode={isDarkMode}>
+            {i18n.t("modals.UserSearchModal.navchannia")}
+          </ModalTitle>
+          <HeaderMeta $isDarkMode={isDarkMode}>
+            <span>
+              {i18n.t("modals.UserSearchModal.ostannieOnovlenniaData", {
+                date: formatUpdatedDate(),
+              })}
+            </span>
+            <span className="dot" aria-hidden="true">·</span>
+            <WhyUsLink
+              type="button"
+              $isDarkMode={isDarkMode}
+              onClick={() => setIsWhyUsOpen(true)}
+            >
+              {i18n.t("modals.UserSearchModal.chomuTrebaObratyNas")}
+            </WhyUsLink>
+          </HeaderMeta>
         </Conten>
         <ScrollArea>
           <>
@@ -884,11 +1188,46 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
                 </ClearSearchButton>
               )}
             </SearchField>
+            <ChipsRow role="group" aria-label={i18n.t("modals.UserSearchModal.poshukPytan")}>
+              {FAQ_CATEGORIES.map((cat) => (
+                <Chip
+                  key={cat.id}
+                  type="button"
+                  $active={category === cat.id}
+                  $accent={accent}
+                  $isDarkMode={isDarkMode}
+                  aria-pressed={category === cat.id}
+                  onClick={() => setCategory(cat.id)}
+                >
+                  <cat.Icon aria-hidden="true" />
+                  {i18n.t(`modals.UserSearchModal.${cat.key}`)}
+                </Chip>
+              ))}
+              {isFiltering && (
+                <ResultsCount $isDarkMode={isDarkMode} aria-live="polite">
+                  {i18n.t("modals.UserSearchModal.znaideno", {
+                    count: sortedFaqData.length,
+                  })}
+                </ResultsCount>
+              )}
+            </ChipsRow>
               <AccordionWrapper style={{ marginTop: 0 }}>
                 {sortedFaqData.length === 0 && (
-                  <p style={{ textAlign: "center", color: "#555" }}>
+                  <EmptyState $isDarkMode={isDarkMode}>
+                    <FiSearch aria-hidden="true" />
                     {i18n.t("modals.UserSearchModal.pytanZaTsymZapytom")}
-                  </p>
+                    <Chip
+                      type="button"
+                      $accent={accent}
+                      $isDarkMode={isDarkMode}
+                      onClick={() => {
+                        setSearchQuery("");
+                        setCategory("all");
+                      }}
+                    >
+                      {i18n.t("modals.UserSearchModal.ochystytyPoshuk")}
+                    </Chip>
+                  </EmptyState>
                 )}
                 {sortedFaqData.map((item, displayIndex) => {
                 const originalIndex = item.originalIndex;
@@ -896,34 +1235,40 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
                   .replace(/<[^>]*>/g, " ")
                   .replace(/\s+/g, " ")
                   .trim();
+                // Якщо збіг глибоко в тексті — показуємо прев'ю з місця збігу
+                let previewText = answerPreview;
+                if (trimmedQuery) {
+                  const pos = answerPreview
+                    .toLowerCase()
+                    .indexOf(trimmedQuery.toLowerCase());
+                  if (pos > 120) {
+                    previewText = `…${answerPreview.slice(pos - 40)}`;
+                  }
+                }
                 return (
                   <AccordionItem
                     key={originalIndex}
                     $index={displayIndex + 1}
                     $image={item.image || hills}
-                    onClick={(event) => {
-                      const hasOverflow = Array.from(
-                        event.currentTarget.querySelectorAll("[data-truncated-content]"),
-                      ).some(
-                        (element) =>
-                          element.scrollHeight > element.clientHeight + 1,
-                      );
-
-                      if (hasOverflow) {
-                        setSelectedFaq(item);
-                      }
-                    }}
+                    $accent={cardAccent}
                   >
                     <Question
                       type="button"
                       aria-label={i18n.t("modals.UserSearchModal.perehlianutyVidpovid", { q: item.q })}
+                      onClick={() => setSelectedFaq(item)}
                     >
-                      <QuestionText data-truncated-content>
-                        {item.q}
+                      <QuestionText>
+                        {highlight(item.q, trimmedQuery, accent)}
                       </QuestionText>
-                      <AnswerPreview data-truncated-content>
-                        {answerPreview || i18n.t("modals.UserSearchModal.natysnitShchobPerehlianutyVidpovid")}
+                      <AnswerPreview>
+                        {previewText
+                          ? highlight(previewText, trimmedQuery, accent)
+                          : i18n.t("modals.UserSearchModal.natysnitShchobPerehlianutyVidpovid")}
                       </AnswerPreview>
+                      <ReadMore data-read-more $accent={cardAccent}>
+                        {i18n.t("modals.UserSearchModal.chytatyDali")}
+                        <FiArrowRight aria-hidden="true" />
+                      </ReadMore>
                     </Question>
                   </AccordionItem>
                 );

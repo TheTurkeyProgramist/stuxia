@@ -35,8 +35,7 @@ import {
   BiVolumeFull,
   BiStopCircle,
   BiSidebar,
-  BiListUl,
-} from "react-icons/bi";
+  BiListUl, BiShareAlt, BiHome, BiBell, BiMessageDetail } from "react-icons/bi";
 import { FiPlus, FiMinus } from "react-icons/fi";
 import toast from "react-hot-toast";
 import {
@@ -76,7 +75,8 @@ import {
 } from "../../utils/weatherText.js";
 import { getWeatherIconSymbol } from "../../utils/weatherIcons.jsx";
 import { fetchExtendedDays, pickExtensionDays } from "../../utils/extendedForecast"; // дні 17–28 (EC46)
-import { DEFAULT_CARD_BG, CARD_BG_CHANGE_EVENT } from "./weatherShared";
+import { DEFAULT_CARD_BG, CARD_BG_CHANGE_EVENT, CARD_ACTION_EVENT } from "./weatherShared";
+import { claimCardBg } from "./cardBgUnique";
 import { getWindDirectionText, getWindDirectionShort } from "../../utils/windUtils";
 import { linearTrend } from "../../utils/chartTrend";
 import { DEFAULT_LINE_STYLES, DEFAULT_DIM, mergeLineStyles, lineStyleProps } from "../../utils/chartLineStyles";
@@ -103,6 +103,7 @@ const ChartStyleModal = lazyWithRetry(() => import("../Modals/ChartStyleModal"))
 const WeatherBgModal = lazyWithRetry(() => import("../Modals/WeatherBgModal"));
 const CustomDatesModal = lazyWithRetry(() => import("../Modals/CustomDatesModal"));
 const UnitsModal = lazyWithRetry(() => import("../Modals/UnitsModal"));
+const ShareWeatherModal = lazyWithRetry(() => import("../Modals/ShareWeatherModal"));
 import { loadCardUnits, isUnitsEventForCard, cardUnitsKey, UNITS_GLOBAL_KEY, UNITS_USE_GLOBAL_KEY } from "../../utils/unitsStorage";
 import { DEFAULT_UNITS, UNIT_GROUPS, makeFormatters, formatDateLabel, tempLabel, windLabel, pressureLabel, visibilityLabel, convertVisibility, precipLabel, snowLabel, heightLabel, convertHeight, convertTemp, convertWind, convertPrecip, convertPressure, convertSnow } from "../../utils/units.js";
 import WeatherRows, { windCellStyle, uvCellStyle, precipCellStyle, chanceColor, tempColor } from "./WeatherRows.jsx";
@@ -136,7 +137,8 @@ import {
 import { FaSnowflake, FaSun, FaExclamationTriangle } from "react-icons/fa"; //Іконки
 import { GiSnowing, GiWaterRecycling, GiIceCube } from "react-icons/gi";//Сонячна радіація
 import { Tooltip } from "../Tooltip/Tooltip";
-import { createChartWeatherIcon, getChartIconKey, createChartWindArrow, valueLabelsPlugin } from "../../utils/chartWeatherIcon";
+import { createChartWeatherIcon, getChartIconKey, createChartWindArrow, valueLabelsPlugin, reactIconSvg } from "../../utils/chartWeatherIcon";
+import { FaGift, FaCakeCandles, FaBookmark, FaMugHot } from "react-icons/fa6";
 
 import i18n from "../../i18n/i18n.js";
 import { displayPlace, useShortPlaceNames } from "../../utils/placeName.js";
@@ -305,6 +307,7 @@ const ActionButtons = styled.div`
   }
 `;
 
+
 /* Права частина шапки картки: Доміно й «Опції». На дуже вузьких екранах Доміно стоїть під
    шестернею — так назві міста й підказці лишається вся ширина */
 const CardHeaderRight = styled.div`
@@ -384,7 +387,7 @@ const MainBannerArea = styled.div`
       : "transparent"};
   /* Телефон: однакова висота для всіх карток і вкладок */
   @media (max-width: 767px) {
-    height: 620px;
+    height: 380px;
   }
   @media (min-width: 768px) {
     height: 542px;
@@ -699,6 +702,8 @@ const MobileTabBar = styled.div`
   grid-template-columns: repeat(5, minmax(0, 1fr));
   border-bottom: 1px solid rgb(0, 238, 255);
   width: 100%;
+  /* Щільне тло під вкладками: чорне в темній темі, біле у світлій — інакше підписи губляться на фото */
+  background: ${(p) => (p.$isDarkMode ? "rgba(0, 0, 0, 0.85)" : "rgba(255, 255, 255, 0.92)")};
 
   @media (min-width: 768px) {
     display: none;
@@ -768,16 +773,17 @@ const ChartActionBtn = styled.button`
   --btn-glow: ${(p) => chartBtnTheme(p.$isDarkMode).glow};
 
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   /* Висота як у підказки вітру (WindCompassHint) — один рівень у рядку легенди */
   box-sizing: border-box;
-  height: 34px;
-  min-width: 34px;
-  padding: ${(props) => (props.$wide ? "0 8px" : "0")};
+  height: 46px;
+  min-width: 46px;
+  padding: 0 5px;
   border: 1px solid var(--btn-border);
-  border-radius: 8px;
+  border-radius: 3px;
   background: var(--btn-bg);
   color: var(--btn-color);
   font-size: 12px;
@@ -826,6 +832,23 @@ const ChartActionBtn = styled.button`
     background: #3fd0ff;
     border-color: #3fd0ff;
   }
+
+  /* Значок (або «123», тренд з числом) — рядок угорі, під ним підпис */
+  .ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 17px;
+    line-height: 1;
+  }
+  small {
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
 `;
 
 const ModePillButton = styled.button`
@@ -867,50 +890,125 @@ const ModePillButton = styled.button`
   }
 `;
 
+// Темне тло в обох темах: перемикачі лежать поверх фото, і без нього губляться
 const ViewToggleGroup = styled.div`
   display: inline-flex;
-  align-items: center;
-  background: ${(props) => (props.$isDarkMode ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)")};
-  padding: 3px;
+  align-items: stretch;
+  background: rgba(10, 10, 18, 0.78);
+  backdrop-filter: blur(6px);
+  padding: 2px;
   gap: 2px;
-  border: 2px solid ${(props) => (props.$isDarkMode ? "rgba(255, 255, 255, 0.95)" : "rgb(255, 253, 253)")};
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 4px;
 
-  /* Телефон: компактніше — усі перемикачі (вчора, 28, вигляд) вміщаються в один ряд */
   @media (max-width: 480px) {
-    padding: 2px;
+    padding: 1px;
     gap: 1px;
-    border-width: 1px;
-    border-radius: 8px;
   }
 `;
 
+// Іконка, під нею підпис — як у кнопок графіка
 const ViewToggleButton = styled.button`
   background: ${(props) => (props.$active ? (props.$isDarkMode ? "#8a2be2" : "#7000df") : "transparent")};
-  color: ${(props) => (props.$active ? "#ffffff" : props.$isDarkMode ? "#cccccc" : "#f9f3f3")};
+  color: ${(props) => (props.$active ? "#ffffff" : "#e4e4e7")};
   border: none;
-  /* Однакова висота для кнопок-іконок і кнопок із текстом («Усі», «2 дні») */
-  height: 28px;
+  height: 42px;
+  min-width: 48px;
   box-sizing: border-box;
-  line-height: 1;
-  padding: 0 12px;
-  font-size: 14px;
-  border-radius: 10px;
-  font-weight: 600;
+  padding: 0 5px;
+  border-radius: 3px;
   cursor: pointer;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 2px;
   transition: all 0.2s ease;
   box-shadow: ${(props) => (props.$active ? "0 2px 8px rgba(138, 43, 226, 0.4)" : "none")};
 
-  @media (max-width: 480px) {
-    height: 26px;
-    padding: 0 7px !important;
+  .ico {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 18px;
     font-size: 12px;
-    border-radius: 7px;
-    svg {
-      width: 16px;
-      height: 16px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  small {
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    height: 40px;
+    min-width: 40px;
+    padding: 0 3px;
+    small {
+      font-size: 9px;
+    }
+  }
+`;
+
+/* Панель над годинним прогнозом. Телефон: вибір дня на всю ширину, під ним стрілки з годинами й перемикач вигляду в одному рядку */
+const HourlyToolbar = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
+
+  .hourly-pager {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+
+  @media (max-width: 767px) {
+    /* Без проміжків: вибір дня, гортання й перемикач вигляду — один суцільний блок */
+    gap: 0;
+    margin-bottom: 4px;
+    align-items: stretch;
+
+    > select {
+      flex: 1 0 100%;
+      max-width: none;
+    }
+    .hourly-pager {
+      order: 0;
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: ${(p) => (p.$isDarkMode ? "rgba(10, 10, 18, 0.85)" : "rgba(255, 255, 255, 0.92)")};
+    }
+    .hourly-pager > div {
+      gap: 0;
+    }
+    .hourly-pager button {
+      width: 24px;
+      height: 40px;
+      flex-shrink: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+    .hourly-pager button:disabled {
+      opacity: 0.35;
+    }
+    .hourly-pager .jump {
+      padding: 0;
+    }
+    /* Стрілочка списку не влазить — список відкривається натиском на самі години */
+    .hourly-pager .jump > svg {
+      display: none;
+    }
+    .hourly-views button {
+      min-width: 40px;
+      padding: 0 2px;
     }
   }
 `;
@@ -1046,15 +1144,17 @@ const SettingsDropdownMenu = styled.div`
   grid-template-columns: repeat(2, minmax(0, 1fr));
   & > * {
     min-width: 0;
+    min-height: min-content;
     overflow: hidden;
     overflow-wrap: break-word;
   }
   /* Ряди за висотою вмісту (а не всі як найвищий), вільне місце ділиться між ними —
      так усі пункти влазять без прокрутки */
+  grid-template-rows: max-content;
   grid-auto-rows: auto;
   align-content: stretch;
-  /* Останній пункт, що лишився сам у ряду, розтягується на всю ширину */
-  & > :last-child:nth-child(odd) {
+  /* Перший ряд — вкладки. Останній пункт, що лишився сам у ряду, — на всю ширину */
+  & > :last-child:nth-child(even) {
     grid-column: 1 / -1;
   }
   @media (max-width: 767px) {
@@ -1168,6 +1268,51 @@ svg {
   }
 `;
 
+/* Вкладки меню ⚙ — на кожній лише кілька пунктів, тож нічого не сплющується */
+const SettingsTabs = styled.div`
+  grid-column: 1 / -1;
+  display: flex;
+  border-bottom: 1px solid #ffb36c;
+
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 48px;
+    padding: 5px 4px;
+    background: transparent;
+    color: inherit;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  svg {
+    flex: none;
+    font-size: 20px;
+  }
+  span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  button[aria-selected="true"] {
+    color: #ff9d3b;
+    border-bottom-color: #ff9d3b;
+  }
+  button:focus-visible {
+    outline: 2px solid #00afce;
+    outline-offset: -2px;
+  }
+`;
+
 /* Маленька кнопка-«пігулка» в пункті меню «Стиль графіка» (Годинний / 16 днів) */
 const ChartStyleChip = styled.button`
   padding: 2px 10px;
@@ -1263,6 +1408,12 @@ const LocationHintText = styled.p`
     font-size: 13px;
     vertical-align: -2px;
   }
+  @media (max-width: 767px) {
+    font-size: 9px;
+    svg {
+      font-size: 11px;
+    }
+  }
 `;
 const LocationHint = ({ isDarkMode }) => (
   <LocationHintText $isDarkMode={isDarkMode}>
@@ -1331,7 +1482,58 @@ const BlockStatValue = styled.div`
 const EXTENDED_DAYS_PREF = "dailyExtended28"; // перемикач «28 днів» (дні 17–28 — тенденція EC46)
 // Блоки 16 днів: "all" — усі в ряд, "2" — по 2 дні на сторінку
 const DAILY_BLOCKS_GAP = 10; // px між картками днів (і годин)
-const HOURLY_BLOCKS_PAGING = 2; // блоки годин гортаються парами, як дні
+// Блоки годин: планшет і ПК — по 4 на сторінку (2 вгорі, 2 внизу), телефон — парами, як дні
+const HOURLY_PER_PAGE_WIDE = 4;
+const HOURLY_PER_PAGE_PHONE = 2;
+
+/* Годинна картка 2×2: 8 плиток у два ряди по 4, значок — у кольоровому кружечку */
+const CompactHourStats = styled.div`
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+`;
+const CompactHourTile = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 3px 2px;
+  text-align: center;
+  border-radius: 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tint) 13%, transparent), rgba(127, 127, 127, 0.08));
+  border: 1px solid color-mix(in srgb, var(--tint) 22%, transparent);
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    /* Темна підкладка в обох темах — бліді значки (сніг, випаровування) видно й на білому */
+    background: ${(p) => (p.$isDarkMode ? "color-mix(in srgb, var(--tint) 22%, transparent)" : "#1d2438")};
+    box-shadow: 0 0 8px color-mix(in srgb, var(--tint) 35%, transparent);
+  }
+  .badge svg {
+    font-size: 14px;
+  }
+  .label {
+    max-width: 100%;
+    font-size: 9.5px;
+    line-height: 1.1;
+    opacity: 0.72;
+    /* Довге слово («Випаровування») у вузькій плитці переноситься, а не обрізається */
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .value {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+`;
 
 // Панель гортання блоків 16 днів: ‹ 15.11 – 16.11 · 1 з 8 ›
 const DailyPager = styled.div`
@@ -1498,7 +1700,65 @@ const useFlexWrapped = () => {
   return [ref, wrapped];
 };
 
+const WindHintBody = styled.div`
+  flex-shrink: 0;
+  max-width: ${(p) => (p.$collapsed ? "0px" : "150px")};
+  opacity: ${(p) => (p.$collapsed ? 0 : 1)};
+  overflow: hidden;
+  transition: max-width 0.35s ease, opacity 0.25s ease;
+
+  span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    /* Стала ширина: під час згортання слова не перестрибують між рядками */
+    width: 110px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+const WindHintChevron = styled.button`
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: stretch;
+  align-items: center;
+  padding: 0 3px;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    transform: rotate(${(p) => (p.$collapsed ? "180deg" : "0deg")});
+    transition: transform 0.35s ease;
+  }
+  &:hover {
+    background: rgba(56, 189, 248, 0.18);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg {
+      transition: none;
+    }
+  }
+`;
+// Спливні підказки на точках графіків: "true" — вимкнені
+const CHART_TIPS_OFF_KEY = "chart_tooltips_off";
+// Чи згорнута підказка про напрям вітру
+const WIND_HINT_COLLAPSED_KEY = "wind_hint_collapsed";
+
 const WindCompassHint = ({ isDarkMode, windUnit, tempSuffix, gusts, showLabels = true }) => {
+  // Згорнуто — лишається тільки компас; вибір спільний для всіх графіків і запам'ятовується
+  const collapsed = usePrefValue(WIND_HINT_COLLAPSED_KEY, "false") === "true";
+  const toggle = () => setPref(WIND_HINT_COLLAPSED_KEY, collapsed ? "false" : "true");
+  const toggleText = i18n.t(collapsed ? "newsWeather.ChartTools.showHint" : "newsWeather.ChartTools.hideHint");
   const text = isDarkMode ? "#e5f6ff" : "#0f172a";
   const muted = isDarkMode ? "rgba(229, 246, 255, 0.7)" : "rgba(15, 23, 42, 0.7)";
   return (
@@ -1506,51 +1766,59 @@ const WindCompassHint = ({ isDarkMode, windUnit, tempSuffix, gusts, showLabels =
       style={{
         display: "flex",
         alignItems: "center",
-        gap: "6px",
+        gap: "2px",
         boxSizing: "border-box",
-        height: "34px",
+        height: "46px",
         // Стискається першою (текст обрізається трикрапкою), щоб легенда не переносилась
-        flex: "0 100 auto",
-        minWidth: 0,
+        flex: "0 0 auto",
         // Притиснута вправо, до кнопок дій
         margin: "0 0 0 auto",
-        padding: "0 8px 0 1px",
+        padding: "0 0 0 1px",
         overflow: "hidden",
-        borderRadius: "5px",
+        borderRadius: "3px",
         background: isDarkMode ? "rgba(8, 12, 20, 0.75)" : "rgba(255, 255, 255, 0.85)",
         border: "1px solid rgba(56, 189, 248, 0.35)",
         fontSize: "11px",
         color: muted,
       }}
     >
-      <svg width="32" height="32" viewBox="0 0 54 54" role="img" aria-label={i18n.t("newsWeather.Weather.kompasPivnichUhoriPivden")} style={{ flexShrink: 0 }}>
-        <circle cx="27" cy="27" r="16" fill="none" stroke="rgba(56, 189, 248, 0.5)" strokeWidth="1.2" />
-        <path d="M27 13 L30 27 L27 24 L24 27 Z" fill="#ef4444" />
-        <path d="M27 41 L30 27 L27 30 L24 27 Z" fill={isDarkMode ? "#cbd5e1" : "#64748b"} />
-        <circle cx="27" cy="27" r="1.6" fill={text} />
-        <g fontSize="11.5" fontWeight="800" fill={text} textAnchor="middle" fontFamily="system-ui, sans-serif">
-          <text x="27" y="10">{i18n.t("newsWeather.Weather.pn")}</text>
-          <text x="27" y="53.5">{i18n.t("newsWeather.Weather.pd")}</text>
-          <text x="46.5" y="31">{i18n.t("newsWeather.Weather.skh")}</text>
-          <text x="7.5" y="31">{i18n.t("newsWeather.Weather.zkh")}</text>
-        </g>
-      </svg>
-      {/* Коли тісно — текст переноситься на 2 рядки (вміщаються у 34px), а не обрізається */}
-      <div style={{ minWidth: 0, lineHeight: 1.15, overflow: "hidden" }}>
-        <span
-          style={{
-            color: text,
-            fontWeight: 700,
-            fontSize: "11px",
-            display: "-webkit-box",
-            WebkitBoxOrient: "vertical",
-            WebkitLineClamp: 2,
-            overflow: "hidden",
-          }}
-        >
-          {i18n.t("newsWeather.Weather.strilkaPokazuieKudyDme")}
-        </span>
-      </div>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={!collapsed}
+        aria-label={toggleText}
+        title={toggleText}
+        style={{ display: "flex", flexShrink: 0, padding: 0, background: "none", border: "none", cursor: "pointer" }}
+      >
+        <svg width="32" height="32" viewBox="0 0 54 54" role="img" aria-label={i18n.t("newsWeather.Weather.kompasPivnichUhoriPivden")} style={{ flexShrink: 0 }}>
+          <circle cx="27" cy="27" r="16" fill="none" stroke="rgba(56, 189, 248, 0.5)" strokeWidth="1.2" />
+          <path d="M27 13 L30 27 L27 24 L24 27 Z" fill="#ef4444" />
+          <path d="M27 41 L30 27 L27 30 L24 27 Z" fill={isDarkMode ? "#cbd5e1" : "#64748b"} />
+          <circle cx="27" cy="27" r="1.6" fill={text} />
+          <g fontSize="11.5" fontWeight="800" fill={text} textAnchor="middle" fontFamily="system-ui, sans-serif">
+            <text x="27" y="10">{i18n.t("newsWeather.Weather.pn")}</text>
+            <text x="27" y="53.5">{i18n.t("newsWeather.Weather.pd")}</text>
+            <text x="46.5" y="31">{i18n.t("newsWeather.Weather.skh")}</text>
+            <text x="7.5" y="31">{i18n.t("newsWeather.Weather.zkh")}</text>
+          </g>
+        </svg>
+      </button>
+      {/* Текст плавно складається до компаса й так само розгортається */}
+      <WindHintBody $collapsed={collapsed} aria-hidden={collapsed || undefined}>
+        <span style={{ color: text }}>{i18n.t("newsWeather.Weather.strilkaPokazuieKudyDme")}</span>
+      </WindHintBody>
+      {/* Дашок, як в акордеоні */}
+      <WindHintChevron
+        type="button"
+        onClick={toggle}
+        $collapsed={collapsed}
+        aria-expanded={!collapsed}
+        aria-label={toggleText}
+        title={toggleText}
+        style={{ color: text }}
+      >
+        <BiChevronLeft aria-hidden="true" />
+      </WindHintChevron>
     </div>
   );
 };
@@ -1568,7 +1836,6 @@ const WeatherCardComponent = ({
   handleRefreshCard,
   handleDeleteCard,
   handleRenameCard,
-  moveWeatherCard,
   setIsLocationEnabled,
   customHolidayName,
   currentTimeString,
@@ -1658,6 +1925,11 @@ const WeatherCardComponent = ({
     : undefined;
   const fmt = makeFormatters(units);
   const [isUnitsModalOpen, setIsUnitsModalOpen] = useState(false);
+  // «Поділитися погодою»: SVG індика з шапки картки; null — вікно закрите
+  const turkeyRef = useRef(null);
+  const [shareTurkey, setShareTurkey] = useState(null);
+  const [menuTab, setMenuTab] = useState("main"); // вкладка меню ⚙
+  const chartTipsOn = usePrefValue(CHART_TIPS_OFF_KEY, "false") !== "true";
 
   // currentTimeString змінюється щосекунди (годинник), тому для прогнозу
   // беремо "заморожений" час і оновлюємо його раз на 33 хв.
@@ -1851,6 +2123,22 @@ const WeatherCardComponent = ({
     return fmt.temp(tempVal);
   };
 
+
+  // Кнопки в шапці картки й у меню ⚙ відкривають ті самі вікна
+  const openShare = () => {
+    setShareTurkey({ svg: turkeyRef.current?.querySelector("svg") ?? null });
+    if (isDropdownOpen) handleCloseDropdown();
+  };
+
+  const cardActionsRef = useRef(null);
+  cardActionsRef.current = { share: openShare };
+  useEffect(() => {
+    const onCardAction = (event) => {
+      if (event.detail?.id === card.id) cardActionsRef.current[event.detail.action]?.();
+    };
+    window.addEventListener(CARD_ACTION_EVENT, onCardAction);
+    return () => window.removeEventListener(CARD_ACTION_EVENT, onCardAction);
+  }, [card.id]);
 
   const handleCloseDropdown = () => {
     setIsDropdownClosing(true);
@@ -2493,8 +2781,8 @@ const WeatherCardComponent = ({
         aria-pressed={on}
         $wide={on}
       >
-        <BiTrendingUp />
-        {on && badge}
+        <span className="ico"><BiTrendingUp />{on && badge}</span>
+        <small>{i18n.t("newsWeather.ChartTools.trend")}</small>
       </ChartActionBtn>
       </Tooltip>
     );
@@ -2519,7 +2807,8 @@ const WeatherCardComponent = ({
         onClick={() => setStyleModalChart(chartKey)}
         aria-label={i18n.t("newsWeather.Weather.stylLiniiHrafika")}
       >
-        <BiPalette />
+        <span className="ico"><BiPalette /></span>
+        <small>{i18n.t("newsWeather.ChartTools.style")}</small>
       </ChartActionBtn>
       </Tooltip>
       <Tooltip content={labelsOn ? i18n.t("newsWeather.Weather.skhovatyTsyfryBiliaTochok") : i18n.t("newsWeather.Weather.pokazatyTsyfryBiliaTochok")} isDarkMode={isDarkMode}>
@@ -2530,17 +2819,34 @@ const WeatherCardComponent = ({
           aria-pressed={labelsOn}
           $wide
         >
-          123
+          <span className="ico">123</span>
+          <small>{i18n.t("newsWeather.ChartTools.numbers")}</small>
         </ChartActionBtn>
       </Tooltip>
       {(chartKey === "daily" || chartKey === "archive") && !trendInLegend && renderTrendButton(chartKey)}
+      <Tooltip content={i18n.t(chartTipsOn ? "newsWeather.ChartTools.hideTips" : "newsWeather.ChartTools.showTips")} isDarkMode={isDarkMode}>
+        <ChartActionBtn $isDarkMode={isDarkMode}
+          type="button"
+          onClick={() => {
+            setPref(CHART_TIPS_OFF_KEY, chartTipsOn ? "true" : "false");
+            const shown = document.getElementById("chartjs-external-tooltip");
+            if (shown) shown.style.opacity = "0";
+          }}
+          aria-label={i18n.t(chartTipsOn ? "newsWeather.ChartTools.hideTips" : "newsWeather.ChartTools.showTips")}
+          aria-pressed={chartTipsOn}
+        >
+          <span className="ico"><BiMessageDetail /></span>
+          <small>{i18n.t("newsWeather.ChartTools.tips")}</small>
+        </ChartActionBtn>
+      </Tooltip>
       <Tooltip content={isFullscreen ? i18n.t("newsWeather.Weather.vyityZPovnohoEkrana") : i18n.t("newsWeather.Weather.naVesEkran")} isDarkMode={isDarkMode}>
       <ChartActionBtn $isDarkMode={isDarkMode}
         type="button"
         onClick={() => toggleChartFullscreen(chartKey, panelRef)}
         aria-label={isFullscreen ? i18n.t("newsWeather.Weather.vyityZPovnohoEkrana") : i18n.t("newsWeather.Weather.naVesEkran")}
       >
-        {isFullscreen ? <BiExitFullscreen /> : <BiFullscreen />}
+        <span className="ico">{isFullscreen ? <BiExitFullscreen /> : <BiFullscreen />}</span>
+        <small>{i18n.t(isFullscreen ? "newsWeather.ChartTools.collapse" : "newsWeather.ChartTools.expand")}</small>
       </ChartActionBtn>
       </Tooltip>
       <Tooltip content={i18n.t("newsWeather.Weather.zavantazhytySkrinshotPovnoekrannohoHrafi")} isDarkMode={isDarkMode}>
@@ -2549,7 +2855,8 @@ const WeatherCardComponent = ({
         onClick={() => downloadChartScreenshot(chartKey, panelRef)}
         aria-label={i18n.t("newsWeather.Weather.zavantazhytySkrinshotPovnoekrannohoHrafi")}
       >
-        <BiDownload />
+        <span className="ico"><BiDownload /></span>
+        <small>{i18n.t("newsWeather.ChartTools.save")}</small>
       </ChartActionBtn>
       </Tooltip>
     </div>
@@ -2578,11 +2885,13 @@ const WeatherCardComponent = ({
           key={item.key}
           style={{
             display: "inline-flex",
+            flexDirection: "column",
             alignItems: "center",
+            justifyContent: "center",
             boxSizing: "border-box",
-            height: "34px",
+            height: "46px",
             border: `1px solid ${mc.meta.color}`,
-            borderRadius: "4px",
+            borderRadius: "3px",
             background: isDarkMode ? "#222" : "#fff",
             color: mc.meta.color,
             opacity: hiddenSeries.wind ? 0.45 : 1,
@@ -2594,7 +2903,7 @@ const WeatherCardComponent = ({
               type="button"
               onClick={() => toggleDatasetVisibility("wind")}
               aria-label={i18n.t("newsWeather.Weather.skhovatyAboPokazatyPravu")}
-              style={{ display: "inline-flex", alignItems: "center", padding: "3px 4px 3px 6px", border: "none", background: "transparent", color: "inherit", cursor: "pointer", fontSize: "14px" }}
+              style={{ display: "inline-flex", alignItems: "center", padding: "0 8px", border: "none", background: "transparent", color: "inherit", cursor: "pointer", fontSize: "14px" }}
             >
               {mc.meta.icon}
             </button>
@@ -2603,10 +2912,11 @@ const WeatherCardComponent = ({
             value={mc.metric}
             onChange={(e) => mc.setMetric(e.target.value)}
             aria-label={i18n.t("newsWeather.Weather.pokaznykPravoiOsiHrafika")}
-            style={{ padding: "3px 2px", border: "none", background: "transparent", color: "inherit", fontSize: "inherit", fontWeight: "bold", cursor: "pointer", outline: "none" }}
+            // Ширина списку — за вибраним підписом, а не за найдовшим
+            style={{ fieldSizing: "content", maxWidth: "100%", textAlign: "center", padding: "0 4px", border: "none", background: "transparent", color: "inherit", fontSize: "inherit", fontWeight: "bold", cursor: "pointer", outline: "none" }}
           >
             {Object.entries(mc.metrics).map(([k, m]) => (
-              <option key={k} value={k} style={{ color: "#000" }}>{m.label}</option>
+              <option key={k} value={k} style={{ color: isDarkMode ? "#fff" : "#000", background: isDarkMode ? "#1c1c1f" : "#fff" }}>{m.label}</option>
             ))}
           </select>
         </span>
@@ -2618,13 +2928,16 @@ const WeatherCardComponent = ({
           aria-label={i18n.t("newsWeather.Weather.natysnitShchobShkaluHrafika2", { v0: !hiddenSeries[item.key] ? i18n.t("newsWeather.Weather.hideVerb") : i18n.t("newsWeather.Weather.showVerb"), v1: item.label.toLowerCase() })}
           style={{
             display: "inline-flex",
+            flexDirection: "column",
             alignItems: "center",
-            gap: "4px",
+            justifyContent: "center",
+            gap: "2px",
             boxSizing: "border-box",
-            height: "34px",
+            height: "46px",
+            minWidth: "58px",
             padding: "0 8px",
             border: item.gradient ? "1px solid transparent" : `1px solid ${item.color}`,
-            borderRadius: "4px",
+            borderRadius: "3px",
             background: item.gradient
               ? `linear-gradient(${isDarkMode ? "#222" : "#fff"}, ${isDarkMode ? "#222" : "#fff"}) padding-box, ${TEMP_LEGEND_GRADIENT} border-box`
               : isDarkMode ? "#222" : "#fff",
@@ -2635,14 +2948,6 @@ const WeatherCardComponent = ({
             fontWeight: "bold",
           }}
         >
-          <span
-            style={{
-              width: "6px",
-              height: "6px",
-              borderRadius: "50%",
-              background: item.gradient ? TEMP_LEGEND_GRADIENT : item.color,
-            }}
-          />
           {item.icon && <span style={{ display: "inline-flex", alignItems: "center", fontSize: "14px" }}>{item.icon}</span>}
           {item.gradient ? (
             <span style={{ background: TEMP_LEGEND_GRADIENT, WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent" }}>
@@ -2743,6 +3048,13 @@ const WeatherCardComponent = ({
       }
     };
     loadBgMode();
+    // Ексклюзивні фони: картці призначили вільний фон або вона помінялась фоном з іншою
+    const onAutoBg = (e) => {
+      const { id, src, auto } = e.detail || {};
+      if (auto && id === card.id && src) setBgMode(src);
+    };
+    window.addEventListener(CARD_BG_CHANGE_EVENT, onAutoBg);
+    return () => window.removeEventListener(CARD_BG_CHANGE_EVENT, onAutoBg);
   }, [card.id]);
 
   useEffect(() => {
@@ -2798,8 +3110,11 @@ const WeatherCardComponent = ({
   }, [card.id]);
 
   const handleChangeBackground = (newMode) => {
+    const prevMode = bgMode;
     setBgMode(newMode);
     localforage.setItem(`bgMode_${card.id}`, newMode);
+    // Фон уже в іншої картки — вона забирає попередній фон цієї (без повторів)
+    claimCardBg(card.id, newMode, prevMode);
     window.dispatchEvent(
       new CustomEvent(CARD_BG_CHANGE_EVENT, { detail: { id: card.id, src: newMode } }),
     );
@@ -2882,14 +3197,16 @@ const formatChartTempLabel = (value, suffix) => {
 
   // Блоки годин — «по 2», як у 16 днях: усі години в ряду (скрол), стрілки ‹ › і список пар
   const [hourlyBlocksPage, setHourlyBlocksPage] = useState(0);
-  const hourlyBlocksPages = Math.max(1, Math.ceil(visibleHourly.length / HOURLY_BLOCKS_PAGING));
+  const hourlyPerPage = isNarrowScreen ? HOURLY_PER_PAGE_PHONE : HOURLY_PER_PAGE_WIDE;
+  const hourlyBlocksPages = Math.max(1, Math.ceil(visibleHourly.length / hourlyPerPage));
   const safeHourlyBlocksPage = Math.min(hourlyBlocksPage, hourlyBlocksPages - 1);
   const hourlyBlocksScrollRef = useRef(null);
   const hourlyBlocksScrollRaf = useRef(0);
 
   const getHourlyBlocksStep = () => {
     const firstCard = hourlyBlocksScrollRef.current?.firstElementChild?.firstElementChild;
-    return firstCard ? (firstCard.offsetWidth + DAILY_BLOCKS_GAP) * HOURLY_BLOCKS_PAGING : 0;
+    // ПК: перший елемент ряду — уже ціла сторінка 2×2; телефон — одна картка з двох
+    return firstCard ? (firstCard.offsetWidth + DAILY_BLOCKS_GAP) * (isNarrowScreen ? hourlyPerPage : 1) : 0;
   };
 
   const goToHourlyBlocksPage = (page) => {
@@ -3059,6 +3376,7 @@ const HOLIDAYS_2027 = {
   "06.05": i18n.t("newsWeather.Weather.denSviatohoIuriiaHeorhiia2"),
   "08.05": i18n.t("newsWeather.Weather.denPamiatiTaPeremohy"),
   "09.05": i18n.t("newsWeather.Weather.denMateriPodiakuiteIm"),
+  "16.05": i18n.t("newsWeather.Weather.kurbanBairam"),
   "27.05": i18n.t("newsWeather.Weather.vypuskDragonVillage3"),
   "29.05": i18n.t("newsWeather.Weather.osobysteSviatoUTsei"),
 
@@ -3178,22 +3496,8 @@ const HOLIDAYS_2027 = {
     return i18n.t("newsWeather.Weather.pochnetsiaZaH", { hours: hours });
   };
 
-  const getHolidayMessage = (dateStr, dayName, fullDate) => {
-    const customDay = customDays.find((d) => d.date === fullDate);
-    const countdown = calculateCountdown(fullDate);
-
-    if (customDay) {
-      return countdown ? [i18n.t("newsWeather.Weather.vashaPodiia", { reason: customDay.reason }), `(${countdown})`] : [i18n.t("newsWeather.Weather.vashaPodiia", { reason: customDay.reason })];
-    }
-    if (isBirthday(dateStr)) {
-      return countdown ? [i18n.t("newsWeather.Weather.vitaiemoZDnemNarodzhennia", { v0: user?.firstName }), `(${countdown})`] : [i18n.t("newsWeather.Weather.vitaiemoZDnemNarodzhennia", { v0: user?.firstName })];
-    }
-    const holiday = HOLIDAYS_2027[dateStr];
-    if (holiday) {
-      return countdown ? [i18n.t("newsWeather.Weather.vitaiemoZiSviatom", { holiday: holiday }), `(${countdown})`] : [i18n.t("newsWeather.Weather.vitaiemoZiSviatom", { holiday: holiday })];
-    }
-    return null;
-  };
+  // Маркер заголовка тултіпа, у якому замість тексту — JSON з датою та подією
+  const TOOLTIP_RICH_TITLE = "\u0002";
 
   // Лінія тренду (як в Excel) для денної та нічної температури за 16 днів
   const dailyDayTemps = dailyList?.map((d) => toDisplayTemp(parseInt(d.temp_day))) || [];
@@ -3446,14 +3750,38 @@ const HOLIDAYS_2027 = {
           title: (items) => {
             const daily = dailyList?.[items[0].dataIndex];
             if (!daily) return items[0].label;
+            // Одна структура замість кількох рядків: дата, подія (без повторів) і відлік
             const dateType = getDateType(daily.date, daily.day, daily.fullDate);
-            const holidayMsg = getHolidayMessage(
-              daily.date,
-              daily.day,
-              daily.fullDate,
-            );
-            const compactLabel = `${daily.date}${daily.day.toLowerCase()}${dateType.label ? ` [${dateType.label}]` : ""}`;
-            return holidayMsg ? [...holidayMsg, compactLabel] : compactLabel;
+            const ddmm = ddmmFromIso(daily.fullDate) || daily.date;
+            const isWknd = daily.fullDate ? isWeekendIso(daily.fullDate) : isWeekend(daily.day || "");
+            let kicker = "";
+            let text = "";
+            if (dateType.type === "holiday") {
+              kicker = i18n.t("newsWeather.Weather.vitaiuZiSviatom");
+              text = HOLIDAYS_2027[ddmm] || "";
+            } else if (dateType.type === "birthday") {
+              kicker = user?.firstName
+                ? i18n.t("newsWeather.Weather.vitaiemoZDnemNarodzhennia", { v0: user.firstName })
+                : i18n.t("newsWeather.Weather.vitaiemoZDnemNarodzhennia2");
+            } else if (dateType.type === "custom") {
+              kicker = i18n.t("newsWeather.Weather.vashaPodiia2");
+              text = dateType.label;
+            } else if (dateType.type === "weekend") {
+              kicker = i18n.t("newsWeather.Weather.vykhidnyi2");
+            }
+            const isEvent = ["holiday", "birthday", "custom"].includes(dateType.type);
+            return [
+              TOOLTIP_RICH_TITLE +
+                JSON.stringify({
+                  date: `${daily.date} ${String(daily.day || "").toLowerCase()}`.trim(),
+                  type: dateType.type,
+                  color: dateType.color,
+                  kicker,
+                  text,
+                  weekend: isWknd && dateType.type !== "weekend" ? i18n.t("newsWeather.Weather.vykhidnyi2") : "",
+                  countdown: isEvent ? calculateCountdown(daily.fullDate) || "" : "",
+                }),
+            ];
           },
           label: (context) => {
             const isDay = context.datasetIndex === 0;
@@ -3761,7 +4089,7 @@ const HOLIDAYS_2027 = {
         <div style={{ position: "absolute", top: 0, [side]: 0, width: "1300px", height: defaultChartHeight }}>
           <ChartInnerContainer $width={1300} $height={defaultChartHeight}>
             <Line
-              options={{ ...archiveChartOptions, plugins: { ...archiveChartOptions.plugins, tooltip: { ...archiveChartOptions.plugins.tooltip, enabled: true } } }}
+              options={{ ...archiveChartOptions, plugins: { ...archiveChartOptions.plugins, tooltip: { ...archiveChartOptions.plugins.tooltip, enabled: chartTipsOn } } }}
               data={archiveChartData}
             />
           </ChartInnerContainer>
@@ -3831,6 +4159,14 @@ const HOLIDAYS_2027 = {
     // Отримуємо об'єкт тултіпа та графік
     const { chart, tooltip } = context;
 
+    // Вимкнено кнопкою «Підказки» — ховаємо вже показану й нову не створюємо.
+    // Читаємо напряму: графік міг запам'ятати обробник зі старого рендера
+    if (getPref(CHART_TIPS_OFF_KEY) === "true") {
+      const shown = document.getElementById("chartjs-external-tooltip");
+      if (shown) shown.style.opacity = "0";
+      return;
+    }
+
     // Визначаємо контейнер (fullscreen або body)
     const fsEl = document.fullscreenElement;
     const container = fsEl || document.body;
@@ -3847,13 +4183,13 @@ const HOLIDAYS_2027 = {
       tooltipEl.id = "chartjs-external-tooltip";
       tooltipEl.style.position = "fixed";
       tooltipEl.style.zIndex = "2147483647";
-      tooltipEl.style.maxWidth = "min(280px, calc(100vw - 24px))";
+      tooltipEl.style.maxWidth = "min(240px, calc(100vw - 24px))";
       tooltipEl.style.boxSizing = "border-box";
       tooltipEl.style.whiteSpace = "pre-line";
       tooltipEl.style.background = "rgba(15, 15, 25, 0.92)";
       tooltipEl.style.color = "#fff";
       tooltipEl.style.borderRadius = "8px";
-      tooltipEl.style.padding = "8px 12px";
+      tooltipEl.style.padding = "6px";
       tooltipEl.style.pointerEvents = "none";
       tooltipEl.style.transition = "all 0.1s ease";
       tooltipEl.style.boxShadow = "0 8px 20px rgba(0,0,0,0.4)";
@@ -3876,22 +4212,77 @@ const HOLIDAYS_2027 = {
       const bodyLines = tooltip.body.map((b) => b.lines);
       const afterLines = tooltip.afterBody || [];
 
+      // Кожне значення — плитка: значок зверху, підпис і число під ним
+      const ICONS = {
+        clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+        temp: '<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>',
+        wind: '<path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>',
+        gauge: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+        cloud: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
+      };
+      // Колір значка залежить від величини: так плитки легко розрізняти з першого погляду
+      const COLORS = { clock: "#ffb36c", temp: "#ff8a5c", wind: "#4dd0ff", gauge: "#7be0a8", cloud: "#c4b5fd" };
+      const icon = (name, size = 16) =>
+        `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${COLORS[name]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+      const splitLine = (line) => {
+        const text = String(line).trim();
+        const at = text.indexOf(":");
+        return at > 0 && at < 30 ? [text.slice(0, at).trim(), text.slice(at + 1).trim()] : ["", text];
+      };
+      const tile = (name, label, value, extra, wide) =>
+        `<div style="display:flex;flex-direction:column;align-items:center;gap:1px;${wide ? "flex:1 1 100%;flex-direction:row;justify-content:center;gap:6px;" : "flex:1 1 auto;"}padding:4px 8px;border-radius:7px;background:rgba(255,255,255,0.06);border-top:2px solid ${COLORS[name]};text-align:center;">${icon(name)}${wide ? "" : `<div style="font-size:9px;opacity:0.65;line-height:1.1;">${label}</div>`}<div style="font-weight:700;font-size:12px;line-height:1.2;">${value}</div>${extra ? `<div style="font-size:9px;opacity:0.75;line-height:1.1;">${extra}</div>` : ""}</div>`;
+
+      const esc = (value) =>
+        String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+      const chip = (iconSvg, label, color) =>
+        `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;background:${color}22;border:1px solid ${color}55;color:${color};font-size:10px;font-weight:700;line-height:1.2;">${iconSvg}${esc(label)}</span>`;
+      // Заголовок дня: дата, привітання (один раз, без дужок) і відлік — усе з react-іконками
+      const richTitle = (data) => {
+        const color = data.color || "#ffb36c";
+        const EVENT_ICONS = { holiday: ["gift", FaGift], birthday: ["cake", FaCakeCandles], custom: ["bookmark", FaBookmark], weekend: ["mug", FaMugHot] };
+        let out = `<div style="display:flex;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:13px;color:#ffb36c;margin-bottom:4px;">${reactIconSvg("calendar", FaCalendarDays, 13, "#ffb36c")}${esc(data.date)}</div>`;
+        if (data.kicker) {
+          const [key, Icon] = EVENT_ICONS[data.type] || EVENT_ICONS.holiday;
+          out += `<div style="margin:0 0 5px;padding:5px 8px;border-radius:7px;background:${color}1a;border-left:3px solid ${color};">`;
+          out += `<div style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:${color};text-transform:uppercase;letter-spacing:0.03em;">${reactIconSvg(key, Icon, 12, color)}${esc(data.kicker)}</div>`;
+          if (data.text) out += `<div style="margin-top:3px;font-size:12px;font-weight:600;line-height:1.35;color:#fff;white-space:normal;">${esc(data.text)}</div>`;
+          if (data.weekend || data.countdown) {
+            out += '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;">';
+            if (data.countdown) out += chip(reactIconSvg("hourglass", BsHourglassSplit, 10, "#ffb36c"), data.countdown, "#ffb36c");
+            if (data.weekend) out += chip(reactIconSvg("mug", FaMugHot, 10, "#ff9966"), data.weekend, "#ff9966");
+            out += "</div>";
+          }
+          out += "</div>";
+        }
+        return out;
+      };
+
       let html = "";
-
-      // Заголовок
       titleLines.forEach((title) => {
-        html += `<div style="font-weight: bold; color: #ffb36c; margin-bottom: 4px;">${title}</div>`;
+        const raw = String(title);
+        if (raw.startsWith(TOOLTIP_RICH_TITLE)) {
+          try {
+            html += richTitle(JSON.parse(raw.slice(TOOLTIP_RICH_TITLE.length)));
+            return;
+          } catch {
+            /* звичайний заголовок нижче */
+          }
+        }
+        const [, time] = splitLine(raw);
+        html += `<div style="display:flex;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:13px;color:#ffb36c;margin-bottom:4px;">${reactIconSvg("clock", FaClock, 13, "#ffb36c")}${esc(time || raw)}</div>`;
       });
-
-      // Основні рядки (температура, вітер)
-      bodyLines.forEach((body) => {
-        html += `<div style="margin-bottom: 2px;">${body}</div>`;
+      html += '<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;">';
+      bodyLines.forEach((body, index) => {
+        const [label, value] = splitLine([].concat(body).join(" "));
+        const [main, extra] = value.split("|").map((part) => part.trim());
+        const name = value.includes("|") ? "wind" : index === 0 ? "temp" : "gauge";
+        html += tile(name, label, main, extra);
       });
-
-      // Додаткові рядки (іконка / опис)
       afterLines.forEach((after) => {
-        html += `<div style="font-size: 11px; opacity: 0.8; margin-top: 2px;">${after}</div>`;
+        const [, value] = splitLine(after);
+        html += tile("cloud", "", value, "", true);
       });
+      html += "</div>";
 
       tooltipEl.innerHTML = html;
     }
@@ -3983,6 +4374,126 @@ const HOLIDAYS_2027 = {
       );
     }
 
+    const compact = !isNarrowScreen;
+    // Стиснуті плитки: колір кружечка — з кольору самого значка
+    const renderCompactStats = (stats) => (
+      <CompactHourStats>
+        {stats.map(({ icon, label, value, sub }) => {
+          const tint = icon.props.style?.color ?? icon.props.children?.props?.style?.color ?? "#9fb3c8";
+          return (
+            <CompactHourTile key={label} $isDarkMode={isDarkMode} style={{ "--tint": tint }}>
+              <span className="badge" aria-hidden="true">{icon}</span>
+              <span className="label">{label}</span>
+              <span className="value">{value}</span>
+              {sub && <span className="label">{sub}</span>}
+            </CompactHourTile>
+          );
+        })}
+      </CompactHourStats>
+    );
+    const renderHourCard = (item, idx) => {
+            const windDeg = item.wind_direction_10m || 0;
+            const windText = getWindDirectionText(windDeg);
+            const isPolarNight = card.current?.isPolarNight || item.isPolarNight;
+            const isPolarDay = card.current?.isPolarDay || item.isPolarDay;
+
+            return (
+              <div
+                key={idx}
+                style={{
+                  // По 2 години на «сторінку»: картка рівно пів ширини (телефон — не вужче 200px)
+                  flex: compact ? undefined : `0 0 max(200px, calc((100% - ${DAILY_BLOCKS_GAP}px) / 2))`,
+                  minWidth: 0,
+                  scrollSnapAlign: !compact && idx % HOURLY_PER_PAGE_PHONE === 0 ? "start" : undefined,
+                  boxSizing: "border-box",
+                  background: isDarkMode ? "rgba(20, 20, 30, 0.92)" : "rgba(255, 255, 255, 0.95)",
+                  backdropFilter: "blur(8px)",
+                  border: isDarkMode ? "1px solid rgba(0, 238, 255, 0.3)" : "1px solid rgba(0, 140, 255, 0.3)",
+                  borderRadius: "10px",
+                  padding: compact ? "6px" : "8px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: compact ? "2px" : "4px",
+                  color: isDarkMode ? "#fff" : "#1a1a1a",
+                  boxShadow: "0 4px 14px rgba(0,0,0,0.2)",
+                  fontSize: "11px",
+                }}
+              >
+                {compact ? (
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "2px 8px", textAlign: "center" }}>
+                    <strong style={{ fontSize: "12px", padding: "2px 10px", borderRadius: "999px", background: "rgba(0, 190, 255, 0.18)", border: "1px solid rgba(0, 190, 255, 0.45)" }}>{formatTime(item.time || item.label || `${idx}:00`)}</strong>
+                    <span style={{ fontSize: "24px", display: "inline-flex" }}><WeatherIcon isDarkMode={isDarkMode} item={item} /></span>
+                    <strong style={{ fontSize: "20px", lineHeight: 1, color: "#ff9d3b" }}>{formatTemp(item.tempNum ?? item.temp)}</strong>
+                    {item.feels_like && (
+                      <span style={{ fontSize: "10px", opacity: 0.8 }}>
+                        {i18n.t("newsWeather.Weather.vidchuvaietsia")} {formatTemp(item.feels_like)}
+                      </span>
+                    )}
+                    <span style={{ flexBasis: "100%", fontSize: "11px", fontWeight: 600, opacity: 0.9 }}>
+                      {item.description || getWeatherDescription(item.weather_code) || stripEmoji(item.iconPlaceholder) || i18n.t("newsWeather.Weather.pohoda")}
+                      {` · ${i18n.t("newsWeather.Weather.khmary")}: ${formatPercent(item.cloud_cover ?? card.current?.cloud_cover)}`}
+                      {isPolarNight && ` · ${i18n.t("newsWeather.Weather.poliarnaNich")}`}
+                      {isPolarDay && ` · ${i18n.t("newsWeather.Weather.poliarnyiDen")}`}
+                    </span>
+                  </div>
+                ) : (
+                  <>
+                    <div style={{ fontSize: "13px", fontWeight: "bold", textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", gap: "5px" }}>
+                      <FaClock /> {formatTime(item.time || item.label || `${idx}:00`)}
+                    </div>
+
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
+                      <span style={{ fontSize: "24px" }}><WeatherIcon isDarkMode={isDarkMode} item={item} /></span>
+                      <span style={{ fontSize: "11px", fontWeight: "600", opacity: 0.9 }}>
+                        {item.description || getWeatherDescription(item.weather_code) || stripEmoji(item.iconPlaceholder) || i18n.t("newsWeather.Weather.pohoda")}
+                      </span>
+                    </div>
+
+                    <div style={{ background: "rgba(255,255,255,0.08)", borderRadius: "8px", padding: "6px", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
+                      {!isPolarNight && (
+                        <div style={{ fontWeight: "800", fontSize: "14px", color: "#ff9d3b" }}>
+                          {i18n.t("newsWeather.Weather.temperatura4")} {formatTemp(item.tempNum ?? item.temp)}
+                        </div>
+                      )}
+                      {item.feels_like && (
+                        <div style={{ fontSize: "10px", opacity: 0.8 }}>
+                          {i18n.t("newsWeather.Weather.vidchuvaietsia")} {formatTemp(item.feels_like)}
+                        </div>
+                      )}
+                      {isPolarNight && (
+                        <div style={{ fontSize: "10px", color: "#4da6ff", fontWeight: "bold", display: "flex", alignItems: "center", gap: "4px" }}>
+                          <BsMoonStarsFill /> {i18n.t("newsWeather.Weather.poliarnaNich")}
+                        </div>
+                      )}
+                      {isPolarDay && (
+                        <div style={{ fontSize: "10px", color: "#ffd700", fontWeight: "bold", display: "flex", alignItems: "center", gap: "4px" }}>
+                          <FaSun /> {i18n.t("newsWeather.Weather.poliarnyiDen")}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+
+                {(compact ? renderCompactStats : renderBlockStats)([
+                  { icon: <AnimWind><BiWind style={{ color: "#00eeff" }} /></AnimWind>, label: i18n.t("newsWeather.Weather.viter"), value: fmt.wind(item.windNum ?? item.wind_speed ?? item.windSpeed ?? 0), sub: compact ? getWindDirectionShort(windDeg) : windText },
+                  { icon: <AnimWind><BiWind style={{ color: "#ff9900" }} /></AnimWind>, label: i18n.t("newsWeather.Weather.poryvy"), value: item.wind_gusts_10m ? fmt.wind(item.wind_gusts_10m) : "—" },
+                  { icon: <FaDroplet style={{ color: "#4da6ff" }} />, label: i18n.t("newsWeather.Weather.volohist"), value: formatPercent(item.relative_humidity_2m ?? item.humidity) },
+                  { icon: <GiGrassMushroom style={{ color: "#00ffcc" }} />, label: i18n.t("newsWeather.Weather.tochkaRosy"), value: item.dew_point_2m != null ? formatTemp(item.dew_point_2m) : "—" },
+                  { icon: <FaCloudRain style={{ color: "#3399ff" }} />, label: i18n.t("newsWeather.Weather.opady"), value: fmt.precip(item.precipitation ?? 0) },
+                  { icon: <FaSnowflake style={{ color: "#80d4ff" }} />, label: i18n.t("newsWeather.Weather.snihovyiPokryv"), value: fmt.snow((item.snow_depth ?? 0) * 100) },
+                  ...(compact ? [] : [{ icon: <GiIceCube style={{ color: "#00cdff" }} />, label: i18n.t("newsWeather.Weather.grunt"), value: item.soil_temperature_0cm != null ? formatTemp(item.soil_temperature_0cm) : "—" }]),
+                  { icon: <PiThermometerFill style={{ color: "#ff9d3b" }} />, label: i18n.t("newsWeather.Weather.riven0C"), value: item.freezing_level_height != null ? fmt.height(item.freezing_level_height) : "—" },
+                  ...(compact ? [] : [{ icon: <GiWaterRecycling style={{ color: "#00eeff" }} />, label: i18n.t("newsWeather.Weather.vyparovuvannia"), value: item.evapotranspiration !== undefined ? fmt.precip(item.evapotranspiration, 2) : "—" }]),
+                  { icon: <MdOutlineSpeed style={{ color: "#ffb36c" }} />, label: i18n.t("newsWeather.Weather.tysk"), value: fmt.pressure(item.pressure_msl ?? item.pressure ?? card.current?.pressure) },
+                  // На ПК хмарність уже в рядку опису
+                  ...(compact ? [] : [{ icon: <FaCloud style={{ color: "#aaa" }} />, label: i18n.t("newsWeather.Weather.khmary"), value: formatPercent(item.cloud_cover ?? card.current?.cloud_cover) }]),
+                ])}
+              </div>
+            );
+    };
+    // ПК: ряд складається зі сторінок 2×2
+    const pages = Array.from({ length: hourlyBlocksPages }, (_, p) => p);
+
     return (
       <div
         ref={hourlyBlocksScrollRef}
@@ -3997,84 +4508,25 @@ const HOLIDAYS_2027 = {
         }}
       >
         <div style={{ display: "flex", gap: `${DAILY_BLOCKS_GAP}px`, paddingBottom: "2px", minWidth: isNarrowScreen ? "min-content" : undefined }}>
-          {visibleHourly.map((item, idx) => {
-            const windDeg = item.wind_direction_10m || 0;
-            const windText = getWindDirectionText(windDeg);
-            const isPolarNight = card.current?.isPolarNight || item.isPolarNight;
-            const isPolarDay = card.current?.isPolarDay || item.isPolarDay;
-
-            return (
-              <div
-                key={idx}
-                style={{
-                  // По 2 години на «сторінку»: картка рівно пів ширини (телефон — не вужче 200px)
-                  flex: `0 0 max(200px, calc((100% - ${DAILY_BLOCKS_GAP}px) / 2))`,
-                  minWidth: 0,
-                  scrollSnapAlign: idx % HOURLY_BLOCKS_PAGING === 0 ? "start" : undefined,
-                  boxSizing: "border-box",
-                  background: isDarkMode ? "rgba(20, 20, 30, 0.92)" : "rgba(255, 255, 255, 0.95)",
-                  backdropFilter: "blur(8px)",
-                  border: isDarkMode ? "1px solid rgba(0, 238, 255, 0.3)" : "1px solid rgba(0, 140, 255, 0.3)",
-                  borderRadius: "10px",
-                  padding: "8px",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "4px",
-                  color: isDarkMode ? "#fff" : "#1a1a1a",
-                  boxShadow: "0 4px 14px rgba(0,0,0,0.2)",
-                  fontSize: "11px",
-                }}
-              >
-                <div style={{ fontSize: "13px", fontWeight: "bold", textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", gap: "5px" }}>
-                  <FaClock /> {formatTime(item.time || item.label || `${idx}:00`)}
+          {compact
+            ? pages.map((p) => (
+                <div
+                  key={p}
+                  style={{
+                    flex: "0 0 100%",
+                    display: "grid",
+                    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                    alignContent: "start",
+                    gap: "6px",
+                    scrollSnapAlign: "start",
+                  }}
+                >
+                  {visibleHourly
+                    .slice(p * hourlyPerPage, (p + 1) * hourlyPerPage)
+                    .map((item, i) => renderHourCard(item, p * hourlyPerPage + i))}
                 </div>
-
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
-                  <span style={{ fontSize: "24px" }}><WeatherIcon isDarkMode={isDarkMode} item={item} /></span>
-                  <span style={{ fontSize: "11px", fontWeight: "600", opacity: 0.9 }}>
-                    {item.description || getWeatherDescription(item.weather_code) || stripEmoji(item.iconPlaceholder) || i18n.t("newsWeather.Weather.pohoda")}
-                  </span>
-                </div>
-
-                <div style={{ background: "rgba(255,255,255,0.08)", borderRadius: "8px", padding: "6px", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
-                  {!isPolarNight && (
-                    <div style={{ fontWeight: "800", fontSize: "14px", color: "#ff9d3b" }}>
-                      {i18n.t("newsWeather.Weather.temperatura4")} {formatTemp(item.tempNum ?? item.temp)}
-                    </div>
-                  )}
-                  {item.feels_like && (
-                    <div style={{ fontSize: "10px", opacity: 0.8 }}>
-                      {i18n.t("newsWeather.Weather.vidchuvaietsia")} {formatTemp(item.feels_like)}
-                    </div>
-                  )}
-                  {isPolarNight && (
-                    <div style={{ fontSize: "10px", color: "#4da6ff", fontWeight: "bold", display: "flex", alignItems: "center", gap: "4px" }}>
-                      <BsMoonStarsFill /> {i18n.t("newsWeather.Weather.poliarnaNich")}
-                    </div>
-                  )}
-                  {isPolarDay && (
-                    <div style={{ fontSize: "10px", color: "#ffd700", fontWeight: "bold", display: "flex", alignItems: "center", gap: "4px" }}>
-                      <FaSun /> {i18n.t("newsWeather.Weather.poliarnyiDen")}
-                    </div>
-                  )}
-                </div>
-
-                {renderBlockStats([
-                  { icon: <AnimWind><BiWind style={{ color: "#00eeff" }} /></AnimWind>, label: i18n.t("newsWeather.Weather.viter"), value: fmt.wind(item.windNum ?? item.wind_speed ?? item.windSpeed ?? 0), sub: windText },
-                  { icon: <AnimWind><BiWind style={{ color: "#ff9900" }} /></AnimWind>, label: i18n.t("newsWeather.Weather.poryvy"), value: item.wind_gusts_10m ? fmt.wind(item.wind_gusts_10m) : "—" },
-                  { icon: <FaDroplet style={{ color: "#4da6ff" }} />, label: i18n.t("newsWeather.Weather.volohist"), value: formatPercent(item.relative_humidity_2m ?? item.humidity) },
-                  { icon: <GiGrassMushroom style={{ color: "#00ffcc" }} />, label: i18n.t("newsWeather.Weather.tochkaRosy"), value: item.dew_point_2m != null ? formatTemp(item.dew_point_2m) : "—" },
-                  { icon: <FaCloudRain style={{ color: "#3399ff" }} />, label: i18n.t("newsWeather.Weather.opady"), value: fmt.precip(item.precipitation ?? 0) },
-                  { icon: <FaSnowflake style={{ color: "#80d4ff" }} />, label: i18n.t("newsWeather.Weather.snihovyiPokryv"), value: fmt.snow((item.snow_depth ?? 0) * 100) },
-                  { icon: <GiIceCube style={{ color: "#00cdff" }} />, label: i18n.t("newsWeather.Weather.grunt"), value: item.soil_temperature_0cm != null ? formatTemp(item.soil_temperature_0cm) : "—" },
-                  { icon: <PiThermometerFill style={{ color: "#ff9d3b" }} />, label: i18n.t("newsWeather.Weather.riven0C"), value: item.freezing_level_height != null ? fmt.height(item.freezing_level_height) : "—" },
-                  { icon: <GiWaterRecycling style={{ color: "#00eeff" }} />, label: i18n.t("newsWeather.Weather.vyparovuvannia"), value: item.evapotranspiration !== undefined ? fmt.precip(item.evapotranspiration, 2) : "—" },
-                  { icon: <MdOutlineSpeed style={{ color: "#ffb36c" }} />, label: i18n.t("newsWeather.Weather.tysk"), value: fmt.pressure(item.pressure_msl ?? item.pressure ?? card.current?.pressure) },
-                  { icon: <FaCloud style={{ color: "#aaa" }} />, label: i18n.t("newsWeather.Weather.khmary"), value: formatPercent(item.cloud_cover ?? card.current?.cloud_cover) },
-                ])}
-              </div>
-            );
-          })}
+              ))
+            : visibleHourly.map(renderHourCard)}
         </div>
       </div>
     );
@@ -4336,15 +4788,15 @@ const HOLIDAYS_2027 = {
     const list = visibleHourly;
     if (!list || list.length === 0) return null;
     const fmtHour = (x) => formatTime(x?.time || x?.label || "");
-    const start = safeHourlyBlocksPage * HOURLY_BLOCKS_PAGING;
+    const start = safeHourlyBlocksPage * hourlyPerPage;
     const first = list[start];
-    const last = list[Math.min(start + HOURLY_BLOCKS_PAGING, list.length) - 1];
+    const last = list[Math.min(start + hourlyPerPage, list.length) - 1];
     return renderBlocksPager({
       page: safeHourlyBlocksPage,
       pages: hourlyBlocksPages,
       onGo: goToHourlyBlocksPage,
       current: `${fmtHour(first)}${last && last !== first ? ` – ${fmtHour(last)}` : ""}`,
-      options: pairLabels(list, HOURLY_BLOCKS_PAGING, fmtHour),
+      options: pairLabels(list, hourlyPerPage, fmtHour),
       what: i18n.t("newsWeather.Weather.hodyny"),
     });
   };
@@ -4794,7 +5246,7 @@ const HOLIDAYS_2027 = {
           }}
         >
           {/* Назва може стискатись і переноситись — індик і «Опції» праворуч завжди вміщаються */}
-          <div style={{ flex: "1 1 auto", minWidth: 0 }}>
+          <div style={{ flex: "1 1 0%", minWidth: 0 }}>
             {isEditing ? (
               <motion.div
                 initial={{ opacity: 0, x: -10 }}
@@ -4893,16 +5345,16 @@ const HOLIDAYS_2027 = {
               </Tooltip>
             )}
             {card.isMain && card.isFallbackLocation && <LocationHint isDarkMode={isDarkMode} />}
-            <p style={{ fontSize: "10px", color: isDarkMode ? "rgba(255, 255, 255, 0.7)" : "#555" }}>
-              {/* Кожна координата — цілим шматком: переноситься лише між ними, а не «Довгота: / 30.52» */}
+            <p style={{ fontSize: "10px", whiteSpace: "nowrap", color: isDarkMode ? "rgba(255, 255, 255, 0.7)" : "#555" }}>
+              {/* Широта й довгота завжди в один ряд */}
               {/* У перекладі «Довгота» починається з коми — переносимо кому в кінець першого шматка */}
-              <span style={{ whiteSpace: "nowrap" }}>{i18n.t("newsWeather.Weather.shyrota")} {card.lat?.toFixed(2)},</span>{" "}
-              <span style={{ whiteSpace: "nowrap" }}>{i18n.t("newsWeather.Weather.dovhota").replace(/^\s*,\s*/, "")} {card.lon?.toFixed(2)}</span>
+              <span>{i18n.t("newsWeather.Weather.shyrota")} {card.lat?.toFixed(2)},</span>{" "}
+              <span>{i18n.t("newsWeather.Weather.dovhota").replace(/^\s*,\s*/, "")} {card.lon?.toFixed(2)}</span>
             </p>
           </div>
           <CardHeaderRight>
             {card.current && (
-              <div style={{ flexShrink: 0, display: "flex", alignItems: "center", minWidth: isNarrowScreen ? 36 : 46, minHeight: isNarrowScreen ? 36 : 46 }}>
+              <div ref={turkeyRef} style={{ flexShrink: 0, display: "flex", alignItems: "center", minWidth: isNarrowScreen ? 36 : 46, minHeight: isNarrowScreen ? 36 : 46 }}>
                 <Suspense fallback={null}>
                   <WeatherTurkey item={card.current} isDarkMode={isDarkMode} size={isNarrowScreen ? 36 : 46} />
                 </Suspense>
@@ -4924,6 +5376,17 @@ const HOLIDAYS_2027 = {
                     {isSpeaking ? <BiStopCircle /> : <BiVolumeFull />}
                   </button>
                 </Tooltip>
+              )}
+              {card.current && (
+                <button
+                  type="button"
+                  className="phone-share"
+                  onClick={openShare}
+                  aria-label={i18n.t("newsWeather.ShareCompare.menuShare")}
+                >
+                  <BiShareAlt aria-hidden="true" style={{ fontSize: "21px" }} />
+                  <ActionLabel aria-hidden="true">{i18n.t("newsWeather.ShareCompare.share")}</ActionLabel>
+                </button>
               )}
               <Tooltip content={i18n.t("newsWeather.Weather.nalashtuvanniaKartky")} isDarkMode={isDarkMode}>
               <button
@@ -4950,317 +5413,297 @@ const HOLIDAYS_2027 = {
               $isDarkMode={isDarkMode}
               $isClosing={isDropdownClosing}
             >
-                <SettingsDropdownItem
-                  isDarkMode={isDarkMode}
-                  onClick={() => setIsUnitsModalOpen(true)}
-                  aria-label={i18n.t("newsWeather.Weather.zminytyOdynytsiVymiru")}
-                  style={{ padding: "4px 12px", gap: "0" }}
-                >
-                  <MdStraighten style={{ color: "#ffb36c" }} />
-                  <span>{i18n.t("newsWeather.Weather.odynytsiVymiru")}</span>
-                  <UnitsCycleHint
-                    items={UNIT_GROUPS.map((group) => {
-                      const current =
-                        group.options.find((o) => o.key === units[group.key]) || group.options[0];
-                      return {
-                        title: UNIT_SHORT_TITLES[group.key] || group.title,
-                        current: current.label,
-                        others: group.options.filter((o) => o !== current).map((o) => o.label),
-                      };
-                    })}
-                  />
-                </SettingsDropdownItem>
-                {/* У першому ряду поруч з «Одиниці виміру» */}
-                <SettingsDropdownItem
-                  onClick={() => {
-                    handleCloseDropdown();
-                    // Уже прикріплена — кнопка відкріплює. Ключ Gemini не потрібен:
-                    // у ШІ-чаті є офлайн-модель, провайдера людина обирає вже там
-                    if (isAiAttached) {
-                      removeAiAttachmentById(`weather-${card.id}`);
-                      return;
-                    }
-                    window.dispatchEvent(
-                      new CustomEvent("attachCardToAiHelp", {
-                        detail: {
-                          id: `weather-${card.id}`,
-                          type: "weather",
-                          title: card.locationName,
-                          details: i18n.t("newsWeather.Weather.mistoKoordynatyTemperaturaC", { locationName: card.locationName, v1: card.lat?.toFixed(2), v2: card.lon?.toFixed(2), v3: card.current?.temp, v4: card.current?.feels_like, v5: card.current?.wind_speed, v6: card.current?.humidity, v7: card.current?.pressure }),
-                        },
-                      })
-                    );
-                  }}
-                  style={{
-                    textAlign: "center",
-                    padding: "4px 12px",
-                    gap: "0",
-                    background: isAiAttached
-                      ? "linear-gradient(135deg, #3a3a46, #2c2c36)"
-                      : "linear-gradient(135deg, #5c1d3c, #62123d)",
-                    color: "#ffffff",
-                    cursor: "pointer",
-                  }}
-                >
-                  {isAiAttached ? (
-                    <>
-                      <FiMinus style={{ transform: "scale(1.2)" }} /> {i18n.t("ui.aiAttachments.vidkripytyVidShi")}
-                      <SettingsItemHint>{i18n.t("ui.aiAttachments.prybratyZChatu")}</SettingsItemHint>
-                    </>
-                  ) : (
-                    <>
-                      <FiPlus style={{ transform: "scale(1.2)" }} /> {i18n.t("newsWeather.Weather.prykripytyDoShi")}
-                      <SettingsItemHint>{i18n.t("newsWeather.Weather.zapytatyShiProTsiu")}</SettingsItemHint>
-                    </>
-                  )}
-                </SettingsDropdownItem>
-                {!isEditing && (
-                  <SettingsDropdownItem
-                    isDarkMode={isDarkMode}
-                    onClick={() => {
-                      setIsEditing(true);
-                      handleCloseDropdown();
-                    }}
-                  >
-                    <BiEdit/> {i18n.t("newsWeather.Weather.zminytyNazvu")}
-                    <SettingsItemHint>{i18n.t("newsWeather.Weather.svoiaNazvaDliaTsiiei")}</SettingsItemHint>
-                  </SettingsDropdownItem>
-                )}
-                <SettingsDropdownItem
-                 isDarkMode={isDarkMode}
-                  onClick={() => {
-                    setIsBgModalOpen(true);
-                      handleCloseDropdown();
-                    }}
-                  >
-                    <BiImageAlt  /> {i18n.t("newsWeather.Weather.zminytyFon")}
-                    <SettingsItemHint>{i18n.t("newsWeather.Weather.kartynkaPozaduPohody")}</SettingsItemHint>
-                  </SettingsDropdownItem>
-                {/* Простий / Докладний вигляд «Зараз» — те саме, що в Параметрах (для всіх карток) */}
-                <SettingsDropdownItem
-                  isDarkMode={isDarkMode}
-                  role="switch"
-                  aria-checked={isSimpleView}
-                  onClick={() => setPref(WEATHER_VIEW_KEY, isSimpleView ? "detailed" : "simple")}
-                >
-                  <BiGridAlt style={{ color: "#00eeff", opacity: isSimpleView ? 1 : 0.6 }} />
-                  {i18n.t("newsWeather.Weather.vyhliadZaraz")}{" "}
-                  {isSimpleView ? i18n.t("newsWeather.Weather.vyhliadProstyi") : i18n.t("newsWeather.Weather.vyhliadDokladnyi")}
-                  <SettingsItemHint>{i18n.t("newsWeather.Weather.vyhliadHint")}</SettingsItemHint>
-                </SettingsDropdownItem>
-                <SettingsDropdownItem
-                  isDarkMode={isDarkMode}
-                  onClick={() => {
-                    setIsCustomDatesModalOpen(true);
-                    handleCloseDropdown();
-                  }}
-                >
-                  <FaCalendarPlus /> {i18n.t("newsWeather.Weather.vstanovytyDaty")}
-                  <SettingsItemHint>{i18n.t("newsWeather.Weather.svoiSviataIPodii")}</SettingsItemHint>
-                </SettingsDropdownItem>
-                <SettingsDropdownItem
-                  isDarkMode={isDarkMode}
-                  role="switch"
-                  aria-checked={cardAlertsOn}
-                  onClick={toggleCardAlerts}
-                >
-                  {cardAlertsOn ? (
-                    <MdNotificationsActive style={{ color: "#facc15" }} />
-                  ) : (
-                    <MdNotificationsOff style={{ opacity: 0.6 }} />
-                  )}
-                  {i18n.t("newsWeather.Weather.spovishchenniaProNebezpeku")} {cardAlertsOn ? i18n.t("newsWeather.Weather.uvimk") : i18n.t("newsWeather.Weather.vymk")}
-                  <SettingsItemHint>
-                    {isWeatherAlertsEnabled()
-                      ? i18n.t("newsWeather.Weather.hrozaUrahanZlyvaOzheled")
-                      : i18n.t("newsWeather.Weather.spershuUvimknitUNalashtuvanniakh")}
-                  </SettingsItemHint>
-                </SettingsDropdownItem>
-                <SettingsDropdownItem
-                  isDarkMode={isDarkMode}
-                  role="radio"
-                  aria-checked={isMorningCard}
-                  onClick={() => setMorningCardId(card.id)}
-                >
-                  <MdWbTwilight style={{ color: "#fb923c", opacity: isMorningCard ? 1 : 0.6 }} />
-                  {i18n.t("newsWeather.Weather.rankovyiProhnozO")} {MORNING_BRIEF_HOUR}:00: {isMorningCard ? i18n.t("newsWeather.Weather.tsiaKartka") : i18n.t("newsWeather.Weather.obratyTsiu")}
-                  <SettingsItemHint>
-                    {morningPrefs.on
-                      ? i18n.t("newsWeather.Weather.shchorankuTemperaturaOpadyI")
-                      : i18n.t("newsWeather.Weather.spershuUvimknitUNalashtuvanniakh")}
-                  </SettingsItemHint>
-                </SettingsDropdownItem>
-                {/* Автоперемикання вкладок для цієї картки: перемикач + шкала 10 с – 5 хв */}
-                <SettingsDropdownItem as="div" className="wide-mobile" role="group" aria-label={i18n.t("newsWeather.Weather.avtoperemykanniaVkladok")}>
-                  <SpinningIcon $on={tabAutoplaySeconds > 0} $seconds={tabAutoplay.seconds}>
-                    <MdAutorenew style={{ color: "#00eeff", opacity: tabAutoplaySeconds > 0 ? 1 : 0.6 }} />
-                  </SpinningIcon>
-                  <TabAutoplayControl
-                    title={i18n.t("newsWeather.Weather.avtoperemykanniaVkladok")}
-                    value={tabAutoplay}
-                    onChange={setCardTabAutoplay}
-                  />
-                  <SettingsItemHint>
-                    {tabAutoplayCard === null ? (
-                      i18n.t("newsWeather.Weather.iakUZahalnykhNalashtuvanniakh")
+                <SettingsTabs className="wide-mobile" role="tablist">
+                  {[
+                    { key: "main", label: i18n.t("newsWeather.CardMenu.tabMain"), Icon: BiHome },
+                    { key: "view", label: i18n.t("newsWeather.CardMenu.tabView"), Icon: BiPalette },
+                    { key: "alerts", label: i18n.t("newsWeather.CardMenu.tabAlerts"), Icon: BiBell },
+                  ].map(({ key, label, Icon }) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={menuTab === key}
+                      onClick={() => setMenuTab(key)}
+                    >
+                      <Icon aria-hidden="true" />
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                </SettingsTabs>
+                {menuTab === "main" && (
+                  <>
+                    <SettingsDropdownItem
+                      isDarkMode={isDarkMode}
+                      onClick={() => setIsUnitsModalOpen(true)}
+                      aria-label={i18n.t("newsWeather.Weather.zminytyOdynytsiVymiru")}
+                      style={{ padding: "4px 12px", gap: "0" }}
+                    >
+                      <MdStraighten style={{ color: "#ffb36c" }} />
+                      <span>{i18n.t("newsWeather.Weather.odynytsiVymiru")}</span>
+                      <UnitsCycleHint
+                        items={UNIT_GROUPS.map((group) => {
+                          const current =
+                            group.options.find((o) => o.key === units[group.key]) || group.options[0];
+                          return {
+                            title: UNIT_SHORT_TITLES[group.key] || group.title,
+                            current: current.label,
+                            others: group.options.filter((o) => o !== current).map((o) => o.label),
+                          };
+                        })}
+                      />
+                    </SettingsDropdownItem>
+                    {/* У першому ряду поруч з «Одиниці виміру» */}
+                    <SettingsDropdownItem
+                      onClick={() => {
+                        handleCloseDropdown();
+                        // Уже прикріплена — кнопка відкріплює. Ключ Gemini не потрібен:
+                        // у ШІ-чаті є офлайн-модель, провайдера людина обирає вже там
+                        if (isAiAttached) {
+                          removeAiAttachmentById(`weather-${card.id}`);
+                          return;
+                        }
+                        window.dispatchEvent(
+                          new CustomEvent("attachCardToAiHelp", {
+                            detail: {
+                              id: `weather-${card.id}`,
+                              type: "weather",
+                              title: card.locationName,
+                              details: i18n.t("newsWeather.Weather.mistoKoordynatyTemperaturaC", { locationName: card.locationName, v1: card.lat?.toFixed(2), v2: card.lon?.toFixed(2), v3: card.current?.temp, v4: card.current?.feels_like, v5: card.current?.wind_speed, v6: card.current?.humidity, v7: card.current?.pressure }),
+                            },
+                          })
+                        );
+                      }}
+                      style={{
+                        textAlign: "center",
+                        padding: "4px 12px",
+                        gap: "0",
+                        background: isAiAttached
+                          ? "linear-gradient(135deg, #3a3a46, #2c2c36)"
+                          : "linear-gradient(135deg, #5c1d3c, #62123d)",
+                        color: "#ffffff",
+                        cursor: "pointer",
+                      }}
+                    >
+                      {isAiAttached ? (
+                        <>
+                          <FiMinus style={{ transform: "scale(1.2)" }} /> {i18n.t("ui.aiAttachments.vidkripytyVidShi")}
+                          <SettingsItemHint>{i18n.t("ui.aiAttachments.prybratyZChatu")}</SettingsItemHint>
+                        </>
+                      ) : (
+                        <>
+                          <FiPlus style={{ transform: "scale(1.2)" }} /> {i18n.t("newsWeather.Weather.prykripytyDoShi")}
+                          <SettingsItemHint>{i18n.t("newsWeather.Weather.zapytatyShiProTsiu")}</SettingsItemHint>
+                        </>
+                      )}
+                    </SettingsDropdownItem>
+                    <SettingsDropdownItem
+                     isDarkMode={isDarkMode}
+                      onClick={() => {
+                        setIsBgModalOpen(true);
+                          handleCloseDropdown();
+                        }}
+                      >
+                        <BiImageAlt  /> {i18n.t("newsWeather.Weather.zminytyFon")}
+                        <SettingsItemHint>{i18n.t("newsWeather.Weather.kartynkaPozaduPohody")}</SettingsItemHint>
+                      </SettingsDropdownItem>
+                    {/* Простий / Докладний вигляд «Зараз» — те саме, що в Параметрах (для всіх карток) */}
+                    <SettingsDropdownItem
+                      isDarkMode={isDarkMode}
+                      role="switch"
+                      aria-checked={isSimpleView}
+                      onClick={() => setPref(WEATHER_VIEW_KEY, isSimpleView ? "detailed" : "simple")}
+                    >
+                      <BiGridAlt style={{ color: "#00eeff", opacity: isSimpleView ? 1 : 0.6 }} />
+                      {i18n.t("newsWeather.Weather.vyhliadZaraz")}{" "}
+                      {isSimpleView ? i18n.t("newsWeather.Weather.vyhliadProstyi") : i18n.t("newsWeather.Weather.vyhliadDokladnyi")}
+                      <SettingsItemHint>{i18n.t("newsWeather.Weather.vyhliadHint")}</SettingsItemHint>
+                    </SettingsDropdownItem>
+                    {!isEditing && (
+                      <SettingsDropdownItem
+                        isDarkMode={isDarkMode}
+                        onClick={() => {
+                          setIsEditing(true);
+                          handleCloseDropdown();
+                        }}
+                      >
+                        <BiEdit/> {i18n.t("newsWeather.Weather.zminytyNazvu")}
+                        <SettingsItemHint>{i18n.t("newsWeather.Weather.svoiaNazvaDliaTsiiei")}</SettingsItemHint>
+                      </SettingsDropdownItem>
+                    )}
+                    {card.isMain ? (
+                      <SettingsDropdownItem
+                        onClick={handleGpsToggle}
+                        onTouchEnd={(e) => {
+                          e.preventDefault();
+                          handleGpsToggle();
+                        }}
+                        title={isLocationEnabled ? i18n.t("newsWeather.Weather.vymknutyGpsZarazUvimkneno") : i18n.t("newsWeather.Weather.uvimknutyGpsZarazVymkneno")}
+                        style={{
+                          background: isLocationEnabled
+                            ? "rgba(0,200,80,0.12)"
+                            : "rgba(180,0,0,0.08)",
+                          border: `1px solid ${gpsColor}`,
+                          color: gpsColor,
+                          transition: "all 0.2s ease",
+                        }}
+                      >
+                        <BiCurrentLocation style={{ transform: "scale(1.12)" }} />{" "}
+                        {isLocationEnabled ? i18n.t("newsWeather.Weather.gpsUvimk") : i18n.t("newsWeather.Weather.gpsVymk")}
+                        <SettingsItemHint>
+                          {isLocationEnabled
+                            ? i18n.t("newsWeather.Weather.pohodaTamDeVy")
+                            : i18n.t("newsWeather.Weather.uvimknitShchobBachytySvoiu")}
+                        </SettingsItemHint>
+                      </SettingsDropdownItem>
                     ) : (
+                      <SettingsDropdownItem
+                        onClick={() => {
+                          handleDeleteCard(card.id);
+                        }}
+                        style={{
+                          background: "transparent",
+                          color: "red",
+                        }}
+                      >
+                        <BiTrash style={{ transform: "scale(1.08)" }} /> {i18n.t("newsWeather.Weather.vydalyty")}
+                        <SettingsItemHint>{i18n.t("newsWeather.Weather.prybratyTsiuKartku")}</SettingsItemHint>
+                      </SettingsDropdownItem>
+                    )}
+                  </>
+                )}
+                {menuTab === "view" && (
+                  <>
+                    {/* Стиль ліній графіка — у ряду з GPS / «Видалити»; два графіки на вибір */}
+                    <SettingsDropdownItem as="div" role="group" aria-label={i18n.t("newsWeather.Weather.stylHrafika")}>
+                      <BiPalette style={{ color: "#c084fc" }} /> {i18n.t("newsWeather.Weather.stylHrafika")}
+                      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px", marginTop: "2px" }}>
+                        {[
+                          { key: "hourly", label: i18n.t("newsWeather.Weather.hodynnyi") },
+                          { key: "daily", label: i18n.t("newsWeather.Weather.16Dniv") },
+                        ].map(({ key, label }) => (
+                          <ChartStyleChip
+                            key={key}
+                            type="button"
+                            onClick={() => {
+                              setStyleModalChart(key);
+                              handleCloseDropdown();
+                            }}
+                          >
+                            {label}
+                          </ChartStyleChip>
+                        ))}
+                      </div>
+                    </SettingsDropdownItem>
+                    {/* Кнопки гортання карток — спільні для всіх карток, вмикаються окремо */}
+                    {totalCards > 1 && (
                       <>
-                        {i18n.t("newsWeather.Weather.lysheDliaTsiieiKartky")}{" "}
-                        <button
-                          type="button"
-                          onClick={resetCardTabAutoplay}
-                          style={{ background: "none", border: "none", padding: 0, color: "#00eeff", textDecoration: "underline", cursor: "pointer", font: "inherit" }}
+                        <SettingsDropdownItem
+                          isDarkMode={isDarkMode}
+                          role="switch"
+                          aria-checked={carouselArrowsOn}
+                          onClick={() => togglePrefFlag(CAROUSEL_ARROWS_HIDDEN_KEY)}
                         >
-                          {i18n.t("newsWeather.Weather.iakUZahalnykh")}
-                        </button>
+                          <span aria-hidden="true" style={{ opacity: carouselArrowsOn ? 1 : 0.6 }}>
+                            ◀▶
+                          </span>
+                          {i18n.t("newsWeather.Weather.strilkyHortannia")} {carouselArrowsOn ? i18n.t("newsWeather.Weather.uvimk") : i18n.t("newsWeather.Weather.vymk")}
+                          <SettingsItemHint>{i18n.t("newsWeather.Weather.knopkyPoBokakhKartok")}</SettingsItemHint>
+                        </SettingsDropdownItem>
+                        <SettingsDropdownItem
+                          isDarkMode={isDarkMode}
+                          role="switch"
+                          aria-checked={carouselNumbersOn}
+                          onClick={() => togglePrefFlag(CAROUSEL_NUMBERS_HIDDEN_KEY)}
+                        >
+                          <span aria-hidden="true" style={{ opacity: carouselNumbersOn ? 1 : 0.6 }}>
+                            123
+                          </span>
+                          {i18n.t("newsWeather.Weather.nomeryKartok")} {carouselNumbersOn ? i18n.t("newsWeather.Weather.uvimk") : i18n.t("newsWeather.Weather.vymk")}
+                          <SettingsItemHint>{i18n.t("newsWeather.Weather.knopky123")}</SettingsItemHint>
+                        </SettingsDropdownItem>
                       </>
                     )}
-                  </SettingsItemHint>
-                </SettingsDropdownItem>
-                {/* Кнопки гортання карток — спільні для всіх карток, вмикаються окремо */}
-                {totalCards > 1 && (
+                    {/* Автоперемикання вкладок для цієї картки: перемикач + шкала 10 с – 5 хв */}
+                    <SettingsDropdownItem as="div" className="wide-mobile" role="group" aria-label={i18n.t("newsWeather.Weather.avtoperemykanniaVkladok")}>
+                      <SpinningIcon $on={tabAutoplaySeconds > 0} $seconds={tabAutoplay.seconds}>
+                        <MdAutorenew style={{ color: "#00eeff", opacity: tabAutoplaySeconds > 0 ? 1 : 0.6 }} />
+                      </SpinningIcon>
+                      <TabAutoplayControl
+                        title={i18n.t("newsWeather.Weather.avtoperemykanniaVkladok")}
+                        value={tabAutoplay}
+                        onChange={setCardTabAutoplay}
+                      />
+                      <SettingsItemHint>
+                        {tabAutoplayCard === null ? (
+                          i18n.t("newsWeather.Weather.iakUZahalnykhNalashtuvanniakh")
+                        ) : (
+                          <>
+                            {i18n.t("newsWeather.Weather.lysheDliaTsiieiKartky")}{" "}
+                            <button
+                              type="button"
+                              onClick={resetCardTabAutoplay}
+                              style={{ background: "none", border: "none", padding: 0, color: "#00eeff", textDecoration: "underline", cursor: "pointer", font: "inherit" }}
+                            >
+                              {i18n.t("newsWeather.Weather.iakUZahalnykh")}
+                            </button>
+                          </>
+                        )}
+                      </SettingsItemHint>
+                    </SettingsDropdownItem>
+                  </>
+                )}
+                {menuTab === "alerts" && (
                   <>
                     <SettingsDropdownItem
                       isDarkMode={isDarkMode}
                       role="switch"
-                      aria-checked={carouselArrowsOn}
-                      onClick={() => togglePrefFlag(CAROUSEL_ARROWS_HIDDEN_KEY)}
+                      aria-checked={cardAlertsOn}
+                      onClick={toggleCardAlerts}
                     >
-                      <span aria-hidden="true" style={{ opacity: carouselArrowsOn ? 1 : 0.6 }}>
-                        ◀▶
-                      </span>
-                      {i18n.t("newsWeather.Weather.strilkyHortannia")} {carouselArrowsOn ? i18n.t("newsWeather.Weather.uvimk") : i18n.t("newsWeather.Weather.vymk")}
-                      <SettingsItemHint>{i18n.t("newsWeather.Weather.knopkyPoBokakhKartok")}</SettingsItemHint>
+                      {cardAlertsOn ? (
+                        <MdNotificationsActive style={{ color: "#facc15" }} />
+                      ) : (
+                        <MdNotificationsOff style={{ opacity: 0.6 }} />
+                      )}
+                      {i18n.t("newsWeather.Weather.spovishchenniaProNebezpeku")} {cardAlertsOn ? i18n.t("newsWeather.Weather.uvimk") : i18n.t("newsWeather.Weather.vymk")}
+                      <SettingsItemHint>
+                        {isWeatherAlertsEnabled()
+                          ? i18n.t("newsWeather.Weather.hrozaUrahanZlyvaOzheled")
+                          : i18n.t("newsWeather.Weather.spershuUvimknitUNalashtuvanniakh")}
+                      </SettingsItemHint>
                     </SettingsDropdownItem>
                     <SettingsDropdownItem
                       isDarkMode={isDarkMode}
-                      role="switch"
-                      aria-checked={carouselNumbersOn}
-                      onClick={() => togglePrefFlag(CAROUSEL_NUMBERS_HIDDEN_KEY)}
+                      role="radio"
+                      aria-checked={isMorningCard}
+                      onClick={() => setMorningCardId(card.id)}
                     >
-                      <span aria-hidden="true" style={{ opacity: carouselNumbersOn ? 1 : 0.6 }}>
-                        123
-                      </span>
-                      {i18n.t("newsWeather.Weather.nomeryKartok")} {carouselNumbersOn ? i18n.t("newsWeather.Weather.uvimk") : i18n.t("newsWeather.Weather.vymk")}
-                      <SettingsItemHint>{i18n.t("newsWeather.Weather.knopky123")}</SettingsItemHint>
+                      <MdWbTwilight style={{ color: "#fb923c", opacity: isMorningCard ? 1 : 0.6 }} />
+                      {i18n.t("newsWeather.Weather.rankovyiProhnozO")} {MORNING_BRIEF_HOUR}:00: {isMorningCard ? i18n.t("newsWeather.Weather.tsiaKartka") : i18n.t("newsWeather.Weather.obratyTsiu")}
+                      <SettingsItemHint>
+                        {morningPrefs.on
+                          ? i18n.t("newsWeather.Weather.shchorankuTemperaturaOpadyI")
+                          : i18n.t("newsWeather.Weather.spershuUvimknitUNalashtuvanniakh")}
+                      </SettingsItemHint>
+                    </SettingsDropdownItem>
+                    <SettingsDropdownItem
+                      isDarkMode={isDarkMode}
+                      onClick={() => {
+                        setIsCustomDatesModalOpen(true);
+                        handleCloseDropdown();
+                      }}
+                    >
+                      <FaCalendarPlus /> {i18n.t("newsWeather.Weather.vstanovytyDaty")}
+                      <SettingsItemHint>{i18n.t("newsWeather.Weather.svoiSviataIPodii")}</SettingsItemHint>
                     </SettingsDropdownItem>
                   </>
-                )}
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    gap: "0",
-                    padding: "2px 6px",
-                    minWidth: 0,
-                  borderBottom: `1px solid ${isDarkMode ? 'rgba(255, 255, 255, 0.98)' : 'rgb(0, 0, 0)'}`,
-                 }}
-                >
-                  <button
-                    disabled={index === 0}
-                    onClick={() => {
-                      handleCloseDropdown();
-                      moveWeatherCard(card.id, -1);
-                    }}
-                    style={{
-                      flex: 1,
-                      background: "transparent",
-                      color:
-                        index === 0 ? "grey" : isDarkMode ? "#fff" : "#000",
-                      fontSize: "13px",
-                      cursor: index === 0 ? "default" : "pointer",
-                    }}
-                  >
-                    {i18n.t("newsWeather.Weather.zrobytyVyshcheKartku")}
-                  </button>
-                  <button
-                    disabled={index === totalCards - 1}
-                    onClick={() => {
-                      handleCloseDropdown();
-                      moveWeatherCard(card.id, 1);
-                    }}
-                    style={{
-                      flex: 1,
-                      background: "transparent",
-                      color:
-                        index === totalCards - 1
-                          ? "grey"
-                          : isDarkMode
-                            ? "#fff"
-                            : "#000",
-                      fontSize: "13px",
-                      cursor: index === totalCards - 1 ? "default" : "pointer",
-                    }}
-                  >
-                    {i18n.t("newsWeather.Weather.zrobytyNyzhcheKartku")}
-                  </button>
-                </div>
-                {/* Стиль ліній графіка — у ряду з GPS / «Видалити»; два графіки на вибір */}
-                <SettingsDropdownItem as="div" role="group" aria-label={i18n.t("newsWeather.Weather.stylHrafika")}>
-                  <BiPalette style={{ color: "#c084fc" }} /> {i18n.t("newsWeather.Weather.stylHrafika")}
-                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px", marginTop: "2px" }}>
-                    {[
-                      { key: "hourly", label: i18n.t("newsWeather.Weather.hodynnyi") },
-                      { key: "daily", label: i18n.t("newsWeather.Weather.16Dniv") },
-                    ].map(({ key, label }) => (
-                      <ChartStyleChip
-                        key={key}
-                        type="button"
-                        onClick={() => {
-                          setStyleModalChart(key);
-                          handleCloseDropdown();
-                        }}
-                      >
-                        {label}
-                      </ChartStyleChip>
-                    ))}
-                  </div>
-                </SettingsDropdownItem>
-                {card.isMain ? (
-                  <SettingsDropdownItem
-                    onClick={handleGpsToggle}
-                    onTouchEnd={(e) => {
-                      e.preventDefault();
-                      handleGpsToggle();
-                    }}
-                    title={isLocationEnabled ? i18n.t("newsWeather.Weather.vymknutyGpsZarazUvimkneno") : i18n.t("newsWeather.Weather.uvimknutyGpsZarazVymkneno")}
-                    style={{
-                      background: isLocationEnabled
-                        ? "rgba(0,200,80,0.12)"
-                        : "rgba(180,0,0,0.08)",
-                      border: `1px solid ${gpsColor}`,
-                      color: gpsColor,
-                      transition: "all 0.2s ease",
-                    }}
-                  >
-                    <BiCurrentLocation style={{ transform: "scale(1.12)" }} />{" "}
-                    {isLocationEnabled ? i18n.t("newsWeather.Weather.gpsUvimk") : i18n.t("newsWeather.Weather.gpsVymk")}
-                    <SettingsItemHint>
-                      {isLocationEnabled
-                        ? i18n.t("newsWeather.Weather.pohodaTamDeVy")
-                        : i18n.t("newsWeather.Weather.uvimknitShchobBachytySvoiu")}
-                    </SettingsItemHint>
-                  </SettingsDropdownItem>
-                ) : (
-                  <SettingsDropdownItem
-                    onClick={() => {
-                      handleDeleteCard(card.id);
-                    }}
-                    style={{
-                      background: "transparent",
-                      color: "red",
-                    }}
-                  >
-                    <BiTrash style={{ transform: "scale(1.08)" }} /> {i18n.t("newsWeather.Weather.vydalyty")}
-                    <SettingsItemHint>{i18n.t("newsWeather.Weather.prybratyTsiuKartku")}</SettingsItemHint>
-                  </SettingsDropdownItem>
                 )}
               </SettingsDropdownMenu>
             )}
         </CardHeader>
         <CustomTimersDisplay customDays={customDays} cardId={card.id} />
-        <MobileTabBar>
+        <MobileTabBar $isDarkMode={isDarkMode}>
           {[
             { key: "current", label: i18n.t("newsWeather.Weather.zaraz"), icon: <BiCurrentLocation /> },
             { key: "hourly",  label: i18n.t("newsWeather.Weather.hodynna"), icon: <BiLineChart /> },
@@ -5281,9 +5724,9 @@ const HOLIDAYS_2027 = {
                 minWidth: 0,
                 padding: "4px 2px",
                 border: "none",
-                borderBottom: activeTab === tab.key ? "2px solid #00eeff" : "2px solid transparent",
+                borderBottom: activeTab === tab.key ? `2px solid ${isDarkMode ? "#00eeff" : "#006d75"}` : "2px solid transparent",
                 background: "transparent",
-                color: activeTab === tab.key ? "#00eeff" : isDarkMode ? "#aaa" : "#555",
+                color: activeTab === tab.key ? (isDarkMode ? "#00eeff" : "#006d75") : isDarkMode ? "#fff" : "#1a1a1a",
                 fontWeight: activeTab === tab.key ? 700 : 400,
                 // 10px і трохи щільніше — «Годинна», «Місячна» вміщаються навіть на вузькому телефоні
                 fontSize: "10px",
@@ -5464,17 +5907,7 @@ const HOLIDAYS_2027 = {
           {/* Годинний прогноз */}
           {activeTab === "hourly" && (
             <div style={hourlyBlocksFitArea || rowsFit(effectiveHourlyViewMode) ? { flex: "1 1 auto", minHeight: 0, display: "flex", flexDirection: "column" } : undefined}>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                  gap: "6px",
-                  marginBottom: "6px",
-                  flexShrink: 0,
-                }}
-              >
+              <HourlyToolbar $isDarkMode={isDarkMode}>
                 {/* Вибір дня зліва, перемикач вигляду справа — в одному рядку */}
                 {hourlyDayGroups.length > 1 && (
                   <DaySelect
@@ -5492,15 +5925,16 @@ const HOLIDAYS_2027 = {
                 )}
                 {/* Блоки — гортання годин парами, як у 16 днях */}
                 {effectiveHourlyViewMode === "blocks" && visibleHourly.length > 0 && (
-                  <div style={{ flex: "1 1 220px", minWidth: 0 }}>{renderHourlyPager()}</div>
+                  <div className="hourly-pager">{renderHourlyPager()}</div>
                 )}
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", marginLeft: "auto" }}>
+                <div className="hourly-views" style={{ display: "flex", alignItems: "center", gap: "8px", marginLeft: "auto" }}>
                   <ViewToggleGroup $isDarkMode={isDarkMode}>
                     <ViewToggleButton
                       $active={effectiveHourlyViewMode === "charts"}
                       $isDarkMode={isDarkMode}
                       onClick={() => canShowHourlyChart && pickChartsMode("hourly")}
                       disabled={!canShowHourlyChart}
+                      aria-label={i18n.t("newsWeather.Weather.hrafiky")}
                       style={!canShowHourlyChart ? { opacity: 0.35, cursor: "not-allowed" } : undefined}
                       title={
                         hourlyChartAvailable
@@ -5508,27 +5942,32 @@ const HOLIDAYS_2027 = {
                           : i18n.t("newsWeather.Weather.hrafikDostupnyiLysheNa")
                       }
                     >
-                      <BiLineChart size={18} />
+                      <span className="ico"><BiLineChart size={18} /></span>
+                      <small>{i18n.t("newsWeather.Weather.hrafiky")}</small>
                     </ViewToggleButton>
                     <ViewToggleButton
                       $active={effectiveHourlyViewMode === "blocks"}
                       $isDarkMode={isDarkMode}
                       onClick={() => setHourlyViewMode("blocks")}
+                      aria-label={i18n.t("newsWeather.Weather.bloky")}
                       title={i18n.t("newsWeather.Weather.bloky")}
                     >
-                      <BiGridAlt size={18} />
+                      <span className="ico"><BiGridAlt size={18} /></span>
+                      <small>{i18n.t("newsWeather.Weather.bloky")}</small>
                     </ViewToggleButton>
                     <ViewToggleButton
                       $active={effectiveHourlyViewMode === "rows"}
                       $isDarkMode={isDarkMode}
                       onClick={() => setHourlyViewMode("rows")}
+                      aria-label={i18n.t("newsWeather.Weather.riadky")}
                       title={i18n.t("newsWeather.Weather.riadky")}
                     >
-                      <BiListUl size={18} />
+                      <span className="ico"><BiListUl size={18} /></span>
+                      <small>{i18n.t("newsWeather.Weather.riadky")}</small>
                     </ViewToggleButton>
                   </ViewToggleGroup>
                 </div>
-              </div>
+              </HourlyToolbar>
 
               {effectiveHourlyViewMode === "charts" ? (
                 visibleHourly && visibleHourly.length > 0 && wrapFs("hourly", (
@@ -5580,7 +6019,7 @@ const HOLIDAYS_2027 = {
                       >
                         <ChartInnerContainer $width={hourlyChartWidth} $height={defaultChartHeight}>
                           <Line
-                            options={{ ...chartOptions, plugins: { ...chartOptions.plugins, tooltip: { ...chartOptions.plugins.tooltip, enabled: true } } }}
+                            options={{ ...chartOptions, plugins: { ...chartOptions.plugins, tooltip: { ...chartOptions.plugins.tooltip, enabled: chartTipsOn } } }}
                             data={hourlyChartData}
                           />
                         </ChartInnerContainer>
@@ -5601,7 +6040,7 @@ const HOLIDAYS_2027 = {
                         <div style={{ position: "absolute", top: 0, right: 0, width: `${hourlyChartWidth}px`, height: defaultChartHeight }}>
                           <ChartInnerContainer $width={hourlyChartWidth} $height={defaultChartHeight}>
                             <Line
-                              options={{ ...chartOptions, plugins: { ...chartOptions.plugins, tooltip: { ...chartOptions.plugins.tooltip, enabled: true } } }}
+                              options={{ ...chartOptions, plugins: { ...chartOptions.plugins, tooltip: { ...chartOptions.plugins.tooltip, enabled: chartTipsOn } } }}
                               data={hourlyChartData}
                             />
                           </ChartInnerContainer>
@@ -5660,9 +6099,9 @@ const HOLIDAYS_2027 = {
                           aria-pressed={showPastDay}
                           aria-label={i18n.t("newsWeather.Weather.pokazatyVchorashniiDen")}
                           onClick={() => setShowPastDay((v) => !v)}
-                          style={{ padding: "4px 10px" }}
                         >
-                          <BiHistory size={18} />
+                          <span className="ico"><BiHistory size={18} /></span>
+                          <small>{i18n.t("newsWeather.ChartTools.yesterday")}</small>
                         </ViewToggleButton>
                       </ViewToggleGroup>
                     </Tooltip>
@@ -5680,10 +6119,9 @@ const HOLIDAYS_2027 = {
                         aria-pressed={showExtended}
                         aria-label={i18n.t("newsWeather.Weather.extendedShow")}
                         onClick={() => setPref(EXTENDED_DAYS_PREF, showExtended ? "false" : "true")}
-                        style={{ padding: "4px 8px", display: "inline-flex", alignItems: "center", gap: "4px", fontWeight: 700, fontSize: "12px" }}
                       >
-                        <BiCalendarPlus size={16} />
-                        28
+                        <span className="ico"><BiCalendarPlus size={16} />28</span>
+                        <small>{i18n.t("newsWeather.ChartTools.days")}</small>
                       </ViewToggleButton>
                     </ViewToggleGroup>
                   </Tooltip>
@@ -5694,7 +6132,8 @@ const HOLIDAYS_2027 = {
                       onClick={() => pickChartsMode("daily")}
                       title={i18n.t("newsWeather.Weather.hrafiky")}
                     >
-                      <BiLineChart size={18} />
+                      <span className="ico"><BiLineChart size={18} /></span>
+                      <small>{i18n.t("newsWeather.Weather.hrafiky")}</small>
                     </ViewToggleButton>
                     <ViewToggleButton
                       $active={effectiveDailyViewMode === "table"}
@@ -5702,7 +6141,8 @@ const HOLIDAYS_2027 = {
                       onClick={() => setDailyViewMode("table")}
                       title={i18n.t("newsWeather.Weather.tablytsia")}
                     >
-                      <BiTable size={18} />
+                      <span className="ico"><BiTable size={18} /></span>
+                      <small>{i18n.t("newsWeather.Weather.tablytsia")}</small>
                     </ViewToggleButton>
                     <ViewToggleButton
                       $active={effectiveDailyViewMode === "blocks"}
@@ -5710,7 +6150,8 @@ const HOLIDAYS_2027 = {
                       onClick={() => setDailyViewMode("blocks")}
                       title={i18n.t("newsWeather.Weather.bloky")}
                     >
-                      <BiGridAlt size={18} />
+                      <span className="ico"><BiGridAlt size={18} /></span>
+                      <small>{i18n.t("newsWeather.Weather.bloky")}</small>
                     </ViewToggleButton>
                     <ViewToggleButton
                       $active={effectiveDailyViewMode === "rows"}
@@ -5718,7 +6159,8 @@ const HOLIDAYS_2027 = {
                       onClick={() => setDailyViewMode("rows")}
                       title={i18n.t("newsWeather.Weather.riadky")}
                     >
-                      <BiListUl size={18} />
+                      <span className="ico"><BiListUl size={18} /></span>
+                      <small>{i18n.t("newsWeather.Weather.riadky")}</small>
                     </ViewToggleButton>
                   </ViewToggleGroup>
                 </div>
@@ -5793,7 +6235,7 @@ const HOLIDAYS_2027 = {
                       >
                         <ChartInnerContainer $width={1300} $height={defaultChartHeight}>
                           <Line
-                            options={{ ...dailyChartOptions, plugins: { ...dailyChartOptions.plugins, tooltip: { ...dailyChartOptions.plugins.tooltip, enabled: true } } }}
+                            options={{ ...dailyChartOptions, plugins: { ...dailyChartOptions.plugins, tooltip: { ...dailyChartOptions.plugins.tooltip, enabled: chartTipsOn } } }}
                             data={dailyChartData}
                           />
                         </ChartInnerContainer>
@@ -5814,7 +6256,7 @@ const HOLIDAYS_2027 = {
                         <div style={{ position: "absolute", top: 0, right: 0, width: "1300px", height: defaultChartHeight }}>
                           <ChartInnerContainer $width={1300} $height={defaultChartHeight}>
                             <Line
-                              options={{ ...dailyChartOptions, plugins: { ...dailyChartOptions.plugins, tooltip: { ...dailyChartOptions.plugins.tooltip, enabled: true } } }}
+                              options={{ ...dailyChartOptions, plugins: { ...dailyChartOptions.plugins, tooltip: { ...dailyChartOptions.plugins.tooltip, enabled: chartTipsOn } } }}
                               data={dailyChartData}
                             />
                           </ChartInnerContainer>
@@ -5870,7 +6312,8 @@ const HOLIDAYS_2027 = {
                       onClick={() => (m.key === "charts" ? pickChartsMode("archive") : setArchiveViewMode(m.key))}
                       title={m.title}
                     >
-                      {m.icon}
+                      <span className="ico">{m.icon}</span>
+                      <small>{m.title}</small>
                     </ViewToggleButton>
                   ))}
                 </ViewToggleGroup>
@@ -6008,8 +6451,8 @@ const HOLIDAYS_2027 = {
               />
             </SideCardItem>
 
-            {/* Сховати/показати бокову панель міст (вона є лише коли карток більше однієї) */}
-            {totalCards > 1 && (
+            {/* Сховати/показати бокову панель міст (з планшета вона є завжди) */}
+            {(
               <SideCardItem
                 $active={!isCitySidebarHidden}
                 role="button"
@@ -6039,13 +6482,14 @@ const HOLIDAYS_2027 = {
       </WeatherCard>
 
       <ModalSuspense
-        active={isAiModalOpen || isCustomDatesModalOpen || !!styleModalChart || isUnitsModalOpen || isBgModalOpen}
+        active={isAiModalOpen || isCustomDatesModalOpen || !!styleModalChart || isUnitsModalOpen || isBgModalOpen || !!shareTurkey}
         onCancel={() => {
           setIsAiModalOpen(false);
           setIsCustomDatesModalOpen(false);
           setStyleModalChart(null);
           setIsUnitsModalOpen(false);
           setIsBgModalOpen(false);
+          setShareTurkey(null);
         }}
       >
       {isAiModalOpen && (
@@ -6120,6 +6564,17 @@ const HOLIDAYS_2027 = {
           bgMode={bgMode}
           onSelect={handleChangeBackground}
           onClose={() => setIsBgModalOpen(false)}
+        />
+      )}
+
+      {shareTurkey && (
+        <ShareWeatherModal
+          card={card}
+          placeName={displayPlace(card.locationName, shortNames)}
+          fmt={fmt}
+          turkeySvg={shareTurkey.svg}
+          isDarkMode={isDarkMode}
+          onClose={() => setShareTurkey(null)}
         />
       )}
       </ModalSuspense>

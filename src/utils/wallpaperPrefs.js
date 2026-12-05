@@ -35,6 +35,15 @@ export const WALLPAPER_ANIMATIONS = [
   { value: "off", get label() { return i18n.t("ui.wallpaperPrefs.vymkneno"); } },
 ];
 
+// Вигляд Доміно й Кейт на шпалері «Київ» (на інших шпалерах їх немає)
+export const WALLPAPER_TURKEYS = [
+  { value: "classic", get label() { return i18n.t("ui.wallpaperPrefs.klasychnyi"); } },
+  { value: "cosmic", get label() { return i18n.t("ui.wallpaperPrefs.kosmichnyi"); } },
+  { value: "season", get label() { return i18n.t("ui.wallpaperPrefs.litoIZyma"); } },
+];
+
+export const TURKEY_WALLPAPER_ID = "Europe/Kyiv";
+
 const SETTINGS_KEY = "wallpaper_settings";
 const EMPTY = {};
 
@@ -66,6 +75,7 @@ export const getWallpaperSettings = (map, id) => ({
   time: pick(WALLPAPER_TIMES, map?.[id]?.time),
   season: pick(WALLPAPER_SEASONS, map?.[id]?.season),
   animations: pick(WALLPAPER_ANIMATIONS, map?.[id]?.animations, "on"),
+  turkeys: pick(WALLPAPER_TURKEYS, map?.[id]?.turkeys, "classic"),
 });
 
 /** Змінює налаштування однієї шпалери або одразу кількох (масив id) */

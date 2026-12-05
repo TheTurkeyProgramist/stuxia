@@ -10,6 +10,8 @@ export const modalLoaders = {
   authors: () => import("../components/Header/AuthorsDirectoryModal.jsx"),
   help: () => import("../components/Modals/UserSearchModal.jsx"),
   register: () => import("../components/Modals/Modal.jsx"),
+  // Часові пояси: кнопка дати в Hero й «Змінити часовий пояс» у Параметрах
+  timezone: () => import("../components/Hero/TimezoneModal.jsx"),
 };
 
 const started = new Set();

@@ -124,6 +124,8 @@ import {
 } from "react-icons/tb";
 import { GiPalette, GiSun, GiBlackHoleBolas, GiGalaxy } from "react-icons/gi";
 import { ACCENT_COLORS, AccentSwatches, useAccentColor, getAccentLabel } from "../Header/AccentColorPicker.jsx";
+import { HEADER_POSITION_OPTIONS } from "../Header/headerPositionOptions.jsx";
+import { useHeaderPosition, useHeaderAutoHide } from "../../utils/headerPosition.js";
 import {
   MODAL_HEADER_HEIGHT,
   ModalHeaderActions,
@@ -132,7 +134,7 @@ import {
   ModalHeaderPrimaryButton,
 } from "./modalHeaderButtons.js";
 import { BsMoonStarsFill, BsGrid3X3GapFill } from "react-icons/bs";
-import { MdCheckCircle, MdError, MdWarning, MdHourglassEmpty, MdScience } from "react-icons/md";
+import { MdCheckCircle, MdError, MdWarning, MdHourglassEmpty, MdScience, MdVerticalAlignTop } from "react-icons/md";
 import { FaSun as FaSunIcon, FaEye, FaEyeSlash, FaWindows, FaAndroid, FaLinux, FaApple } from "react-icons/fa";
 import {
   BASE_BG_TRACKS,
@@ -221,6 +223,7 @@ import { applySiteMirror, getSiteMirror } from "../../utils/siteMirror";
 import { getPref, setPref, removePref } from "../../utils/prefsStore.js";
 import { applySettingsSearch, clearSettingsSearch, getSearchWords } from "./settingsSearch";
 import { OPEN_BG_MODAL_EVENT, OPEN_TIMEZONE_EVENT } from "../Hero/heroEvents.js";
+import { prefetchProps } from "../../utils/modalChunks.js";
 import {
   SETTINGS_LEVELS,
   DEFAULT_SETTINGS_LEVEL,
@@ -1970,6 +1973,8 @@ const UserSettingsModal = ({
   const isVoiceBeta = useBeta("voiceForecast");
   const tutorial = useTutorial();
   const [accentColor, setAccentColor] = useAccentColor();
+  const [headerPos, setHeaderPos] = useHeaderPosition();
+  const [headerAutoHide, setHeaderAutoHide] = useHeaderAutoHide();
   const [activeTab, setActiveTab] = useState(initialTab || "personalization");
   // Загальний пошук: поки рядок не порожній, показуються всі вкладки, відфільтровані за запитом
   const [searchQuery, setSearchQuery] = useState("");
@@ -3682,7 +3687,7 @@ const UserSettingsModal = ({
                       </CardInfo>
                     </CardLeft>
                     <CardControl>
-                      <WinButton type="button" onClick={() => openHeroWindow(OPEN_TIMEZONE_EVENT)}>
+                      <WinButton type="button" onClick={() => openHeroWindow(OPEN_TIMEZONE_EVENT)} {...prefetchProps("timezone")}>
                         {i18n.t("modals.UserSettingsModal.zminytyChasovyiPoias")}
                       </WinButton>
                     </CardControl>
@@ -4752,6 +4757,66 @@ const UserSettingsModal = ({
                       columns={ACCENT_COLORS.length}
                     />
                   </CardExpanded>
+
+                  {/* Header position */}
+                  <CardExpanded level="medium">
+                    <CardLeft>
+                      <CardIconBox $color={accentColor || "var(--s-accent)"}>
+                        {(() => {
+                          const Icon = (HEADER_POSITION_OPTIONS.find((o) => o.id === headerPos) || HEADER_POSITION_OPTIONS[0]).Icon;
+                          return <Icon />;
+                        })()}
+                      </CardIconBox>
+                      <CardInfo>
+                        <CardTitle>{i18n.t("ui.Header.headerPos")}</CardTitle>
+                        <CardDescription>
+                          {i18n.t("ui.Header.headerPosDesc")}
+                        </CardDescription>
+                      </CardInfo>
+                    </CardLeft>
+                    <Segmented role="radiogroup" aria-label={i18n.t("ui.Header.headerPos")} style={{ flexWrap: "wrap" }}>
+                      {HEADER_POSITION_OPTIONS.map(({ id, Icon, label }) => (
+                        <SegmentBtn
+                          key={id}
+                          type="button"
+                          role="radio"
+                          aria-checked={headerPos === id}
+                          $active={headerPos === id}
+                          $tone="show"
+                          onClick={() => setHeaderPos(id)}
+                          style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+                        >
+                          <Icon aria-hidden="true" /> {label}
+                        </SegmentBtn>
+                      ))}
+                    </Segmented>
+                  </CardExpanded>
+
+                  {/* Header auto-hide */}
+                  <Card level="medium">
+                    <CardLeft>
+                      <CardIconBox $color={accentColor || "var(--s-accent)"}><MdVerticalAlignTop /></CardIconBox>
+                      <CardInfo>
+                        <CardTitle>{i18n.t("ui.Header.headerAutoHide")}</CardTitle>
+                        <CardDescription>{i18n.t("ui.Header.headerAutoHideDesc")}</CardDescription>
+                      </CardInfo>
+                    </CardLeft>
+                    <CardControl>
+                      <ToggleWrapper
+                        role="switch"
+                        aria-checked={headerAutoHide}
+                        aria-label={i18n.t("ui.Header.headerAutoHide")}
+                        tabIndex={0}
+                        onClick={() => setHeaderAutoHide(!headerAutoHide)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setHeaderAutoHide(!headerAutoHide); }
+                        }}
+                      >
+                        <ToggleStatusLabel $checked={headerAutoHide}>{headerAutoHide ? i18n.t("modals.UserSettingsModal.uvimknuto") : i18n.t("modals.UserSettingsModal.vymknuto")}</ToggleStatusLabel>
+                        <SwitchPill $checked={headerAutoHide} />
+                      </ToggleWrapper>
+                    </CardControl>
+                  </Card>
 
                   {/* Sticky BG */}
                   <Card level="pro">

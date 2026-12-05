@@ -13,8 +13,10 @@ import React, {
 import styled, { keyframes, css, createGlobalStyle } from "styled-components";
 import { setHour12 } from "./utils/timeFormat.js";
 import { useHoldReorder } from "./utils/useHoldReorder.js";
+import { swapIds } from "./components/ClimateMap/sourceDockOrder.js";
 import { CARD_ADD_EVENT, CARD_FIND_EVENT, CARD_OPEN_EVENT } from "./components/ClimateMap/styxiaCardEvents.js";
 import localforage from "localforage";
+import { ensureUniqueCardBgs } from "./components/Weather/cardBgUnique";
 import { getPref, setPref, removePref } from "./utils/prefsStore.js";
 import {
   notifyWeatherHazardsLocal,
@@ -44,7 +46,7 @@ import {
 } from "./utils/referral.js";
 import { GiSnowing } from "react-icons/gi";
 import { TbCloudOff } from "react-icons/tb";
-import { MdPlace, MdWarning } from "react-icons/md";
+import { MdPlace, MdWarning, MdDragIndicator } from "react-icons/md";
 import WeatherViewOffer, { canOfferWeatherView } from "./components/DominoTutorial/WeatherViewOffer.jsx";
 import { buildYesterdayTemps } from "./utils/yesterdayDiff.js";
 import HeroCredits from "./components/Hero/HeroCredits.jsx";
@@ -155,7 +157,7 @@ import {
 import { deriveFromHourly } from "./utils/openMeteoDerive";
 import { getStykhiiaFont } from "./utils/stykhiiaFont";
 import { getFontPackId, ensureFontPack } from "./utils/customFonts";
-import { FaMagnifyingGlass, FaGripVertical, FaArrowsUpDown, FaTrashCan } from "react-icons/fa6";
+import { FaMagnifyingGlass, FaGripVertical, FaArrowsUpDown, FaTrashCan, FaXmark, FaEyeSlash } from "react-icons/fa6";
 import { LOADING_PHRASES } from "./utils/funPhrases";
 import { useFunPhrases } from "./i18n/useFunPhrases.js";
 // Вартість однієї картки в квоті Open-Meteo (виміряно заголовком X-RateLimit-Cost, 17.11.2026):
@@ -1046,12 +1048,25 @@ const WeatherTitleRow = styled.div`
   }
 `;
 
-/* Коли карток кілька, окремий ряд заголовка не потрібен: на телефоні «Погода» стоїть у ряду
-   з пошуком, з 768px — угорі лівої панелі міст (якщо її не сховано) */
-const WeatherTitleRowSlot = ({ cardsCount, children }) => {
+/* Окремий ряд заголовка: з 768px «Погода» завжди стоїть угорі лівої панелі міст (якщо її
+   не сховано); на телефоні — у ряду з пошуком, коли карток кілька */
+// Скільки карток було минулого разу: поки збережені картки ще вантажаться,
+// окремий заголовок «Погода» не з'являється на кілька секунд, щоб потім стрибнути в панель
+const WEATHER_CARDS_COUNT_HINT_KEY = "weather_cards_count_hint";
+const readCardsCountHint = () => {
+  try {
+    return Number(localStorage.getItem(WEATHER_CARDS_COUNT_HINT_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+};
+
+const WeatherTitleRowSlot = ({ cardsCount, cardsHydrated, children }) => {
   const isSidebarHidden = usePrefValue(CITY_SIDEBAR_HIDDEN_KEY, "false") === "true";
+  const [countHint] = useState(readCardsCountHint);
+  const count = cardsHydrated ? cardsCount : Math.max(cardsCount, countHint);
   return (
-    <WeatherTitleRow $inSearchRow={cardsCount > 1} $inSidebar={cardsCount > 1 && !isSidebarHidden}>
+    <WeatherTitleRow $inSearchRow={count > 1} $inSidebar={!isSidebarHidden}>
       {children}
     </WeatherTitleRow>
   );
@@ -1359,6 +1374,7 @@ const CityDeleteButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   min-width: 40px;
   height: 40px;
   padding: 0 8px;
@@ -1388,21 +1404,203 @@ const CityDeleteButton = styled.button`
   }
 `;
 
-/* У боковій панелі кнопка видалення лежить у куті плитки міста */
+/* Межа «ПК» для бокової панелі міст (планшет — вузька панель) */
+const CITY_SIDEBAR_DESKTOP_MEDIA = "@media (min-width: 1200px)";
+
+/* У боковій панелі кнопка видалення лежить у куті плитки міста.
+   Відступ між плитками — у самого рядка, тож підтвердження накриває плитку рівно до низу */
 const CitySidebarItem = styled.li`
   position: relative;
+  margin-bottom: 6px;
+  border-radius: 5px;
 
-  & > button + button {
+  /* Кошик і ручка ⠿ — однакові: темний напівпрозорий квадратик без рамки, біла іконка */
+  & > [data-city-delete] {
     position: absolute;
     top: 4px;
     right: 4px;
+    width: 26px;
     min-width: 26px;
     height: 26px;
-    padding: 0 5px;
-    font-size: 12px;
-    background: ${(props) => (props.$confirm ? "#d32f2f" : "rgba(0, 0, 0, 0.75)")};
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 13px;
+    box-shadow: none;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.85);
+      box-shadow: none;
+    }
   }
 `;
+
+/* Підтвердження видалення в панелі: плитка розмивається, питання і дві кнопки — «Видалити» й «Скасувати».
+   На вузькій планшетній панелі кнопки лише з іконками, на ПК — з підписами */
+const CitySidebarConfirm = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* На планшеті плитка низька (58px) — тісніше, щоб питання й кнопки вмістились */
+  gap: 3px;
+  padding: 2px 6px;
+  box-sizing: border-box;
+  border-radius: 5px;
+  border: none;
+  background: rgba(10, 6, 6, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+
+  & > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 700;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  }
+
+  & > div {
+    display: flex;
+    gap: 6px;
+  }
+
+  /* Кнопки «Так» / «Ні»: без рамок, іконка над текстом */
+  button {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    /* Прямокутники, а не квадрати: на вузькій планшетній панелі (120px) — скільки влазить */
+    min-width: 48px;
+    padding: 4px 8px;
+    border: none;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+
+    &:hover {
+      filter: brightness(1.12);
+    }
+    &:active {
+      transform: scale(0.93);
+    }
+    /* Глобальне svg { max-width: 100%; height: auto } (App.css) стискало іконку до нуля */
+    & > svg {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      max-width: none;
+    }
+  }
+
+  /* Без червоного — темний дуб (коричневий для Діми — це дерево, не рудий) з білим текстом */
+  button[data-kind="delete"] {
+    background: linear-gradient(180deg, #5c3d27, #3f2a1b);
+    color: #fff;
+  }
+  button[data-kind="cancel"] {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+
+    /* Хрестик тонший за кошик — трохи більший, щоб виглядали однаково */
+    & > svg {
+      width: 17px;
+      height: 17px;
+      margin: -1px 0 -2px;
+    }
+  }
+
+  ${CITY_SIDEBAR_DESKTOP_MEDIA} {
+    gap: 6px;
+
+    & > span {
+      font-size: 13px;
+    }
+    button {
+      min-width: 72px;
+      font-size: 12px;
+    }
+  }
+
+`;
+
+/* Ручка ⠿ у лівому верхньому куті плитки — тягне одразу (як у картках джерел на карті) */
+const CitySidebarDragHandle = styled.button`
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  cursor: grab;
+  touch-action: none;
+  transition: background 0.18s ease;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.85);
+  }
+  &:active {
+    cursor: grabbing;
+  }
+  & > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    max-width: none;
+  }
+`;
+
+/* Рядок панелі, який тягнуть за ручку ⠿: піднімається над іншими й іде за пальцем,
+   сусіди плавно розсуваються, порожнього місця не лишається (Reorder з framer-motion) */
+/* Без збільшення: список обрізає все, що ширше за нього. «Піднята» плитка — це тінь знизу
+   (від'ємний розмах, щоб не вилазила з боків) і бірюзова рамка самої плитки */
+const CITY_TILE_LIFT = {
+  zIndex: 5,
+  boxShadow: "0 14px 18px -8px rgba(0, 0, 0, 0.85)",
+};
+const SidebarReorderItem = ({ children, onDragEnd, ...props }) => {
+  const controls = useDragControls();
+  const [isLifted, setIsLifted] = useState(false);
+  return (
+    <CitySidebarItem
+      as={Reorder.Item}
+      dragListener={false}
+      dragControls={controls}
+      whileDrag={CITY_TILE_LIFT}
+      onDragStart={() => setIsLifted(true)}
+      onDragEnd={(...args) => {
+        setIsLifted(false);
+        onDragEnd?.(...args);
+      }}
+      {...props}
+    >
+      {children(controls, isLifted)}
+    </CitySidebarItem>
+  );
+};
 
 const CityJumpEmpty = styled.div`
   padding: 7px 10px;
@@ -1413,7 +1611,7 @@ const CityJumpEmpty = styled.div`
 
 /* Бокова панель міст зліва від карток: планшет — вузька (120px), ПК — ширша.
    На телефоні замість неї лишається випадаючий список над картками */
-const CITY_SIDEBAR_DESKTOP_MEDIA = "@media (min-width: 1200px)";
+// (CITY_SIDEBAR_DESKTOP_MEDIA оголошено вище — біля CitySidebarItem)
 
 const WeatherCarouselLayout = styled.div`
   display: flex;
@@ -1582,18 +1780,63 @@ const CitySidebarIconButton = styled.button`
   }
 `;
 
+
 /* Низ панелі: перемикачі стрілок ◀ ▶ і номерів 1, 2, 3… */
+/* Заголовок над перемикачами — як «Погода» вгорі панелі, лише менший */
+const CitySidebarFooterTitle = styled.h3`
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  padding: 6px 0 4px;
+  border-top: 1px solid rgba(0, 255, 229, 0.4);
+  font-family: var(--font-family);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.15;
+
+  & > svg {
+    flex: none;
+    width: 13px;
+    height: 13px;
+    max-width: none;
+  }
+
+  ${CITY_SIDEBAR_DESKTOP_MEDIA} {
+    font-size: 14px;
+
+    & > svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+`;
+
 const CitySidebarFooter = styled.div`
   display: flex;
   gap: 4px;
   flex-shrink: 0;
 
+  /* Як на телефоні: значок, під ним підпис «Стрілки» / «Номери» */
   & > button {
     flex: 1;
+    flex-direction: column;
+    gap: 1px;
     width: auto;
+    min-width: 0;
+    height: auto;
+    min-height: 28px;
+    padding: 3px 2px;
     font-size: 11px;
     font-weight: bold;
     letter-spacing: -0.5px;
+
+    & > span {
+      font-size: 11px;
+    }
   }
 
   ${CITY_SIDEBAR_DESKTOP_MEDIA} {
@@ -1601,6 +1844,9 @@ const CitySidebarFooter = styled.div`
 
     & > button {
       font-size: 13px;
+    }
+    & > button > span {
+      font-size: 12px;
     }
   }
 `;
@@ -1615,23 +1861,40 @@ const CitySidebarList = styled(CityJumpList)`
   & > li {
     min-width: 0;
   }
+
+  /* Плитку, яку тягнуть, видно */
+  button[data-dragging="true"] {
+    border-color: #fff;
+    cursor: grabbing;
+    opacity: 0.85;
+  }
+  button[data-hold-id] {
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
 `;
 
 /* Місто в панелі — плитка з фото фону цієї картки (як «Годинна» / «Прогноз на 16 днів») */
 const CitySidebarTile = styled.button`
   width: 100%;
   max-width: 100%;
+  /* Глобальне button { min-width: fit-content } (i18n.css) розтягувало плитку
+     під довжину назви — вона вилазила за список, і ⚡ та область обрізались */
+  min-width: 0;
   min-height: 58px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  align-items: flex-start;
+  /* stretch, а не flex-start: рядки отримують рівно ширину плитки, тож довга назва
+     стискається з трикрапкою, а ⚡ не вилазить за правий край */
+  align-items: stretch;
   gap: 1px;
-  margin-bottom: 6px;
+  margin-bottom: 0;
   padding: 6px;
   border-radius: 5px;
-  border: 2px solid ${(props) => (props.$active ? "#fc7a00" : "rgba(0, 255, 229, 0.35)")};
+  border: 2px solid
+    ${(props) => (props.$lifted ? "#00ffe5" : props.$active ? "#fc7a00" : "rgba(0, 255, 229, 0.35)")};
   background:
     linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.8)),
     ${(props) => (props.$bg ? `url("${props.$bg}") center/cover no-repeat,` : "")}
@@ -1689,6 +1952,7 @@ const ServerBolt = () => (
 const CitySidebarTileName = styled.span`
   display: flex;
   align-items: center;
+  line-height: 1.15;
   max-width: 100%;
   min-width: 0;
   font-size: 13px;
@@ -1714,6 +1978,7 @@ const CitySidebarTileName = styled.span`
 /* Країна під назвою: на вузькій планшетній панелі ховаємо, щоб не тіснило */
 const CitySidebarTileSub = styled.span`
   display: none;
+  line-height: 1.15;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1988,7 +2253,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   useEffect(() => {
     if (confirmDeleteId === null) return undefined;
-    const timer = setTimeout(() => setConfirmDeleteId(null), 4000);
+    const timer = setTimeout(() => setConfirmDeleteId(null), 6000);
     return () => clearTimeout(timer);
   }, [confirmDeleteId]);
   useEffect(() => {
@@ -1998,16 +2263,61 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
     if (childCount < 2) setIsCityJumpOpen(false);
   }, [childCount]);
 
+  const deleteCityAt = (index) => {
+    const item = items[index];
+    if (!item) return;
+    setConfirmDeleteId(null);
+    // Лишаємо на екрані ту саму картку (або сусідню, якщо видаляють поточну)
+    const neighbor = items[index + 1] ? index + 1 : index - 1;
+    const stayIndex = index === activeIndex ? neighbor : activeIndex;
+    pendingActiveIdRef.current = items[stayIndex]?.id ?? null;
+    onDelete(item.id);
+  };
+
+  // Панель: замість кутової кнопки — розмита плитка з «Видалити» і «Скасувати»
+  const renderSidebarDeleteConfirm = (index) => {
+    const deleteText = i18n.t("newsWeather.Weather.vydalyty");
+    const cancelText = i18n.t("newsWeather.Weather.skasuvaty");
+    const yesText = i18n.t("ui.App.tak");
+    const noText = i18n.t("ui.App.ni");
+    return (
+      <CitySidebarConfirm
+        key="confirm"
+        as={motion.div}
+        role="group"
+        aria-label={`${deleteText}: ${items[index]?.label}?`}
+        initial={animationsDisabled ? false : { opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={animationsDisabled ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.96 }}
+        transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
+      >
+        <span>{deleteText}?</span>
+        <div>
+          <button type="button" data-kind="delete" title={deleteText} onClick={() => deleteCityAt(index)}>
+            <FaTrashCan aria-hidden="true" />
+            <span>{yesText}</span>
+          </button>
+          <button type="button" data-kind="cancel" title={cancelText} autoFocus onClick={() => setConfirmDeleteId(null)}>
+            <FaXmark aria-hidden="true" />
+            <span>{noText}</span>
+          </button>
+        </div>
+      </CitySidebarConfirm>
+    );
+  };
+
   // GPS-картку не видаляють — у неї кнопки немає
-  const renderDeleteButton = (index) => {
+  // plain: у панелі підтвердження показує окремий шар, а кнопка в куті лишається кошиком
+  const renderDeleteButton = (index, { plain = false } = {}) => {
     const item = items[index];
     if (!onDelete || !item || item.isMain) return null;
-    const isConfirm = confirmDeleteId === item.id;
+    const isConfirm = !plain && confirmDeleteId === item.id;
     const deleteText = i18n.t("newsWeather.Weather.vydalyty");
     const hint = `${deleteText}: ${item.label}`;
     return (
       <CityDeleteButton
         type="button"
+        data-city-delete=""
         $confirm={isConfirm}
         title={hint}
         aria-label={isConfirm ? `${hint}?` : hint}
@@ -2016,15 +2326,17 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
             setConfirmDeleteId(item.id);
             return;
           }
-          setConfirmDeleteId(null);
-          // Лишаємо на екрані ту саму картку (або сусідню, якщо видаляють поточну)
-          const neighbor = items[index + 1] ? index + 1 : index - 1;
-          const stayIndex = index === activeIndex ? neighbor : activeIndex;
-          pendingActiveIdRef.current = items[stayIndex]?.id ?? null;
-          onDelete(item.id);
+          deleteCityAt(index);
         }}
       >
-        {isConfirm ? `${deleteText}?` : <FaTrashCan aria-hidden="true" />}
+        {isConfirm ? (
+          <>
+            <FaTrashCan aria-hidden="true" />
+            {`${deleteText}?`}
+          </>
+        ) : (
+          <FaTrashCan aria-hidden="true" />
+        )}
       </CityDeleteButton>
     );
   };
@@ -2036,6 +2348,40 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
     pendingActiveIdRef.current = items[activeIndex]?.id ?? null;
     onSwap(next.map((id) => items[pageIds.indexOf(id)].id));
   });
+
+  // Плитки міст у боковій панелі: тягнуть за ручку ⠿. З клавіатури — Alt + стрілки вгору/вниз.
+  // Поки тягнуть — порядок лише в панелі; відпустили — переставляємо самі картки
+  const pageIdsKey = pageIds.join("|");
+  const [sidebarOrder, setSidebarOrder] = useState(null);
+  const sidebarOrderRef = useRef(null);
+  useEffect(() => {
+    sidebarOrderRef.current = null;
+    setSidebarOrder(null);
+  }, [pageIdsKey]);
+  const handleSidebarReorder = (next) => {
+    sidebarOrderRef.current = next;
+    setSidebarOrder(next);
+  };
+  const commitSidebarOrder = () => {
+    const next = sidebarOrderRef.current;
+    sidebarOrderRef.current = null;
+    if (!onSwap || !next || next.join("|") === pageIdsKey) {
+      setSidebarOrder(null);
+      return;
+    }
+    // Новий порядок лишається на екрані, доки картки не переставляться (без стрибка назад)
+    pendingActiveIdRef.current = items[activeIndex]?.id ?? null;
+    onSwap(next.map((id) => items[pageIds.indexOf(id)].id));
+  };
+  const setSidebarList = useCallback((node) => {
+    sidebarListRef.current = node;
+  }, []);
+  const moveTile = (index, dir) => {
+    const target = index + dir;
+    if (!onSwap || target < 0 || target >= items.length) return;
+    pendingActiveIdRef.current = items[activeIndex]?.id ?? null;
+    onSwap(swapIds(pageIds, pageIds[index], pageIds[target]).map((id) => items[pageIds.indexOf(id)].id));
+  };
 
   // Вибраний номер у ряду завжди на видноті (на телефоні ряд гортається)
   const numberTrackRef = useRef(null);
@@ -2247,7 +2593,8 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
   // Сховати/показати — плитка «Сховати панель» у меню картки.
   // Схована панель лишається в розмітці згорнутою (ширина 0) — так згортання й розгортання плавні
   const isCitySidebarHidden = usePrefValue(CITY_SIDEBAR_HIDDEN_KEY, "false") === "true";
-  const hasCitySidebar = isWideRow && childCount > 1;
+  // З планшета панель є завжди — навіть з однією карткою чи поки картки вантажаться
+  const hasCitySidebar = isWideRow;
 
   // Після згортання/розгортання ширина карток змінилась — ставимо поточну точно на місце
   const handleSidebarTransitionEnd = (e) => {
@@ -2262,7 +2609,11 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
   // ResizeObserver — бо висота картки міняється (вкладки, графік, завантаження)
   const [sidebarBox, setSidebarBox] = useState(null);
   useEffect(() => {
-    if (!isWideRow || childCount < 2) return undefined;
+    // Панель є і з однією карткою (рівняється по ній), і без карток — тоді має власну висоту
+    if (!isWideRow || childCount < 1) {
+      setSidebarBox(null);
+      return undefined;
+    }
     const container = scrollRef.current;
     const slide = container?.children[activeIndex];
     const card = slide?.querySelector("[data-weather-card]") || slide;
@@ -2353,6 +2704,13 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
     }
   }, [activeIndex, hasCitySidebar, isSidebarReorder]);
 
+  // Рядки панелі: з пошуком — знайдені, інакше — у порядку, який зараз тягнуть
+  const sidebarRows = cityQuery.trim()
+    ? matchingCities
+    : (sidebarOrder || pageIds)
+        .map((id) => matchingCities.find((city) => pageIds[city.index] === id))
+        .filter(Boolean);
+
   const citySidebar = hasCitySidebar && (
     <CitySidebarShell
       $collapsed={isCitySidebarHidden}
@@ -2431,9 +2789,16 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
               }
             }}
           />
-          <CitySidebarList ref={sidebarListRef}>
+          <CitySidebarList
+            ref={setSidebarList}
+            as={Reorder.Group}
+            axis="y"
+            layoutScroll
+            values={sidebarRows.map(({ index }) => pageIds[index])}
+            onReorder={handleSidebarReorder}
+          >
             <AnimatePresence initial={false}>
-            {matchingCities.map(({ label, index }) => {
+            {sidebarRows.map(({ label, index }) => {
               const isActive = index === activeIndex;
               // «Жмеринка (Вінницька обл., Україна)» → назва + «Вінницька обл., Україна»;
               // без дужок — як раніше, по першій комі
@@ -2446,20 +2811,29 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
               const cityRest = isShort ? "" : paren ? paren[2].trim() : rest.join(",").trim();
               const cardId = items[index]?.id;
               return (
-                <CitySidebarItem
-                  as={motion.li}
+                <SidebarReorderItem
                   {...cityRowMotion(animationsDisabled)}
                   key={`city-sidebar-${cardId ?? index}`}
+                  value={pageIds[index]}
+                  onDragEnd={commitSidebarOrder}
                   data-active={isActive ? "true" : undefined}
                   $confirm={confirmDeleteId === cardId}
                 >
+                  {(dragControls, isLifted) => (
+                  <>
                   <CitySidebarTile
                     type="button"
                     title={label}
                     $active={isActive}
+                    $lifted={isLifted}
                     $bg={cardBgs[cardId] || DEFAULT_CARD_BG}
                     aria-current={isActive ? "true" : undefined}
                     onClick={() => jumpTo(index)}
+                    onKeyDown={(e) => {
+                      if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+                      e.preventDefault();
+                      moveTile(index, e.key === "ArrowUp" ? -1 : 1);
+                    }}
                   >
                     <CitySidebarTileName>
                       <span className="city-name">{index + 1}. {isShort ? shownName(label) : cityName.trim()}</span>
@@ -2467,18 +2841,41 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
                     </CitySidebarTileName>
                     {cityRest && <CitySidebarTileSub>{cityRest}</CitySidebarTileSub>}
                   </CitySidebarTile>
-                  {renderDeleteButton(index)}
-                </CitySidebarItem>
+                  {onSwap && !cityQuery.trim() && (
+                    <CitySidebarDragHandle
+                      type="button"
+                      title={i18n.t("climateMap.dragHint")}
+                      aria-label={i18n.t("climateMap.dragItem", { title: label })}
+                      onPointerDown={(e) => {
+                        e.preventDefault();
+                        dragControls.start(e);
+                      }}
+                    >
+                      <MdDragIndicator aria-hidden="true" />
+                    </CitySidebarDragHandle>
+                  )}
+                  {renderDeleteButton(index, { plain: true })}
+                  {/* Поява й зникнення (і «Ні», і самоскасування) — плавні */}
+                  <AnimatePresence>
+                    {confirmDeleteId === cardId && cardId != null && renderSidebarDeleteConfirm(index)}
+                  </AnimatePresence>
+                  </>
+                  )}
+                </SidebarReorderItem>
               );
             })}
             </AnimatePresence>
           </CitySidebarList>
-          {matchingCities.length === 0 && (
+          {matchingCities.length === 0 && labels.length > 0 && (
             <CityJumpEmpty $isDarkMode={isDarkMode}>{i18n.t("ui.App.nemaieTakohoMista")}</CityJumpEmpty>
           )}
         </>
       )}
       {/* Окремо вмикаємо/вимикаємо стрілки ◀ ▶ і номери 1, 2, 3… */}
+      <CitySidebarFooterTitle>
+        <FaEyeSlash aria-hidden="true" />
+        {i18n.t("ui.App.prykhovatyElementy")}
+      </CitySidebarFooterTitle>
       <CitySidebarFooter>
         <CitySidebarIconButton
           type="button"
@@ -2490,6 +2887,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
           onClick={() => togglePrefFlag(CAROUSEL_ARROWS_HIDDEN_KEY)}
         >
           ◀▶
+          <SwitchCaption>{i18n.t("ui.App.strilkyKorotko")}</SwitchCaption>
         </CitySidebarIconButton>
         <CitySidebarIconButton
           type="button"
@@ -2501,6 +2899,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
           onClick={() => togglePrefFlag(CAROUSEL_NUMBERS_HIDDEN_KEY)}
         >
           123
+          <SwitchCaption>{i18n.t("ui.App.nomeryKorotko")}</SwitchCaption>
         </CitySidebarIconButton>
       </CitySidebarFooter>
     </CitySidebar>
@@ -2742,11 +3141,11 @@ const SectionContent = memo(
     handleRefreshCard,
     handleDeleteCard,
     handleRenameCard,
-    moveWeatherCard,
     setIsLocationEnabled,
     user,
     customHolidayName,
     weatherCards,
+    cardsHydrated,
     weatherCardLayout,
     heroDateString,
     hideGpsCard,
@@ -2759,7 +3158,7 @@ const SectionContent = memo(
     if (section.key === "weather") {
       return (
         <div id="weather">
-          <WeatherTitleRowSlot cardsCount={weatherCards.length}>
+          <WeatherTitleRowSlot cardsCount={weatherCards.length} cardsHydrated={cardsHydrated}>
             <AihelpTitle
               $isStickyBgMode={isStickyBgMode}
               $isDarkMode={isDarkMode}
@@ -2825,7 +3224,6 @@ const SectionContent = memo(
                     handleRefreshCard={handleRefreshCard}
                     handleDeleteCard={handleDeleteCard}
                     handleRenameCard={handleRenameCard}
-                    moveWeatherCard={moveWeatherCard}
                     setIsLocationEnabled={setIsLocationEnabled}
                     customHolidayName={customHolidayName}
                     layout={weatherCardLayout}
@@ -3343,6 +3741,25 @@ const App = () => {
     }, 2500);
   }, []);
   useEffect(() => () => clearTimeout(viewOfferTimerRef.current), []);
+  // Ексклюзивні фони карток: у кожної свій, без повторів (див. cardBgUnique.js)
+  // id беремо з самих карток (не з рядка-ключа): число лишається числом, і картка впізнає подію
+  const cardIdsKey = weatherCards.map((card) => card.id).join("|");
+  const cardIdsRef = useRef([]);
+  cardIdsRef.current = weatherCards.map((card) => card.id);
+  useEffect(() => {
+    if (!isHydrated || !cardIdsKey) return;
+    ensureUniqueCardBgs(cardIdsRef.current);
+  }, [isHydrated, cardIdsKey]);
+
+  // Запам'ятовуємо кількість карток — щоб наступного разу заголовок «Погода» одразу стояв де треба
+  useEffect(() => {
+    if (!isHydrated) return;
+    try {
+      localStorage.setItem(WEATHER_CARDS_COUNT_HINT_KEY, String(weatherCards.length));
+    } catch {
+      /* приватний режим — без підказки */
+    }
+  }, [isHydrated, weatherCards.length]);
   useEffect(() => {
     if (!weatherCards.some((c) => c.current)) return;
     setPref("weather_cards_seen", "true");
@@ -5134,18 +5551,6 @@ const App = () => {
     );
   }, []);
 
-  const moveWeatherCard = useCallback((id, dir) => {
-    setWeatherCards((prev) => {
-      const idx = prev.findIndex((c) => c.id === id);
-      if (idx === -1) return prev;
-      const newIdx = idx + dir;
-      if (newIdx < 0 || newIdx >= prev.length) return prev;
-      const arr = [...prev];
-      [arr[idx], arr[newIdx]] = [arr[newIdx], arr[idx]];
-      return arr;
-    });
-  }, []);
-
   // Бета «Перетягування карток»: новий порядок id зі списку над картками
   const reorderWeatherCards = useCallback((orderedIds) => {
     setWeatherCards((prev) => {
@@ -5476,12 +5881,12 @@ const App = () => {
                 <SectionContent
                   section={section}
                   weatherCards={weatherCards}
+                  cardsHydrated={isHydrated}
                   isDarkMode={sectionThemes[section.key] ?? isDarkMode}
                   isLocationEnabled={isLocationEnabled}
                   handleRefreshCard={handleRefreshCard}
                   handleDeleteCard={handleDeleteCard}
                   handleRenameCard={handleRenameCard}
-                  moveWeatherCard={moveWeatherCard}
                   setIsLocationEnabled={setIsLocationEnabled}
                   user={user}
                   customHolidayName={customHolidayName}

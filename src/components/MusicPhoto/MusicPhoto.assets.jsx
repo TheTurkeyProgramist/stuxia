@@ -8,7 +8,6 @@ import electrodynamix from "../../media/backgrounds/scenes/thunderstorm.webp";
 import desertthree from "../../media/backgrounds/desert/cacti.webp";
 import desertone from "../../media/backgrounds/desert/ships-in-desert.webp";
 import unity from "../../media/third-party/music/thefatrat-unity-cover.webp";
-import mecha from "../../media/backgrounds/scenes/gears.webp";
 import monody from "../../media/third-party/music/thefatrat-monody-cover.webp";
 import clubstep from "../../media/backgrounds/scenes/unknown-place.webp";
 import turkeys from "../../media/turkeys/kate.webp";
@@ -48,7 +47,6 @@ import dinofrozeight from "../../media/third-party/dinofroz/general-trick-s1.web
 import dinofroztwo from "../../media/third-party/dinofroz/general-vlad-s2.webp";
 import dinofroznine from "../../media/third-party/dinofroz/rockfroz-view.webp";
 import hunger from "../../media/third-party/music/thefatrat-hunger-cover.webp";
-import mia from "../../media/third-party/films/mia-and-me.webp";
 import silentAudio from "../../mp3/silent.opus";
 import silent from "../../media/backgrounds/scenes/foggy-forest.webp";
 import dinofrozAudio from "../../mp3/dinofroz.opus";
@@ -69,7 +67,6 @@ export const assetMap = {
   desertthree,
   desertone,
   unity,
-  mecha,
   monody,
   clubstep,
   turkeys,
@@ -109,7 +106,6 @@ export const assetMap = {
   dinofroztwo,
   dinofroznine,
   hunger,
-  mia,
   dinofrozAudio,
   monodyAudio,
   unityAudio,

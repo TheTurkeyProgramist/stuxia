@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import toast from "react-hot-toast";
-import { FiCheck, FiFilm, FiImage, FiLoader, FiMaximize2, FiSearch } from "react-icons/fi";
+import { FiCheck, FiChevronLeft, FiChevronRight, FiClock, FiFilm, FiImage, FiLoader, FiMaximize2, FiMonitor, FiSearch, FiStar } from "react-icons/fi";
+import { FaBolt, FaBrush, FaChessRook, FaCity, FaCrow, FaFan, FaPaw, FaSailboat, FaSeedling, FaUmbrellaBeach, FaVolcano, FaWaterLadder, FaCloudRain, FaCloudSun, FaDroplet, FaLeaf, FaMountain, FaRocket, FaSmog, FaSnowflake, FaSun, FaTree, FaWandMagicSparkles, FaWater } from "react-icons/fa6";
 import {
   MAX_CUSTOM_BGS,
   MAX_VIDEO_BYTES,
@@ -23,16 +24,19 @@ const NO_RESULTS = "no-results";
 
 const TYPES = [
   { value: "photo", get label() { return i18n.t("ui.CommonsSearch.foto"); }, Icon: FiImage },
-  { value: "painting", get label() { return i18n.t("ui.CommonsSearch.kartyny"); }, Icon: FiImage },
+  { value: "painting", get label() { return i18n.t("ui.CommonsSearch.kartyny"); }, Icon: FaBrush },
   { value: "video", get label() { return i18n.t("ui.CommonsSearch.video"); }, Icon: FiFilm },
 ];
 
 const ORDERS = [
-  { value: "relevance", get label() { return i18n.t("ui.CommonsSearch.naikrashchi"); } },
-  { value: "create_timestamp_desc", get label() { return i18n.t("ui.CommonsSearch.novi"); } },
+  { value: "relevance", get label() { return i18n.t("ui.CommonsSearch.naikrashchi"); }, Icon: FiStar },
+  { value: "create_timestamp_desc", get label() { return i18n.t("ui.CommonsSearch.novi"); }, Icon: FiClock },
 ];
 
-const SUGGESTIONS = () => ([i18n.t("ui.CommonsSearch.lis"), i18n.t("ui.CommonsSearch.hory"), i18n.t("ui.CommonsSearch.more"), i18n.t("ui.CommonsSearch.kosmos"), i18n.t("ui.CommonsSearch.nichneMisto"), i18n.t("ui.CommonsSearch.osin"), i18n.t("ui.CommonsSearch.zyma"), i18n.t("ui.CommonsSearch.vodospad"), i18n.t("ui.CommonsSearch.pivnichneSiaivo"), i18n.t("ui.CommonsSearch.pustelia"), i18n.t("ui.CommonsSearch.doshch"), i18n.t("ui.CommonsSearch.tuman")]);
+const SUGGESTIONS = () => ([i18n.t("ui.CommonsSearch.lis"), i18n.t("ui.CommonsSearch.hory"), i18n.t("ui.CommonsSearch.more"), i18n.t("ui.CommonsSearch.kosmos"), i18n.t("ui.CommonsSearch.nichneMisto"), i18n.t("ui.CommonsSearch.osin"), i18n.t("ui.CommonsSearch.zyma"), i18n.t("ui.CommonsSearch.vodospad"), i18n.t("ui.CommonsSearch.pivnichneSiaivo"), i18n.t("ui.CommonsSearch.pustelia"), i18n.t("ui.CommonsSearch.doshch"), i18n.t("ui.CommonsSearch.tuman"), i18n.t("ui.CommonsSearch.zakhidSontsia"), i18n.t("ui.CommonsSearch.kvity"), i18n.t("ui.CommonsSearch.ozero"), i18n.t("ui.CommonsSearch.richka"), i18n.t("ui.CommonsSearch.zamok"), i18n.t("ui.CommonsSearch.tvaryny"), i18n.t("ui.CommonsSearch.ptakhy"), i18n.t("ui.CommonsSearch.vesna"), i18n.t("ui.CommonsSearch.lito"), i18n.t("ui.CommonsSearch.pliazh"), i18n.t("ui.CommonsSearch.blyskavka"), i18n.t("ui.CommonsSearch.vulkan")]);
+
+// Порядок — як у SUGGESTIONS
+const SUGGESTION_ICONS = [FaTree, FaMountain, FaWater, FaRocket, FaCity, FaLeaf, FaSnowflake, FaDroplet, FaWandMagicSparkles, FaSun, FaCloudRain, FaSmog, FaCloudSun, FaSeedling, FaWaterLadder, FaSailboat, FaChessRook, FaPaw, FaCrow, FaFan, FaSun, FaUmbrellaBeach, FaBolt, FaVolcano];
 
 // Commons не має «безпечного пошуку», тож відсіюємо очевидне за назвою файлу
 const UNSAFE_WORDS = ["nude", "naked", "nudity", "erotic", "nsfw", "porn", "sex", "topless", "genitals"];
@@ -170,9 +174,9 @@ const buildSearchUrl = ({ text, type, horizontal, order, offset }) => {
 const Panel = styled.section`
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 14px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 6px;
   border: 1px solid rgba(255, 179, 108, 0.22);
   background: linear-gradient(145deg, rgba(255, 179, 108, 0.06), rgba(var(--bm-ink, 255, 255, 255), 0.02));
 `;
@@ -182,7 +186,7 @@ const PanelTitle = styled.div`
   align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
   font-size: 13px;
   font-weight: 700;
   color: var(--bm-label, #ffc996);
@@ -197,7 +201,7 @@ const PanelTitle = styled.div`
 const SearchRow = styled.form`
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 `;
 
 const SearchField = styled.label`
@@ -213,8 +217,10 @@ const SearchField = styled.label`
   }
   input {
     width: 100%;
+    min-height: 46px;
+    box-sizing: border-box;
     padding: 9px 14px 9px 36px;
-    border-radius: 10px;
+    border-radius: 6px;
     border: 1px solid rgba(255, 179, 108, 0.35);
     background: var(--bm-input-bg, rgba(5, 8, 16, 0.6));
     color: var(--bm-input-text, #fff);
@@ -228,18 +234,20 @@ const SearchField = styled.label`
 
 const SearchButton = styled.button`
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 8px 18px;
+  gap: 3px;
+  min-height: 46px;
+  padding: 5px 18px;
   border: 1px solid rgba(255, 179, 108, 0.55);
-  border-radius: 10px;
+  border-radius: 6px;
   color: #17120d;
   background: linear-gradient(135deg, #ffca91, #ff9d48);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
+  svg { width: 18px; height: 18px; }
   &:disabled { cursor: wait; opacity: 0.65; }
 `;
 
@@ -247,7 +255,7 @@ const Toolbar = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: 4px;
   font-size: 12px;
   color: var(--bm-nav-text, #c5c8d0);
 `;
@@ -261,45 +269,112 @@ const Segmented = styled.div`
 
 const SegmentButton = styled.button`
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 3px;
+  min-width: 68px;
+  min-height: 46px;
   padding: 5px 11px;
   border: none;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 600;
   cursor: pointer;
   color: ${(p) => (p.$active ? "#17120d" : "var(--bm-nav-text, #d8dae0)")};
   background: ${(p) => (p.$active ? "linear-gradient(135deg, #ffca91, #ff9d48)" : "transparent")};
+  svg { width: 18px; height: 18px; }
   &:hover { background: ${(p) => (p.$active ? "linear-gradient(135deg, #ffca91, #ff9d48)" : "rgba(255, 179, 108, 0.15)")}; }
 `;
 
-const Chips = styled.div`
+// Перемикач «лише широкі й чіткі»: та сама форма, що й решта кнопок
+const FilterToggle = styled.label`
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 46px;
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 179, 108, 0.3);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  svg { width: 18px; height: 18px; }
+  &:has(input:checked) { color: #17120d; background: linear-gradient(135deg, #ffca91, #ff9d48); border-color: #ffb36c; }
+  &:has(input:focus-visible) { outline: 2px solid #00afce; outline-offset: 2px; }
+`;
+
+const Carousel = styled.div`
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  align-items: stretch;
+  gap: 4px;
+  /* прокрутка рахується зліва направо і для мов справа наліво */
+  direction: ltr;
+`;
+
+const Chips = styled.div`
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  &::-webkit-scrollbar { display: none; }
+  & > * { flex: none; white-space: nowrap; }
+  &[data-dragging], &[data-dragging] > * { cursor: grabbing; }
+`;
+
+const ArrowButton = styled.button`
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 179, 108, 0.35);
+  background: rgba(255, 179, 108, 0.1);
+  color: var(--bm-accent-text, #ffb36c);
+  font-size: 22px;
+  cursor: pointer;
+  &:hover { background: rgba(255, 179, 108, 0.25); }
+  &:focus-visible { outline: 2px solid #00afce; outline-offset: -3px; }
 `;
 
 const Chip = styled.button`
-  padding: 4px 10px;
-  border-radius: 999px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 52px;
+  min-height: 42px;
+  padding: 4px 6px;
+  border-radius: 6px;
   border: 1px solid rgba(var(--bm-ink, 255, 255, 255), 0.14);
   background: rgba(var(--bm-ink, 255, 255, 255), 0.04);
   color: var(--bm-nav-text, #d8dae0);
-  font-size: 11px;
+  font-size: 10px;
   cursor: pointer;
+  svg { width: 18px; height: 18px; color: var(--bm-accent-text, #ffb36c); }
   &:hover { border-color: #ffb36c; color: var(--bm-text, #fff); }
 `;
 
 const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 10px;
+  gap: 4px;
 `;
 
 const Card = styled.div`
   position: relative;
   aspect-ratio: 3 / 2;
-  border-radius: 10px;
+  border-radius: 6px;
   overflow: hidden;
   background: var(--bm-thumb-bg, #10131b);
   border: 2px solid ${(p) => (p.$added ? "#6ee7a8" : "rgba(255, 255, 255, 0.1)")};
@@ -345,7 +420,7 @@ const Badge = styled.span`
   align-items: center;
   gap: 4px;
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: ${(p) => p.$bg || "rgba(0, 0, 0, 0.65)"};
   color: ${(p) => p.$color || "#fff"};
   font-size: 10px;
@@ -360,14 +435,23 @@ const ZoomButton = styled.button`
   z-index: 3;
   display: flex;
   align-items: center;
+  flex-direction: column;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
+  gap: 2px;
+  min-width: 46px;
+  min-height: 36px;
+  padding: 2px 5px;
+  white-space: nowrap;
+  border-radius: 6px;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.05;
   border: 1px solid rgba(255, 255, 255, 0.25);
   background: rgba(10, 12, 22, 0.75);
   color: #aef;
   cursor: pointer;
+  svg { width: 17px; height: 17px; }
+  span { color: #fff; }
   &:hover { border-color: #ffb36c; }
 `;
 
@@ -375,6 +459,109 @@ const Spinner = styled(FiLoader)`
   animation: bg-search-spin 1s linear infinite;
   @keyframes bg-search-spin { to { transform: rotate(360deg); } }
 `;
+
+// Тематики по колу. Список повторено тричі, а прокрутка тримається в середній копії:
+// коли вона доходить до сусідньої, непомітно переносимо її на довжину однієї копії
+const SuggestionCarousel = ({ onPick }) => {
+  const ref = useRef(null);
+  const timer = useRef(null);
+  const words = SUGGESTIONS();
+
+  const recenter = () => {
+    const el = ref.current;
+    if (!el) return;
+    // Відстань між однаковими кнопками сусідніх копій
+    const span = el.children[words.length].offsetLeft - el.children[0].offsetLeft;
+    if (el.scrollLeft < span * 0.5) el.scrollLeft += span;
+    else if (el.scrollLeft >= span * 1.5) el.scrollLeft -= span;
+  };
+
+  useEffect(() => {
+    const el = ref.current;
+    el.scrollLeft = el.children[words.length].offsetLeft - el.children[0].offsetLeft;
+    return () => clearTimeout(timer.current);
+  }, []);
+
+  // Свайп і тачпад: переносимо, щойно прокрутка зупинилась (або вперлась у край)
+  const handleScroll = () => {
+    const el = ref.current;
+    clearTimeout(timer.current);
+    if (el.scrollLeft <= 1 || el.scrollLeft >= el.scrollWidth - el.clientWidth - 1) recenter();
+    else timer.current = setTimeout(recenter, 150);
+  };
+
+  // Мишка: тягнемо ряд, як пальцем (дотик гортає сам браузер)
+  const dragged = useRef(false);
+  const stopDrag = useRef(null);
+  useEffect(() => () => stopDrag.current?.(), []);
+
+  const handleMouseDown = (event) => {
+    if (event.button !== 0) return;
+    const el = ref.current;
+    const startX = event.clientX;
+    let lastX = startX;
+    dragged.current = false;
+    const move = (e) => {
+      // Кілька пікселів тремтіння — це ще клік, а не перетягування
+      if (!dragged.current && Math.abs(e.clientX - startX) < 5) return;
+      dragged.current = true;
+      el.setAttribute("data-dragging", "");
+      el.scrollLeft -= e.clientX - lastX;
+      lastX = e.clientX;
+      recenter();
+    };
+    const stop = () => {
+      el.removeAttribute("data-dragging");
+      window.removeEventListener("mousemove", move);
+      window.removeEventListener("mouseup", stop);
+    };
+    stopDrag.current = stop;
+    window.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", stop);
+  };
+
+  // Відпустили після перетягування — тему під курсором не вибираємо
+  const swallowDragClick = (event) => {
+    if (!dragged.current) return;
+    dragged.current = false;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
+  const step = (direction) => {
+    const el = ref.current;
+    recenter();
+    el.scrollBy({
+      left: direction * el.clientWidth * 0.6,
+      behavior: document.documentElement.hasAttribute("data-animations-off") ? "auto" : "smooth",
+    });
+  };
+
+  return (
+    <Carousel>
+      <ArrowButton type="button" onClick={() => step(-1)} aria-label={i18n.t("ui.AuthorsDirectoryModal.nazad")}>
+        <FiChevronLeft aria-hidden="true" />
+      </ArrowButton>
+      <Chips ref={ref} onScroll={handleScroll} onMouseDown={handleMouseDown} onClickCapture={swallowDragClick}>
+        {[0, 1, 2].flatMap((copy) =>
+          words.map((word, index) => {
+            const Icon = SUGGESTION_ICONS[index];
+            // Крайні копії — лише для ока: клавіатура й читач екрана бачать середню
+            const extra = copy !== 1;
+            return (
+              <Chip key={`${copy}-${word}`} type="button" tabIndex={extra ? -1 : undefined} aria-hidden={extra || undefined} onClick={() => onPick(word)}>
+                <Icon aria-hidden="true" /> {word}
+              </Chip>
+            );
+          }),
+        )}
+      </Chips>
+      <ArrowButton type="button" onClick={() => step(1)} aria-label={i18n.t("ui.AuthorsDirectoryModal.dali")}>
+        <FiChevronRight aria-hidden="true" />
+      </ArrowButton>
+    </Carousel>
+  );
+};
 
 // Відео-картка — лише кадр-прев'ю, щоб не тягнути мегабайти відео при прокрутці
 // (переглянути можна кнопкою «на весь екран»)
@@ -518,25 +705,20 @@ const CommonsSearch = ({ customHeroBgs = [], setCustomHeroBgs, onSelect, onPrevi
           ))}
         </Segmented>
         <Segmented role="group" aria-label={i18n.t("ui.CommonsSearch.poriadok")}>
-          {ORDERS.map(({ value, label }) => (
+          {ORDERS.map(({ value, label, Icon }) => (
             <SegmentButton key={value} type="button" $active={order === value} aria-pressed={order === value} onClick={() => changeFilter({ order: value })}>
-              {label}
+              <Icon aria-hidden="true" /> {label}
             </SegmentButton>
           ))}
         </Segmented>
-        <label style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
-          <input type="checkbox" checked={horizontal} onChange={(event) => changeFilter({ horizontal: event.target.checked })} style={{ accentColor: "#ffb36c" }} />
+        <FilterToggle>
+          <input type="checkbox" checked={horizontal} onChange={(event) => changeFilter({ horizontal: event.target.checked })} />
+          {horizontal ? <FiCheck aria-hidden="true" /> : <FiMonitor aria-hidden="true" />}
           {type === "video" ? i18n.t("ui.CommonsSearch.lysheHoryzontalniIChitki") : i18n.t("ui.CommonsSearch.lysheShyrokiIChitki")}
-        </label>
+        </FilterToggle>
       </Toolbar>
 
-      <Chips>
-        {SUGGESTIONS().map((word) => (
-          <Chip key={word} type="button" onClick={() => { setQuery(word); search({ query: word }); }}>
-            {word}
-          </Chip>
-        ))}
-      </Chips>
+      <SuggestionCarousel onPick={(word) => { setQuery(word); search({ query: word }); }} />
 
       {status === NO_RESULTS && <span style={{ color: "var(--bm-nav-text, #c5c8d0)", fontSize: 12 }}>{i18n.t("ui.CommonsSearch.nichohoNeZnaidenoSprobuite")}</span>}
       {status === "error" && <span role="alert" style={{ color: "var(--bm-danger, #ff8a80)", fontSize: 12 }}>{i18n.t("ui.CommonsSearch.poshukNeVdavsiaPerevirte")}</span>}
@@ -562,7 +744,8 @@ const CommonsSearch = ({ customHeroBgs = [], setCustomHeroBgs, onSelect, onPrevi
                     <Badge><FiFilm /> {i18n.t("ui.CommonsSearch.video")}</Badge>
                   ) : null}
                   <ZoomButton type="button" aria-label={i18n.t("ui.CommonsSearch.perehlianuty", { name: item.name })} onClick={() => onPreview({ src: item.full, name: item.name })}>
-                    <FiMaximize2 />
+                    <FiMaximize2 aria-hidden="true" />
+                    <span>{i18n.t("ui.BgModal.naVesEkran")}</span>
                   </ZoomButton>
                   <CardInfo className="info">
                     <div>{item.name}</div>

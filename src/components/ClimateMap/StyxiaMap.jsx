@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { isHour12 } from "../../utils/timeFormat.js";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
-import { FiAlertTriangle, FiChevronUp, FiEye, FiEyeOff, FiHeart, FiLayers, FiPlus, FiSun, FiX, FiMenu, FiRefreshCw, FiSquare, FiGrid, FiMap } from "react-icons/fi";
+import { FiAlertTriangle, FiChevronUp, FiEye, FiEyeOff, FiLayers, FiPlus, FiSun, FiX, FiMenu, FiRefreshCw, FiSquare, FiGrid, FiMap } from "react-icons/fi";
 import { Map as MapLibreMap, NavigationControl, Popup, setWorkerUrl } from "maplibre-gl";
 import StyxiaForecastSheet, { SHEET_HEIGHT, SHEET_HEIGHT_PHONE } from "./StyxiaForecastSheet.jsx";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
@@ -41,7 +41,6 @@ import StyxiaAttribution from "./StyxiaAttribution.jsx";
 setWorkerUrl(maplibreWorkerUrl);
 
 // Файл із public/ не імпортують, а беруть за адресою
-const stuxiaIcon = "/icons/icon-192.png";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 // Супутникова підкладка: безхмарна мозаїка Sentinel-2 (2016) від EOX, ліцензія CC BY 4.0
@@ -156,7 +155,6 @@ const LAYER_STORAGE_KEY = "styxia_map_layer";
 const PANEL_STORAGE_KEY = "styxia_map_panel";
 const ALERTS_STORAGE_KEY = "styxia_map_alerts";
 const ISOBARS_STORAGE_KEY = "styxia_map_isobars";
-const WATERMARK_STORAGE_KEY = "styxia_map_watermark";
 const ALERTS_REFRESH_MS = 60 * 1000;
 // Вигляд тривог: суцільна заливка або смуги. «Авто» — смуги, коли на шарі температури Україна
 // тепла (від +5° тло вже зелене, далі жовте й червоне — суцільний колір на ньому губиться)
@@ -263,6 +261,13 @@ const Root = styled.div`
   &[data-picking="true"] .maplibregl-canvas {
     cursor: crosshair !important;
   }
+  /* Телефон: масштаб ближче до краю — більше місця кнопкам угорі */
+  @media (max-width: 480px) {
+    .maplibregl-ctrl-top-right .maplibregl-ctrl {
+      margin: 8px 4px 0 0;
+    }
+  }
+
   &[data-clean="true"] .maplibregl-ctrl-top-right {
     opacity: 0;
     pointer-events: none;
@@ -446,15 +451,22 @@ const Dock = styled.div`
   gap: 6px;
   ${(p) => revealed(p.$show)}
 
-  /* телефон: назва шару окремим рядком, під нею круглі кнопки — не налазять на масштаб праворуч */
+  /* телефон: два ряди — шар і «Місто», під ними решта; праворуч лишаємо місце масштабу */
   @media (max-width: 480px) {
-    right: 48px;
+    left: 4px;
+    right: 38px;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 5px;
+  }
+`;
 
-    > [data-layer] {
-      margin-right: 100%;
-    }
+// Перенос другого ряду на телефоні
+const DockBreak = styled.span`
+  display: none;
+
+  @media (max-width: 480px) {
+    display: block;
+    width: 100%;
   }
 `;
 
@@ -464,9 +476,9 @@ const DockButton = styled.button`
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 13px;
-  border-radius: 17px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 4px;
   border: 1px solid var(--sx-border);
   background: var(--sx-surface);
   color: var(--sx-text);
@@ -480,6 +492,11 @@ const DockButton = styled.button`
     flex-shrink: 0;
   }
 
+  @media (max-width: 480px) {
+    height: 38px;
+    padding: 0 9px;
+  }
+
   &:hover {
     background: var(--sx-surface-hover);
     border-color: var(--sx-border-strong);
@@ -491,16 +508,44 @@ const DockButton = styled.button`
   }
 `;
 
+// Тривоги з їхніми налаштуваннями — одна група: видно, що «Вигляд» і «Райони» стосуються тривог
+const AlertGroup = styled.div`
+  display: flex;
+  gap: 2px;
+  padding: ${(p) => (p.$framed ? "1px" : "0")};
+  border: ${(p) => (p.$framed ? "1px solid #ffd166" : "none")};
+  border-radius: 6px;
+  background: ${(p) => (p.$framed ? "var(--sx-surface)" : "transparent")};
+`;
+
 const DockIcon = styled(DockButton)`
   position: relative;
-  width: 34px;
-  padding: 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 48px;
+  padding: 0 5px;
   background: ${(p) => (p.$on ? "rgba(245, 158, 11, 0.95)" : "var(--sx-surface)")};
   border-color: ${(p) => (p.$on ? "#ffd166" : "var(--sx-border)")};
   color: ${(p) => (p.$on ? "#2a1500" : "var(--sx-text)")};
 
   svg {
-    font-size: 19px;
+    font-size: 16px;
+  }
+
+  small {
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    min-width: 42px;
+    padding: 0 3px;
+
+    small {
+      font-size: 9px;
+    }
   }
 
   &:hover {
@@ -586,10 +631,11 @@ const LegendCard = styled.div`
   gap: 4px;
   width: min(210px, 100%);
   padding: 5px 9px 7px;
-  border-radius: 10px;
+  border-radius: 4px;
   background: var(--sx-surface);
   color: var(--sx-text);
-  font-size: 11px;
+  font-size: 12.5px;
+  font-weight: 700;
   animation: ${fadeUp} 0.3s ease both;
 
   .head {
@@ -601,7 +647,7 @@ const LegendCard = styled.div`
   }
 
   .head strong {
-    font-size: 12px;
+    font-size: 13.5px;
     line-height: 22px;
   }
 
@@ -738,59 +784,10 @@ const AlertChip = styled.div`
   }
 `;
 
-// Водяний знак: прибирається хрестиком або перемикачем у панелі й так само повертається — безкоштовно
-const Watermark = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  max-width: 100%;
-  padding: 4px 5px 4px 8px;
-  border-radius: 999px;
-  background: var(--sx-surface);
-  color: var(--sx-text);
-  font-size: 11px;
-  font-weight: 600;
-
-  img {
-    width: 24px;
-    height: 24px;
-    object-fit: contain;
-  }
-
-  button {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--sx-text);
-    cursor: pointer;
-    transition: background 0.15s ease;
-  }
-
-  button:hover {
-    background: var(--sx-hover);
-  }
-
-  button:focus-visible {
-    outline: 2px solid #ffd166;
-    outline-offset: 1px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-`;
-
 // Підказка режиму створення — по центру під швидкими кнопками
 const PickBanner = styled.div`
   position: absolute;
-  top: 52px;
+  top: 60px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 4;
@@ -829,6 +826,10 @@ const PickBanner = styled.div`
   button:focus-visible {
     outline: 2px solid #2a1500;
     outline-offset: 1px;
+  }
+
+  @media (max-width: 480px) {
+    top: 100px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -910,7 +911,7 @@ const Message = styled.p`
 
 const ScenarioCard = styled.div`
   position: absolute;
-  top: 50px;
+  top: 56px;
   left: 8px;
   z-index: 3;
   width: min(270px, calc(100% - 64px));
@@ -924,6 +925,10 @@ const ScenarioCard = styled.div`
   color: var(--sx-text);
   font-size: 12px;
   line-height: 1.35;
+
+  @media (max-width: 480px) {
+    top: 96px;
+  }
 
   header {
     display: flex;
@@ -981,18 +986,19 @@ const ScenarioCard = styled.div`
 
 const AlertsDisclaimer = styled.p`
   margin: 0;
-  max-width: 220px;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: rgba(10, 16, 28, 0.78);
+  max-width: 250px;
+  padding: 6px 9px;
+  border-radius: 4px;
+  background: rgba(10, 16, 28, 0.95);
   color: #fff;
-  font-size: 10px;
-  line-height: 1.3;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
 
   @container (max-width: 520px) {
-    max-width: 200px;
-    padding: 3px 6px;
-    font-size: 9px;
+    max-width: 230px;
+    padding: 5px 7px;
+    font-size: 11px;
   }
 `;
 
@@ -1032,7 +1038,6 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
   pickingRef.current = picking;
   const onPickRef = useRef(onPick);
   onPickRef.current = onPick;
-  const [showWatermark, setShowWatermark] = useState(() => readFlag(WATERMARK_STORAGE_KEY));
   const [showServer, setShowServer] = useState(() => readFlag("styxia_map_server_points"));
   const [showOwn, setShowOwn] = useState(() => readFlag("styxia_map_own_points"));
   const [showWorld, setShowWorld] = useState(() => readFlag("styxia_map_world_points"));
@@ -2371,10 +2376,6 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
     setShowWind(value);
     if (!value) setMeasuredFps(null);
   };
-  const toggleWatermark = (value) => {
-    setShowWatermark(value);
-    saveFlag(WATERMARK_STORAGE_KEY, value);
-  };
   const nextAlertStyle = () => {
     const next = ALERT_STYLES[(ALERT_STYLES.indexOf(alertStyle) + 1) % ALERT_STYLES.length];
     setAlertStyle(next);
@@ -2491,7 +2492,7 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
         <b />
       </Sensor>
 
-      {/* Швидкі кнопки: відкрити панель, тривоги, вітер, сховати все */}
+      {/* Швидкі кнопки: панель, місто, тривоги, вітер, позначки */}
       <Dock $show={!clean && !panelOpen} inert={clean || panelOpen}>
         <DockButton data-layer type="button" aria-label={t("climateMap.styxia.openPanel")} title={t("climateMap.styxia.openPanel")} onClick={() => setPanel(true)}>
           <FiLayers aria-hidden="true" />
@@ -2507,28 +2508,35 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
           onClick={() => setPicking(!picking)}
         >
           <FiPlus aria-hidden="true" />
+          <small>{t("climateMap.styxia.dock.city")}</small>
         </DockIcon>
+        <DockBreak aria-hidden="true" />
         {isUkrainian && (
-          <DockIcon
-            type="button"
-            $on={showAlerts}
-            aria-pressed={showAlerts}
-            aria-label={t("climateMap.styxia.alerts")}
-            data-tip={t("climateMap.styxia.alerts")}
-            onClick={() => changeAlerts(!showAlerts)}
-          >
-            <FiAlertTriangle aria-hidden="true" />
-          </DockIcon>
-        )}
-        {alertsOn && (
-          <DockIcon type="button" aria-label={alertStyleLabel} data-tip={alertStyleLabel} onClick={nextAlertStyle}>
-            <AlertStyleIcon aria-hidden="true" />
-          </DockIcon>
-        )}
-        {alertsOn && (
-          <DockIcon type="button" aria-label={scopeLabel} data-tip={scopeLabel} onClick={changeScope}>
-            <ScopeIcon aria-hidden="true" />
-          </DockIcon>
+          <AlertGroup $framed={alertsOn}>
+            <DockIcon
+              type="button"
+              $on={showAlerts}
+              aria-pressed={showAlerts}
+              aria-label={t("climateMap.styxia.alerts")}
+              data-tip={t("climateMap.styxia.alerts")}
+              onClick={() => changeAlerts(!showAlerts)}
+            >
+              <FiAlertTriangle aria-hidden="true" />
+              <small>{t("climateMap.styxia.dock.alerts")}</small>
+            </DockIcon>
+            {alertsOn && (
+              <DockIcon type="button" aria-label={alertStyleLabel} data-tip={alertStyleLabel} onClick={nextAlertStyle}>
+                <AlertStyleIcon aria-hidden="true" />
+                <small>{t("climateMap.styxia.dock.look")}</small>
+              </DockIcon>
+            )}
+            {alertsOn && (
+              <DockIcon type="button" aria-label={scopeLabel} data-tip={scopeLabel} onClick={changeScope}>
+                <ScopeIcon aria-hidden="true" />
+                <small>{t(byRaions ? "climateMap.styxia.dock.raions" : "climateMap.styxia.dock.oblasts")}</small>
+              </DockIcon>
+            )}
+          </AlertGroup>
         )}
         <DockIcon
           type="button"
@@ -2539,6 +2547,7 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
           onClick={() => changeWind(!showWind)}
         >
           <WindIcon aria-hidden="true" />
+          <small>{t("climateMap.styxia.dock.wind")}</small>
         </DockIcon>
         <DockIcon
           type="button"
@@ -2552,19 +2561,11 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
           }}
         >
           <FiSun aria-hidden="true" />
-        </DockIcon>
-        <DockIcon
-          type="button"
-          $on={showWatermark}
-          aria-pressed={showWatermark}
-          aria-label={t("climateMap.styxia.watermark")}
-          data-tip={t("climateMap.styxia.watermark")}
-          onClick={() => toggleWatermark(!showWatermark)}
-        >
-          <FiHeart aria-hidden="true" />
+          <small>{t("climateMap.styxia.dock.marks")}</small>
         </DockIcon>
         <DockIcon type="button" aria-label={t("climateMap.styxia.hideAll")} data-tip={t("climateMap.styxia.hideAll")} onClick={() => setClean(true)}>
           <FiEyeOff aria-hidden="true" />
+          <small>{t("climateMap.styxia.dock.hide")}</small>
         </DockIcon>
       </Dock>
       <Dock $show={clean} inert={!clean}>
@@ -2636,7 +2637,6 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
           onChange={setAltitude}
           lang={lang}
           distance={units.distance}
-          pressureUnit={t("climateMap.styxia.unitPressure")}
           label={t("climateMap.styxia.altitude")}
         />
       )}
@@ -2697,19 +2697,6 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
         )}
         <AnimatePresence>
         {alertsOn && <AlertsDisclaimer key="disclaimer" as={motion.div} {...riseIn}>{t("climateMap.styxia.alertsDisclaimer")}</AlertsDisclaimer>}
-        {showWatermark && (
-          <Watermark key="watermark" as={motion.div} {...riseIn}>
-            <img src={stuxiaIcon} alt="" />
-            <span>{t("climateMap.styxia.madeWithLove")}</span>
-            <button
-              type="button"
-              aria-label={t("climateMap.styxia.removeWatermark")}
-              onClick={() => toggleWatermark(false)}
-            >
-              <FiX aria-hidden="true" />
-            </button>
-          </Watermark>
-        )}
         </AnimatePresence>
       </BottomLeft>
 

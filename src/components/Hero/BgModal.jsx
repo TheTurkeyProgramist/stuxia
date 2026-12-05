@@ -6,10 +6,15 @@ import localforage from "localforage";
 import toast from "react-hot-toast";
 import {
   FiCalendar,
+  FiCheckSquare,
+  FiEdit2,
+  FiSquare,
+  FiTrash2,
   FiClock,
   FiDownload,
   FiDroplet,
   FiFilm,
+  FiUsers,
   FiGrid,
   FiImage,
   FiMaximize2,
@@ -23,6 +28,7 @@ import {
 } from "react-icons/fi";
 import { DEFAULT_BGS } from "./defaultBgs";
 import CityScene from "./CityScene.jsx";
+import { TURKEY_VIDEOS } from "./kyivTurkeys.js";
 import { WALLPAPERS, WALLPAPER_GROUPS, useMinuteNow } from "./WallpaperScene.jsx";
 import CommonsSearch from "./CommonsSearch.jsx";
 import {
@@ -36,7 +42,9 @@ import {
 } from "./customBgLimits.js";
 import { isAnimationsDisabled } from "../../utils/animationsPref.js";
 import {
+  TURKEY_WALLPAPER_ID,
   WALLPAPER_ANIMATIONS,
+  WALLPAPER_TURKEYS,
   WALLPAPER_SEASONS,
   WALLPAPER_TIMES,
   getWallpaperSettings,
@@ -161,22 +169,16 @@ const slideOut = keyframes`
 
 const ModalOverlay = styled.div`
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(4, 6, 14, 0.85);
+  inset: 0;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-  backdrop-filter: blur(12px);
+  /* Над шапкою (1900), каруселлю погоди (1800) і кнопкою «До карти» (1860) */
+  z-index: 3000;
   animation: ${(props) => (props.$isClosing ? fadeOut : fadeIn)} 0.3s ease-out forwards;
 `;
 
 // Кольори вікна за темою (кнопки й підписи поверх мініатюр лишаються темними — вони на фото)
 const LIGHT_TOKENS = `
-  --bm-bg: linear-gradient(145deg, rgba(255, 252, 247, 0.98) 0%, rgba(250, 246, 240, 0.99) 100%);
+  --bm-bg: linear-gradient(145deg, rgba(255, 252, 247, 1) 0%, rgba(250, 246, 240, 1) 100%);
   --bm-text: #1a1a1a; --bm-muted: #5b6270; --bm-label: #8a4300; --bm-accent-text: #a34e00;
   --bm-danger: #c42b1c; --bm-ink: 0, 0, 0;
   --bm-input-bg: #ffffff; --bm-input-text: #111111;
@@ -187,7 +189,7 @@ const LIGHT_TOKENS = `
   --bm-link: #2e7d32;
 `;
 const DARK_TOKENS = `
-  --bm-bg: linear-gradient(145deg, rgba(16, 20, 32, 0.97) 0%, rgba(8, 10, 18, 0.98) 100%);
+  --bm-bg: linear-gradient(145deg, rgba(16, 20, 32, 1) 0%, rgba(8, 10, 18, 1) 100%);
   --bm-text: #ffffff; --bm-muted: #8a8d9b; --bm-label: #ffc996; --bm-accent-text: #ffb36c;
   --bm-danger: #ff6b6b; --bm-ink: 255, 255, 255;
   --bm-input-bg: rgba(10, 14, 26, 0.95); --bm-input-text: #ffffff;
@@ -201,93 +203,112 @@ const DARK_TOKENS = `
 const ModalContent = styled.div`
   ${(p) => (p.$light ? LIGHT_TOKENS : DARK_TOKENS)}
   background: var(--bm-bg);
-  padding: 20px;
-  border-radius: 18px;
-  width: 95%;
-  max-width: 1240px;
-  max-height: 88vh;
-  overflow-y: auto;
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  border: 1px solid rgba(255, 179, 108, 0.35);
+  overflow: hidden;
   color: var(--bm-text);
   position: relative;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 35px rgba(255, 179, 108, 0.12);
   animation: ${(props) => (props.$isClosing ? slideOut : slideIn)} 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  option { background: var(--bm-input-bg); color: var(--bm-input-text); }
+`;
+
+// Бічні поля шапки, навігації та вмісту
+const SIDE_PADDING = "8px";
+
+const ModalHeader = styled.header`
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding: 6px ${SIDE_PADDING} 4px;
+  h2 { margin: 0; font-size: clamp(16px, 2.2vw, 24px); font-weight: 800; letter-spacing: 0.3px; }
+  p { margin: 0; font-size: 13px; color: var(--bm-muted); }
+  @media (max-width: 600px) { p { display: none; } }
+`;
+
+const HeaderActions = styled.div`
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+`;
+
+const ModalBody = styled.div`
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px ${SIDE_PADDING} 8px;
   scrollbar-width: thin;
   scrollbar-color: var(--bm-scroll-thumb) rgba(var(--bm-ink), 0.08);
-  &::-webkit-scrollbar { width: 6px; }
-  &::-webkit-scrollbar-track { background: rgba(var(--bm-ink), 0.05); border-radius: 10px; }
-  &::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #ffb36c 0%, #ff8c2b 100%); border-radius: 10px; }
+  & > * { flex-shrink: 0; }
 `;
 
 const DeleteBtn = styled.button`
   position: absolute;
-  top: 6px;
+  top: 56px;
   right: 6px;
   background: rgba(220, 38, 38, 0.85);
   backdrop-filter: blur(4px);
   color: white;
   border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-  width: 26px;
-  height: 26px;
+  border-radius: 6px;
+  width: 64px;
+  min-height: 42px;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.05;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 8.5px;
   font-weight: bold;
   z-index: 10;
   transition: all 0.2s ease;
-  &:hover { background: #ef4444; transform: scale(1.15); box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+  &:hover { background: #ef4444; transform: scale(1.1); box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
 `;
 
 const EditBtn = styled.button`
   position: absolute;
-  top: 6px;
-  right: 36px;
+  top: 56px;
+  right: 74px;
   background: rgba(255, 179, 108, 0.9);
   backdrop-filter: blur(4px);
   color: black;
   border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-  width: 26px;
-  height: 26px;
+  border-radius: 6px;
+  width: 64px;
+  min-height: 42px;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.05;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 8.5px;
   font-weight: bold;
   z-index: 10;
   transition: all 0.2s ease;
-  &:hover { background: #ffa852; transform: scale(1.15); box-shadow: 0 0 10px rgba(255, 179, 108, 0.5); }
+  &:hover { background: #ffa852; transform: scale(1.1); box-shadow: 0 0 10px rgba(255, 179, 108, 0.5); }
 `;
 
-const TopOverlay = styled.div`
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, transparent 100%);
+const AuthorLine = styled.div`
   color: #ffb36c;
-  text-align: center;
-  padding: 4px 6px;
-  font-size: 11px;
-  font-weight: 600;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  display: flex;
-  flex-direction: column;
-  pointer-events: none;
-  z-index: 4;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
 `;
 
 const NameOverlay = styled.div`
   position: absolute;
-  bottom: ${(props) => (props.$hasSlots ? "20px" : "0")};
+  bottom: ${(props) => (props.$hasSlots ? "36px" : "0")};
   left: 0;
   right: 0;
   background: linear-gradient(0deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 70%, transparent 100%);
@@ -308,21 +329,89 @@ const NameOverlay = styled.div`
 const ConfigRow = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   background: rgba(var(--bm-ink, 255, 255, 255), 0.04);
-  border: 1px solid rgba(255, 179, 108, 0.15);
-  padding: 8px 10px;
-  border-radius: 10px;
+  border: 1px solid rgba(var(--bm-ink, 255, 255, 255), 0.09);
+  padding: 6px 8px;
+  border-radius: 6px;
   transition: all 0.2s ease;
-  &:hover { background: rgba(var(--bm-ink, 255, 255, 255), 0.07); border-color: rgba(255, 179, 108, 0.35); }
-  label { font-size: 11px; font-weight: 700; color: var(--bm-label, #ffc996); display: flex; align-items: center; gap: 4px; }
-  input[type="range"] { accent-color: #ffb36c; cursor: pointer; }
+  &:hover { background: rgba(var(--bm-ink, 255, 255, 255), 0.06); border-color: rgba(255, 179, 108, 0.4); }
+  label { font-size: 11px; font-weight: 700; color: var(--bm-label, #ffc996); display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+  label svg { width: 20px; height: 20px; }
+  & > div { justify-content: center; text-align: center; }
+  select { min-height: 38px; cursor: pointer; }
+  input[type="range"] { width: 100%; accent-color: #ffb36c; cursor: pointer; min-height: 24px; }
+`;
+
+const StyleRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+`;
+
+/* По чотири в ряд (3 проміжки по 4px); на вузьких екранах — по дві */
+const StyleItem = styled.div`
+  position: relative;
+  flex: 0 0 calc(25% - 3px);
+  min-width: 0;
+  display: flex;
+  @media (max-width: 700px) { flex-basis: calc(50% - 2px); }
+`;
+
+const StyleZoom = styled.button`
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 52px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(10, 12, 22, 0.78);
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.05;
+  cursor: pointer;
+  svg { width: 16px; height: 16px; }
+  &:hover { border-color: #ffb36c; }
+  &:focus-visible { outline: 2px solid #00afce; outline-offset: 2px; }
+`;
+
+const StyleCard = styled.button`
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--bm-text, #fff);
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(var(--bm-ink, 255, 255, 255), 0.04);
+  border: 2px solid ${(p) => (p.$active ? "#ffb36c" : "rgba(var(--bm-ink, 255, 255, 255), 0.12)")};
+  img {
+    width: 100%;
+    aspect-ratio: 25 / 14;
+    object-fit: cover;
+    image-rendering: pixelated;
+    border-radius: 4px;
+  }
+  &:hover { border-color: #ffb36c; }
+  &:focus-visible { outline: 2px solid #00afce; outline-offset: 2px; }
 `;
 
 const ModalConfigGrid = styled.div`
   display: grid;
   grid-template-columns: 1fr;
-  gap: 8px;
+  gap: 4px;
   align-items: stretch;
   @media (min-width: 768px) { grid-template-columns: repeat(2, 1fr); }
   @media (min-width: 1200px) { grid-template-columns: repeat(4, 1fr); }
@@ -330,14 +419,15 @@ const ModalConfigGrid = styled.div`
 
 const BgGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 4px;
   padding: 2px;
+  @media (max-width: 600px) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 `;
 
 const BgItem = styled.div`
   position: relative;
-  border-radius: 12px;
+  border-radius: 6px;
   overflow: hidden;
   border: 2px solid ${(props) => (props.$active ? "#ffb36c" : "rgba(255, 255, 255, 0.1)")};
   box-shadow: ${(props) => (props.$active ? "0 0 16px rgba(255, 179, 108, 0.5), inset 0 0 0 1px #ffb36c" : "0 4px 12px rgba(0, 0, 0, 0.35)")};
@@ -347,7 +437,7 @@ const BgItem = styled.div`
     transform: translateY(-4px) scale(1.02);
     border-color: ${(props) => (props.$active ? "#ffb36c" : "rgba(255, 179, 108, 0.6)")};
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6), 0 0 12px rgba(255, 179, 108, 0.25);
-    ${NameOverlay}, ${TopOverlay} { opacity: 1; }
+    ${NameOverlay} { opacity: 1; }
   }
 `;
 
@@ -371,7 +461,7 @@ const BlobAwareSquare = ({ src, ...props }) => {
   }, [src]);
   const url = src instanceof Blob ? objectUrl : src;
   if (!url) return <BgSquare as="div" {...props} />;
-  return <BgSquare src={url} loading="lazy" {...props} />;
+  return <BgSquare src={url} loading="lazy" decoding="async" {...props} />;
 };
 
 const RatingOverlay = styled.div`
@@ -388,22 +478,31 @@ const RatingOverlay = styled.div`
 `;
 
 const HeartIcon = styled.button`
-  background: rgba(10, 12, 22, 0.75);
-  backdrop-filter: blur(4px);
+  background: rgba(10, 12, 22, 0.72);
+  backdrop-filter: blur(6px);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 50%;
-  width: 26px;
-  height: 26px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 46px;
+  min-height: 36px;
+  padding: 2px 5px;
+  white-space: nowrap;
+  border-radius: 6px;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
   cursor: pointer;
-  padding: 0;
-  font-size: 13px;
+  @media (max-width: 600px) { min-width: 40px; padding: 2px; font-size: 7.5px; }
   color: ${(props) => props.$color || "#fff"};
-  font-weight: 900;
-  transition: all 0.2s ease;
-  &:hover { transform: scale(1.15); background: rgba(18, 22, 38, 0.95); border-color: #ffb36c; box-shadow: 0 0 10px rgba(255, 179, 108, 0.3); }
+  transition: border-color 0.2s ease, background 0.2s ease;
+  svg { width: 17px; height: 17px; }
+  span { color: #fff; max-width: 100%; overflow: hidden; }
+  &:hover { background: rgba(18, 22, 38, 0.95); border-color: #ffb36c; box-shadow: 0 0 10px rgba(255, 179, 108, 0.3); }
 `;
 
 const SlotButtons = styled.div`
@@ -412,119 +511,126 @@ const SlotButtons = styled.div`
   left: 0;
   width: 100%;
   display: flex;
-  background: rgba(8, 10, 18, 0.85);
-  backdrop-filter: blur(4px);
-  border-top: 1px solid rgba(255, 179, 108, 0.2);
+  gap: 4px;
+  padding: 4px;
+  box-sizing: border-box;
   z-index: 7;
 `;
 
 const SlotBtn = styled.button`
   flex: 1;
-  background: ${(props) => (props.$active ? "linear-gradient(135deg, #ffb36c 0%, #ff8c2b 100%)" : "transparent")};
-  color: ${(props) => (props.$active ? "#000" : "#ccc")};
-  border: none;
+  min-width: 0;
+  min-height: 28px;
+  background: ${(props) => (props.$active ? "linear-gradient(135deg, #ffb36c 0%, #ff8c2b 100%)" : "rgba(10, 12, 22, 0.78)")};
+  color: ${(props) => (props.$active ? "#000" : "#fff")};
+  border: 1px solid ${(props) => (props.$active ? "transparent" : "rgba(255, 255, 255, 0.25)")};
+  border-radius: 8px;
   padding: 3px 2px;
   cursor: pointer;
-  font-size: 10px;
-  font-weight: bold;
+  font-size: 12px;
+  font-weight: 700;
   transition: all 0.2s;
   &:hover {
     color: ${(props) => (props.$active ? "#000" : "#fff")};
-    background: ${(props) => (props.$active ? "linear-gradient(135deg, #ffc48c 0%, #ffa047 100%)" : "rgba(255, 179, 108, 0.2)")};
+    background: ${(props) => (props.$active ? "linear-gradient(135deg, #ffc48c 0%, #ffa047 100%)" : "rgba(255, 179, 108, 0.25)")};
   }
 `;
 
 const DropZone = styled.div`
-  position: sticky;
-  bottom: -20px;
-  z-index: 20;
-  flex-shrink: 0;
-  margin: 4px -20px -20px;
   border: 2px dashed rgba(255, 179, 108, 0.4);
-  padding: 16px 20px;
+  padding: 10px 8px;
   text-align: center;
-  border-radius: 14px;
+  border-radius: 6px;
   cursor: pointer;
   color: var(--bm-drop-text, #ddd);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   background: var(--bm-drop, rgba(10, 14, 26, 0.98));
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.4);
   transition: all 0.3s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  /* Підкладка лишається непрозорою й при наведенні: панель липка й лежить над картками */
-  &:hover { background: linear-gradient(rgba(255, 179, 108, 0.1), rgba(255, 179, 108, 0.1)), var(--bm-drop, #0a0e1a); border-color: #ffb36c; color: var(--bm-text, #fff); box-shadow: 0 0 15px rgba(255, 179, 108, 0.15); }
+  gap: 2px;
+  &:hover { background: linear-gradient(rgba(255, 179, 108, 0.1), rgba(255, 179, 108, 0.1)), var(--bm-drop, #0a0e1a); border-color: #ffb36c; color: var(--bm-text, #fff); }
 `;
 
 const CloseBtn = styled.button`
-  background: rgba(255, 179, 108, 0.1);
-  color: ${(props) => (props.$danger ? "var(--bm-danger, #ff6b6b)" : "var(--bm-accent-text, #ffb36c)")};
-  border: 1px solid ${(props) => (props.$danger ? "rgba(255, 107, 107, 0.3)" : "rgba(255, 179, 108, 0.3)")};
-  border-radius: 8px;
-  padding: 5px 12px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  backdrop-filter: blur(4px);
+  min-width: ${(p) => (p.$danger ? "92px" : "72px")};
+  min-height: 60px;
+  padding: 6px 10px;
   display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  &:hover { background: ${(props) => (props.$danger ? "rgba(255, 107, 107, 0.25)" : "rgba(255, 179, 108, 0.25)")}; transform: translateY(-1px); box-shadow: 0 4px 12px ${(props) => (props.$danger ? "rgba(255, 107, 107, 0.2)" : "rgba(255, 179, 108, 0.2)")}; }
+  border-radius: 6px;
+  border: 2px solid ${(p) => (p.$danger ? "#c4161c" : "rgba(var(--bm-ink, 255, 255, 255), 0.16)")};
+  background: ${(p) => (p.$danger ? "transparent" : "rgba(var(--bm-ink, 255, 255, 255), 0.06)")};
+  color: var(--bm-text, #fff);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: ${(p) => (p.$danger ? 900 : 700)};
+  line-height: 1.1;
+  transition: transform 0.2s ease, filter 0.2s ease, border-color 0.2s ease;
+  svg { width: ${(p) => (p.$danger ? "28px" : "22px")}; height: ${(p) => (p.$danger ? "28px" : "22px")}; color: ${(p) => (p.$danger ? "var(--bm-danger, #ff6b6b)" : "inherit")}; }
+  &:hover { transform: translateY(-1px); filter: brightness(1.1); border-color: ${(p) => (p.$danger ? "#c4161c" : "#ffb36c")}; }
   &:active { transform: translateY(0); }
+  &:focus-visible { outline: 2px solid #00afce; outline-offset: 2px; }
 `;
 
-// Липка навігація між розділами модалки (-20px компенсують padding вікна, як і в DropZone;
-// flex-shrink: 0 — інакше у flex-колонці з прокруткою панель стискається й обрізає кнопки)
+// Навігація між розділами (стоїть над прокрутним вмістом;
+// flex-shrink: 0 — інакше у flex-колонці панель стискається й обрізає кнопки)
 const SectionNav = styled.nav`
-  position: sticky;
-  top: -20px;
-  z-index: 25;
   flex-shrink: 0;
   display: flex;
-  gap: 6px;
-  margin: -4px -20px 0;
-  padding: 8px 20px;
+  gap: 4px;
+  padding: 2px ${SIDE_PADDING} 6px;
   overflow-x: auto;
   scrollbar-width: none;
-  background: var(--bm-sticky, rgba(10, 13, 23, 0.98));
-  border-bottom: 1px solid rgba(255, 179, 108, 0.18);
+  border-bottom: 1px solid rgba(var(--bm-ink, 255, 255, 255), 0.1);
   &::-webkit-scrollbar { display: none; }
 `;
 
 const NavButton = styled.button`
   flex: none;
+  position: relative;
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid ${(p) => (p.$active ? "#ffb36c" : "rgba(255, 179, 108, 0.25)")};
-  background: ${(p) => (p.$active ? "linear-gradient(135deg, #ffca91, #ff9d48)" : "rgba(var(--bm-ink, 255, 255, 255), 0.03)")};
+  justify-content: center;
+  gap: 4px;
+  min-width: 84px;
+  min-height: 56px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid ${(p) => (p.$active ? "#ffb36c" : "rgba(var(--bm-ink, 255, 255, 255), 0.1)")};
+  background: ${(p) => (p.$active ? "linear-gradient(135deg, #ffca91, #ff9d48)" : "rgba(var(--bm-ink, 255, 255, 255), 0.05)")};
   color: ${(p) => (p.$active ? "#17120d" : "var(--bm-nav-text, #d8dae0)")};
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
+  line-height: 1.1;
   white-space: nowrap;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
+  svg { width: 20px; height: 20px; }
   &:hover { border-color: #ffb36c; }
-  small { font-weight: 600; opacity: 0.75; }
+  &:focus-visible { outline: 2px solid #00afce; outline-offset: -3px; }
+  small { position: absolute; top: 4px; right: 4px; font-weight: 700; font-size: 9px; padding: 0 5px; border-radius: 6px; background: rgba(var(--bm-ink, 255, 255, 255), 0.14); }
 `;
 
 const ModalSection = styled.section`
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  scroll-margin-top: 44px;
+  gap: 4px;
+  scroll-margin-top: 4px;
 `;
 
 const ModalSearchInput = styled.input`
-  padding: 7px 14px;
-  border-radius: 20px;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 7px 16px;
+  border-radius: 6px;
   border: 1px solid rgba(255, 179, 108, 0.3);
   background: rgba(var(--bm-ink, 255, 255, 255), 0.04);
   color: var(--bm-text, white);
@@ -541,31 +647,35 @@ const ModalDivider = styled.hr`
   border: 0;
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(255, 179, 108, 0.35), transparent);
-  margin: 8px 0;
+  margin: 0;
   width: 100%;
 `;
 
 const ModalSectionTitle = styled.h3`
   font-weight: 700;
   color: var(--bm-accent-text, #ffb36c);
-  margin: 4px 0;
-  font-size: 15px;
+  margin: 0;
+  font-size: 18px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   letter-spacing: 0.3px;
 `;
 
 const LoadMoreButton = styled.button`
-  width: 100%;
-  padding: 8px;
-  background: ${(props) => (props.isDarkMode ? "black" : "white")};
-  transition: background-color 0.3s ease;
-  color: ${(props) => (props.isDarkMode ? "white" : "black")};
-  font-weight: bold;
-  cursor: ${(props) => (props.disabled ? "default" : "pointer")};
-  font-size: 13px;
-  &:hover { background: ${(props) => (props.isDarkMode ? "#220150" : "#ffcc00")}; }
+  align-self: center;
+  min-width: min(320px, 100%);
+  min-height: 44px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #ffca91, #ff9d48);
+  color: #17120d;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  transition: filter 0.2s ease;
+  &:hover { filter: brightness(1.08); }
 `;
 
 const FullscreenViewer = ({ bg, onClose, onDownload }) => {
@@ -594,6 +704,7 @@ const FullscreenViewer = ({ bg, onClose, onDownload }) => {
   return createPortal(
     <div
       role="dialog"
+      data-bg-viewer=""
       aria-modal="true"
       aria-label={bg.name ? i18n.t("ui.BgModal.perehliadFonu", { name: bg.name }) : i18n.t("ui.BgModal.perehliadFonu2")}
       onClick={onClose}
@@ -699,13 +810,14 @@ const VideoThumbnail = React.memo(({ bg, onClick }) => {
 
 const WallpaperGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  @media (max-width: 600px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  gap: 4px;
 `;
 
 const WallpaperCard = styled.div`
   position: relative;
-  border-radius: 12px;
+  border-radius: 6px;
   overflow: hidden;
   aspect-ratio: 400 / 220;
   border: 2px solid ${(p) => (p.$active ? "#ffb36c" : "rgba(255, 255, 255, 0.1)")};
@@ -720,18 +832,22 @@ const WallpaperPick = styled.button`
   z-index: 2;
   display: flex;
   align-items: flex-end;
-  padding: 0 0 ${(p) => (p.$hasSlots ? "22px" : "0")};
+  padding: 0 0 ${(p) => (p.$hasSlots ? "36px" : "0")};
   border: none;
   background: transparent;
   cursor: pointer;
   span {
     width: 100%;
-    padding: 4px 6px;
+    padding: 3px 6px;
     color: #fff;
-    font-size: 11px;
-    font-weight: 600;
-    text-align: left;
-    background: linear-gradient(0deg, rgba(0, 0, 0, 0.75), transparent);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: rgba(0, 0, 0, 0.82);
   }
 `;
 
@@ -749,10 +865,11 @@ const WallpaperTools = styled.div`
 const optionLabel = (options, value) => options.find((option) => option.value === value)?.label;
 
 // Коротко про налаштування для підпису картки: «Ніч · Зима · Без анімацій» (типові не показуємо)
-const settingsBadge = ({ time, season, animations }) =>
+const settingsBadge = ({ time, season, animations, turkeys }) =>
   [
     time !== "auto" && optionLabel(WALLPAPER_TIMES, time),
     season !== "auto" && optionLabel(WALLPAPER_SEASONS, season),
+    turkeys !== "classic" && optionLabel(WALLPAPER_TURKEYS, turkeys),
     animations === "off" && i18n.t("ui.BgModal.bezAnimatsii"),
   ]
     .filter(Boolean)
@@ -764,28 +881,48 @@ const SelectBox = styled.label`
   left: 6px;
   z-index: 4;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 46px;
+  min-height: 36px;
+  padding: 2px 5px;
+  white-space: nowrap;
+  border-radius: 6px;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  cursor: pointer;
+  @media (max-width: 600px) { min-width: 40px; padding: 2px; font-size: 7.5px; }
+  color: #fff;
   background: rgba(10, 12, 22, 0.75);
   border: 1px solid rgba(255, 255, 255, 0.25);
-  cursor: pointer;
-  input { width: 15px; height: 15px; margin: 0; accent-color: #ffb36c; cursor: pointer; }
+  input { width: 17px; height: 17px; margin: 0; accent-color: #ffb36c; cursor: pointer; }
   &:hover { border-color: #ffb36c; }
 `;
 
 const SmallButton = styled.button`
-  padding: 3px 9px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 60px;
+  min-height: 46px;
+  padding: 5px 12px;
   border-radius: 6px;
   border: 1px solid rgba(255, 179, 108, 0.35);
-  background: rgba(255, 179, 108, 0.08);
+  background: rgba(255, 179, 108, 0.1);
   color: var(--bm-label, #ffc996);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
   cursor: pointer;
-  &:hover { background: rgba(255, 179, 108, 0.2); }
+  svg { width: 18px; height: 18px; }
+  &:hover { background: rgba(255, 179, 108, 0.25); }
   &:disabled { opacity: 0.45; cursor: default; }
 `;
 
@@ -812,12 +949,13 @@ const WallpaperFullscreen = ({ wallpaper, settings, onClose, onSelect }) => {
   return createPortal(
     <div
       role="dialog"
+      data-bg-viewer=""
       aria-modal="true"
       aria-label={i18n.t("ui.BgModal.perehliadShpaler", { label: wallpaper.label })}
       onClick={onClose}
       style={{ position: "fixed", inset: 0, background: "#000", zIndex: 300000 }}
     >
-      <CityScene timezone={wallpaper.scene} now={now} timeOfDay={settings.time} season={settings.season} still={settings.animations === "off"} fit="contain" />
+      <CityScene timezone={wallpaper.scene} now={now} timeOfDay={settings.time} season={settings.season} still={settings.animations === "off"} turkeys={settings.turkeys} fit="contain" />
       <div style={{ position: "absolute", top: "12px", left: "16px", zIndex: 5, color: "#fff", fontSize: "18px", fontWeight: 700, textShadow: "0 1px 6px rgba(0,0,0,0.7)" }}>
         {wallpaper.label}
         {settingsBadge(settings) && <span style={{ marginLeft: "10px", fontSize: "13px", fontWeight: 500, color: "#ffd9b0" }}>{settingsBadge(settings)}</span>}
@@ -828,6 +966,82 @@ const WallpaperFullscreen = ({ wallpaper, settings, onClose, onSelect }) => {
       </div>
     </div>,
     document.body,
+  );
+};
+
+// Піксельна відеоверсія Доміно й Кейт на весь екран (портал у body, як і інші перегляди)
+const TurkeyVideoViewer = ({ look, onClose }) => {
+  React.useEffect(() => {
+    const onKey = (e) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const calm = typeof document !== "undefined" && document.documentElement.hasAttribute("data-animations-off");
+  const label = optionLabel(WALLPAPER_TURKEYS, look);
+  return createPortal(
+    <div
+      role="dialog"
+      data-bg-viewer=""
+      aria-modal="true"
+      aria-label={`${i18n.t("ui.BgModal.dominoIKeit")}: ${label}`}
+      onClick={onClose}
+      style={{ position: "fixed", inset: 0, background: "#000", zIndex: 300000, display: "flex", alignItems: "center", justifyContent: "center" }}
+    >
+      <video
+        src={TURKEY_VIDEOS[look].video}
+        poster={TURKEY_VIDEOS[look].poster}
+        autoPlay={!calm}
+        controls={calm}
+        loop
+        muted
+        playsInline
+        onClick={(e) => e.stopPropagation()}
+        style={{ width: "min(100vw, 178vh)", maxHeight: "100vh", imageRendering: "pixelated" }}
+      />
+      <div style={{ position: "absolute", top: "12px", left: "12px", height: "40px", display: "flex", alignItems: "center", padding: "0 14px", borderRadius: "8px", background: "rgba(10, 12, 22, 0.78)", border: "1px solid rgba(255,255,255,0.3)", color: "#fff", fontSize: "15px", fontWeight: 700 }}>
+        {i18n.t("ui.BgModal.dominoIKeit")} · {label}
+      </div>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label={i18n.t("ui.BgModal.zakryty")}
+        style={{ position: "absolute", top: "12px", right: "12px", background: "rgba(0,0,0,0.6)", border: "1px solid rgba(255,255,255,0.3)", borderRadius: "8px", height: "40px", minWidth: "40px", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
+      >
+        <FiX />
+      </button>
+    </div>,
+    document.body,
+  );
+};
+
+// Картка живої шпалери. 44 анімовані сцени разом підвішували вікно, тому сцена малюється
+// лише поблизу видимої області, а рухається тільки під курсором або з фокусом.
+const LiveWallpaperCard = ({ wallpaper, settings, now, children, ...props }) => {
+  const ref = useRef(null);
+  const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined");
+  const [live, setLive] = useState(false);
+
+  React.useEffect(() => {
+    if (typeof IntersectionObserver === "undefined" || !ref.current) return undefined;
+    const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: "200px" });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <WallpaperCard
+      {...props}
+      ref={ref}
+      onPointerEnter={() => setLive(true)}
+      onPointerLeave={() => setLive(false)}
+      onFocus={() => setLive(true)}
+      onBlur={() => setLive(false)}
+    >
+      {near && (
+        <CityScene timezone={wallpaper.scene} now={now} timeOfDay={settings.time} season={settings.season} still={!live || settings.animations === "off"} turkeys={settings.turkeys} />
+      )}
+      {children}
+    </WallpaperCard>
   );
 };
 
@@ -846,8 +1060,8 @@ const WallpaperSection = ({ heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) =>
     WALLPAPERS.some((wallpaper) => wallpaper.id === activeId) ? activeId : WALLPAPERS[0].id,
   ]);
   const selectedSet = new Set(selectedIds);
-  const selectedSettings = selectedIds.map((id) => getWallpaperSettings(settingsMap, id));
   const [fullscreenId, setFullscreenId] = useState(null);
+  const [videoLook, setVideoLook] = useState(null);
   const fullscreenWallpaper = WALLPAPERS.find((wallpaper) => wallpaper.id === fullscreenId);
 
   const toggleSelected = (id) =>
@@ -865,8 +1079,8 @@ const WallpaperSection = ({ heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) =>
     onSelect(toWallpaperSrc(wallpaper.id), slot);
   };
 
-  const applyToSelected = (patch) => {
-    if (selectedIds.length) setWallpaperSettings(selectedIds, patch);
+  const applyToSelected = (patch, ids = selectedIds) => {
+    if (ids.length) setWallpaperSettings(ids, patch);
   };
 
   const selectionLabel =
@@ -879,20 +1093,25 @@ const WallpaperSection = ({ heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) =>
           : i18n.t("ui.BgModal.vybrano", { length: selectedIds.length });
 
   const settingSelect = (field, options, label, Icon) => {
-    const value = commonValue(selectedSettings, field);
+    const ids = selectedIds;
+    const value = commonValue(ids.map((id) => getWallpaperSettings(settingsMap, id)), field);
+    const hint = ids.length ? null : i18n.t("ui.BgModal.nichohoNeVybranoPostavte");
     return (
-      <ConfigRow>
+      <ConfigRow title={hint ?? undefined}>
         <label><Icon /> {label}:</label>
         <select
           aria-label={i18n.t("ui.BgModal.dliaVybranykhShpaler", { label: label })}
           value={value}
-          disabled={!selectedIds.length}
-          onChange={(e) => applyToSelected({ [field]: e.target.value })}
-          style={{ ...wallpaperSelectStyle, opacity: selectedIds.length ? 1 : 0.5 }}
+          disabled={!ids.length}
+          onChange={(e) => applyToSelected({ [field]: e.target.value }, ids)}
+          style={{ ...wallpaperSelectStyle, opacity: ids.length ? 1 : 0.5 }}
         >
-          {value === MIXED && <option value={MIXED} disabled>{i18n.t("ui.BgModal.rizni")}</option>}
+          {value === MIXED && <option value={MIXED} disabled>{ids.length ? i18n.t("ui.BgModal.rizni") : "—"}</option>}
           {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
+        {hint && (
+          <div role="note" style={{ fontSize: "11px", color: "var(--bm-label, #ffc996)" }}>{hint}</div>
+        )}
       </ConfigRow>
     );
   };
@@ -908,14 +1127,36 @@ const WallpaperSection = ({ heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) =>
           <label><FiSliders /> {i18n.t("ui.BgModal.nalashtuvanniaDlia")}</label>
           <div style={{ fontSize: "12px", fontWeight: 600, color: selectedIds.length ? "var(--bm-text, #fff)" : "var(--bm-muted, #8a8d9b)", minHeight: "18px" }}>{selectionLabel}</div>
           <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-            <SmallButton type="button" disabled={selectedIds.length === WALLPAPERS.length} onClick={() => setSelectedIds(WALLPAPERS.map((wallpaper) => wallpaper.id))}>{i18n.t("ui.BgModal.usi")}</SmallButton>
-            <SmallButton type="button" disabled={!selectedIds.length} onClick={() => setSelectedIds([])}>{i18n.t("ui.BgModal.zniaty")}</SmallButton>
+            <SmallButton type="button" disabled={selectedIds.length === WALLPAPERS.length} onClick={() => setSelectedIds(WALLPAPERS.map((wallpaper) => wallpaper.id))}><FiCheckSquare aria-hidden="true" /> {i18n.t("ui.BgModal.usi")}</SmallButton>
+            <SmallButton type="button" disabled={!selectedIds.length} onClick={() => setSelectedIds([])}><FiSquare aria-hidden="true" /> {i18n.t("ui.BgModal.zniaty")}</SmallButton>
           </div>
         </ConfigRow>
         {settingSelect("time", WALLPAPER_TIMES, i18n.t("ui.BgModal.chasDoby"), FiClock)}
         {settingSelect("season", WALLPAPER_SEASONS, i18n.t("ui.BgModal.poraRoku"), FiCalendar)}
         {settingSelect("animations", WALLPAPER_ANIMATIONS, i18n.t("ui.BgModal.animatsii"), FiFilm)}
       </ModalConfigGrid>
+      {/* Ряд стилів Доміно й Кейт (шпалера «Київ») */}
+      <ConfigRow>
+        <label><FiUsers /> {i18n.t("ui.BgModal.dominoIKeit")}:</label>
+        <StyleRow role="radiogroup" aria-label={i18n.t("ui.BgModal.dominoIKeit")}>
+          {WALLPAPER_TURKEYS.map((option) => {
+            const active = getWallpaperSettings(settingsMap, TURKEY_WALLPAPER_ID).turkeys === option.value;
+            return (
+              <StyleItem key={option.value}>
+                <StyleCard type="button" role="radio" aria-checked={active} $active={active} onClick={() => setWallpaperSettings([TURKEY_WALLPAPER_ID], { turkeys: option.value })}>
+                  <img src={TURKEY_VIDEOS[option.value].poster} alt="" draggable={false} />
+                  <span>{option.label}</span>
+                </StyleCard>
+                <StyleZoom type="button" onClick={() => setVideoLook(option.value)}>
+                  <FiMaximize2 aria-hidden="true" />
+                  <span>{i18n.t("ui.BgModal.naVesEkran")}</span>
+                </StyleZoom>
+              </StyleItem>
+            );
+          })}
+        </StyleRow>
+      </ConfigRow>
+      {videoLook && <TurkeyVideoViewer look={videoLook} onClose={() => setVideoLook(null)} />}
       {WALLPAPER_GROUPS.map((group) => {
         const items = WALLPAPERS.filter((wallpaper) => wallpaper.group === group.value);
         const groupIds = items.map((wallpaper) => wallpaper.id);
@@ -925,6 +1166,7 @@ const WallpaperSection = ({ heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) =>
             <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
               <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--bm-label, #ffc996)" }}>{group.label} · {items.length}</span>
               <SmallButton type="button" onClick={() => selectGroup(groupIds)}>
+                {groupSelected ? <FiSquare aria-hidden="true" /> : <FiCheckSquare aria-hidden="true" />}
                 {groupSelected ? i18n.t("ui.BgModal.zniatyHrupu") : i18n.t("ui.BgModal.vybratyHrupu")}
               </SmallButton>
             </div>
@@ -935,8 +1177,7 @@ const WallpaperSection = ({ heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) =>
                 const badge = settingsBadge(settings);
                 const selected = selectedSet.has(wallpaper.id);
                 return (
-                  <WallpaperCard key={wallpaper.id} $active={layers.includes(src)} style={selected ? { outline: "2px dashed rgba(255, 179, 108, 0.7)", outlineOffset: "2px" } : undefined}>
-                    <CityScene timezone={wallpaper.scene} now={now} timeOfDay={settings.time} season={settings.season} still={settings.animations === "off"} />
+                  <LiveWallpaperCard key={wallpaper.id} wallpaper={wallpaper} settings={settings} now={now} $active={layers.includes(src)} style={selected ? { outline: "2px dashed rgba(255, 179, 108, 0.7)", outlineOffset: "2px" } : undefined}>
                     <WallpaperPick type="button" $hasSlots={slots > 0} onClick={() => pick(wallpaper)} aria-label={i18n.t("ui.BgModal.vstanovytyShpalery", { label: wallpaper.label })}>
                       <span>
                         {wallpaper.label}
@@ -945,13 +1186,14 @@ const WallpaperSection = ({ heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) =>
                     </WallpaperPick>
                     <SelectBox title={selected ? i18n.t("ui.BgModal.prybratyZVybranykh") : i18n.t("ui.BgModal.dodatyDoVybranykh")}>
                       <input type="checkbox" checked={selected} onChange={() => toggleSelected(wallpaper.id)} aria-label={i18n.t("ui.BgModal.vybratyDliaNalashtuvannia", { label: wallpaper.label })} />
+                      <span aria-hidden="true">{i18n.t("ui.BgModal.vybratyKorotko")}</span>
                     </SelectBox>
                     <WallpaperTools>
                       <Tooltip content={i18n.t("ui.BgModal.nalashtuvatyLysheTsiu")}>
-                        <HeartIcon type="button" $color="#ffda79" aria-label={i18n.t("ui.BgModal.nalashtuvatyLyshe", { label: wallpaper.label })} onClick={() => setSelectedIds([wallpaper.id])}><FiSliders /></HeartIcon>
+                        <HeartIcon type="button" $color="#ffda79" aria-label={i18n.t("ui.BgModal.nalashtuvatyLyshe", { label: wallpaper.label })} onClick={() => setSelectedIds([wallpaper.id])}><FiSliders aria-hidden="true" /><span>{i18n.t("ui.Header.parametry")}</span></HeartIcon>
                       </Tooltip>
                       <Tooltip content={i18n.t("ui.BgModal.naVesEkran")}>
-                        <HeartIcon type="button" $color="#aef" aria-label={i18n.t("ui.BgModal.naVesEkran2", { label: wallpaper.label })} onClick={() => setFullscreenId(wallpaper.id)}><FiMaximize2 /></HeartIcon>
+                        <HeartIcon type="button" $color="#aef" aria-label={i18n.t("ui.BgModal.naVesEkran2", { label: wallpaper.label })} onClick={() => setFullscreenId(wallpaper.id)}><FiMaximize2 aria-hidden="true" /><span>{i18n.t("ui.BgModal.naVesEkran")}</span></HeartIcon>
                       </Tooltip>
                     </WallpaperTools>
                     {slots > 0 && (
@@ -961,7 +1203,7 @@ const WallpaperSection = ({ heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) =>
                         ))}
                       </SlotButtons>
                     )}
-                  </WallpaperCard>
+                  </LiveWallpaperCard>
                 );
               })}
             </WallpaperGrid>
@@ -1038,7 +1280,10 @@ const BgModal = ({
   React.useEffect(() => {
     if (!isOpen) return undefined;
     const { documentElement: html, body } = document;
-    const prev = [html.style.overflow, body.style.overflow];
+    // Якщо хтось уже сховав прокрутку (або вона лишилась «hidden» від попереднього разу),
+    // «повертати як було» означало б лишити сторінку без скролбару — тоді знімаємо блокування
+    const restore = (value) => (value === "hidden" ? "" : value);
+    const prev = [restore(html.style.overflow), restore(body.style.overflow)];
     html.style.overflow = "hidden";
     body.style.overflow = "hidden";
     return () => {
@@ -1046,6 +1291,21 @@ const BgModal = ({
       body.style.overflow = prev[1];
     };
   }, [isOpen]);
+
+  // Прокрутка щоразу починається згори — підсвітка теж
+  React.useEffect(() => {
+    if (isOpen) setActiveSection("look");
+  }, [isOpen]);
+
+  // Escape закриває вікно; поки відкрито перегляд на весь екран — лише його (capture: спрацьовує першим)
+  React.useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape" && !document.querySelector("[data-bg-viewer]")) onClose();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [isOpen, onClose]);
 
   // Підсвічуємо розділ, верх якого вже під навігацією (унизу вікна — останній)
   const handleContentScroll = () => {
@@ -1210,22 +1470,21 @@ const BgModal = ({
   ];
 
   return (
-    <ModalOverlay $isClosing={isClosing} onClick={onClose}>
-      <ModalContent ref={contentRef} onScroll={handleContentScroll} $isClosing={isClosing} $light={isDarkMode === false} onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: "10px", borderBottom: "1px solid rgba(255, 179, 108, 0.2)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <div>
-              <h2 style={{ margin: 0, fontSize: "16px", fontWeight: "700", background: "var(--bm-title, linear-gradient(90deg, #ffb36c 0%, #ffe3b8 100%))", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", letterSpacing: "0.4px" }}>
-                {i18n.t("ui.BgModal.nalashtuvanniaFonuTaVyhliadu")}
-              </h2>
-              <span style={{ fontSize: "11px", color: "var(--bm-muted, #8a8d9b)" }}>{i18n.t("ui.BgModal.personalizuiteTemySlaidShou")}</span>
-            </div>
+    createPortal(
+    <ModalOverlay role="dialog" aria-modal="true" aria-labelledby="bg-modal-title" $isClosing={isClosing} onClick={onClose}>
+      <ModalContent $isClosing={isClosing} $light={isDarkMode === false} onClick={(e) => e.stopPropagation()} onDragOver={handleDragOver} onDrop={handleDrop}>
+        <ModalHeader>
+          <div>
+            <h2 id="bg-modal-title" style={{ background: "var(--bm-title)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+              {i18n.t("ui.BgModal.nalashtuvanniaFonuTaVyhliadu")}
+            </h2>
+            <p>{i18n.t("ui.BgModal.personalizuiteTemySlaidShou")}</p>
           </div>
-          <div style={{ display: "flex", gap: "8px" }}>
-            <CloseBtn onClick={onReset}><FiRefreshCw /> {i18n.t("ui.BgModal.skynuty")}</CloseBtn>
-            <CloseBtn $danger onClick={onClose}><FiX /> {i18n.t("ui.BgModal.zakryty")}</CloseBtn>
-          </div>
-        </div>
+          <HeaderActions>
+            <CloseBtn type="button" onClick={onReset} aria-label={i18n.t("ui.BgModal.skynuty")}><FiRefreshCw aria-hidden="true" /> <span>{i18n.t("ui.BgModal.skynuty")}</span></CloseBtn>
+            <CloseBtn type="button" $danger onClick={onClose} aria-label={i18n.t("ui.BgModal.zakryty")}><FiX aria-hidden="true" /> <span>{i18n.t("ui.BgModal.zakryty")}</span></CloseBtn>
+          </HeaderActions>
+        </ModalHeader>
         <SectionNav aria-label={i18n.t("ui.BgModal.rozdilyNalashtuvanFonu")}>
           {navItems.map(({ id, label, count, Icon }) => (
             <NavButton key={id} type="button" $active={activeSection === id} aria-current={activeSection === id ? "true" : undefined} onClick={() => goToSection(id)}>
@@ -1236,6 +1495,7 @@ const BgModal = ({
             <FiUploadCloud aria-hidden="true" /> {i18n.t("ui.BgModal.zavantazhytySvii")}
           </NavButton>
         </SectionNav>
+        <ModalBody ref={contentRef} onScroll={handleContentScroll}>
         <ModalSection data-bg-section="look">
         <ModalConfigGrid>
           <ConfigRow>
@@ -1354,28 +1614,29 @@ const BgModal = ({
                 <RatingOverlay>
                   <HeartIcon $color={rating === 2 ? "gold" : rating === 1 ? "#ff4d4d" : "white"} onClick={() => handleRate(bg.src)}>
                     {rating > 0 ? <FaHeart aria-hidden="true" /> : <FaRegHeart aria-hidden="true" />}
+                    <span>{i18n.t("ui.BgModal.obrane")}</span>
                   </HeartIcon>
                   <div style={{ display: "flex", gap: "4px" }}>
                     <Tooltip content={i18n.t("ui.BgModal.naVesEkran")} isDarkMode={isDarkMode}>
-                      <HeartIcon $color="#aef" aria-label={i18n.t("ui.BgModal.vidkrytyNaVesEkran")} onClick={(e) => { e.stopPropagation(); setFullscreenBg(bg); }}><FiMaximize2 /></HeartIcon>
+                      <HeartIcon $color="#aef" aria-label={i18n.t("ui.BgModal.vidkrytyNaVesEkran")} onClick={(e) => { e.stopPropagation(); setFullscreenBg(bg); }}><FiMaximize2 aria-hidden="true" /><span>{i18n.t("ui.BgModal.naVesEkran")}</span></HeartIcon>
                     </Tooltip>
                     <Tooltip content={i18n.t("ui.BgModal.skachatyFailFonu")} isDarkMode={isDarkMode}>
-                      <HeartIcon $color="#ffda79" aria-label={i18n.t("ui.BgModal.skachatyFon")} title={i18n.t("ui.BgModal.zavantazhytyFon")} onClick={(e) => { e.stopPropagation(); handleDownloadBg(bg); }}><FiDownload /></HeartIcon>
+                      <HeartIcon $color="#ffda79" aria-label={i18n.t("ui.BgModal.skachatyFon")} title={i18n.t("ui.BgModal.zavantazhytyFon")} onClick={(e) => { e.stopPropagation(); handleDownloadBg(bg); }}><FiDownload aria-hidden="true" /><span>{i18n.t("ui.BgModal.skachaty")}</span></HeartIcon>
                     </Tooltip>
                   </div>
                 </RatingOverlay>
                 {isCustom(bg.src) && (
                   <>
-                    <EditBtn onClick={(e) => { e.stopPropagation(); const newName = window.prompt(i18n.t("ui.BgModal.vveditNovuNazvuDlia"), bg.name); if (newName) setCustomHeroBgs((prev) => prev.map((b) => b.src === bg.src ? { ...b, name: newName } : b)); }} aria-label={i18n.t("ui.BgModal.redahuvatyNazvu")}>✎</EditBtn>
-                    <DeleteBtn onClick={(e) => { e.stopPropagation(); if (window.confirm(i18n.t("ui.BgModal.vydalytyShpalery", { name: bg.name }))) { setCustomHeroBgs((prev) => prev.filter((b) => b.src !== bg.src)); setBgRatings((prev) => { const n = { ...prev }; delete n[bg.src]; return n; }); if (heroBg === bg.src) setHeroBg(hills); if (heroBg2 === bg.src) setHeroBg2(hills); } }} aria-label={i18n.t("ui.BgModal.vydalyty")}>×</DeleteBtn>
+                    <EditBtn onClick={(e) => { e.stopPropagation(); const newName = window.prompt(i18n.t("ui.BgModal.vveditNovuNazvuDlia"), bg.name); if (newName) setCustomHeroBgs((prev) => prev.map((b) => b.src === bg.src ? { ...b, name: newName } : b)); }} aria-label={i18n.t("ui.BgModal.redahuvatyNazvu")}><FiEdit2 size={16} aria-hidden="true" /><span>{i18n.t("climateMap.edit")}</span></EditBtn>
+                    <DeleteBtn onClick={(e) => { e.stopPropagation(); if (window.confirm(i18n.t("ui.BgModal.vydalytyShpalery", { name: bg.name }))) { setCustomHeroBgs((prev) => prev.filter((b) => b.src !== bg.src)); setBgRatings((prev) => { const n = { ...prev }; delete n[bg.src]; return n; }); if (heroBg === bg.src) setHeroBg(hills); if (heroBg2 === bg.src) setHeroBg2(hills); } }} aria-label={i18n.t("ui.BgModal.vydalyty")}><FiTrash2 size={16} aria-hidden="true" /><span>{i18n.t("ui.BgModal.vydalyty")}</span></DeleteBtn>
                   </>
                 )}
-                {bg.author && (<TopOverlay><div style={{ fontWeight: "bold" }}>{bg.author}</div>{bg.source && <div>{bg.source}</div>}</TopOverlay>)}
                 <NameOverlay $hasSlots={heroBgMode === "slideshow-2" || heroBgMode === "slideshow-3"}>
                   {heroBgMode === "random" && qIndex !== -1 && (
                     <span style={{ color: qIndex === randomCurrentIndex ? "#6cffe4" : "#ffb36c", marginRight: "6px", fontWeight: "bold", textShadow: qIndex === randomCurrentIndex ? "0 0 8px #6cffe4" : "none" }}>#{qIndex + 1} {qIndex === randomCurrentIndex && i18n.t("ui.BgModal.zaraz")}</span>
                   )}
                   {bg.name}
+                  {bg.author && <AuthorLine>{bg.author}{bg.source && ` · ${bg.source}`}</AuthorLine>}
                 </NameOverlay>
                 {isVideoSource(bg.src) ? (
                   <VideoThumbnail bg={bg} onClick={() => handleSelectBg(bg.src)} />
@@ -1395,7 +1656,7 @@ const BgModal = ({
         </ModalSection>
 
         <ModalDivider />
-        <DropZone onDragOver={handleDragOver} onDrop={handleDrop} onClick={() => fileInputRef.current?.click()}>
+        <DropZone onClick={() => fileInputRef.current?.click()}>
           <FiUploadCloud size={24} aria-hidden="true" />
           <div><span style={{ color: "var(--bm-accent-text, #ffb36c)", fontWeight: "bold" }}>{i18n.t("ui.BgModal.peretiahnitSiudy")}</span> {i18n.t("ui.BgModal.kartynkuAboVideo")}</div>
           <span style={{ fontSize: "11px", color: "var(--bm-muted, #8a8d9b)" }}>{i18n.t("ui.BgModal.aboNatysnitDliaVyboru")}</span>
@@ -1404,12 +1665,15 @@ const BgModal = ({
           </span>
           <input type="file" ref={fileInputRef} hidden accept="image/*,video/*" onChange={(e) => { handleFileUpload(e.target.files[0]); e.target.value = ""; }} />
         </DropZone>
+        </ModalBody>
 
         {fullscreenBg && (
           <FullscreenViewer bg={fullscreenBg} onClose={() => setFullscreenBg(null)} onDownload={handleDownloadBg} />
         )}
       </ModalContent>
-    </ModalOverlay>
+    </ModalOverlay>,
+    document.body,
+    )
   );
 };
 

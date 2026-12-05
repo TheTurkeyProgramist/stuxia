@@ -12,7 +12,7 @@ import { getMapAutoscroll, useMapScrollButtonHidden } from "../utils/mapScrollPr
 const Button = styled.button`
   position: fixed;
   left: 16px;
-  bottom: 16px;
+  bottom: calc(16px + var(--header-float-bottom, 0px));
   /* Над каруселлю погоди (1800) і заголовком секції (1850), але під фіксованою шапкою (1900) */
   z-index: 1860;
   display: flex;
@@ -40,6 +40,9 @@ const Button = styled.button`
   }
 `;
 
+// Через стільки без прокручування кнопка ховається, щоб не затуляти вміст
+const IDLE_HIDE_MS = 4000;
+
 // Скільки чекати після завантаження: пошукова картка сама скролить до погоди за ~0,7 с
 const AUTOSCROLL_DELAY_MS = 3000;
 
@@ -48,6 +51,9 @@ const MapScrollButton = () => {
   const animationsDisabled = useAnimationsDisabled();
   const [mapVisible, setMapVisible] = useState(false);
   const [hasMap, setHasMap] = useState(false);
+  const [idle, setIdle] = useState(false);
+  // Карта лишилась вище — стрілка «вниз» уже вела б не туди
+  const [passed, setPassed] = useState(false);
   const behavior = animationsDisabled ? "auto" : "smooth";
 
   const scrollToMap = () => {
@@ -103,7 +109,26 @@ const MapScrollButton = () => {
     };
   }, [hidden]);
 
+  useEffect(() => {
+    if (hidden || !hasMap) return undefined;
+    let timer;
+    const wake = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => setIdle(true), IDLE_HIDE_MS);
+      setIdle(false);
+      const rect = document.getElementById("map")?.getBoundingClientRect();
+      setPassed(Boolean(rect) && rect.bottom <= 0);
+    };
+    wake();
+    document.addEventListener("scroll", wake, { capture: true, passive: true });
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("scroll", wake, { capture: true });
+    };
+  }, [hidden, hasMap]);
+
   if (hidden || !hasMap) return null;
+  const visible = !mapVisible && !passed && !idle;
   const label = i18n.t("ui.mapScroll.toMap");
   return (
     <Button
@@ -111,9 +136,9 @@ const MapScrollButton = () => {
       onClick={scrollToMap}
       aria-label={label}
       title={label}
-      aria-hidden={mapVisible}
-      tabIndex={mapVisible ? -1 : 0}
-      $visible={!mapVisible}
+      aria-hidden={!visible}
+      tabIndex={visible ? 0 : -1}
+      $visible={visible}
       $animated={!animationsDisabled}
     >
       <FiArrowDown /> {label}

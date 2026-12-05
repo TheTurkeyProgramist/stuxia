@@ -16,7 +16,6 @@ import backrooms from "../../media/backgrounds/scenes/backrooms.webp"
 // Desert
 import desertthree from "../../media/backgrounds/desert/cacti.webp";
 import desertone from "../../media/backgrounds/desert/ships-in-desert.webp";
-import mecha from "../../media/backgrounds/scenes/gears.webp";
 import clubstep from "../../media/backgrounds/scenes/unknown-place.webp";
 import turkeys from "../../media/turkeys/kate.webp";
 // Horses
@@ -64,7 +63,6 @@ import daysVideo from "../../media/third-party/films/the-ring.webp";
 import vladOneVideo from "../../media/third-party/dinofroz/general-vlad-s1.webm";
 // Mia and me
 import faded from "../../media/backgrounds/scenes/resort.webp";
-import mia from "../../media/third-party/films/mia-and-me.webp";
 import volcano from "../../media/backgrounds/scenes/volcano.webp";
 import clubstepVideo from "../../media/videos/unknown-place.webm";
 // Pesimistic future
@@ -436,13 +434,6 @@ export const DEFAULT_BGS = [
     category: "Фентезі та Легенди",
     author: "TheTurkeyStudio",
   },
-  {
-    src: mia,
-    get name() { return i18n.t("ui.defaultBgs.miaTaIa"); },
-    category: "Фентезі та Легенди",
-    author: "Studio 100 Media, Lucky Punch, March Ent.",
-    get source() { return i18n.t("ui.defaultBgs.mSMiaAnd"); },
-  },
   // Хоррор та Болото (Темна тематика)
   {
     src: horror,
@@ -483,12 +474,6 @@ export const DEFAULT_BGS = [
     src: electrodynamix,
     get name() { return i18n.t("ui.defaultBgs.hroza"); },
     category: "Природа та Стихії",
-    author: "TheTurkeyStudio",
-  },
-  {
-    src: mecha,
-    get name() { return i18n.t("ui.defaultBgs.shesterni"); },
-    category: "Фентезі та Легенди",
     author: "TheTurkeyStudio",
   },
   {

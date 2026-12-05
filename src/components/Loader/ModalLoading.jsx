@@ -1,9 +1,11 @@
 import React, { Component, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import styled, { css, keyframes } from "styled-components";
+import toast from "react-hot-toast";
 // Маленька копія (≈10 КБ), щоб плашка сама не чекала на велику картинку
 import kateAndDomino from "../../media/characters/kate-and-domino.webp?w=360&format=webp&quality=70";
 import { TurkeyDot } from "./TurkeyDot.jsx";
+import { MdClose, MdRefresh } from "react-icons/md";
 
 import i18n from "../../i18n/i18n.js";
 // Плашка «Доміно й Кейт», поки довантажується файл модалки (React.lazy).
@@ -12,6 +14,8 @@ const SHOW_DELAY_MS = 250; // швидке відкриття (файл уже �
 const PHRASE_MS = 1800;
 const SLOW_AFTER_MS = 6000; // далі — «довгі» фрази
 const DOUBLE_TAP_MS = 400; // два дотики/кліки за цей час — закрити
+const STUCK_AFTER_MS = 12000; // файл «завис» — показуємо кнопки виходу
+const GIVE_UP_AFTER_MS = 45000; // так і не прийшов — закриваємо плашку самі
 
 const PHRASES = () => ([
   i18n.t("ui.ModalLoading.zavantazhuiu"),
@@ -69,6 +73,16 @@ export const ModalLoading = ({ onCancel, error = false, onRetry }) => {
     return () => clearInterval(id);
   }, []);
 
+  // import() може не завершитись ні успіхом, ні помилкою — тоді плашка висіла б вічно.
+  // Без зв'язку не закриваємо: вікно відкриється саме, щойно він повернеться.
+  const giveUp = !error && online && Boolean(onCancel) && elapsed >= GIVE_UP_AFTER_MS;
+  useEffect(() => {
+    if (!giveUp) return;
+    toast.error(i18n.t("ui.ModalLoading.oiNeVdalosiaZavantazhyty"), { id: "modal-stuck" });
+    onCancel();
+    // Лише раз: onCancel у батьків щоразу нова функція
+  }, [giveUp]);
+
   // Esc — те саме, що подвійне натискання
   useEffect(() => {
     if (!onCancel) return undefined;
@@ -94,6 +108,7 @@ export const ModalLoading = ({ onCancel, error = false, onRetry }) => {
   if (!error && elapsed < SHOW_DELAY_MS) return null;
 
   const isSlow = elapsed >= SLOW_AFTER_MS;
+  const isStuck = !error && elapsed >= STUCK_AFTER_MS;
   const list = isSlow ? SLOW_PHRASES() : PHRASES();
   const phraseIndex = Math.floor((isSlow ? elapsed - SLOW_AFTER_MS : elapsed) / PHRASE_MS) % list.length;
 
@@ -133,16 +148,31 @@ export const ModalLoading = ({ onCancel, error = false, onRetry }) => {
           <Hint>{i18n.t("ui.ModalLoading.viknoVidkryietsiaSameShchoino")}</Hint>
         )}
 
-        {error && (
-          <ActionButton
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              (onRetry || (() => window.location.reload()))();
-            }}
-          >
-            {i18n.t("ui.ModalLoading.perezavantazhytyStorinku")}
-          </ActionButton>
+        {(error || isStuck) && (
+          <Actions>
+            <ActionButton
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                (onRetry || (() => window.location.reload()))();
+              }}
+            >
+              <MdRefresh aria-hidden="true" />
+              {i18n.t("ui.ModalLoading.perezavantazhytyStorinku")}
+            </ActionButton>
+            {onCancel && (
+              <ActionButton
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onCancel();
+                }}
+              >
+                <MdClose aria-hidden="true" />
+                {i18n.t("ui.BgModal.zakryty")}
+              </ActionButton>
+            )}
+          </Actions>
         )}
 
         {onCancel && <CloseHint>{i18n.t("ui.ModalLoading.dvichiNatysnitBudDe")}</CloseHint>}
@@ -372,17 +402,35 @@ const CloseHint = styled.div`
   color: rgba(255, 255, 255, 0.6);
 `;
 
+const Actions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+`;
+
+// Іконка над підписом, без рамки
 const ActionButton = styled.button`
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(0, 175, 206, 0.8);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 88px;
+  padding: 8px 14px 7px;
+  border-radius: 12px;
+  border: none;
   background: rgba(0, 175, 206, 0.22);
   color: #fff;
   font-family: var(--font-family);
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.1;
   cursor: pointer;
+
+  svg {
+    font-size: 22px;
+  }
 
   &:hover {
     background: rgba(0, 175, 206, 0.35);

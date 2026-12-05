@@ -1290,16 +1290,19 @@ const DragHandle = styled.button`
   width: 32px;
   height: 32px;
   padding: 0;
-  border: none;
+  box-sizing: border-box;
+  /* Щільний фон і світла рамка — кнопку видно на будь-якій обкладинці */
+  border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(14, 16, 20, 0.9);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   color: #fff;
   font-size: 22px;
   cursor: grab;
   touch-action: none;
-  transition: background 0.18s ease;
+  transition: background 0.18s ease, border-color 0.18s ease;
 
-  &:hover { background: rgba(0, 0, 0, 0.8); }
+  &:hover { background: #000; border-color: rgba(255, 255, 255, 0.75); }
   &:active { cursor: grabbing; }
 
   @container source-card (max-width: 239.98px) {
@@ -1323,17 +1326,21 @@ const SplitCheck = styled.label`
   height: 32px;
   padding: 0 10px 0 8px;
   box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 5px;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(14, 16, 20, 0.9);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   color: #fff;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  transition: background 0.18s ease;
+  transition: background 0.18s ease, border-color 0.18s ease;
 
-  &:hover { background: rgba(0, 0, 0, 0.82); }
+  &:hover { background: #000; border-color: rgba(255, 255, 255, 0.75); }
+  /* Увімкнено — помаранчева рамка, щоб стан було видно без наведення */
+  &:has(input:checked) { border-color: ${SIDEBAR_ACCENT}; }
   /* Сам input розтягнутий на всю плашку — область дотику ≥ 32px; видимий квадрат малює SplitBox */
   input {
     position: absolute;
@@ -1397,6 +1404,8 @@ const sourceCardWrapStyles = css`
   list-style: none;
   /* Розмір кнопок і тексту залежить від ширини картки, а не екрана (бічна панель вузька) */
   container: source-card / inline-size;
+  /* Власний шар для кожної картки: кнопки сусідів (z-index 3) не пролазять поверх картки, яку тягнуть */
+  isolation: isolate;
 
   &:hover ${CardDelete}, &:hover ${CardEdit} { opacity: 1; }
 `;
@@ -1606,6 +1615,13 @@ const SourceCard = styled.button`
     ${CardFavicon} { transform: translateY(-62%) scale(1.08); }
   }
   &:focus-visible { outline: 2px solid ${SIDEBAR_ACCENT}; }
+
+  /* Під час перетягування картка не підстрибує від наведення — інакше вона смикається під курсором */
+  [data-dragging="true"] > * > & {
+    transition: none;
+    transform: none;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  }
 `;
 
 const AddSourceTile = styled.button`
@@ -1786,8 +1802,18 @@ const SourceItem = ({ item, isActive, onSelect, onDelete, onEdit, editForm, spli
     const pendingEvent = takePendingDrag?.(id);
     if (pendingEvent) controls.start(pendingEvent);
   }, [reorderReady, controls, id, takePendingDrag]);
+  // Поки картку тягнуть, підказку ручки ховаємо: вона лишалася на старому місці й перестрибувала за карткою
+  const [dragging, setDragging] = useState(false);
   const wrapProps = reorderReady
-    ? { value: id, forwardedAs: "div", dragListener: false, dragControls: controls }
+    ? {
+        value: id,
+        forwardedAs: "div",
+        dragListener: false,
+        dragControls: controls,
+        "data-dragging": dragging,
+        onDragStart: () => setDragging(true),
+        onDragEnd: () => setDragging(false),
+      }
     : {};
   const Wrap = reorderReady ? SourceCardWrap : SourceCardPlain;
   if (editForm) {
@@ -1840,7 +1866,7 @@ const SourceItem = ({ item, isActive, onSelect, onDelete, onEdit, editForm, spli
           else onNeedReorder?.(id, e);
         }}
       >
-        <Tooltip content={t("climateMap.dragHint")} placement="left" isDarkMode={isDarkMode} wrapperStyle={ICON_HINT_STYLE}>
+        <Tooltip content={dragging ? null : t("climateMap.dragHint")} placement="left" isDarkMode={isDarkMode} wrapperStyle={ICON_HINT_STYLE}>
           <MdDragIndicator />
         </Tooltip>
       </DragHandle>
@@ -2604,13 +2630,16 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
     setNewFrameUrl(frame.url);
   };
 
-  const handleReorderSources = async (ids) => {
+  // Під час перетягування порядок змінюється на кожному кроці — пишемо в сховище, коли рух затих
+  const saveSourceOrderTimer = useRef(null);
+  const handleReorderSources = (ids) => {
     setSourceOrder(ids);
-    try {
-      await localforage.setItem("climate_source_order", ids);
-    } catch (err) {
-      console.error("Error saving source order:", err);
-    }
+    clearTimeout(saveSourceOrderTimer.current);
+    saveSourceOrderTimer.current = setTimeout(() => {
+      localforage.setItem("climate_source_order", ids).catch((err) => {
+        console.error("Error saving source order:", err);
+      });
+    }, 400);
   };
 
   // Під час пошуку перетягуються лише знайдені картки: ставимо їх на ті самі місця в повному порядку

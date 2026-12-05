@@ -235,7 +235,7 @@ const creditsSlideOut = keyframes`
 const CreditsCard = styled.div`
   position: fixed;
   left: 12px;
-  bottom: 12px;
+  bottom: calc(12px + var(--header-float-bottom, 0px));
   z-index: 9000;
   width: min(380px, calc(100vw - 24px));
   box-sizing: border-box;
@@ -270,7 +270,7 @@ const CreditsCard = styled.div`
     left: 10px;
     right: 10px;
     width: auto;
-    bottom: calc(76px + env(safe-area-inset-bottom));
+    bottom: calc(76px + max(env(safe-area-inset-bottom, 0px), var(--header-float-bottom, 0px)));
 
     /* Поки людина друкує (клавіатура відкрита), картка не закриває підказки міст */
     :root:has(input:focus, textarea:focus) & {

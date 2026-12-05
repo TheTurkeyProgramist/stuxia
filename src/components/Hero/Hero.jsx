@@ -75,6 +75,7 @@ import { HeroVersionBadge } from "./HeroCredits";
 import QuickWeather, { ADD_CITY_OPTION } from "./QuickWeather.jsx";
 import { lazyWithRetry } from "../../utils/lazyWithRetry.js";
 import { ModalSuspense } from "../Loader/ModalLoading.jsx";
+import { modalLoaders, prefetchModal, prefetchProps } from "../../utils/modalChunks.js";
 import { OPEN_BG_MODAL_EVENT, OPEN_TIMEZONE_EVENT, MAP_PICKED_EVENT, STYXIA_MAP_AVAILABLE, requestMapPick } from "./heroEvents.js";
 import { getEagerChunk, loadNews } from "../../utils/eagerChunks.js";
 import { findCityInDatabase, UKRAINE_CITIES_40, getCityRegion } from "../../utils/citiesDatabase";
@@ -122,7 +123,7 @@ import { Tooltip } from "../Tooltip/Tooltip";
 import WallpaperScene, { findWallpaper } from "./WallpaperScene.jsx";
 import { isWallpaperSrc } from "../../utils/wallpaperPrefs.js";
 // Модалки вантажаться при першому відкритті, а не на старті
-const TimezoneModal = lazyWithRetry(() => import("./TimezoneModal.jsx"));
+const TimezoneModal = lazyWithRetry(modalLoaders.timezone);
 const BgModal = lazyWithRetry(() => import("./BgModal.jsx"));
 const LanguageModal = lazyWithRetry(() => import("../Modals/LanguageModal.jsx"));
 
@@ -206,9 +207,9 @@ const HeroDiv = styled.div`
   /* висота — за вмістом: фіксовані 632px після переїзду логотипа в шапку лишали порожнечу внизу */
   display: flex;
   flex-direction: column;
-  /* одразу під фіксованою шапкою (48px), логотип тепер у шапці */
+  /* одразу під фіксованою шапкою (48px; 0, коли вона внизу чи збоку), логотип тепер у шапці */
   justify-content: flex-start;
-  padding-top: 58px;
+  padding-top: calc(var(--header-top, 48px) + 10px);
   /* мінімальний відступ від кнопок новин до першої секції (погоди) під Hero */
   padding-bottom: 4px;
   box-sizing: border-box;
@@ -1977,6 +1978,17 @@ const Hero = ({
   const [showTimezoneMenu, setShowTimezoneMenu] = useState(false);
   const timezoneModalMounted = useOpenedOnce(showTimezoneMenu);
 
+  // Модалку поясів довантажуємо тихо у фоні, коли сайт уже відкрився й браузер вільний:
+  // на телефоні наведення немає, а без цього перше відкриття чекало на файл кілька секунд
+  useEffect(() => {
+    const run = () => prefetchModal("timezone");
+    const timer = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 3000 });
+      else run();
+    }, 4000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   // «Фон» і «Часовий пояс» тепер відкриваються з налаштувань (шестерня), а не кнопками на першому екрані
   useEffect(() => {
     const openBg = () => setIsModalOpen(true);
@@ -2886,6 +2898,7 @@ const Hero = ({
                     type="button"
                     $isDarkMode={isDarkMode}
                     onClick={() => setShowTimezoneMenu(!showTimezoneMenu)}
+                    {...prefetchProps("timezone")}
                     aria-expanded={showTimezoneMenu}
                     aria-label={t("hero.timezone")}
                   >

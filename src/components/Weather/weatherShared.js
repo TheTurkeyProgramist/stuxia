@@ -32,3 +32,6 @@ export const DEFAULT_CARD_BG =
 
 // Подія «у картки змінився фон» — щоб бокова панель міст одразу оновила фото
 export const CARD_BG_CHANGE_EVENT = "weather-card-bg-change";
+
+// Список міст → картка: { id, action: "share" }
+export const CARD_ACTION_EVENT = "weather-card-action";

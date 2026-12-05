@@ -115,6 +115,14 @@ const getComponentIconData = (key, IconComponent) => {
   return data;
 };
 
+// Будь-яка react-іконка → рядок <svg> для HTML-тултіпів графіків (без react-dom/server)
+export const reactIconSvg = (key, IconComponent, size = 14, color = "currentColor") => {
+  const data = getComponentIconData(`svg|${key}`, IconComponent);
+  if (!data) return "";
+  const paths = data.paths.map((d) => `<path d="${d}"/>`).join("");
+  return `<svg width="${size}" height="${size}" viewBox="${data.viewBox.join(" ")}" fill="${color}" aria-hidden="true" style="flex-shrink:0;display:block;">${paths}</svg>`;
+};
+
 export const getChartIconKey = (item) => {
   const code = resolveCode(item);
   const isDay = item?.is_day === undefined ? 1 : Number(item.is_day) ? 1 : 0;

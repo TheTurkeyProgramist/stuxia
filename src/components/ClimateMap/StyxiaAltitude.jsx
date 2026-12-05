@@ -4,7 +4,6 @@ import styled from "styled-components";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { FiChevronDown } from "react-icons/fi";
 import { altitudeText } from "./styxiaDays.js";
-import { ALTITUDES } from "./styxiaLayers.js";
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -28,7 +27,7 @@ const Box = styled(motion.div)`
   /* Телефон: угорі, в одному ряду з кнопкою шарів (праворуч лишається масштаб) */
   @container (max-width: 520px) {
     top: 8px;
-    right: 52px;
+    right: 38px;
   }
 `;
 
@@ -47,8 +46,8 @@ const Toggle = styled.button`
   flex-shrink: 0;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
-  border-radius: 999px;
+  padding: 0 12px;
+  border-radius: 4px;
   font-size: 12px;
   white-space: nowrap;
   cursor: pointer;
@@ -66,9 +65,14 @@ const Toggle = styled.button`
     outline: 2px solid #ffd166;
   }
 
-  /* висота — як у кнопки шарів */
-  @container (max-width: 520px) {
-    height: 34px;
+  /* висота — як у швидких кнопок ліворуч */
+  box-sizing: border-box;
+  height: 40px;
+
+  @media (max-width: 480px) {
+    height: 38px;
+    gap: 3px;
+    padding: 0 7px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -85,7 +89,7 @@ const Drop = styled(motion.div)`
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 6px;
 `;
 
 const List = styled.div`
@@ -103,7 +107,7 @@ const Item = styled.button`
   flex-shrink: 0;
   padding: 6px 10px;
   border: none;
-  border-radius: 10px;
+  border-radius: 3px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -128,17 +132,13 @@ const Item = styled.button`
   }
 `;
 
-const StyxiaAltitude = ({ levels, value, onChange, lang, distance, pressureUnit, label, motionProps }) => {
+const StyxiaAltitude = ({ levels, value, onChange, lang, distance, label, motionProps }) => {
   const [open, setOpen] = useState(false);
   const boxRef = useRef(null);
   const toggleRef = useRef(null);
   const reduced = useReducedMotion();
 
-  // Біля пункту — ізобаричний рівень моделі, з якого взято дані
-  const text = (meters) => {
-    const mb = ALTITUDES.find((item) => item.meters === meters)?.mb;
-    return `${mb ? `${mb} ${pressureUnit}, ` : ""}${altitudeText(meters, lang, distance)}`;
-  };
+  const text = (meters) => altitudeText(meters, lang, distance);
 
   const close = () => {
     setOpen(false);

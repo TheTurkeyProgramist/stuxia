@@ -66,17 +66,22 @@ export const useHoldReorder = (ids, onReorder) => {
         if (press.current && Math.hypot(event.clientX - press.current.x, event.clientY - press.current.y) > SLOP) clearTimeout(press.current.timer);
         return;
       }
-      const over = event.currentTarget.ownerDocument.elementFromPoint(event.clientX, event.clientY)?.closest("[data-hold-id]");
-      if (over && node?.contains(over)) {
-        const next = swapIds(orderRef.current, drag.current, over.dataset.holdId);
-        orderRef.current = next;
-        setOrder(next);
-      }
+      moveOver(event);
     },
     onPointerUp: finish,
     onPointerCancel: finish,
     onContextMenu: (event) => event.preventDefault(),
   });
+
+  // Палець/курсор над іншою кнопкою — міняємо місцями
+  const moveOver = (event) => {
+    const over = event.currentTarget.ownerDocument.elementFromPoint(event.clientX, event.clientY)?.closest("[data-hold-id]");
+    if (over && node?.contains(over)) {
+      const next = swapIds(orderRef.current, drag.current, over.dataset.holdId);
+      orderRef.current = next;
+      setOrder(next);
+    }
+  };
 
   /** true — натискання завершило перетягування, а не є вибором. */
   const wasDragged = useCallback(() => skipClick.current, []);

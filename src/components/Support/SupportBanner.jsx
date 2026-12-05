@@ -27,7 +27,7 @@ const slideUp = keyframes`
 const Bar = styled.aside`
   position: fixed;
   left: 50%;
-  bottom: 14px;
+  bottom: calc(14px + var(--header-float-bottom, 0px));
   transform: translateX(-50%);
   z-index: 1800;
   width: min(560px, calc(100vw - 24px));

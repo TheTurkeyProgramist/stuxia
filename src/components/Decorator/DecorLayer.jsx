@@ -114,7 +114,7 @@ const ItemTools = styled.div`
 const Toolbar = styled.div`
   position: fixed;
   left: 50%;
-  bottom: 16px;
+  bottom: calc(16px + var(--header-float-bottom, 0px));
   transform: translateX(-50%);
   z-index: 99990;
   display: flex;

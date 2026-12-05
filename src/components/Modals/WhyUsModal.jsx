@@ -18,20 +18,21 @@ const Backdrop = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 0;
   background: rgba(0, 0, 0, 0.72);
 `;
 
 const Box = styled.div`
   position: relative;
   box-sizing: border-box;
+  /* на весь екран, без відступів і заокруглень */
   width: 100%;
-  max-width: 1200px;
-  max-height: 88vh;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 0;
   color: ${({ $isDarkMode }) => ($isDarkMode ? "#ffffff" : "#142326")};
   background: ${({ $isDarkMode }) => ($isDarkMode ? "#12343a" : "#fff6c4")};
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
@@ -69,7 +70,7 @@ const CloseButton = styled.button`
   transition: background 0.2s ease, transform 0.2s ease;
 
   &:hover {
-    background: rgba(220, 60, 60, 0.85);
+    background: rgba(0, 0, 0, 0.45);
     color: #ffffff;
     transform: rotate(90deg);
   }
@@ -80,6 +81,8 @@ const CloseButton = styled.button`
 `;
 
 const Body = styled.div`
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 0 clamp(16px, 3vw, 28px) 24px;
   font-size: 14px;

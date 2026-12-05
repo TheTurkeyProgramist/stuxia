@@ -51,7 +51,7 @@ const primaryButton = `
 const CornerPrompt = styled.div`
   ${panelSurface}
   position: fixed;
-  bottom: 70px;
+  bottom: calc(70px + var(--header-float-bottom, 0px));
   right: 12px;
   width: 260px;
   box-sizing: border-box;
@@ -65,7 +65,7 @@ const CornerPrompt = styled.div`
      Тому тут це низька смужка в один рядок біля нижнього краю */
   @media (max-width: 767px) {
     top: auto;
-    bottom: calc(10px + env(safe-area-inset-bottom));
+    bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--header-float-bottom, 0px)));
     left: 10px;
     right: 10px;
     width: auto;

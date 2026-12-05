@@ -4,6 +4,7 @@ import styled from "styled-components";
 import { Lanterns, Petals } from "./SceneParticles.jsx";
 import { applySeason, getSeason } from "../../utils/sceneSeasons.js";
 import { citySvgKey, useCitySvg } from "./citySvgs.js";
+import { KYIV_TURKEYS } from "./kyivTurkeys.js";
 
 // SVG-мальки міст: небо прозоре, кольори суші змішуються з --shade на --night,
 // вікна мають клас "win" ("win off" — вночі не світиться).
@@ -17,12 +18,9 @@ const CLIMATES = {
   america_mexico_city: "heat",
   pacific_guadalcanal: "rain",
   pacific_fiji: "rain",
-  pacific_pago_pago: "rain",
   america_caracas: "rain",
   america_sao_paulo: "rain",
   america_anchorage: "snow",
-  atlantic_south_georgia: "snow",
-  asia_almaty: "snow",
   europe_london: "fog",
 };
 
@@ -33,7 +31,6 @@ const EVERGREEN = new Set([
   "pacific_fiji",
   "pacific_guadalcanal",
   "pacific_honolulu",
-  "pacific_pago_pago",
   "atlantic_azores",
   "asia_bangkok",
   "asia_kolkata",
@@ -214,6 +211,16 @@ const SceneRoot = styled.span`
     display: none !important;
   }
 
+  /* lift: малюнок міста піднято над нижнім рядом плашок картки,
+     а під ним — смуга кольору землі чи води цієї ж сцени */
+  &[data-lift] > svg {
+    height: calc(100% - var(--lift));
+  }
+
+  &[data-lift] > .city-layer {
+    bottom: var(--lift);
+  }
+
   &[data-fit="contain"] {
     container-type: size;
     --stage-h: min(100cqh, 91.667cqw);
@@ -267,14 +274,14 @@ const SceneRoot = styled.span`
     background-image: ${RAIN_TILE};
     --dx: -60px;
     --dy: 240px;
-    --dur: 0.9s;
+    --dur: 3.6s;
   }
 
   .fx-downpour {
     background-image: ${DOWNPOUR_TILE};
     --dx: -40px;
     --dy: 160px;
-    --dur: 0.35s;
+    --dur: 1.6s;
   }
 
   .fx-snow {
@@ -487,7 +494,8 @@ const CityLayer = styled.span`
 // "contain" — сцена вписується цілком, а смуги землі й води тягнуться до країв
 // (шпалери на широкому фоні Hero, де "cover" відрізав би вежі та сонце).
 // still: анімації вимкнено (дерева, хвилі, погода, частинки й плавний рух сонця).
-const CityScene = ({ timezone, now, timeOfDay = "auto", season: seasonChoice = "auto", fit = "cover", still = false }) => {
+// turkeys: вигляд Доміно й Кейт у Києві (classic / cosmic / season); у решти міст не діє.
+const CityScene = ({ timezone, now, timeOfDay = "auto", season: seasonChoice = "auto", fit = "cover", still = false, turkeys = "classic", lift = 0 }) => {
   const rootRef = useRef(null);
   const sunRef = useRef(null);
   const sunCoreRef = useRef(null);
@@ -504,19 +512,38 @@ const CityScene = ({ timezone, now, timeOfDay = "auto", season: seasonChoice = "
     : seasonChoice !== "auto"
       ? seasonChoice
       : getSeason(now, timezone.lat < 0);
-  const cityMarkup = timezone.markup ?? loadedMarkup;
+  const baseMarkup = timezone.markup ?? loadedMarkup;
+  // Анімований малюнок — лише коли сцена рухається (і сайт не просить спокою)
+  const animateTurkeys =
+    !still &&
+    typeof document !== "undefined" &&
+    !document.documentElement.hasAttribute("data-animations-off") &&
+    !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const cityMarkup = useMemo(() => {
+    const look = KYIV_TURKEYS[turkeys];
+    if (!look || !baseMarkup) return baseMarkup;
+    // Намальована пара замінюється готовим прозорим малюнком
+    const image = `<image class="duo-img" href="${animateTurkeys ? look.anim : look.still}" x="${look.x}" y="${look.y}" width="${look.width}" height="${look.height}" preserveAspectRatio="none"/>`;
+    return baseMarkup.replace(/<g class="duo">[\s\S]*?<\/g>(?=<\/g><\/svg>)/, image);
+  }, [baseMarkup, turkeys, animateTurkeys]);
   const contain = fit === "contain";
   const aspect = contain ? "xMidYMax meet" : "xMidYMax slice";
-  const { cityHtml, bands } = useMemo(() => {
+  const { cityHtml, bands, floor } = useMemo(() => {
     let markup = applySeason(cityMarkup, season);
-    if (!contain) return { cityHtml: { __html: markup }, bands: [] };
-    markup = markup.replace('preserveAspectRatio="xMidYMax slice"', 'preserveAspectRatio="xMidYMax meet"');
     // Смуги на всю ширину (земля, вода): y і колір — щоб продовжити їх за краї сцени
-    const found = [...markup.matchAll(/<rect x="-20" y="([\d.]+)" width="440"[^>]*?(#[0-9a-f]{6})/gi)].map(
-      ([, y, color]) => ({ y: Number(y), color }),
-    );
-    return { cityHtml: { __html: markup }, bands: found };
-  }, [cityMarkup, season, contain]);
+    const findBands = (m) =>
+      [...m.matchAll(/<rect x="-20" y="([\d.]+)" width="440"[^>]*?(#[0-9a-f]{6})/gi)].map(([, y, color]) => ({
+        y: Number(y),
+        color,
+      }));
+    if (!contain) {
+      // Під піднятою сценою — найнижча смуга (та, що доходить до низу малюнка)
+      const lowest = lift ? findBands(markup).sort((a, b) => b.y - a.y)[0] : null;
+      return { cityHtml: { __html: markup }, bands: [], floor: lowest?.color ?? null };
+    }
+    markup = markup.replace('preserveAspectRatio="xMidYMax slice"', 'preserveAspectRatio="xMidYMax meet"');
+    return { cityHtml: { __html: markup }, bands: findBands(markup), floor: null };
+  }, [cityMarkup, season, contain, lift]);
   const stars = useMemo(() => seededStars(slug), [slug]);
   const targetAngle = FIXED_ANGLES[timeOfDay] ?? getOrbitAngle(timezone, now);
 
@@ -581,8 +608,21 @@ const CityScene = ({ timezone, now, timeOfDay = "auto", season: seasonChoice = "
       data-climate={climate}
       data-fit={fit}
       data-still={still ? "" : undefined}
-      style={climate === "heat" ? { "--heat-filter": `url(#heat-${slug})` } : undefined}
+      data-lift={lift ? "" : undefined}
+      style={{
+        ...(climate === "heat" ? { "--heat-filter": `url(#heat-${slug})` } : null),
+        ...(lift ? { "--lift": `${lift}px` } : null),
+      }}
     >
+      {lift > 0 && floor && (
+        <span
+          className="band"
+          style={{
+            height: lift + 1,
+            background: `color-mix(in srgb,${floor},var(--shade) var(--night))`,
+          }}
+        />
+      )}
       {/* Висота смуги = її частка від висоти сцени (--stage-h) */}
       {bands.map((band, i) => (
         <span

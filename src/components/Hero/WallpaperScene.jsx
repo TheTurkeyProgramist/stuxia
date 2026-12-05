@@ -79,7 +79,7 @@ const WallpaperScene = ({ src }) => {
   const settingsMap = useWallpaperSettingsMap();
   const now = useMinuteNow();
   if (!wallpaper) return null;
-  const { time, season, animations } = getWallpaperSettings(settingsMap, wallpaper.id);
+  const { time, season, animations, turkeys } = getWallpaperSettings(settingsMap, wallpaper.id);
   return (
     <CityScene
       timezone={wallpaper.scene}
@@ -87,6 +87,7 @@ const WallpaperScene = ({ src }) => {
       timeOfDay={time}
       season={season}
       still={animations === "off"}
+      turkeys={turkeys}
       fit="contain"
     />
   );

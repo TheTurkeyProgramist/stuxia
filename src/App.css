@@ -41,6 +41,34 @@ body {
   background: white;
 }
 
+/* Розміщення шапки (src/utils/headerPosition.js; атрибут ставить Header.jsx).
+   Скільки місця шапка займає вгорі й унизу — для відступів сторінки
+   й плаваючих кнопок, які інакше опинились би під нею. */
+html {
+  --header-top: 48px;
+  --header-bottom: 0px;
+  --header-bar: calc(48px + env(safe-area-inset-bottom, 0px));
+}
+html[data-header-pos="bottom"] {
+  --header-top: 0px;
+  --header-bottom: var(--header-bar);
+}
+html[data-header-pos="split"] {
+  --header-bottom: var(--header-bar);
+}
+body {
+  padding-bottom: var(--header-bottom);
+}
+/* Скільки місця внизу займає шапка саме зараз — для плаваючих кнопок.
+   Коли шапка схована (автоприховування), вони опускаються до краю екрана;
+   відступ сторінки (body) при цьому не міняється, щоб вміст не стрибав. */
+html {
+  --header-float-bottom: var(--header-bottom);
+}
+html[data-header-hidden] {
+  --header-float-bottom: 0px;
+}
+
 /* Дзеркальність сайту (src/utils/siteMirror.js): html = розмір вікна і не скролиться,
    скролиться body — тоді fixed-модалки лишаються прив'язаними до екрана. */
 html.site-mirrored {

@@ -412,6 +412,8 @@ export default defineConfig(({ mode }) => {
     imagetools(),
 
     ViteImageOptimizer({
+      // Анімовані webp (Доміно й Кейт) — sharp без animated залишив би лише перший кадр
+      exclude: /-anim(-[\w-]+)?\.webp$/,
       jpg: { quality: 80 },
       jpeg: { quality: 80 },
       png: { quality: 80 },
