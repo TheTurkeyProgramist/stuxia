@@ -1,8 +1,10 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { MdLanguage } from 'react-icons/md';
 import { useTranslation } from 'react-i18next';
 import styled from 'styled-components';
-import { FiSearch, FiCheck } from 'react-icons/fi';
+import { FiSearch, FiCheck, FiMaximize2, FiX } from 'react-icons/fi';
+import { LuFlipHorizontal2 } from 'react-icons/lu';
 import LanguageScene from './LanguageScene.jsx';
 import { useSceneDecor } from '../../utils/sceneDecor.js';
 import { ALL_LANGUAGES, isRTL } from '../../i18n/useI18nHelpers';
@@ -47,34 +49,41 @@ const SearchInput = styled.input`
   }
 `;
 
-// Як у виборі часового поясу: 3 в ряд, на планшеті 2, на телефоні 1.
-// Сітка на 6 колонок: картка займає 2, а неповний останній ряд розтягується
-// (2 картки — по 3 колонки, 1 картка — на всю ширину), тож порожнеч немає.
+// На ПК 4 в ряд, на планшеті 2, на телефоні 1.
+// Сітка на 12 колонок: картка займає 3, а неповний останній ряд розтягується
+// (3 картки — по 4 колонки, 2 — по 6, 1 — на всю ширину), тож порожнеч немає.
 const LangGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 12px;
 
   > * {
-    grid-column: span 2;
-  }
-
-  > :nth-child(3n + 1):nth-last-child(2),
-  > :nth-child(3n + 1):nth-last-child(2) + * {
     grid-column: span 3;
   }
 
-  > :nth-child(3n + 1):last-child {
+  > :nth-child(4n + 1):nth-last-child(3),
+  > :nth-child(4n + 1):nth-last-child(3) ~ * {
+    grid-column: span 4;
+  }
+
+  > :nth-child(4n + 1):nth-last-child(2),
+  > :nth-child(4n + 1):nth-last-child(2) + * {
     grid-column: span 6;
+  }
+
+  > :nth-child(4n + 1):last-child {
+    grid-column: span 12;
   }
 
   @media (max-width: 1199px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 
     > *,
-    > :nth-child(3n + 1):nth-last-child(2),
-    > :nth-child(3n + 1):nth-last-child(2) + *,
-    > :nth-child(3n + 1):last-child {
+    > :nth-child(4n + 1):nth-last-child(3),
+    > :nth-child(4n + 1):nth-last-child(3) ~ *,
+    > :nth-child(4n + 1):nth-last-child(2),
+    > :nth-child(4n + 1):nth-last-child(2) + *,
+    > :nth-child(4n + 1):last-child {
       grid-column: span 1;
     }
 
@@ -97,6 +106,129 @@ const LangGrid = styled.div`
     }
   }
 `;
+
+// Обгортка картки: кнопка «на весь екран» не може бути всередині кнопки-картки
+const CardWrap = styled.div`
+  position: relative;
+  display: flex;
+
+  > button:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+`;
+
+const ZoomButton = styled.button`
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  inset-inline-end: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(0, 0, 0, 0.75);
+    border-color: var(--lm-accent, #60cdff);
+  }
+`;
+
+const viewerBtn = {
+  background: 'rgba(0,0,0,0.6)',
+  border: '1px solid rgba(255,255,255,0.3)',
+  borderRadius: '8px',
+  height: '40px',
+  minWidth: '40px',
+  padding: '0 12px',
+  color: '#fff',
+  fontSize: '14px',
+  fontWeight: 600,
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '6px',
+};
+
+// Сцена мови на весь екран (портал у body, як перегляд живих шпалер)
+const SceneFullscreen = ({ lang, active, onSelect, onClose }) => {
+  const { t } = useTranslation();
+
+  // Escape закриває лише перегляд, а не все вікно мов (тому capture + stop)
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      onClose();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onClose]);
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('ui.BgModal.naVesEkran2', { label: lang.nativeName })}
+      onClick={onClose}
+      style={{ position: 'fixed', inset: 0, background: '#000', zIndex: 300000 }}
+    >
+      <LanguageScene code={lang.code} />
+      <div
+        style={{
+          position: 'absolute',
+          top: '12px',
+          insetInlineStart: '16px',
+          zIndex: 5,
+          color: '#fff',
+          fontSize: '18px',
+          fontWeight: 700,
+          textShadow: '0 1px 6px rgba(0,0,0,0.7)',
+        }}
+      >
+        {lang.nativeName}
+        {lang.code !== 'en' && (
+          <span style={{ marginInlineStart: '8px', fontSize: '14px', fontWeight: 500, opacity: 0.85 }}>
+            ({lang.name})
+          </span>
+        )}
+      </div>
+      <div style={{ position: 'absolute', top: '12px', insetInlineEnd: '12px', zIndex: 5, display: 'flex', gap: '8px' }}>
+        {!active && (
+          <button
+            type="button"
+            style={viewerBtn}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect();
+              onClose();
+            }}
+          >
+            <FiCheck aria-hidden="true" />
+            {lang.nativeName}
+          </button>
+        )}
+        <button type="button" style={viewerBtn} onClick={onClose} aria-label={t('common.close')}>
+          <FiX aria-hidden="true" />
+        </button>
+      </div>
+    </div>,
+    document.body
+  );
+};
 
 const LangCard = styled.button`
   position: relative;
@@ -157,17 +289,32 @@ const LangEnglish = styled.span`
   color: var(--lm-card-sub, rgba(255, 255, 255, 0.8));
 `;
 
+// Значок RTL: іконка дзеркала над написом, на темній підкладці — щоб читався на малюнку
 const RtlBadge = styled.span`
   position: relative;
   z-index: 1;
-  font-size: 9px;
-  background: rgba(255, 179, 108, 0.15);
-  color: ${(p) => (p.$decor ? '#ffb36c' : 'var(--lm-rtl, #ffb36c)')};
-  border: 1px solid rgba(255, 179, 108, 0.3);
-  border-radius: 3px;
-  padding: 1px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: #ffb36c;
+  text-shadow: none;
+  border: 1px solid rgba(255, 179, 108, 0.45);
+  border-radius: 6px;
+  padding: 5px 7px;
   white-space: nowrap;
   flex-shrink: 0;
+
+  svg {
+    font-size: 20px;
+  }
 `;
 
 const ActiveCheck = styled.div`
@@ -186,13 +333,23 @@ const ActiveCheck = styled.div`
 `;
 
 const InfoNote = styled.div`
-  font-size: 11px;
-  color: var(--lm-muted, #8a8a90);
-  background: rgba(var(--lm-ink, 255, 255, 255), 0.03);
-  border: 1px solid rgba(var(--lm-ink, 255, 255, 255), 0.06);
-  border-radius: 6px;
-  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lm-text, #ffffff);
+  background: rgba(255, 179, 108, 0.1);
+  border: 1px solid rgba(255, 179, 108, 0.4);
+  border-radius: 8px;
+  padding: 10px 14px;
   line-height: 1.5;
+
+  svg {
+    flex-shrink: 0;
+    font-size: 20px;
+    color: var(--lm-rtl, #ffb36c);
+  }
 `;
 
 // ── Component ───────────────────────────────────────────────────────────────────
@@ -206,6 +363,8 @@ const LanguagePicker = () => {
   const { t, i18n } = useTranslation();
   const decorEnabled = useSceneDecor();
   const [search, setSearch] = useState('');
+  const [fullscreenCode, setFullscreenCode] = useState(null);
+  const fullscreenLang = ALL_LANGUAGES.find((l) => l.code === fullscreenCode);
 
   const currentLang = i18n.language?.split('-')[0] || 'uk';
 
@@ -260,27 +419,43 @@ const LanguagePicker = () => {
           const isActive = currentLang === lang.code;
           const rtl = isRTL(lang.code);
           return (
-            <LangCard
-              key={lang.code}
-              $active={isActive}
-              $decor={decorEnabled}
-              onClick={() => handleSelectLanguage(lang.code)}
-              title={lang.code === 'en' ? lang.nativeName : `${lang.nativeName} (${lang.name})`}
-            >
-              {decorEnabled && <LanguageScene code={lang.code} />}
-              {isActive && (
-                <ActiveCheck>
-                  <FiCheck />
-                </ActiveCheck>
+            <CardWrap key={lang.code}>
+              <LangCard
+                $active={isActive}
+                $decor={decorEnabled}
+                onClick={() => handleSelectLanguage(lang.code)}
+                title={lang.code === 'en' ? lang.nativeName : `${lang.nativeName} (${lang.name})`}
+              >
+                {decorEnabled && <LanguageScene code={lang.code} />}
+                {isActive && (
+                  <ActiveCheck>
+                    <FiCheck />
+                  </ActiveCheck>
+                )}
+                <LangTextBlock>
+                  <LangNative>
+                    {lang.nativeName}
+                    {lang.code !== 'en' && <LangEnglish> ({lang.name})</LangEnglish>}
+                  </LangNative>
+                </LangTextBlock>
+                {rtl && (
+                  <RtlBadge>
+                    <LuFlipHorizontal2 aria-hidden="true" />
+                    RTL
+                  </RtlBadge>
+                )}
+              </LangCard>
+              {decorEnabled && (
+                <ZoomButton
+                  type="button"
+                  onClick={() => setFullscreenCode(lang.code)}
+                  aria-label={t('ui.BgModal.naVesEkran2', { label: lang.nativeName })}
+                  title={t('ui.BgModal.naVesEkran')}
+                >
+                  <FiMaximize2 aria-hidden="true" />
+                </ZoomButton>
               )}
-              <LangTextBlock>
-                <LangNative>
-                  {lang.nativeName}
-                  {lang.code !== 'en' && <LangEnglish> ({lang.name})</LangEnglish>}
-                </LangNative>
-              </LangTextBlock>
-              {rtl && <RtlBadge $decor={decorEnabled}>RTL</RtlBadge>}
-            </LangCard>
+            </CardWrap>
           );
         })}
       </LangGrid>
@@ -288,8 +463,8 @@ const LanguagePicker = () => {
       {/* Info note about RTL */}
       {!search && (
         <InfoNote>
-          <MdLanguage aria-hidden="true" style={{ verticalAlign: "-3px", marginRight: "4px" }} />
-          {t('settings.language.rtlNote')}
+          <MdLanguage aria-hidden="true" />
+          <span>{t('settings.language.rtlNote')}</span>
         </InfoNote>
       )}
 
@@ -298,6 +473,14 @@ const LanguagePicker = () => {
         <div style={{ color: 'var(--lm-muted, #8a8a90)', fontSize: '13px', textAlign: 'center', padding: '20px' }}>
           {t('settings.language.noResults')}: "{search}"
         </div>
+      )}
+      {fullscreenLang && (
+        <SceneFullscreen
+          lang={fullscreenLang}
+          active={currentLang === fullscreenLang.code}
+          onSelect={() => handleSelectLanguage(fullscreenLang.code)}
+          onClose={() => setFullscreenCode(null)}
+        />
       )}
     </Container>
   );

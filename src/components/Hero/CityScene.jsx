@@ -1,4 +1,4 @@
-import React, { memo, useLayoutEffect, useMemo, useRef } from "react";
+import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as SunCalc from "suncalc";
 import styled from "styled-components";
 import { Lanterns, Petals } from "./SceneParticles.jsx";
@@ -495,6 +495,10 @@ const CityLayer = styled.span`
 // (шпалери на широкому фоні Hero, де "cover" відрізав би вежі та сонце).
 // still: анімації вимкнено (дерева, хвилі, погода, частинки й плавний рух сонця).
 // turkeys: вигляд Доміно й Кейт у Києві (classic / cosmic / season); у решти міст не діє.
+// Анімовані індики важать ~1.6 МБ, тож спершу показуємо нерухомий кадр, а анімацію
+// вантажимо, лише коли сцену видно стільки секунд поспіль (і вкладка активна)
+const TURKEY_DWELL_MS = 4000;
+
 const CityScene = ({ timezone, now, timeOfDay = "auto", season: seasonChoice = "auto", fit = "cover", still = false, turkeys = "classic", lift = 0 }) => {
   const rootRef = useRef(null);
   const sunRef = useRef(null);
@@ -519,13 +523,59 @@ const CityScene = ({ timezone, now, timeOfDay = "auto", season: seasonChoice = "
     typeof document !== "undefined" &&
     !document.documentElement.hasAttribute("data-animations-off") &&
     !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const turkeyLook = KYIV_TURKEYS[turkeys];
+  // Режим економії трафіку — лише нерухомий кадр
+  const saveData = typeof navigator !== "undefined" && Boolean(navigator.connection?.saveData);
+  const wantTurkeyAnim = Boolean(animateTurkeys && turkeyLook && !saveData);
+  // Адреса анімації, яка вже повністю завантажилась (тоді й підміняємо кадр)
+  const [loadedTurkeyAnim, setLoadedTurkeyAnim] = useState(null);
+  const turkeyAnimReady = wantTurkeyAnim && loadedTurkeyAnim === turkeyLook.anim;
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!wantTurkeyAnim || turkeyAnimReady || !root) return undefined;
+    const animSrc = turkeyLook.anim;
+    let visible = false;
+    let timer = null;
+    let loader = null;
+    const arm = () => {
+      window.clearTimeout(timer);
+      timer = null;
+      if (loader || !visible || document.visibilityState !== "visible") return;
+      timer = window.setTimeout(() => {
+        loader = new Image();
+        loader.onload = () => setLoadedTurkeyAnim(animSrc);
+        loader.src = animSrc;
+      }, TURKEY_DWELL_MS);
+    };
+    const observer =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            arm();
+          });
+    if (observer) observer.observe(root);
+    else {
+      visible = true;
+      arm();
+    }
+    document.addEventListener("visibilitychange", arm);
+    return () => {
+      window.clearTimeout(timer);
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", arm);
+      if (loader) loader.onload = null;
+    };
+  }, [wantTurkeyAnim, turkeyAnimReady, turkeyLook]);
+
   const cityMarkup = useMemo(() => {
-    const look = KYIV_TURKEYS[turkeys];
+    const look = turkeyLook;
     if (!look || !baseMarkup) return baseMarkup;
     // Намальована пара замінюється готовим прозорим малюнком
-    const image = `<image class="duo-img" href="${animateTurkeys ? look.anim : look.still}" x="${look.x}" y="${look.y}" width="${look.width}" height="${look.height}" preserveAspectRatio="none"/>`;
+    const image = `<image class="duo-img" href="${turkeyAnimReady ? look.anim : look.still}" x="${look.x}" y="${look.y}" width="${look.width}" height="${look.height}" preserveAspectRatio="none"/>`;
     return baseMarkup.replace(/<g class="duo">[\s\S]*?<\/g>(?=<\/g><\/svg>)/, image);
-  }, [baseMarkup, turkeys, animateTurkeys]);
+  }, [baseMarkup, turkeyLook, turkeyAnimReady]);
   const contain = fit === "contain";
   const aspect = contain ? "xMidYMax meet" : "xMidYMax slice";
   const { cityHtml, bands, floor } = useMemo(() => {
