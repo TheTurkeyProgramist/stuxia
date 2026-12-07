@@ -58,6 +58,7 @@ import {
   FiCompass,
   FiSun,
   FiCopy,
+  FiSmartphone,
   FiCheck,
   FiZap,
   FiDownload,
@@ -253,6 +254,26 @@ import i18n from "../../i18n/i18n.js";
 const CLAUDE_FONT_PROMPT =
   () => (i18n.t("modals.UserSettingsModal.dopomozhyPidibratyVilnyiShryft"));
 const CLAUDE_FONT_URL = () => (`https://claude.ai/new?q=${encodeURIComponent(CLAUDE_FONT_PROMPT())}`);
+
+// «Щит Стихії» (закрита програма, код поза репозиторієм) — пряме посилання на StyxiaShield.zip.
+// Файл лежить у Cloudflare R2 (сховище styxia-shield, домен download.stuxia.com).
+// Оновити: bun x wrangler r2 object put styxia-shield/StuxiaShield.zip --file <zip> --content-type application/zip --remote
+// Порожній рядок — картка в «Застосунках Стихії» не показується.
+const SHIELD_DOWNLOAD_URL = "https://download.stuxia.com/StuxiaShield.zip";
+// Linux-версія (Ubuntu, Mint, Fedora…): tar.gz з виконуваним файлом, збирає build-linux.cmd
+const SHIELD_LINUX_URL = "https://download.stuxia.com/StuxiaShield-linux.tar.gz";
+// У застосунку з магазину (Android через Capacitor) Щита немає взагалі: правила Google Play
+// забороняють застосункам пропонувати блокування реклами в інших застосунках. Лише на сайті.
+const IS_STORE_APP = typeof window !== "undefined" && !!window.Capacitor?.isNativePlatform?.();
+const SHOW_SHIELD = !!SHIELD_DOWNLOAD_URL && !IS_STORE_APP;
+// Розділи панелі Щита для довідки «Як налаштувати» (порядок — як у меню панелі)
+const SHIELD_HELP_SECTIONS = ["start", "protect", "news", "sites", "log"];
+// «Приватний DNS» для телефона (AdGuard DNS): звичайний — реклама, трекери, шкідливі сайти;
+// сімейний — ще й сайти 18+ і безпечний пошук.
+const PRIVATE_DNS_OPTIONS = [
+  { key: "regular", host: "dns.adguard-dns.com" },
+  { key: "family", host: "family.adguard-dns.com" },
+];
 
 // Keyframe Animations
 const fadeIn = keyframes`
@@ -1006,6 +1027,8 @@ const FilterExampleImage = styled.img`
 
 const CardLeft = styled.div`
   display: flex; align-items: center; gap: 14px; flex: 1;
+  /* На вузькому екрані текст довгий — іконка біля заголовка, а не посередині висоти */
+  @media (max-width: 550px) { align-items: flex-start; }
 `;
 
 // Кожна картка має свій колір: тонований фон, рамка й легке світіння в тон іконки
@@ -1054,7 +1077,7 @@ const CardDescription = styled.span`font-size: 12px; color: var(--s-muted); marg
 
 const CardControl = styled.div`
   display: flex; align-items: center; gap: 12px;
-  @media (max-width: 550px) { width: 100%; justify-content: flex-end; }
+  @media (max-width: 550px) { width: 100%; justify-content: flex-end; flex-wrap: wrap; min-width: 0; }
 `;
 
 // Під-опції фільтра новин: відступ і лінія зліва; сірі й неактивні, коли фільтр вимкнено
@@ -1080,6 +1103,8 @@ const FilterRow = styled.div`
 const Segmented = styled.div`
   display: inline-flex; gap: 2px; padding: 2px; flex-shrink: 0;
   background: var(--s-seg); border: 1px solid rgba(var(--s-ink),0.1); border-radius: 6px;
+  /* На вузькому екрані варіанти переносяться, а не вилазять за край картки */
+  @media (max-width: 550px) { flex-wrap: wrap; flex-shrink: 1; max-width: 100%; }
 `;
 const SegmentBtn = styled.button`
   border: none; border-radius: 4px; padding: 4px 10px;
@@ -2190,6 +2215,10 @@ const UserSettingsModal = ({
   };
 
   const [isNewsFilterOn, setIsNewsFilterOn] = useState(isNewsFilterEnabled);
+  // Після «Завантажити» Щит Стихії — підказка, де шукати файл (сайт не може відкрити Провідник сам)
+  const [isShieldDownloaded, setIsShieldDownloaded] = useState(false);
+  const [isShieldHelpOpen, setIsShieldHelpOpen] = useState(false); // «Як налаштувати» Щит
+  const [copiedDns, setCopiedDns] = useState(null); // який «Приватний DNS» щойно скопійовано
 
   // Синхронізація фільтра через акаунт — тим самим перемикачем, що й заглушені новини
   const queueNewsFilterSync = () => {
@@ -3236,11 +3265,22 @@ const UserSettingsModal = ({
     setActiveTab(tab);
   };
 
+  // Перехід з іншої вкладки на картку за її id (напр. «Знайти» Щит Стихії з фільтра новин)
+  const jumpToCard = (tab, id) => {
+    const need = TAB_LEVEL[tab] || "simple";
+    setPeekLevel(levelRank(need) > levelRank(settingsLevel) ? need : null);
+    pendingJumpRef.current = id;
+    setSearchQuery("");
+    setActiveTab(tab);
+  };
+
   useEffect(() => {
-    const el = pendingJumpRef.current;
-    if (isSearching || !el) return undefined;
+    const pending = pendingJumpRef.current;
+    if (isSearching || !pending) return undefined;
+    // Рядок — id картки з іншої вкладки: вона щойно з'явилась після перемикання
+    const el = typeof pending === "string" ? document.getElementById(pending) : pending;
     pendingJumpRef.current = null;
-    if (!el.isConnected) return undefined;
+    if (!el?.isConnected) return undefined;
     let timer = 0;
     const frame = requestAnimationFrame(() => {
       el.scrollIntoView({ behavior: animationsDisabled ? "auto" : "smooth", block: "center" });
@@ -4416,6 +4456,24 @@ const UserSettingsModal = ({
                     </FilterNotes>
                   </FilterSubGroup>
 
+                  {/* Підказка: той самий фільтр на всіх сайтах і в іграх — Щит Стихії. «Знайти» веде до його картки */}
+                  {SHOW_SHIELD && (
+                    <Card>
+                      <CardLeft>
+                        <CardIconBox $color="#5c3d27"><FiShield /></CardIconBox>
+                        <CardInfo>
+                          <CardTitle>{i18n.t("modals.UserSettingsModal.shchytPidkazkaTytul")}</CardTitle>
+                          <CardDescription>{i18n.t("modals.UserSettingsModal.shchytPidkazkaOpys")}</CardDescription>
+                        </CardInfo>
+                      </CardLeft>
+                      <CardControl>
+                        <WinButton type="button" $primary onClick={() => jumpToCard("modes", "settings-shield-card")}>
+                          <FiShield /> {i18n.t("modals.UserSettingsModal.shchytZnaity")}
+                        </WinButton>
+                      </CardControl>
+                    </Card>
+                  )}
+
                   {/* Додавання стрічок і чорний список — вміст підставляє News.jsx */}
                   <CardExpanded level="medium">
                     <CardLeft>
@@ -5083,6 +5141,94 @@ const UserSettingsModal = ({
                     </CardControl>
                   </Card>
 
+                  {SHOW_SHIELD && (
+                    <Card id="settings-shield-card">
+                      <CardLeft>
+                        <CardIconBox $color="#5c3d27"><FiShield /></CardIconBox>
+                        <CardInfo>
+                          <CardTitle>{i18n.t("modals.UserSettingsModal.shchytStykhii")}</CardTitle>
+                          <CardDescription>{i18n.t("modals.UserSettingsModal.shchytStykhiiOpys")}</CardDescription>
+                          <CardDescription style={{ fontSize: 11, opacity: 0.85 }}>
+                            {i18n.t("modals.UserSettingsModal.shchytStykhiiPidkazka")}
+                          </CardDescription>
+                          <CardDescription style={{ fontSize: 11, opacity: 0.85 }}>
+                            {i18n.t("modals.UserSettingsModal.smartscreenPidkazka")}
+                          </CardDescription>
+                          {isShieldDownloaded && (
+                            <CardDescription role="status" style={{ fontSize: 12, color: "var(--s-accent)" }}>
+                              {i18n.t("modals.UserSettingsModal.shchytDeShukaty")}
+                            </CardDescription>
+                          )}
+                          {isShieldHelpOpen && (
+                            <CardDescription style={{ fontSize: 12 }}>
+                              <span style={{ display: "block", marginBottom: 4 }}>{i18n.t("modals.UserSettingsModal.shchytDovidkaPanel")}</span>
+                              {SHIELD_HELP_SECTIONS.map((k) => (
+                                <span key={k} style={{ display: "block" }}>• {i18n.t(`modals.UserSettingsModal.shchytDovidka_${k}`)}</span>
+                              ))}
+                            </CardDescription>
+                          )}
+                        </CardInfo>
+                      </CardLeft>
+                      <CardControl style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
+                        <WinButton as="a" $primary href={SHIELD_DOWNLOAD_URL} rel="noopener" onClick={() => setIsShieldDownloaded(true)}>
+                          <FiDownload /> {i18n.t("modals.UserSettingsModal.zavantazhyty")}
+                        </WinButton>
+                        <WinButton as="a" href={SHIELD_LINUX_URL} rel="noopener">
+                          <FaLinux /> {i18n.t("modals.UserSettingsModal.shchytLinuxKnopka")}
+                        </WinButton>
+                        {/* Сайт не може відкрити Провідник — показуємо, де файл і як відкрити його в Провіднику */}
+                        <WinButton type="button" aria-expanded={isShieldDownloaded} onClick={() => setIsShieldDownloaded((v) => !v)}>
+                          <FiSearch /> {i18n.t("modals.UserSettingsModal.shchytZnaityFail")}
+                        </WinButton>
+                        <WinButton type="button" aria-expanded={isShieldHelpOpen} onClick={() => setIsShieldHelpOpen((v) => !v)}>
+                          <FiSliders /> {i18n.t("modals.UserSettingsModal.shchytYakNalashtuvaty")}
+                        </WinButton>
+                      </CardControl>
+                    </Card>
+                  )}
+
+                  {/* Захист на телефоні без програм: «Приватний DNS» (AdGuard DNS). Лише на сайті —
+                      у застосунку з Google Play порад щодо блокування реклами бути не може */}
+                  {!IS_STORE_APP && (
+                    <Card>
+                      <CardLeft>
+                        <CardIconBox $color="#5c3d27"><FiSmartphone /></CardIconBox>
+                        <CardInfo>
+                          <CardTitle>{i18n.t("modals.UserSettingsModal.shchytTelefonTytul")}</CardTitle>
+                          <CardDescription>{i18n.t("modals.UserSettingsModal.shchytTelefonOpys")}</CardDescription>
+                          <CardDescription style={{ fontSize: 11.5, opacity: 0.9 }}>
+                            {i18n.t("modals.UserSettingsModal.shchytTelefonAndroid")}
+                          </CardDescription>
+                          <CardDescription style={{ fontSize: 11.5, opacity: 0.9 }}>
+                            {i18n.t("modals.UserSettingsModal.shchytTelefonIphone")}
+                          </CardDescription>
+                        </CardInfo>
+                      </CardLeft>
+                      <CardControl style={{ flexWrap: "wrap", justifyContent: "flex-end" }}>
+                        {PRIVATE_DNS_OPTIONS.map(({ key, host }) => (
+                          <WinButton
+                            key={key}
+                            type="button"
+                            title={host}
+                            onClick={() => {
+                              navigator.clipboard?.writeText(host).catch(() => {});
+                              setCopiedDns(key);
+                              setTimeout(() => setCopiedDns((k) => (k === key ? null : k)), 1800);
+                            }}
+                          >
+                            {copiedDns === key ? <FiCheck /> : <FiCopy />}{" "}
+                            {copiedDns === key
+                              ? i18n.t("modals.UserSettingsModal.shchytTelefonSkopiiovano")
+                              : i18n.t(`modals.UserSettingsModal.shchytTelefon_${key}`)}
+                          </WinButton>
+                        ))}
+                      </CardControl>
+                    </Card>
+                  )}
+
+                  {/* У самому застосунку Android пропонувати APK немає сенсу, а Google Play забороняє
+                      ставити застосунки в обхід магазину */}
+                  {!IS_STORE_APP && (
                   <Card>
                     <CardLeft>
                       <CardIconBox $color="#3ddc84"><FaAndroid /></CardIconBox>
@@ -5101,6 +5247,7 @@ const UserSettingsModal = ({
                       </WinButton>
                     </CardControl>
                   </Card>
+                  )}
 
                   <Card>
                     <CardLeft>

@@ -362,10 +362,11 @@ const WeatherCardsContainer = styled.div`
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   padding: 0 42px;
-  /* Телефон: картка ширша (менші поля під маленькі стрілки); проміжок і далі більший за поле */
+  /* Телефон: бічних стрілок немає — картка майже на всю ширину.
+     Проміжок більший за поле, щоб сусідні картки не визирали */
   @media (max-width: 767px) {
-    gap: 26px;
-    padding: 0 22px;
+    gap: 10px;
+    padding: 0 4px;
   }
   /* Планшет/ПК: картки на всю ширину (під заголовком «Погода»), стрілки лежать на краях картки */
   @media (min-width: 768px) {
@@ -402,7 +403,9 @@ const weatherSkeletonPulse = keyframes`
 const WeatherCardSkeletonBox = styled.div`
   box-sizing: border-box;
   width: 100%;
-  height: 629px;
+  /* Телефон: MainBannerArea 380px + поля WeatherCard 2×3px + рамка 2×1.5px = 389px.
+     Змінюєш висоту картки на телефоні — зміни й тут, інакше екран стрибає після завантаження */
+  height: 389px;
   border-radius: 5px;
   border: 1.5px solid #004cff;
   background: ${(props) => (props.$isDarkMode ? "#0000009e" : "#f5f5f5aa")};
@@ -728,40 +731,9 @@ const CarouselSideButton = styled.button`
     transform: translateY(calc(-50% + 2px)) scale(0.96);
   }
 
-  /* Телефон: менші стрілки біля самих країв — менше закривають картку.
-     Зліва запас під 3D-грань, що виступає на 7px */
+  /* Телефон: бічних стрілок немає — гортають свайпом і номерами внизу */
   @media (max-width: 767px) {
-    ${(props) => (props.$direction === "previous" ? "left: 7px;" : "right: 0;")}
-    width: 30px;
-    height: 30px;
-    font-size: 15px;
-    border-width: 1.5px;
-    border-radius: 5px;
-    &::before {
-      top: -7px;
-      left: -7px;
-      width: 30px;
-      height: 27px;
-      border-width: 1.5px;
-    }
-    &::after {
-      top: -7px;
-      left: -7px;
-      width: 37px;
-      height: 37px;
-      background-size: 10px 10px;
-    }
-    &:hover::before {
-      top: -8px;
-      left: -8px;
-    }
-    &:hover::after {
-      top: -8px;
-      left: -8px;
-      width: 38px;
-      height: 38px;
-      background-size: 11px 11px;
-    }
+    display: none;
   }
 `;
 const CarouselPageButton = styled.button`
@@ -825,6 +797,14 @@ const CityJumpWrapper = styled.div`
   width: min(460px, calc(100% - 12px));
   margin: 0 auto 10px;
   z-index: 9500;
+  /* Телефон: «Погода», пошук міста й перемикачі — суцільною смугою, без зазорів і заокруглень */
+  @media (max-width: 767px) {
+    gap: 0;
+    & > h2,
+    & > button {
+      border-radius: 0;
+    }
+  }
 `;
 
 /* Бета «Перетягування карток»: кнопка біля пошуку й список, який можна сортувати */
@@ -840,7 +820,8 @@ const ReorderToggle = styled.button`
   background: ${(props) =>
     props.$active
       ? props.$isDarkMode
-        ? "rgba(0, 255, 229, 0.2)"
+        ? /* Темна основа під бірюзовим відтінком — світле тло не просвічує */
+          "linear-gradient(rgba(0, 255, 229, 0.16), rgba(0, 255, 229, 0.16)), rgba(6, 18, 22, 0.92)"
         : "rgba(0, 191, 168, 0.22)"
       : props.$isDarkMode
         ? "rgba(6, 18, 22, 0.92)"
@@ -870,7 +851,8 @@ const CarouselSwitchButton = styled.button`
   background: ${(props) =>
     props.$active
       ? props.$isDarkMode
-        ? "rgba(0, 255, 229, 0.2)"
+        ? /* Темна основа під бірюзовим відтінком — світле тло не просвічує */
+          "linear-gradient(rgba(0, 255, 229, 0.16), rgba(0, 255, 229, 0.16)), rgba(6, 18, 22, 0.92)"
         : "rgba(0, 191, 168, 0.22)"
       : props.$isDarkMode
         ? "rgba(6, 18, 22, 0.92)"
@@ -894,6 +876,13 @@ const CarouselSwitchButton = styled.button`
     min-width: 40px;
     padding: 4px 2px;
     font-size: 12px;
+  }
+`;
+
+/* Перемикач «Стрілки»: на телефоні бічних стрілок немає зовсім — і кнопки теж */
+const ArrowsSwitchButton = styled(CarouselSwitchButton)`
+  @media (max-width: 767px) {
+    display: none;
   }
 `;
 
@@ -2479,7 +2468,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
               <span>{i18n.t("ui.App.poriadok")}</span>
             </ReorderToggle>
           )}
-          <CarouselSwitchButton
+          <ArrowsSwitchButton
             type="button"
             role="switch"
             $isDarkMode={isDarkMode}
@@ -2491,7 +2480,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
           >
             ◀▶
             <SwitchCaption>{i18n.t("ui.App.strilkyKorotko")}</SwitchCaption>
-          </CarouselSwitchButton>
+          </ArrowsSwitchButton>
           <CarouselSwitchButton
             type="button"
             role="switch"

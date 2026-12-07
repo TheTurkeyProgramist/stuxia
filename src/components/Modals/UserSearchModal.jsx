@@ -202,8 +202,10 @@ const Conten = styled.div`
   padding: 8px 150px 10px;
   text-align: center;
 
+  /* мобілка: заголовок ліворуч, «Зрозуміло!» праворуч у тому ж рядку */
   @media (max-width: 600px) {
-    padding: 52px 8px 10px;
+    padding: 12px 12px 10px;
+    text-align: left;
   }
 `;
 
@@ -220,6 +222,15 @@ const ModalTitle = styled.h1`
   font-size: 26px;
   line-height: 1.2;
   color: ${({ $isDarkMode }) => ($isDarkMode ? "#ffffff" : "#010101")};
+
+  @media (max-width: 600px) {
+    font-size: 24px;
+    /* місце під кнопку «Зрозуміло!» */
+    padding-right: 130px;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+  }
 `;
 
 // Дата й посилання «Чому треба обрати нас?» — одним рядком
@@ -236,6 +247,18 @@ const HeaderMeta = styled.div`
 
   .dot {
     opacity: 0.5;
+  }
+
+  /* мобілка: дата й посилання — стовпчиком ліворуч, без «висячої» крапки */
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    margin-top: 6px;
+
+    .dot {
+      display: none;
+    }
   }
 `;
 
@@ -269,6 +292,12 @@ const PrimaryButton = styled.button`
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+  @media (max-width: 600px) {
+    top: 12px;
+    right: 12px;
+    padding: 8px 18px;
+    font-size: 14px;
+  }
 `;
 
 // Фільтри-чипи за розділами
@@ -278,6 +307,20 @@ const ChipsRow = styled.div`
   align-items: center;
   gap: 8px;
   margin-bottom: 12px;
+
+  /* мобілка: компактні чипи з переносом — без прокручування */
+  @media (max-width: 600px) {
+    gap: 6px;
+
+    & > button {
+      padding: 5px 11px;
+      font-size: 12.5px;
+      gap: 5px;
+    }
+    & > button svg {
+      font-size: 14px;
+    }
+  }
 `;
 
 const Chip = styled.button`

@@ -3,31 +3,22 @@ import React, { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { FiChevronDown } from "react-icons/fi";
+import { LuMountain } from "react-icons/lu";
 import { altitudeText } from "./styxiaDays.js";
 
 const EASE = [0.22, 1, 0.36, 1];
 
-// Тягнеться до шкали часу, щоб довгий список гортався, а не ліз на неї; порожнє місце не ловить мишу
+// Стоїть у ряду швидких кнопок (усередині Dock): на планшеті й ПК — після «Сховати»,
+// на телефоні — поверх місця, залишеного для нього в першому ряду (праворуч, біля «Місто»)
 const Box = styled(motion.div)`
-  position: absolute;
-  right: 8px;
-  top: 92px;
-  bottom: 72px;
+  position: relative;
+  flex-shrink: 0;
   z-index: ${(p) => (p.$open ? 5 : 2)};
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  pointer-events: none;
 
-  > * {
-    pointer-events: auto;
-  }
-
-  /* Телефон: угорі, в одному ряду з кнопкою шарів (праворуч лишається масштаб) */
-  @container (max-width: 520px) {
-    top: 8px;
-    right: 38px;
+  @media (max-width: 480px) {
+    position: absolute;
+    top: 0;
+    right: 0;
   }
 `;
 
@@ -43,21 +34,37 @@ const surface = `
 const Toggle = styled.button`
   ${surface}
   display: flex;
+  flex-direction: column;
   flex-shrink: 0;
   align-items: center;
-  gap: 6px;
-  padding: 0 12px;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 10px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 11px;
   white-space: nowrap;
   cursor: pointer;
 
-  svg {
+  /* Іконка висоти над значенням, як у швидких кнопок */
+  .alt-icon {
+    font-size: 16px;
+    color: #ffd88a;
+    flex-shrink: 0;
+  }
+
+  .alt-value {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    line-height: 1.1;
+  }
+
+  .alt-chevron {
     color: #ffd88a;
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  &[aria-expanded="true"] svg {
+  &[aria-expanded="true"] .alt-chevron {
     transform: rotate(180deg);
   }
 
@@ -71,23 +78,28 @@ const Toggle = styled.button`
 
   @media (max-width: 480px) {
     height: 38px;
-    gap: 3px;
-    padding: 0 7px;
+    width: 72px;
+    padding: 0 4px;
+    font-size: 10px;
+    overflow: hidden;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    svg {
+    .alt-chevron {
       transition: none;
     }
   }
 `;
 
-// Рамка анімує висоту, а гортається вкладений список
+// Рамка анімує висоту, а гортається вкладений список; випадає під кнопкою, не зсуваючи ряд
 const Drop = styled(motion.div)`
   ${surface}
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  max-height: min(60vh, 420px);
   overflow: hidden;
   border-radius: 6px;
 `;
@@ -166,8 +178,11 @@ const StyxiaAltitude = ({ levels, value, onChange, lang, distance, label, motion
   return (
     <Box {...motionProps} ref={boxRef} $open={open}>
       <Toggle ref={toggleRef} type="button" aria-expanded={open} aria-label={`${label}: ${text(value)}`} title={label} onClick={() => setOpen((shown) => !shown)}>
-        {text(value)}
-        <FiChevronDown aria-hidden="true" />
+        <LuMountain className="alt-icon" aria-hidden="true" />
+        <span className="alt-value">
+          {text(value)}
+          <FiChevronDown className="alt-chevron" aria-hidden="true" />
+        </span>
       </Toggle>
       <AnimatePresence>
         {open && (

@@ -261,10 +261,30 @@ const Root = styled.div`
   &[data-picking="true"] .maplibregl-canvas {
     cursor: crosshair !important;
   }
-  /* Телефон: масштаб ближче до краю — більше місця кнопкам угорі */
+  /* Кнопки масштабу — у кольорах карти, як решта кнопок (у темній темі темні) */
+  .maplibregl-ctrl-group {
+    background: var(--sx-surface);
+    border: 1px solid var(--sx-border);
+    border-radius: 4px;
+    box-shadow: none;
+    overflow: hidden;
+  }
+  .maplibregl-ctrl-group button + button {
+    border-top: 1px solid var(--sx-border);
+  }
+  .maplibregl-ctrl-group button:not(:disabled):hover {
+    background: var(--sx-surface-hover);
+  }
+  ${(p) => (p.$dark ? ".maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }" : "")}
+
+  /* Телефон: масштаб менший і ближче до краю — більше місця рядам кнопок угорі */
   @media (max-width: 480px) {
     .maplibregl-ctrl-top-right .maplibregl-ctrl {
       margin: 8px 4px 0 0;
+    }
+    .maplibregl-ctrl-group button {
+      width: 24px;
+      height: 24px;
     }
   }
 
@@ -454,19 +474,65 @@ const Dock = styled.div`
   /* телефон: два ряди — шар і «Місто», під ними решта; праворуч лишаємо місце масштабу */
   @media (max-width: 480px) {
     left: 4px;
-    right: 38px;
+    right: 32px;
     flex-wrap: wrap;
     gap: 5px;
+
+    /* Кнопка шару розтягується, тож «Місто» стоїть впритул до вибору висоти */
+    [data-layer] {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
   }
 `;
 
-// Перенос другого ряду на телефоні
-const DockBreak = styled.span`
+// Місце під вибір висоти в першому ряду на телефоні (сам вибір лежить поверх, у StyxiaAltitude)
+const DockAltSpace = styled.span`
   display: none;
 
   @media (max-width: 480px) {
     display: block;
+    flex: 0 0 72px;
+    height: 38px;
+    pointer-events: none;
+  }
+`;
+
+// Другий ряд на телефоні: усе в один ряд без переносу, кнопки стискаються, щоб умістилися.
+// На ширших екранах обгортки ніби немає (display: contents).
+const DockRow = styled.div`
+  display: contents;
+
+  @media (max-width: 480px) {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0;
     width: 100%;
+    min-width: 0;
+
+    & > * {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    /* група тривог теж без проміжків (div — щоб переважити її власний gap) */
+    & > div {
+      gap: 0;
+    }
+
+    button {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    small {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 `;
 
@@ -617,9 +683,9 @@ const BottomLeft = styled.div`
   max-width: calc(100% - 60px);
   ${(p) => revealed(!p.$hidden, 1)}
 
-  /* Телефон: панель часу у два рядки — картки стоять вище й займають менше карти */
+  /* Телефон: панель часу у два рядки — картки стоять вище (над підказкою з часом) й займають менше карти */
   @container (max-width: 520px) {
-    bottom: 120px;
+    bottom: 148px;
     gap: 4px;
     max-width: min(230px, calc(100% - 60px));
   }
@@ -984,9 +1050,11 @@ const ScenarioCard = styled.div`
   }
 `;
 
+// Два рядки: кожне речення окремо (перенос \n у перекладі), плашка ширшає під текст
 const AlertsDisclaimer = styled.p`
   margin: 0;
-  max-width: 250px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
   padding: 6px 9px;
   border-radius: 4px;
   background: rgba(10, 16, 28, 0.95);
@@ -994,9 +1062,9 @@ const AlertsDisclaimer = styled.p`
   font-size: 12px;
   font-weight: 600;
   line-height: 1.35;
+  white-space: pre-line;
 
   @container (max-width: 520px) {
-    max-width: 230px;
     padding: 5px 7px;
     font-size: 11px;
   }
@@ -2510,7 +2578,8 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
           <FiPlus aria-hidden="true" />
           <small>{t("climateMap.styxia.dock.city")}</small>
         </DockIcon>
-        <DockBreak aria-hidden="true" />
+        {levels.length > 0 && (!layer || ALTITUDE_LAYERS.has(layer.id)) && <DockAltSpace aria-hidden="true" />}
+        <DockRow>
         {isUkrainian && (
           <AlertGroup $framed={alertsOn}>
             <DockIcon
@@ -2567,6 +2636,21 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
           <FiEyeOff aria-hidden="true" />
           <small>{t("climateMap.styxia.dock.hide")}</small>
         </DockIcon>
+        </DockRow>
+        <AnimatePresence>
+        {levels.length > 0 && (!layer || ALTITUDE_LAYERS.has(layer.id)) && (
+          <StyxiaAltitude
+            key="altitude"
+            motionProps={sideIn}
+            levels={[0, ...levels]}
+            value={level}
+            onChange={setAltitude}
+            lang={lang}
+            distance={units.distance}
+            label={t("climateMap.styxia.altitude")}
+          />
+        )}
+        </AnimatePresence>
       </Dock>
       <Dock $show={clean} inert={!clean}>
         <DockButton type="button" onClick={() => setClean(false)}>
@@ -2627,20 +2711,6 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
         onHideAll={() => setClean(true)}
       />
 
-      <AnimatePresence>
-      {!clean && levels.length > 0 && (!layer || ALTITUDE_LAYERS.has(layer.id)) && (
-        <StyxiaAltitude
-          key="altitude"
-          motionProps={sideIn}
-          levels={[0, ...levels]}
-          value={level}
-          onChange={setAltitude}
-          lang={lang}
-          distance={units.distance}
-          label={t("climateMap.styxia.altitude")}
-        />
-      )}
-      </AnimatePresence>
 
       <BottomLeft data-bottom-cards $hidden={clean} inert={clean}>
         <AnimatePresence>

@@ -35,6 +35,35 @@ const formatDayLabel = (dateLabel, index = 0) => {
   return normalized;
 };
 
+// Лише слово з перекладу «{{normalized}} (Завтра)» → «Завтра» — без нових ключів у всіх мовах
+const relativeWord = (key) => {
+  const MARK = "\u0001";
+  const word = String(i18n.t(key, { normalized: MARK }))
+    .replace(MARK, "")
+    .replace(/[()（）]/g, "")
+    .trim();
+  return word || null;
+};
+
+// Короткий підпис дня для вузького екрана: «Сьогодні», «Завтра», «Пн 08.12»
+const formatDayShort = (dateLabel, index = 0) => {
+  if (!dateLabel) return formatDayLabel(dateLabel, index);
+  const normalized = String(dateLabel).trim();
+  const [day, month] = normalized.split(".").map((part) => Number(part));
+  if (!day || !month) return normalized;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const candidate = new Date(today.getFullYear(), month - 1, day);
+  const diffDays = Math.round((candidate - today) / (1000 * 60 * 60 * 24));
+  if (diffDays === 0) return i18n.t("newsWeather.hourlyForecast.sohodni");
+  if (diffDays === 1) return relativeWord("newsWeather.hourlyForecast.zavtra") || normalized;
+
+  const weekday = candidate.toLocaleDateString(dateLocale(), { weekday: "short" });
+  const dm = normalized.split(".").slice(0, 2).join(".");
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${dm}`;
+};
+
 const DETAILED_DAYS = 1;
 const THREE_HOUR_DAYS = 3;
 const PART_OF_DAY_HOURS = [0, 6, 12, 18];
@@ -109,6 +138,7 @@ export const getHourlyForecastDayGroups = (hourly = []) => {
       groups.push({
         label,
         title: formatDayLabel(label, groups.length),
+        short: formatDayShort(label, groups.length),
         items: [],
       });
     }
