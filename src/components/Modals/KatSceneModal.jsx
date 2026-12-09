@@ -26,9 +26,7 @@ const CAPTIONS = [
 ];
 // 2. Музичні титри (список саундтреків з авторами)
 const MUSIC_CREDITS = [
-  { get title() { return i18n.t("modals.KatSceneModal.dynofroz"); }, author: "Mondo TV" },
-  { title: "Monody, Unity, Hunger", author: "TheFatRat" },
-  { title: "Theory of Everything, Theory of Everything II", author: "DJ-Nate" },
+  { title: "Вітер, Вода, Вогонь, Земля, Порожнеча", get author() { return i18n.t("modals.KatSceneModal.avtorskaRobota"); } },
   { get title() { return i18n.t("modals.KatSceneModal.zvukyInterfeisu"); }, get author() { return i18n.t("modals.KatSceneModal.avtorskaRobota"); } },
 ];
 // 3. Галерея зображень

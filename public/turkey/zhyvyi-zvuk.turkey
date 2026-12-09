@@ -1,0 +1,64 @@
+{
+  "turkey": 1,
+  "name": "Живий звук",
+  "author": "TheTurkeyStudio",
+  "description": "Той самий звук, але вночі темніший і повільніший, ввечері теплий, удень світлий; взимку затишний, влітку яскравий; на повний місяць мерехтить, на новий затихає.",
+  "intensity": 1,
+  "daypart": {
+    "night": {
+      "gain": -3,
+      "rate": 0.97,
+      "lowpass": 4500,
+      "lowShelf": 1.5
+    },
+    "dawn": {
+      "gain": -1,
+      "highpass": 60,
+      "highShelf": 1
+    },
+    "day": {
+      "highShelf": 1.5
+    },
+    "dusk": {
+      "gain": -1,
+      "lowShelf": 2,
+      "lowpass": 9000
+    }
+  },
+  "season": {
+    "winter": {
+      "rate": 0.98,
+      "lowpass": 7000,
+      "lowShelf": 1.5
+    },
+    "spring": {
+      "highShelf": 1
+    },
+    "summer": {
+      "rate": 1.01,
+      "highShelf": 2
+    },
+    "autumn": {
+      "gain": -1,
+      "lowShelf": 2,
+      "lowpass": 9000
+    }
+  },
+  "moon": {
+    "new": {
+      "gain": -3,
+      "lowpass": 3500,
+      "highShelf": -2
+    },
+    "full": {
+      "gain": 1,
+      "highShelf": 3
+    },
+    "firstQuarter": {
+      "highShelf": 0.5
+    },
+    "lastQuarter": {
+      "lowShelf": 0.5
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
-import { FaSnowflake, FaCloud, FaCloudRain, FaWind, FaSun } from "react-icons/fa";
-import { FaDroplet, FaTemperatureHalf } from "react-icons/fa6";
+import { FaSnowflake, FaCloud, FaCloudRain, FaCloudSun, FaWind, FaSun, FaRegSun, FaMoon, FaUmbrella } from "react-icons/fa";
+import { FaDroplet, FaTemperatureHalf, FaTemperatureArrowUp, FaTemperatureArrowDown, FaGaugeHigh } from "react-icons/fa6";
 import i18n from "../../i18n/i18n.js";
 import { archiveMonthName } from "./useArchiveMonths.js";
 import { getArchiveRecords } from "../../utils/weatherArchive.js";
@@ -75,6 +75,17 @@ const Title = styled.div`
 const Scroller = styled.div`
   overflow-x: auto;
   padding-bottom: 6px;
+`;
+
+/* Липка шапка з місяцями: стоїть угорі, поки гортаєш показники вниз */
+const MonthsHead = styled.div`
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  overflow: hidden;
+  padding: 4px 0;
+  border-radius: 6px;
+  background: ${(p) => (p.$dark ? "rgba(10,10,16,0.94)" : "rgba(245,245,245,0.96)")};
 `;
 
 const Grid = styled.div`
@@ -193,7 +204,8 @@ const Retry = styled.button`
 `;
 
 const TableWrap = styled.div`
-  overflow-x: auto;
+  overflow: auto;
+  max-height: min(360px, 60vh);
   table {
     border-collapse: collapse;
     width: 100%;
@@ -203,7 +215,7 @@ const TableWrap = styled.div`
   th,
   td {
     padding: 6px 8px;
-    text-align: right;
+    text-align: center;
     white-space: nowrap;
     border-bottom: 1px solid ${(p) => (p.$dark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)")};
   }
@@ -215,35 +227,164 @@ const TableWrap = styled.div`
   thead th {
     position: sticky;
     top: 0;
+    z-index: 2;
+    vertical-align: bottom;
     background: ${(p) => (p.$dark ? "#15151d" : "#f2f2f2")};
+    svg {
+      display: block;
+      margin: 0 auto 3px;
+      font-size: 15px;
+    }
+  }
+  th:first-child,
+  td:first-child {
+    position: sticky;
+    left: 0;
+    background: ${(p) => (p.$dark ? "#15151d" : "#f2f2f2")};
+  }
+  thead th:first-child {
+    z-index: 3;
+  }
+`;
+
+/* Рекорди в шапці графіка: плитки заввишки з кнопки легенди — значок, під ним велике число */
+const RecordTiles = styled.div`
+  display: flex;
+  gap: 2px;
+  margin: 0 auto;
+`;
+
+const RecordTile = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  height: 46px;
+  min-width: 56px;
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, ${(p) => p.$accent} 55%, transparent);
+  background: color-mix(in srgb, ${(p) => p.$accent} 16%, ${(p) => (p.$dark ? "#222" : "#fff")});
+  color: ${(p) => p.$accent};
+  white-space: nowrap;
+  cursor: help;
+  svg {
+    font-size: 14px;
+  }
+  b {
+    font-size: 13px;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
   }
 `;
 
 const RecordsRow = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 8px;
 `;
 
+/* Значок у кольорі рекорду, під ним — велике число, назва й дата */
 const RecordCard = styled.div`
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: ${(p) => (p.$dark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)")};
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, ${(p) => p.$accent} 45%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, ${(p) => p.$accent} 22%, transparent), transparent 70%),
+    ${(p) => (p.$dark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)")};
+`;
+
+const RecordIcon = styled.span`
+  flex: 0 0 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 20px;
+  color: ${(p) => p.$accent};
+  background: color-mix(in srgb, ${(p) => p.$accent} 20%, transparent);
+`;
+
+const RecordText = styled.div`
+  min-width: 0;
   font-size: 12px;
   line-height: 1.3;
   b {
     display: block;
-    font-size: 17px;
-    margin: 2px 0;
+    font-size: 24px;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
   }
-  span {
-    opacity: 0.7;
+  small {
+    display: block;
+    font-size: 11px;
+    opacity: 0.65;
   }
 `;
 
 const RAIN = "#0a9bff";
 const SNOW = "#7b9bff";
 const CLOUD = "#8e8e8e";
+const CLEAR = "#2fa8ff";
+const PARTLY = "#9fd8ff";
+const MIXED = "#5fd3d3";
+const DRY = "rgba(150,150,150,0.25)";
+
+const SKY_PARTS = [
+  ["clear", CLEAR, "skyClear"],
+  ["partly", PARTLY, "skyPartly"],
+  ["overcast", CLOUD, "skyOvercast"],
+];
+const PRECIP_PARTS = [
+  ["rain", RAIN, "rain"],
+  ["snow", SNOW, "snow"],
+  ["mixed", MIXED, "mixed"],
+  ["dry", DRY, "dry"],
+];
+
+// Колонка місяця, поділена на частки днів; числа — у підказці
+function DaysBar({ data, parts, isDarkMode }) {
+  const total = data ? parts.reduce((acc, [key]) => acc + data[key], 0) : 0;
+  const title = total ? parts.map(([key, , label]) => `${t(label)}: ${data[key]}`).join("\n") : undefined;
+  return (
+    <BarBox $dark={isDarkMode} title={title}>
+      {total > 0 && [...parts].reverse().map(([key, color]) => <Fill key={key} $color={color} $h={(data[key] / total) * 100} />)}
+    </BarBox>
+  );
+}
+
+const DaysLegend = ({ parts }) => (
+  <Legend>
+    {parts.map(([key, color, label]) => (
+      <span key={key}>
+        <i style={{ background: color }} />
+        {t(label)}
+      </span>
+    ))}
+  </Legend>
+);
+
+// Стовпчик «найхолодніше … найтепліше за місяць» на спільній для всіх місяців шкалі
+const TempSpan = styled.div`
+  position: relative;
+  height: 84px;
+  width: 100%;
+  span {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    border-radius: 999px;
+  }
+`;
 
 const pct = (v, max) => (max > 0 && v !== null ? Math.max(2, Math.min(100, (v / max) * 100)) : 0);
 
@@ -279,37 +420,71 @@ const formatRecordDay = (iso) =>
   new Intl.DateTimeFormat(i18n.language || "uk", { day: "numeric", month: "long", year: "numeric" }).format(new Date(`${iso}T12:00:00`));
 
 // «Рекорди» за весь період архіву — над будь-яким режимом (графіки, таблиця, рядки)
-export function ArchiveRecords({ months, fmt, formatTemp, isDarkMode }) {
+export function ArchiveRecords({ months, fmt, formatTemp, isDarkMode, compact = false }) {
   const records = getArchiveRecords(months);
   if (!records) return null;
   const { hottest, coldest, wettest } = records;
   const monthLabel = (r) =>
     new Intl.DateTimeFormat(i18n.language || "uk", { month: "long", year: "numeric" }).format(new Date(r.year, r.month - 1, 1));
+  const items = [
+          hottest && {
+            key: "hot",
+            Icon: FaTemperatureArrowUp,
+            accent: tempColor(hottest.value),
+            label: t("recordHottest"),
+            value: formatTemp(hottest.value),
+            when: formatRecordDay(hottest.day),
+          },
+          coldest && {
+            key: "cold",
+            Icon: FaTemperatureArrowDown,
+            accent: tempColor(coldest.value),
+            label: t("recordColdest"),
+            value: formatTemp(coldest.value),
+            when: formatRecordDay(coldest.day),
+          },
+          wettest && {
+            key: "wet",
+            Icon: FaCloudRain,
+            accent: RAIN,
+            label: t("recordWettest"),
+            value: fmt.precip(wettest.value, 0),
+            when: monthLabel(wettest),
+          },
+  ].filter(Boolean);
+
+  if (compact) {
+    return (
+      <RecordTiles role="list" aria-label={t("recordsTitle", { n: months.length })}>
+        {items.map(({ key, Icon, accent, label, value, when }) => {
+          const hint = `${label}: ${value}, ${when}`;
+          return (
+            <RecordTile key={key} role="listitem" $accent={accent} $dark={isDarkMode} title={hint} aria-label={hint}>
+              <Icon aria-hidden="true" />
+              <b>{value}</b>
+            </RecordTile>
+          );
+        })}
+      </RecordTiles>
+    );
+  }
+
   return (
     <Wrap $dark={isDarkMode}>
       <Title>{t("recordsTitle", { n: months.length })}</Title>
       <RecordsRow>
-        {hottest && (
-          <RecordCard $dark={isDarkMode}>
-            {t("recordHottest")}
-            <b style={{ color: tempColor(hottest.value) }}>{formatTemp(hottest.value)}</b>
-            <span>{formatRecordDay(hottest.day)}</span>
-          </RecordCard>
-        )}
-        {coldest && (
-          <RecordCard $dark={isDarkMode}>
-            {t("recordColdest")}
-            <b style={{ color: tempColor(coldest.value) }}>{formatTemp(coldest.value)}</b>
-            <span>{formatRecordDay(coldest.day)}</span>
-          </RecordCard>
-        )}
-        {wettest && (
-          <RecordCard $dark={isDarkMode}>
-            {t("recordWettest")}
-            <b style={{ color: RAIN }}>{fmt.precip(wettest.value, 0)}</b>
-            <span>{monthLabel(wettest)}</span>
-          </RecordCard>
-        )}
+        {items.map(({ key, Icon, accent, label, value, when }) => (
+            <RecordCard key={key} $dark={isDarkMode} $accent={accent}>
+              <RecordIcon $accent={accent} aria-hidden="true">
+                <Icon />
+              </RecordIcon>
+              <RecordText>
+                <b style={{ color: accent }}>{value}</b>
+                {label}
+                <small>{when}</small>
+              </RecordText>
+            </RecordCard>
+          ))}
       </RecordsRow>
     </Wrap>
   );
@@ -646,15 +821,25 @@ export function ArchiveStatus({ error, retry, isDarkMode }) {
 
 export default function WeatherArchive({ months, fmt, formatTemp, isDarkMode, viewMode = "table" }) {
   const scrollerRef = useRef(null);
+  const headRef = useRef(null);
 
   // Найсвіжіші місяці — праворуч, тож одразу прокручуємо в кінець
   useEffect(() => {
     const el = scrollerRef.current;
-    if (el && months) el.scrollLeft = el.scrollWidth;
+    if (el && months) {
+      el.scrollLeft = el.scrollWidth;
+      if (headRef.current) headRef.current.scrollLeft = el.scrollLeft;
+    }
   }, [months, viewMode]);
 
   if (!months) return null;
   const maxPrecip = Math.max(0, ...months.map((m) => m.precip ?? 0));
+  const absLows = months.map((m) => m.tAbsMin).filter((v) => v != null);
+  const absHighs = months.map((m) => m.tAbsMax).filter((v) => v != null);
+  const scaleMin = Math.min(...absLows);
+  const scaleSpan = Math.max(1, Math.max(...absHighs) - scaleMin);
+  const pos = (v) => ((v - scaleMin) / scaleSpan) * 100;
+  const hasSnow = months.some((m) => m.freshSnow >= 0.5);
 
   if (viewMode === "table") {
     return (
@@ -665,15 +850,25 @@ export default function WeatherArchive({ months, fmt, formatTemp, isDarkMode, vi
             <thead>
               <tr>
                 <th />
-                <th>{i18n.t("newsWeather.Weather.den4")}</th>
-                <th>{i18n.t("newsWeather.Weather.nich4")}</th>
-                <th>{i18n.t("newsWeather.Weather.khmarnist")}</th>
-                <th>{i18n.t("newsWeather.Weather.opady")}</th>
-                <th>{t("wetDays")}</th>
-                <th>{i18n.t("newsWeather.Weather.viter")}</th>
-                <th>{i18n.t("newsWeather.Weather.volohist")}</th>
-                <th>{i18n.t("newsWeather.Weather.tysk")}</th>
-                <th>{`≈ ${i18n.t("newsWeather.Weather.ufIndeks")}`}</th>
+                {[
+                  ["day", FaSun, "#ffb36c", i18n.t("newsWeather.Weather.den4")],
+                  ["night", FaMoon, "#ff5fb0", i18n.t("newsWeather.Weather.nich4")],
+                  ["cloud", FaCloud, CLOUD, i18n.t("newsWeather.Weather.khmarnist")],
+                  ["precip", FaCloudRain, RAIN, i18n.t("newsWeather.Weather.opady")],
+                  ["wetDays", FaUmbrella, MIXED, t("wetDays")],
+                  ["freshSnow", FaSnowflake, SNOW, t("freshSnow")],
+                  ["clear", FaCloudSun, CLEAR, t("skyClear")],
+                  ["wind", FaWind, "#00cfe0", i18n.t("newsWeather.Weather.viter")],
+                  ["gusts", FaWind, "#fb923c", t("gusts")],
+                  ["humidity", FaDroplet, "#3ab0ff", i18n.t("newsWeather.Weather.volohist")],
+                  ["pressure", FaGaugeHigh, "#a78bfa", i18n.t("newsWeather.Weather.tysk")],
+                  ["uv", FaRegSun, "#ffd700", `≈ ${i18n.t("newsWeather.Weather.ufIndeks")}`],
+                ].map(([key, Icon, color, label]) => (
+                  <th key={key}>
+                    <Icon style={{ color }} aria-hidden="true" />
+                    {label}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -685,7 +880,10 @@ export default function WeatherArchive({ months, fmt, formatTemp, isDarkMode, vi
                   <td>{pctText(m.cloud)}</td>
                   <td>{m.precip === null ? "—" : fmt.precip(m.precip, 0)}</td>
                   <td>{m.wetDays}</td>
+                  <td>{m.freshSnow == null ? "—" : fmt.snow(m.freshSnow, 0)}</td>
+                  <td>{m.skyDays ? m.skyDays.clear : "—"}</td>
                   <td style={{ color: windColor(m.wind), fontWeight: 600 }}>{m.wind === null ? "—" : fmt.wind(m.wind)}</td>
+                  <td style={{ color: windColor(m.gust), fontWeight: 600 }}>{m.gust == null ? "—" : fmt.wind(m.gust)}</td>
                   <td>{pctText(m.humidity)}</td>
                   <td>{m.pressure === null || m.pressure === undefined ? "—" : fmt.pressure(m.pressure)}</td>
                   <td style={{ color: uvColor(m.uv), fontWeight: 600 }}>{m.uv === null || m.uv === undefined ? "—" : (Math.round(m.uv * 10) / 10).toFixed(1)}</td>
@@ -704,16 +902,25 @@ export default function WeatherArchive({ months, fmt, formatTemp, isDarkMode, vi
   return (
     <Wrap $dark={isDarkMode}>
       <Title>{t("title")}</Title>
-      <Scroller ref={scrollerRef}>
+      <MonthsHead ref={headRef} $dark={isDarkMode}>
         <ScrollerContent>
-        <Grid>
-          {months.map((m) => (
-            <Month key={m.key}>
-              {archiveMonthName(m)}
-              <small>{m.month === 1 || m === months[0] ? m.year : " "}</small>
-            </Month>
-          ))}
-        </Grid>
+          <Grid>
+            {months.map((m) => (
+              <Month key={m.key}>
+                {archiveMonthName(m)}
+                <small>{m.month === 1 || m === months[0] ? m.year : " "}</small>
+              </Month>
+            ))}
+          </Grid>
+        </ScrollerContent>
+      </MonthsHead>
+      <Scroller
+        ref={scrollerRef}
+        onScroll={(e) => {
+          if (headRef.current) headRef.current.scrollLeft = e.currentTarget.scrollLeft;
+        }}
+      >
+        <ScrollerContent>
 
         <SectionLabel><FaTemperatureHalf style={{ color: "#ff9d3b" }} aria-hidden="true" />{t("temperature")}</SectionLabel>
         <Grid>
@@ -724,6 +931,38 @@ export default function WeatherArchive({ months, fmt, formatTemp, isDarkMode, vi
             </Cell>
           ))}
         </Grid>
+
+        <SectionLabel><FaTemperatureHalf style={{ color: "#ff4d4d" }} aria-hidden="true" />{t("extremes")}</SectionLabel>
+        <Grid>
+          {months.map((m) => (
+            <Cell key={m.key}>
+              <b style={{ color: tempColor(m.tAbsMax) }}>{formatTemp(m.tAbsMax)}</b>
+              <TempSpan>
+                {m.tAbsMin != null && m.tAbsMax != null && (
+                  <span
+                    style={{
+                      bottom: `${pos(m.tAbsMin)}%`,
+                      height: `${Math.max(4, pos(m.tAbsMax) - pos(m.tAbsMin))}%`,
+                      background: `linear-gradient(0deg, ${tempColor(m.tAbsMin)}, ${tempColor(m.tAbsMax)})`,
+                    }}
+                  />
+                )}
+              </TempSpan>
+              <span style={{ color: tempColor(m.tAbsMin) }}>{formatTemp(m.tAbsMin)}</span>
+            </Cell>
+          ))}
+        </Grid>
+
+        <SectionLabel><FaSun style={{ color: CLEAR }} aria-hidden="true" />{t("skyDays")}</SectionLabel>
+        <Grid>
+          {months.map((m) => (
+            <Cell key={m.key}>
+              <DaysBar data={m.skyDays} parts={SKY_PARTS} isDarkMode={isDarkMode} />
+              <BarValue>{m.skyDays ? m.skyDays.clear : "—"}</BarValue>
+            </Cell>
+          ))}
+        </Grid>
+        <DaysLegend parts={SKY_PARTS} />
 
         <SectionLabel><FaCloud style={{ color: CLOUD }} aria-hidden="true" />{t("cloud")}</SectionLabel>
         <Grid>
@@ -760,11 +999,44 @@ export default function WeatherArchive({ months, fmt, formatTemp, isDarkMode, vi
           </span>
         </Legend>
 
+        <SectionLabel><FaCloudRain style={{ color: MIXED }} aria-hidden="true" />{t("precipDays")}</SectionLabel>
+        <Grid>
+          {months.map((m) => (
+            <Cell key={m.key}>
+              <DaysBar data={m.precipDays} parts={PRECIP_PARTS} isDarkMode={isDarkMode} />
+              <BarValue>{m.precipDays ? m.precipDays.rain + m.precipDays.snow + m.precipDays.mixed : "—"}</BarValue>
+            </Cell>
+          ))}
+        </Grid>
+        <DaysLegend parts={PRECIP_PARTS} />
+
+        {hasSnow && (
+          <>
+            <SectionLabel><FaSnowflake style={{ color: SNOW }} aria-hidden="true" />{t("freshSnow")}</SectionLabel>
+            <Grid>
+              {months.map((m) => (
+                <Cell key={m.key} style={{ opacity: m.freshSnow >= 0.5 ? 1 : 0.4 }}>
+                  {m.freshSnow == null ? "—" : fmt.snow(m.freshSnow, 0)}
+                </Cell>
+              ))}
+            </Grid>
+          </>
+        )}
+
         <SectionLabel><FaWind style={{ color: "#00eeff" }} aria-hidden="true" />{t("wind")}</SectionLabel>
         <Grid>
           {months.map((m) => (
             <Cell key={m.key} style={{ color: windColor(m.wind), fontWeight: 600 }}>
               {m.wind === null ? "—" : fmt.wind(m.wind)}
+            </Cell>
+          ))}
+        </Grid>
+
+        <SectionLabel><FaWind style={{ color: "#fb923c" }} aria-hidden="true" />{t("gusts")}</SectionLabel>
+        <Grid>
+          {months.map((m) => (
+            <Cell key={m.key} style={{ color: windColor(m.gust), fontWeight: 600 }}>
+              {m.gust == null ? "—" : fmt.wind(m.gust)}
             </Cell>
           ))}
         </Grid>

@@ -123,7 +123,11 @@ import {
   TbWand,
   TbSpeakerphone,
 } from "react-icons/tb";
-import { GiPalette, GiSun, GiBlackHoleBolas, GiGalaxy } from "react-icons/gi";
+import TurkeyIcon from "../MusicPhoto/TurkeyIcon.jsx";
+import { useTurkeyLiveEnabled, setTurkeyLiveOn } from "../../utils/turkey/useTurkeyLive.js";
+import { turkeyFileName, parseTurkeyFile } from "../../utils/turkey/turkeyFormat.js";
+import { canEncodeTurkey, encodeToTurkey } from "../../utils/turkey/turkeyEncode.js";
+import { GiPalette, GiSun, GiBlackHoleBolas, GiGalaxy, GiMountainClimbing, GiWaveCrest, GiSpikedDragonHead, GiDinosaurRex } from "react-icons/gi";
 import { ACCENT_COLORS, AccentSwatches, useAccentColor, getAccentLabel } from "../Header/AccentColorPicker.jsx";
 import { HEADER_POSITION_OPTIONS } from "../Header/headerPositionOptions.jsx";
 import { useHeaderPosition, useHeaderAutoHide } from "../../utils/headerPosition.js";
@@ -812,6 +816,16 @@ const TAB_LEVEL = {
 
 // Зоря → квазар (чорна діра) → галактика
 const LEVEL_ICONS = { simple: GiSun, medium: GiBlackHoleBolas, pro: GiGalaxy };
+// Музика стихій: у списку замість фото-обкладинки показуємо іконку за темою треку
+// 9 Вітер — підйом у Карпатах, 10 Вода — давній океан, 11 Вогонь — дракон у диму,
+// 12 Земля — динозаври й індики (поруч власна SVG-іконка індика), 13 Порожнеча — наближення невідомого
+const TRACK_ICONS = {
+  9: { Icon: GiMountainClimbing, color: "#7dd3fc" },
+  10: { Icon: GiWaveCrest, color: "#60a5fa" },
+  11: { Icon: GiSpikedDragonHead, color: "#fb923c" },
+  12: { Icon: GiDinosaurRex, color: "#b08968", Extra: TurkeyIcon, extraColor: "#d4a373" },
+  13: { Icon: GiBlackHoleBolas, color: "#a78bfa" },
+};
 
 // { level, viewLevel, isSearching, switchLevel }
 const SettingsLevelContext = createContext(null);
@@ -1837,13 +1851,14 @@ const ResetLink = styled.button`
 
 // Music components
 const MusicScrollList = styled.div`
-  max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px;
+  max-height: 240px; overflow-y: auto; display: grid; align-content: start;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2px 8px;
   &::-webkit-scrollbar { width: 4px; }
   &::-webkit-scrollbar-thumb { background: rgba(var(--s-accent-rgb),0.3); border-radius: 2px; }
 `;
 
 const TrackRow = styled.div`
-  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px; min-width: 0;
   border-radius: 6px; cursor: pointer;
   background: ${(p) => (p.$active ? "rgba(var(--s-accent-rgb),0.12)" : "transparent")};
   border: 1px solid ${(p) => (p.$active ? "rgba(var(--s-accent-rgb),0.3)" : "transparent")};
@@ -3004,6 +3019,46 @@ const UserSettingsModal = ({
   // ── Music tab state ──────────────────────────────────────────────────────
   const activeSlotRef = useRef(null);
   const fileInputRef = useRef(null);
+  const turkeyLiveOn = useTurkeyLiveEnabled();
+  const turkeyEncodeInputRef = useRef(null);
+  const turkeyDecodeInputRef = useRef(null);
+  const [turkeyEncodeProgress, setTurkeyEncodeProgress] = useState(null);
+  const turkeyCoverInputRef = useRef(null);
+  const [turkeyCoverFile, setTurkeyCoverFile] = useState(null); // необов'язкова обкладинка для перекодування
+  const [turkeyResult, setTurkeyResult] = useState(null); // { blob, fileName } — готовий файл для скачування
+  const handleTurkeyEncode = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    setTurkeyResult(null);
+    setTurkeyEncodeProgress(0);
+    try {
+      const { blob, name } = await encodeToTurkey(file, { cover: turkeyCoverFile, onProgress: setTurkeyEncodeProgress });
+      setTurkeyResult({ blob, fileName: `${turkeyFileName(name)}` });
+    } catch (err) {
+      alert(i18n.t("modals.UserSettingsModal.perekoduvannyaTurkeyPomylka"));
+    } finally {
+      setTurkeyEncodeProgress(null);
+    }
+  };
+  // .turkey — це звичайний Ogg Opus, тож "розкодувати" = віддати ті самі байти як .opus для будь-якого плеєра
+  const handleTurkeyDecode = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    const parsed = parseTurkeyFile(await file.arrayBuffer());
+    if (!parsed.ok) { alert(i18n.t("modals.UserSettingsModal.turkeyNotTurkey")); return; }
+    const base = file.name.replace(/\.[^.]+$/, "") || "track";
+    setTurkeyResult({ blob: parsed.audio, fileName: `${base}.opus` });
+  };
+  const saveTurkeyResult = () => {
+    if (!turkeyResult) return;
+    const url = URL.createObjectURL(turkeyResult.blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = turkeyResult.fileName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   const [libSearch, setLibSearch] = useState("");
   const [musicTab, setMusicTab] = useState("library");
   const [currentTime, setCurrentTime] = useState(0);
@@ -3090,7 +3145,7 @@ const UserSettingsModal = ({
     let tracks = songAiKnowledge.map((s) => {
       const file = assetMap[s.audio];
       const status = getTrackStatus({ id: s.id, file, text: s.text, author: s.author });
-      return { id: s.id, name: s.text ? `${s.text} — ${s.author}` : s.author, file, image: assetMap[s.image], ...status };
+      return { id: s.id, name: s.text ? (s.author ? `${s.text} — ${s.author}` : s.text) : s.author, file, image: assetMap[s.image], ...status };
     });
     if (libSearch) tracks = tracks.filter((t) => t.name.toLowerCase().includes(libSearch.toLowerCase()));
     const deduped = tracks.filter((t) => !BASE_BG_TRACKS.some((b) => b.id === t.id));
@@ -5600,9 +5655,50 @@ const UserSettingsModal = ({
                             style={{ background: bgMusicShuffle ? "rgba(167,139,250,0.15)" : undefined, borderColor: bgMusicShuffle ? "#a78bfa" : undefined }}>
                             <FiShuffle /> {i18n.t("modals.UserSettingsModal.peremishaty")}
                           </WinButton>
+                          <WinButton onClick={() => setTurkeyLiveOn(!turkeyLiveOn)}
+                            style={{ background: turkeyLiveOn ? "rgba(212,163,115,0.18)" : undefined, borderColor: turkeyLiveOn ? "#d4a373" : undefined }}>
+                            <TurkeyIcon size={14} /> {i18n.t("modals.UserSettingsModal.zhyvyiZvukTurkey")}
+                          </WinButton>
+                          {canEncodeTurkey() && (
+                            <WinButton disabled={turkeyEncodeProgress !== null} onClick={() => turkeyEncodeInputRef.current?.click()}>
+                              <TurkeyIcon size={14} /> {turkeyEncodeProgress === null ? i18n.t("modals.UserSettingsModal.perekoduvatyVTurkey") : `${Math.round(turkeyEncodeProgress * 100)}%`}
+                            </WinButton>
+                          )}
+                          <WinButton onClick={() => turkeyDecodeInputRef.current?.click()}>
+                            <TurkeyIcon size={14} /> {i18n.t("modals.UserSettingsModal.turkeyDecode")}
+                          </WinButton>
+                          <input ref={turkeyDecodeInputRef} type="file" accept=".turkey,audio/*" style={{ display: "none" }} onChange={handleTurkeyDecode} />
+                          {canEncodeTurkey() && (
+                            <WinButton onClick={() => (turkeyCoverFile ? setTurkeyCoverFile(null) : turkeyCoverInputRef.current?.click())}
+                              style={{ borderColor: turkeyCoverFile ? "#d4a373" : undefined, maxWidth: 220 }} title={turkeyCoverFile?.name}>
+                              <FiImage /> <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{turkeyCoverFile ? `${i18n.t("modals.UserSettingsModal.turkeyCover")}: ${turkeyCoverFile.name}` : i18n.t("modals.UserSettingsModal.turkeyCover")}</span>
+                              {turkeyCoverFile && <FiX />}
+                            </WinButton>
+                          )}
+                          <input ref={turkeyCoverInputRef} type="file" accept="image/*" style={{ display: "none" }}
+                            onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; if (f) setTurkeyCoverFile(f); }} />
+                          <WinButton onClick={() => { window.location.hash = "turkey-player"; }}>
+                            <TurkeyIcon size={14} /> {i18n.t("ui.TurkeyPlayer.title")}
+                          </WinButton>
+                          <input ref={turkeyEncodeInputRef} type="file" accept="audio/*" style={{ display: "none" }} onChange={handleTurkeyEncode} />
                           <WinButton onClick={onResetBgPosition}>{i18n.t("modals.UserSettingsModal.skynutyPozytsiiu")}</WinButton>
                         </div>
                       </div>
+                      {turkeyResult && (
+                        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", marginTop: "6px", color: "var(--s-text)" }}>
+                          <span>{i18n.t("modals.UserSettingsModal.turkeyReady")}: <b>{turkeyResult.fileName}</b></span>
+                          <WinButton onClick={saveTurkeyResult} style={{ borderColor: "var(--s-accent)", color: "var(--s-accent)" }}>
+                            <FiDownload /> {i18n.t("modals.UserSettingsModal.turkeyDownload")}
+                          </WinButton>
+                        </div>
+                      )}
+                      <details style={{ marginTop: "6px", color: "var(--s-muted)", fontSize: "0.9rem", lineHeight: 1.5 }}>
+                        <summary style={{ cursor: "pointer", color: "var(--s-accent)", fontWeight: 600 }}>{i18n.t("modals.UserSettingsModal.turkeyAboutTitle")}</summary>
+                        <p style={{ margin: "6px 0 0" }}>{i18n.t("modals.UserSettingsModal.turkeyAboutWhat")}</p>
+                        <p style={{ margin: "6px 0 0" }}>{i18n.t("modals.UserSettingsModal.turkeyAboutWhen")}</p>
+                        <p style={{ margin: "6px 0 0" }}>{i18n.t("modals.UserSettingsModal.turkeyAboutParams")}</p>
+                        <p style={{ margin: "6px 0 0" }}>{i18n.t("modals.UserSettingsModal.turkeyAboutOwn")}</p>
+                      </details>
                     </CardExpanded>
 
                     {/* Sub-tabs: Library | Custom */}
@@ -5635,7 +5731,14 @@ const UserSettingsModal = ({
                                   ? (setBgMusicSource(track.file), setActiveBgTrackId(null))
                                   : handleCachedDownload(track)}
                               >
-                                {track.image
+                                {TRACK_ICONS[track.id]
+                                  ? (() => { const { Icon, color, Extra, extraColor } = TRACK_ICONS[track.id]; return (
+                                      <div aria-hidden="true" style={{ width: 32, height: 32, flexShrink: 0, background: "rgba(255,255,255,0.06)", borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                        <Icon style={{ color, fontSize: Extra ? "14px" : "18px" }} />
+                                        {Extra && <Extra style={{ color: extraColor, fontSize: "14px" }} />}
+                                      </div>
+                                    ); })()
+                                  : track.image
                                   ? <TrackImg src={track.image} alt={track.name} />
                                   : <div style={{ width: 32, height: 32, background: track.isCustom ? "rgba(var(--s-accent-rgb),0.1)" : "rgba(167,139,250,0.1)", borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center" }}>
                                       {track.isCustom ? <FiUpload style={{ color: "var(--s-accent)", fontSize: "14px" }} /> : <FiMusic style={{ color: "#a78bfa", fontSize: "14px" }} />}
@@ -5660,6 +5763,10 @@ const UserSettingsModal = ({
                             );
                           })}
                         </MusicScrollList>
+                        <div style={{ marginTop: 8, fontSize: 11, lineHeight: 1.45, color: "var(--s-text-dim, rgba(255,255,255,0.55))" }}>
+                          {i18n.t("modals.UserSettingsModal.muzykaVlasnaLitsenziia")}{" "}
+                          <a href="https://stuxia.com" target="_blank" rel="noopener noreferrer" style={{ color: "var(--s-accent)" }}>stuxia.com</a>
+                        </div>
                       </CardExpanded>
                     )}
 
@@ -5691,7 +5798,7 @@ const UserSettingsModal = ({
                             </CustomSlotCard>
                           ))}
                         </div>
-                        <input ref={fileInputRef} type="file" accept="audio/*" style={{ display: "none" }} onChange={handleFileChange} />
+                        <input ref={fileInputRef} type="file" accept="audio/*,.turkey" style={{ display: "none" }} onChange={handleFileChange} />
                       </CardExpanded>
                     )}
                   </MusicSettingsWrap>

@@ -53,7 +53,6 @@ import {
   toWallpaperSrc,
   useWallpaperSettingsMap,
 } from "../../utils/wallpaperPrefs.js";
-import village from "../../media/third-party/games/dragon-village-3.webp";
 import faded from "../../media/backgrounds/scenes/resort.webp";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { notifySupportMoment } from "../Support/supportNudge.js";
@@ -1223,9 +1222,6 @@ const WallpaperSection = ({ heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) =>
 };
 
 const bgCardThumbnails = {
-  [village]: {
-    src: village,
-  },
   [faded]: {
     src: faded,
   },

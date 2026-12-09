@@ -11,22 +11,34 @@ export const getHourlyForecastItems = (hourly = [], { days = 1 } = {}) => {
   return hourly.slice(0, maxItems);
 };
 
+// Скільки днів від сьогодні до «ДД.ММ». Рік не вказано — беремо найближчий,
+// щоб наприкінці грудня «01.01» був «завтра», а не 364 дні тому
+const daysFromToday = (day, month) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  let candidate = new Date(today.getFullYear(), month - 1, day);
+  const DAY = 1000 * 60 * 60 * 24;
+  let diff = Math.round((candidate - today) / DAY);
+  if (diff < -182) candidate = new Date(today.getFullYear() + 1, month - 1, day);
+  else if (diff > 182) candidate = new Date(today.getFullYear() - 1, month - 1, day);
+  diff = Math.round((candidate - today) / DAY);
+  return { diff, candidate };
+};
+
 const formatDayLabel = (dateLabel, index = 0) => {
   if (!dateLabel) return index === 0 ? i18n.t("newsWeather.hourlyForecast.sohodni") : i18n.t("newsWeather.hourlyForecast.den", { v0: index + 1 });
 
   const normalized = String(dateLabel).trim();
-  const today = new Date();
-  const baseDate = new Date(today);
-  baseDate.setHours(0, 0, 0, 0);
 
   const [day, month] = normalized.split(".").map((part) => Number(part));
   if (day && month) {
-    const candidate = new Date(today.getFullYear(), month - 1, day);
-    const diffDays = Math.round((candidate - baseDate) / (1000 * 60 * 60 * 24));
+    const { diff: diffDays, candidate } = daysFromToday(day, month);
 
-    if (diffDays === 0) return i18n.t("newsWeather.hourlyForecast.sohodni2", { normalized: normalized });
-    if (diffDays === 1) return i18n.t("newsWeather.hourlyForecast.zavtra", { normalized: normalized });
-    if (diffDays === 2) return i18n.t("newsWeather.hourlyForecast.pisliazavtra", { normalized: normalized });
+    // Найближчі дні — словом, без дати: «Вчора», «Сьогодні», «Завтра», «Післязавтра»
+    if (diffDays === -1) return i18n.t("newsWeather.Weather.vchora");
+    if (diffDays === 0) return i18n.t("newsWeather.hourlyForecast.sohodni");
+    if (diffDays === 1) return relativeWord("newsWeather.hourlyForecast.zavtra") || normalized;
+    if (diffDays === 2) return relativeWord("newsWeather.hourlyForecast.pisliazavtra") || normalized;
 
     const weekday = candidate.toLocaleDateString(dateLocale(), { weekday: "short" });
     return `${normalized} (${weekday})`;
@@ -52,12 +64,11 @@ const formatDayShort = (dateLabel, index = 0) => {
   const [day, month] = normalized.split(".").map((part) => Number(part));
   if (!day || !month) return normalized;
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const candidate = new Date(today.getFullYear(), month - 1, day);
-  const diffDays = Math.round((candidate - today) / (1000 * 60 * 60 * 24));
+  const { diff: diffDays, candidate } = daysFromToday(day, month);
+  if (diffDays === -1) return i18n.t("newsWeather.Weather.vchora");
   if (diffDays === 0) return i18n.t("newsWeather.hourlyForecast.sohodni");
   if (diffDays === 1) return relativeWord("newsWeather.hourlyForecast.zavtra") || normalized;
+  if (diffDays === 2) return relativeWord("newsWeather.hourlyForecast.pisliazavtra") || normalized;
 
   const weekday = candidate.toLocaleDateString(dateLocale(), { weekday: "short" });
   const dm = normalized.split(".").slice(0, 2).join(".");

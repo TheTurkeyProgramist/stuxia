@@ -9,7 +9,7 @@ export const ARCHIVE_MONTHS = 14;
 const ARCHIVE_LAG_DAYS = 3;
 // Минулі місяці не змінюються, а запит за 14 місяців дорогий для ліміту Open-Meteo — тримаємо 3 доби
 const CACHE_TTL_MS = 3 * 24 * 60 * 60 * 1000;
-const CACHE_PREFIX = "weather_archive_v4_";
+const CACHE_PREFIX = "weather_archive_v5_";
 
 const DAILY_VARS = [
   "temperature_2m_max",
@@ -21,7 +21,42 @@ const DAILY_VARS = [
   "relative_humidity_2m_mean",
   "pressure_msl_mean",
   "shortwave_radiation_sum",
+  "snowfall_sum",
+  "wind_gusts_10m_max",
 ];
+
+// Небо за середньою хмарністю доби, %: до CLEAR — ясний день, від OVERCAST — похмурий
+const CLEAR_BELOW = 30;
+const OVERCAST_FROM = 70;
+// Менше 1 мм за добу — день без опадів (як і wetDays)
+const WET_FROM_MM = 1;
+
+const skyDaysOf = (clouds) =>
+  clouds.length
+    ? {
+        clear: clouds.filter((v) => v < CLEAR_BELOW).length,
+        partly: clouds.filter((v) => v >= CLEAR_BELOW && v < OVERCAST_FROM).length,
+        overcast: clouds.filter((v) => v >= OVERCAST_FROM).length,
+      }
+    : null;
+
+// День за видом опадів: лише дощ, лише сніг, змішані (і те, і те) або без опадів
+const precipDaysOf = (daily, idx) => {
+  const res = { rain: 0, snow: 0, mixed: 0, dry: 0 };
+  let known = 0;
+  idx.forEach((i) => {
+    const total = daily.precipitation_sum?.[i];
+    if (!Number.isFinite(total)) return;
+    known += 1;
+    const snow = daily.snowfall_sum?.[i] || 0; // см свіжого снігу
+    const rain = daily.rain_sum?.[i] || 0;
+    if (total < WET_FROM_MM) res.dry += 1;
+    else if (snow > 0 && rain >= 0.1) res.mixed += 1;
+    else if (snow > 0) res.snow += 1;
+    else res.rain += 1;
+  });
+  return known ? res : null;
+};
 
 const pad = (n) => String(n).padStart(2, "0");
 const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -100,6 +135,8 @@ export const aggregateMonths = (daily, lat = null) => {
       });
       return best?.day ?? null;
     };
+    const gusts = pick("wind_gusts_10m_max", idx);
+    const snowfall = pick("snowfall_sum", idx);
     return {
       key,
       year,
@@ -115,7 +152,11 @@ export const aggregateMonths = (daily, lat = null) => {
       precip: precipTotal,
       rain: rainTotal,
       snow: precipTotal !== null && rainTotal !== null ? Math.max(0, precipTotal - rainTotal) : null,
-      wetDays: precip.filter((v) => v >= 1).length,
+      wetDays: precip.filter((v) => v >= WET_FROM_MM).length,
+      skyDays: skyDaysOf(pick("cloud_cover_mean", idx)),
+      precipDays: precipDaysOf(daily, idx),
+      gust: gusts.length ? Math.max(...gusts) : null,
+      freshSnow: snowfall.length ? sum(snowfall) : null,
       wind: mean(pick("wind_speed_10m_mean", idx)),
       humidity: mean(pick("relative_humidity_2m_mean", idx)),
       pressure: mean(pick("pressure_msl_mean", idx)),

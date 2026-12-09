@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
-import { BiCheck, BiChevronDown } from "react-icons/bi";
+import { BiCheck, BiChevronDown, BiCopy } from "react-icons/bi";
 import i18n from "../../i18n/i18n.js";
+import { useCardPick, setCardPick, applyPickToAll, legacyLocal } from "../../utils/cardPicks.js";
 
 /*
   Режим «Рядки» (як на метеосайтах): стовпці — години або дні, рядки — параметри.
@@ -277,6 +278,13 @@ const Chips = styled.div`
     /* Непарна остання кнопка — на всю ширину, без порожньої клітинки */
     > :last-child:nth-child(odd) {
       grid-column: 1 / -1;
+    }
+    /* Планшет/ПК: місця більше — стільки колонок, скільки влазить (а не 2) */
+    @media (min-width: 768px) {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      > :last-child:nth-child(odd) {
+        grid-column: auto;
+      }
     }
   }
 `;
@@ -569,11 +577,12 @@ const VDetails = styled.div`
 // v2: старий ручний вибір (до автопідбору за шириною) не підхоплюємо — усі стартують з «Авто»
 const PICKER_STORAGE = "weatherRows.v2.hidden.";
 
-// null — «Авто» (стільки показників, скільки влазить); масив — ручний вибір (що сховано)
-const readHidden = (key) => {
+// null — «Авто» (стільки показників, скільки влазить); масив — ручний вибір (що сховано).
+// У сховищі: "auto" або JSON-масив
+const parseHidden = (raw) => {
+  if (!raw || raw === "auto") return null;
   try {
-    const raw = localStorage.getItem(PICKER_STORAGE + key);
-    const v = raw ? JSON.parse(raw) : null;
+    const v = JSON.parse(raw);
     return Array.isArray(v) ? v : null;
   } catch {
     return null;
@@ -593,22 +602,18 @@ const Arrow = ({ deg, color, size = 22 }) => (
  * pickerKey — на телефоні (compact) показати вибір показників; вибір пам'ятається окремо для кожного ключа.
  *   Доки людина не вибрала сама — «Авто»: у рядку стільки показників (по порядку), скільки влазить у ширину
  */
-const WeatherRows = ({ columns, rows: allRows, isDarkMode, fit = false, maxHeight, ariaLabel, compact = false, pickerOpen = false, pickerKey }) => {
+const WeatherRows = ({ columns, rows: allRows, isDarkMode, fit = false, maxHeight, ariaLabel, compact = false, withPicker = compact, pickerOpen = false, pickerKey, cardId }) => {
   const dark = !!isDarkMode;
   const cols = columns.length;
   const baseFg = dark ? "#ffffff" : "#1a1a1a";
-  const picker = compact && !!pickerKey;
-  const [hidden, setHidden] = useState(() => (pickerKey ? readHidden(pickerKey) : null));
+  // Вибір показників: на телефоні (compact) і, з withPicker, на планшеті/ПК
+  const picker = withPicker && !!pickerKey;
+  // Свій вибір у кожної картки; «Застосувати до всіх карток» робить його загальним
+  const pickBase = PICKER_STORAGE + (pickerKey || "none");
+  const hidden = parseHidden(useCardPick(pickBase, cardId, legacyLocal(pickBase)));
   const auto = hidden === null;
-  useEffect(() => {
-    if (!pickerKey) return;
-    try {
-      if (hidden === null) localStorage.removeItem(PICKER_STORAGE + pickerKey);
-      else localStorage.setItem(PICKER_STORAGE + pickerKey, JSON.stringify(hidden));
-    } catch {
-      /* приватний режим — просто не пам'ятаємо */
-    }
-  }, [hidden, pickerKey]);
+  const writeHidden = (next) => setCardPick(pickBase, cardId, next === null ? "auto" : JSON.stringify(next));
+  const setHidden = (update) => writeHidden(typeof update === "function" ? update(hidden) : update);
 
   // Телефон — вертикальний список: у рядку стільки показників, скільки влазить у ширину
   const vertical = compact;
@@ -873,6 +878,7 @@ const WeatherRows = ({ columns, rows: allRows, isDarkMode, fit = false, maxHeigh
         onToggle={toggle}
         auto={auto}
         onAuto={() => setHidden(null)}
+        onApplyAll={cardId != null ? () => applyPickToAll(pickBase, auto ? "auto" : JSON.stringify(hidden)) : undefined}
       />
       {table}
     </Wrap>
@@ -885,13 +891,56 @@ export default WeatherRows;
  * Вибір показників (телефон): заголовок «Показники · N з M [Авто]» + рівна сітка у 2 колонки.
  * Спільний для «Рядків» і «Блоків». items: [{ key, title, icon }]
  * auto/onAuto — необов'язкова кнопка «Авто» (лише там, де є автопідбір)
+ * title — свій заголовок замість «Показники» (напр. плитки «Зараз» у меню ⚙)
+ * onApplyAll — кнопка «Застосувати до всіх карток» (вибір у кожної картки свій)
  */
-export const MetricPicker = ({ open, dark, count, items, isOn, isBlocked = () => false, onToggle, auto, onAuto }) => (
+/* «Застосувати до всіх карток»: після натискання ~2 с показує «Застосовано» */
+const ApplyAllButton = ({ open, dark, onApplyAll }) => {
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!done) return undefined;
+    const t = setTimeout(() => setDone(false), 2000);
+    return () => clearTimeout(t);
+  }, [done]);
+  return (
+    <button
+      type="button"
+      tabIndex={open ? 0 : -1}
+      onClick={() => {
+        onApplyAll();
+        setDone(true);
+      }}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "6px",
+        width: "100%",
+        height: "28px",
+        marginTop: "6px",
+        border: `1px solid ${done ? "#3ddc84" : "#8a2be2"}`,
+        borderRadius: "8px",
+        background: done ? "rgba(61, 220, 132, 0.18)" : "transparent",
+        color: done ? "#3ddc84" : dark ? "#d6c2ff" : "#5b1fa8",
+        font: "inherit",
+        fontSize: "12px",
+        fontWeight: 700,
+        cursor: "pointer",
+        transition: "background 0.15s ease, border-color 0.15s ease",
+      }}
+    >
+      {done ? <BiCheck aria-hidden="true" /> : <BiCopy aria-hidden="true" />}
+      {done ? i18n.t("newsWeather.Weather.zastosovanoDoVsikh") : i18n.t("newsWeather.Weather.zastosuvatyDoVsikhKartok")}
+    </button>
+  );
+};
+
+export const MetricPicker = ({ open, dark, count, items, isOn, isBlocked = () => false, onToggle, auto, onAuto, title, onApplyAll }) => (
   <Collapse $open={open} aria-hidden={!open}>
     <div>
       <Chips $dark={dark}>
         <div className="head">
-          <span>{i18n.t("newsWeather.Weather.pokaznyky")}</span>
+          <span>{title ?? i18n.t("newsWeather.Weather.pokaznyky")}</span>
           <span className="right">
             {/* «6 з 7»: показано / скільки максимум */}
             <span className="count">{count}</span>
@@ -925,6 +974,7 @@ export const MetricPicker = ({ open, dark, count, items, isOn, isBlocked = () =>
             );
           })}
         </div>
+        {onApplyAll && <ApplyAllButton open={open} dark={dark} onApplyAll={onApplyAll} />}
       </Chips>
     </div>
   </Collapse>

@@ -69,6 +69,21 @@ describe("weatherArchive", () => {
   });
 });
 
+test("дні за небом і видом опадів, пориви та свіжий сніг", () => {
+  const [m] = aggregateMonths({
+    time: ["2026-03-01", "2026-03-02", "2026-03-03", "2026-03-04"],
+    cloud_cover_mean: [10, 50, 90, 70],
+    precipitation_sum: [0, 4, 3, 2],
+    rain_sum: [0, 4, 0, 1],
+    snowfall_sum: [0, 0, 2.1, 0.7],
+    wind_gusts_10m_max: [5, 12, null, 8],
+  });
+  expect(m.skyDays).toEqual({ clear: 1, partly: 1, overcast: 2 });
+  expect(m.precipDays).toEqual({ rain: 1, snow: 1, mixed: 1, dry: 1 });
+  expect(m.gust).toBe(12);
+  expect(m.freshSnow).toBeCloseTo(2.8);
+});
+
 describe("рекорди архіву", () => {
   test("найспекотніший, найхолодніший день і найдощовіший повний місяць", async () => {
     const { aggregateMonths, getArchiveRecords } = await import("./weatherArchive.js");

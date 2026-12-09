@@ -1,0 +1,50 @@
+{
+  "turkey": 1,
+  "name": "Місячний",
+  "author": "TheTurkeyStudio",
+  "description": "Сильніша залежність від Місяця: на новий — майже під водою, на повний — холодне срібне сяйво.",
+  "intensity": 1,
+  "daypart": {
+    "night": {
+      "gain": -2,
+      "lowpass": 6000
+    },
+    "day": {}
+  },
+  "moon": {
+    "new": {
+      "gain": -5,
+      "lowpass": 1800,
+      "lowShelf": 3,
+      "rate": 0.96
+    },
+    "waxingCrescent": {
+      "gain": -3,
+      "lowpass": 3000
+    },
+    "firstQuarter": {
+      "gain": -1,
+      "lowpass": 6000
+    },
+    "waxingGibbous": {
+      "highShelf": 2
+    },
+    "full": {
+      "gain": 1.5,
+      "highShelf": 5,
+      "highpass": 120,
+      "rate": 1.02
+    },
+    "waningGibbous": {
+      "highShelf": 2
+    },
+    "lastQuarter": {
+      "gain": -1,
+      "lowpass": 6000
+    },
+    "waningCrescent": {
+      "gain": -3,
+      "lowpass": 3000
+    }
+  }
+}

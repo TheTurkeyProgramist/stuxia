@@ -402,6 +402,11 @@ function analyticsPlugin(code) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {
+  // Збірка десктопної Стихії (Tauri) пише тисячі файлів у Stuxia/src-tauri/target —
+  // без цього dev-сервер перезавантажував би сторінку на кожен із них
+  server: {
+    watch: { ignored: ["**/Stuxia/src-tauri/target/**", "**/Stuxia/src-tauri/gen/**", "**/Stuxia/node_modules/**"] },
+  },
   plugins: [
     newsFeedPlugin(),
     airAlertsPlugin(),

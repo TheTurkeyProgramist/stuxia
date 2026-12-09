@@ -9,3 +9,7 @@
   # Браузер не вгадує тип файлу, а чужим сайтам іде лише домен, без повної адреси
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+
+# Формат .turkey — це звичайний Ogg Opus
+/*.turkey
+  Content-Type: audio/ogg

@@ -49,6 +49,22 @@ different name, and must not imply endorsement by the Author.
 схвалений ним.
 
 -------------------------------------------------------------------------------
+Music made for Stykhiia / Музика, створена для Стихії
+-------------------------------------------------------------------------------
+
+The tracks "Wind", "Water", "Fire", "Earth" and "Void" (src/mp3/viter, voda,
+vohon, zemlia, porozhnecha .opus) were composed and synthesized by the Author
+with code. As an exception to the reservation above, you may use them for your
+own purposes, but you may not claim them as your own (no appropriation). A
+link to Stykhiia (https://stuxia.com) is appreciated.
+
+Треки «Вітер», «Вода», «Вогонь», «Земля» і «Порожнеча» (src/mp3/viter, voda,
+vohon, zemlia, porozhnecha .opus) скомпоновані й синтезовані Автором за
+допомогою коду. Як виняток із застереження вище, їх можна використовувати у
+власних цілях, але не можна видавати за свої (привласнювати). Будемо вдячні
+за посилання на Стихію (https://stuxia.com).
+
+-------------------------------------------------------------------------------
 Third-party media / Медіафайли інших авторів
 -------------------------------------------------------------------------------
 
@@ -63,47 +79,11 @@ tribute by a fan. Credits are shown in the app where available.
 Credits / Подяки (all rights belong to their owners / усі права належать
 власникам):
 
-  src/media/third-party/films/pennywise-it-2017.webp
-    Pennywise / Пеннівайз — "It" (2017), Warner Bros. / New Line Cinema.
-    Based on the novel by Stephen King. / За романом Стівена Кінга.
-
-  src/media/fan-art/siren-head.webp
-    Siren Head character created by Trevor Henderson. The image itself is
-    fan art made by the Author; no rights to the character are claimed.
-    Персонаж «Сиреноголовий» створений Тревором Хендерсоном. Саме
-    зображення — фан-арт Автора; на персонажа Автор прав не заявляє.
-
   src/media/third-party/dinofroz/ (images and video clips /
-  зображення й відеофрагменти), src/mp3/dinofroz.opus
-    "Dinofroz" / «Динофроз» (images, video clips, soundtrack / зображення,
-    відеофрагменти, саундтрек) — Mondo TV (Orlando Corradi /
+  зображення й відеофрагменти)
+    "Dinofroz" / «Динофроз» (images, video clips / зображення,
+    відеофрагменти) — Mondo TV (Orlando Corradi /
     Орландо Корраді).
-
-  src/media/third-party/games/dragon-village-3.webp
-    "Dragon Village 3" — highbrow (South Korea / Південна Корея).
-
-  src/media/third-party/music/ (Monody, Unity, Hunger covers / обкладинки)
-    Cover art of "Monody", "Unity" and "Hunger" by TheFatRat.
-    Обкладинки пісень «Monody», «Unity» і «Hunger» — TheFatRat.
-
-  src/mp3/  (music / музика; except silent.opus and modals/ /
-  окрім silent.opus і папки modals/)
-    "Monody", "Unity", "Hunger" — TheFatRat
-      (thefatrat-monody.opus, unity.opus, thefatrat-hunger.opus)
-    "Theory of Everything", "Theory of Everything II" — DJ-Nate
-      (theory-of-everything.opus, theory-of-everything-ll.opus)
-    Dinofroz soundtrack / саундтрек «Динофроз» — Mondo TV (dinofroz.opus)
-    All tracks belong to their authors and are used non-commercially.
-    Усі треки належать їхнім авторам і використовуються некомерційно.
-
-  src/media/third-party/youtube/, src/media/thumbs/slivkishow-cookie-flight.webp
-    SlivkiShow (YouTube channel / YouTube-канал).
-
-  src/media/third-party/films/agent-smith-matrix.webp
-    Agent Smith / Агент Сміт — "The Matrix" (1999), Warner Bros.
-
-  src/media/third-party/films/titanic.webp
-    "Titanic" (1997) — Paramount Pictures & 20th Century Fox.
 
   src/media/_unused/logos/
     Logos are trademarks of their respective owners.
@@ -116,11 +96,6 @@ Credits / Подяки (all rights belong to their owners / усі права н
     Логотипи та скриншоти сторонніх застосунків і сервісів (Windy, Ventusky,
     SaveEcoBot, DeepState та інших) належать їхнім власникам, окрім
     зображення власного YouTube-каналу Автора.
-
-  Other backgrounds credited in the app / Інші фони, підписані в застосунку:
-    "The Day After Tomorrow" / «Післязавтра» — 20th Century Fox;
-    "The Ring" / «Дзвінок» — DreamWorks;
-    "Aurora Hills" — NovaSoft Interactive.
 
   Images from Pixabay are used under the Pixabay Content License; images
   from Unsplash under the Unsplash License.

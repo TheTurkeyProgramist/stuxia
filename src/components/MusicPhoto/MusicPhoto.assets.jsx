@@ -7,8 +7,6 @@ import fingerdash from "../../media/third-party/dinofroz/nitseron-castle.webp";
 import electrodynamix from "../../media/backgrounds/scenes/thunderstorm.webp";
 import desertthree from "../../media/backgrounds/desert/cacti.webp";
 import desertone from "../../media/backgrounds/desert/ships-in-desert.webp";
-import unity from "../../media/third-party/music/thefatrat-unity-cover.webp";
-import monody from "../../media/third-party/music/thefatrat-monody-cover.webp";
 import clubstep from "../../media/backgrounds/scenes/unknown-place.webp";
 import turkeys from "../../media/turkeys/kate.webp";
 import chess from "../../media/backgrounds/scenes/chess.webp";
@@ -46,19 +44,17 @@ import dinofrozseven from "../../media/third-party/dinofroz/general-vlad-s1.webp
 import dinofrozeight from "../../media/third-party/dinofroz/general-trick-s1.webp";
 import dinofroztwo from "../../media/third-party/dinofroz/general-vlad-s2.webp";
 import dinofroznine from "../../media/third-party/dinofroz/rockfroz-view.webp";
-import hunger from "../../media/third-party/music/thefatrat-hunger-cover.webp";
-import silentAudio from "../../mp3/silent.opus";
+import waterCover from "../../media/backgrounds/scenes/night-river-burnt-tree.webp";
+import earthCover from "../../media/backgrounds/scenes/mountains.webp";
+import viterAudio from "../../mp3/viter.turkey?url";
+import vodaAudio from "../../mp3/voda.turkey?url";
+import vohonAudio from "../../mp3/vohon.turkey?url";
+import zemliaAudio from "../../mp3/zemlia.turkey?url";
+import porozhnechaAudio from "../../mp3/porozhnecha.turkey?url";
 import silent from "../../media/backgrounds/scenes/foggy-forest.webp";
-import dinofrozAudio from "../../mp3/dinofroz.opus";
-import monodyAudio from "../../mp3/thefatrat-monody.opus";
-import unityAudio from "../../mp3/unity.opus";
-import hungerAudio from "../../mp3/thefatrat-hunger.opus";
-import theorytwoAudio from "../../mp3/theory-of-everything-ll.opus";
-import theoryAudio from "../../mp3/theory-of-everything.opus";
 export const assetMap = {
   faded,
   silent,
-  silentAudio,
   harmony,
   horse,
   theorytwo,
@@ -66,8 +62,6 @@ export const assetMap = {
   electrodynamix,
   desertthree,
   desertone,
-  unity,
-  monody,
   clubstep,
   turkeys,
   chess,
@@ -105,13 +99,13 @@ export const assetMap = {
   dinofrozeight,
   dinofroztwo,
   dinofroznine,
-  hunger,
-  dinofrozAudio,
-  monodyAudio,
-  unityAudio,
-  hungerAudio,
-  theorytwoAudio,
-  theoryAudio,
+  waterCover,
+  earthCover,
+  viterAudio,
+  vodaAudio,
+  vohonAudio,
+  zemliaAudio,
+  porozhnechaAudio,
 };
 
 export const musicCards = songAiKnowledge.map((card) => ({

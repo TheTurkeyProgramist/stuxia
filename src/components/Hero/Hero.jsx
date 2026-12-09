@@ -68,7 +68,6 @@ import {
 import localforage from "localforage";
 import hills from "../../media/backgrounds/scenes/foggy-forest.webp";
 import herotext from "../../media/brand/wordmark-stykhiia.webp";
-import village from "../../media/third-party/games/dragon-village-3.webp"
 import faded from "../../media/backgrounds/scenes/resort.webp";
 import { DEFAULT_BGS, DEFAULT_HERO_BG, MOBILE_CONTAIN_BGS } from "./defaultBgs";
 import { HeroVersionBadge } from "./HeroCredits";
@@ -142,9 +141,6 @@ import { OPEN_HERO_MODAL_EVENT } from "../Commands/commandHost.js";
 import i18n from "../../i18n/i18n.js";
 const SCROLL_TO_NEW_CARD_KEY = "hero_scroll_to_new_card";
 const bgCardThumbnails = {
-  [village]: {
-    src: village,
-  },
   [faded]: {
     src: faded,
   },
@@ -1828,7 +1824,6 @@ const NewsLazyPlaceholder = styled.div`
 
 const imageMap = {
   planes: planes,
-  village: village,
   herotext: herotext,
   castle: castle,
   hills: hills,

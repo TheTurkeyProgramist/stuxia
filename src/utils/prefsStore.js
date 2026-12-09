@@ -95,6 +95,9 @@ export const hydratePrefs = () =>
 
 export const getPref = (key) => (cache.has(key) ? cache.get(key) : null);
 
+/** Усі збережені ключі (напр. щоб прибрати налаштування всіх карток за префіксом). */
+export const getPrefKeys = () => [...cache.keys()];
+
 export const setPref = (key, value) => {
   const next = String(value);
   cache.set(key, next);

@@ -1,0 +1,20 @@
+{
+  "name": "turkey-audio",
+  "displayName": "Turkey Audio (.turkey)",
+  "description": "Слухати файли .turkey (Ogg Opus з правилами TURKEY) прямо у VS Code",
+  "publisher": "stuxia",
+  "version": "0.0.1",
+  "engines": { "vscode": "^1.80.0" },
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "stuxia.turkeyAudio",
+        "displayName": "Turkey Audio",
+        "selector": [{ "filenamePattern": "*.turkey" }],
+        "priority": "default"
+      }
+    ]
+  }
+}

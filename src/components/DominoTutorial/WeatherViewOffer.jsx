@@ -4,9 +4,10 @@ import styled, { keyframes } from "styled-components";
 import dominoStill from "../../media/characters/kate-and-domino-still.webp?w=240&format=webp&quality=78";
 import i18n from "../../i18n/i18n.js";
 import { getPref, setPref } from "../../utils/prefsStore.js";
-import { WEATHER_VIEW_KEY } from "../../utils/betaFeatures.js";
+import { WEATHER_VIEW_KEY, NOW_TILES_HIDDEN_KEY, NOW_TILES_SIMPLE_HIDDEN } from "../../utils/betaFeatures.js";
+import { applyPickToAll } from "../../utils/cardPicks.js";
 
-// Доміно пропонує простий вигляд картки погоди — один раз, після першої «своєї» картки.
+// Доміно пропонує простий набір плиток «Зараз» (10 замість 17) — один раз, після першої «своєї» картки.
 // Пошукові картки (з адреси, напр. з Google) пропозицію не викликають — тоді вона прийде з наступною.
 
 export const WEATHER_VIEW_OFFER_KEY = "weather_view_offer_shown";
@@ -146,9 +147,13 @@ export default function WeatherViewOffer({ open, onClose }) {
 
   if (!open) return null;
 
-  // mode: "simple" | "detailed" | null (закрили — нічого не міняємо)
+  // mode: "simple" — 10 плиток (11 з тривогами), "detailed" — усі 17, null (закрили) — нічого не міняємо.
+  // Обидва — сітка плиток «Зараз»; вибір одразу для всіх карток, далі — кнопка «Показники»
   function choose(mode) {
-    if (mode) setPref(WEATHER_VIEW_KEY, mode);
+    if (mode) {
+      setPref(WEATHER_VIEW_KEY, "detailed");
+      applyPickToAll(NOW_TILES_HIDDEN_KEY, mode === "simple" ? NOW_TILES_SIMPLE_HIDDEN : "");
+    }
     setPref(WEATHER_VIEW_OFFER_KEY, "true");
     onClose?.();
   }

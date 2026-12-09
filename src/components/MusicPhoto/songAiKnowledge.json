@@ -1,51 +1,37 @@
 [
   {
-    "id": 1,
-    "image": "dinofrozone",
-    "audio": "dinofrozAudio",
-    "author": "Mondo TV",
-    "text": "Dinofroz"
+    "id": 9,
+    "image": "electrodynamix",
+    "audio": "viterAudio",
+    "author": "",
+    "text": "Вітер · Підйом у Карпатах"
   },
   {
-    "id": 2,
-    "image": "monody",
-    "audio": "monodyAudio",
-    "author": "TheFatRat",
-    "text": "Monody"
+    "id": 10,
+    "image": "waterCover",
+    "audio": "vodaAudio",
+    "author": "",
+    "text": "Вода · Давній океан"
   },
   {
-    "id": 4,
-    "image": "theorytwo",
-    "audio": "theorytwoAudio",
-    "author": "DJ-Nate",
-    "text": "Theory of everything II"
-  },
-  {
-    "id": 5,
+    "id": 11,
     "image": "theory",
-    "audio": "theoryAudio",
-    "author": "DJ-Nate",
-    "text": "Theory of everything"
+    "audio": "vohonAudio",
+    "author": "",
+    "text": "Вогонь · Дракон у диму"
   },
   {
-    "id": 6,
-    "image": "unity",
-    "audio": "unityAudio",
-    "author": "TheFatRat",
-    "text": "Unity"
+    "id": 12,
+    "image": "earthCover",
+    "audio": "zemliaAudio",
+    "author": "",
+    "text": "Земля · Динозаври й індики"
   },
   {
-    "id": 7,
-    "image": "hunger",
-    "audio": "hungerAudio",
-    "author": "TheFatRat",
-    "text": "Hunger"
-  },
-  {
-    "id": 8,
-    "image": "silent",
-    "audio": "silentAudio",
-    "author": "TheTurkeyStudio",
-    "text": "Silent"
+    "id": 13,
+    "image": "theorytwo",
+    "audio": "porozhnechaAudio",
+    "author": "",
+    "text": "Порожнеча · Наближення невідомості"
   }
 ]

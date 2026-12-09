@@ -18,6 +18,7 @@ import { CARD_ADD_EVENT, CARD_FIND_EVENT, CARD_OPEN_EVENT } from "./components/C
 import localforage from "localforage";
 import { ensureUniqueCardBgs } from "./components/Weather/cardBgUnique";
 import { getPref, setPref, removePref } from "./utils/prefsStore.js";
+import { useTurkeyLive, useTurkeyLiveEnabled } from "./utils/turkey/useTurkeyLive.js";
 import {
   notifyWeatherHazardsLocal,
   isWeatherAlertsEnabled,
@@ -2192,6 +2193,139 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
     };
   }, [childCount]);
 
+  // Свайп мишею на ПК, як пальцем на телефоні: тягнеш картку вбік — вона їде за мишею,
+  // відпустив — переходить на сусідню (по колу, як стрілки). Дотик і тачпад гортають
+  // карусель самі (нативна прокрутка), тому тут лише миша
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
+  useEffect(() => {
+    const container = scrollRef.current;
+    if (!container || childCount < 2) return undefined;
+    const START_PX = 8; // з цього зсуву вже свайп, а не клік
+    const SWITCH_PX = 60; // з цього — перехід на сусідню картку
+    let drag = null;
+
+    // Не перехоплюємо поля вводу й елементи, що самі гортаються вбік (графіки, стрічки годин)
+    const canStartFrom = (target) => {
+      if (!(target instanceof Element)) return false;
+      if (target.closest("input, textarea, select, [contenteditable='true'], [data-no-carousel-drag]")) return false;
+      for (let el = target; el && el !== container; el = el.parentElement) {
+        const ox = getComputedStyle(el).overflowX;
+        if ((ox === "auto" || ox === "scroll") && el.scrollWidth > el.clientWidth + 1) return false;
+      }
+      return true;
+    };
+
+    // Курсор просто над літерами — людина хоче виділити текст, а не гортати картки
+    const isOverText = (target, x, y) => {
+      if (target.closest("button, a, [role='button'], [role='tab']")) return false;
+      if (getComputedStyle(target).userSelect === "none") return false;
+      const range = document.createRange();
+      return [...target.childNodes].some((node) => {
+        if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) return false;
+        range.selectNodeContents(node);
+        return [...range.getClientRects()].some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+      });
+    };
+
+    const restore = () => {
+      container.style.scrollSnapType = "";
+      container.style.scrollBehavior = "";
+      document.body.style.userSelect = "";
+      document.body.style.cursor = "";
+    };
+
+    const onDown = (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0 || !canStartFrom(e.target)) return;
+      if (isOverText(e.target, e.clientX, e.clientY)) return;
+      drag = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        scroll: container.scrollLeft,
+        index: activeIndexRef.current,
+        active: false,
+      };
+    };
+
+    const onMove = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      if (!drag.active) {
+        if (Math.abs(dy) > START_PX && Math.abs(dy) >= Math.abs(dx)) {
+          drag = null; // рух угору-вниз — це не свайп
+          return;
+        }
+        if (Math.abs(dx) <= START_PX) return;
+        drag.active = true;
+        container.setPointerCapture?.(e.pointerId);
+        container.style.scrollSnapType = "none";
+        container.style.scrollBehavior = "auto";
+        document.body.style.userSelect = "none";
+        document.body.style.cursor = "grabbing";
+        window.getSelection?.()?.removeAllRanges();
+      }
+      container.scrollLeft = drag.scroll - dx;
+    };
+
+    const onUp = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { active, index, x } = drag;
+      drag = null;
+      if (!active) return;
+      const dx = e.clientX - x;
+      restore();
+      // Після свайпу кнопка/плитка під мишею не повинна «клацнути»
+      const swallowClick = (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+      };
+      window.addEventListener("click", swallowClick, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener("click", swallowClick, { capture: true }), 0);
+
+      const direction = dx <= -SWITCH_PX ? 1 : dx >= SWITCH_PX ? -1 : 0;
+      const raw = index + direction;
+      const wraps = raw < 0 || raw >= childCount;
+      const next = (raw + childCount) % childCount;
+      setActiveIndex(next);
+      if (wraps) {
+        wrapPendingRef.current = true;
+        scrollToIndex(next, "instant");
+      } else {
+        scrollToIndex(next);
+      }
+    };
+
+    const onCancel = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { active, index } = drag;
+      drag = null;
+      if (!active) return;
+      restore();
+      scrollToIndex(index);
+    };
+
+    // Картинки й посилання браузер інакше тягне як файл
+    const onDragStart = (e) => {
+      if (drag) e.preventDefault();
+    };
+
+    container.addEventListener("pointerdown", onDown);
+    container.addEventListener("pointermove", onMove);
+    container.addEventListener("pointerup", onUp);
+    container.addEventListener("pointercancel", onCancel);
+    container.addEventListener("dragstart", onDragStart);
+    return () => {
+      container.removeEventListener("pointerdown", onDown);
+      container.removeEventListener("pointermove", onMove);
+      container.removeEventListener("pointerup", onUp);
+      container.removeEventListener("pointercancel", onCancel);
+      container.removeEventListener("dragstart", onDragStart);
+      restore();
+    };
+  }, [childCount, scrollToIndex]);
+
   const jumpTo = (index) => {
     setActiveIndex(index);
     scrollToIndex(index);
@@ -4177,6 +4311,19 @@ const App = () => {
     };
   }, [bgMusicSource]);
 
+  // «Живий звук» .turkey: звук фонової музики змінюється за порою року, фазою місяця, днем і ніччю
+  const turkeyLiveEnabled = useTurkeyLiveEnabled();
+  const turkeyRateRef = useTurkeyLive({
+    source: bgMusicSource,
+    enabled: turkeyLiveEnabled,
+    getElements: () => [bgAudioRef.current, bgAudioRef2.current],
+    getLocation: () => {
+      const c = weatherCardsRef.current.find((x) => Number.isFinite(x?.lat) && Number.isFinite(x?.lon));
+      return c ? { lat: c.lat, lon: c.lon } : null;
+    },
+    getBaseRate: () => bgMusicSpeed,
+  });
+
   const prevSourceRef = useRef(null);
 
   // Реалізація Crossfade
@@ -4224,10 +4371,10 @@ const App = () => {
         }
 
         activeAudio.volume = 0;
-        activeAudio.playbackRate = bgMusicSpeed;
+        activeAudio.playbackRate = bgMusicSpeed * turkeyRateRef.current;
         activeAudio.play().catch(() => {});
       } else {
-        activeAudio.playbackRate = bgMusicSpeed;
+        activeAudio.playbackRate = bgMusicSpeed * turkeyRateRef.current;
         if (activeAudio.paused) {
           activeAudio.play().catch(() => {});
         }
@@ -4273,8 +4420,8 @@ const App = () => {
 
   // Негайне оновлення швидкості відтворення фонової музики
   useEffect(() => {
-    if (bgAudioRef.current) bgAudioRef.current.playbackRate = bgMusicSpeed;
-    if (bgAudioRef2.current) bgAudioRef2.current.playbackRate = bgMusicSpeed;
+    if (bgAudioRef.current) bgAudioRef.current.playbackRate = bgMusicSpeed * turkeyRateRef.current;
+    if (bgAudioRef2.current) bgAudioRef2.current.playbackRate = bgMusicSpeed * turkeyRateRef.current;
   }, [bgMusicSpeed]);
 
   // Збереження позиції фонової музики
@@ -6070,10 +6217,57 @@ import DominoTutorial from "./components/DominoTutorial/DominoTutorial";
 import SingleDeviceGuard from "./components/SingleDeviceGuard";
 import { TutorialProvider } from "./components/DominoTutorial/TutorialContext.jsx";
 
+// Програвач .turkey: десктопна Стихія, відкрита подвійним кліком по файлу, або адреса #turkey-player
+const TurkeyPlayer = lazy(() => import("./components/TurkeyPlayer/TurkeyPlayer.jsx"));
+const tauriInvoke = typeof window !== "undefined" ? window.__TAURI__?.core?.invoke : undefined;
+
 export default function AppWrapper() {
   // «Вимкнути анімації та розмиття» з налаштувань (або авто на слабких пристроях):
   // CSS гасить animationsPref.css, framer-motion — MotionConfig
   const animationsDisabled = useAnimationsDisabled();
+  const [turkeyPlayer, setTurkeyPlayer] = useState(() =>
+    typeof window !== "undefined" && window.location.hash === "#turkey-player" ? { file: null } : null,
+  );
+  const [checkingLaunchFile, setCheckingLaunchFile] = useState(!!tauriInvoke);
+  // Кнопка «Програвач .turkey» у налаштуваннях просто ставить #turkey-player
+  useEffect(() => {
+    const onHash = () => {
+      if (window.location.hash === "#turkey-player") setTurkeyPlayer((p) => p || { file: null });
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  useEffect(() => {
+    if (!tauriInvoke) return;
+    (async () => {
+      try {
+        const name = await tauriInvoke("opened_turkey_name");
+        if (name) {
+          const buf = await tauriInvoke("opened_turkey_bytes");
+          setTurkeyPlayer({ file: { name, bytes: new Uint8Array(buf) } });
+        }
+      } catch {
+        // старіша збірка без цих команд — просто відкриваємо Стихію
+      } finally {
+        setCheckingLaunchFile(false);
+      }
+    })();
+  }, []);
+
+  if (checkingLaunchFile) return null;
+  if (turkeyPlayer) {
+    const openStuxia = () => {
+      if (window.location.hash === "#turkey-player") {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      setTurkeyPlayer(null);
+    };
+    return (
+      <Suspense fallback={null}>
+        <TurkeyPlayer initialFile={turkeyPlayer.file} onOpenStuxia={openStuxia} />
+      </Suspense>
+    );
+  }
   return (
     <MotionConfig reducedMotion={animationsDisabled ? "always" : "user"}>
       <TutorialProvider>

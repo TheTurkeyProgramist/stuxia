@@ -22,7 +22,7 @@ const WARN = "#ffd93b";
 const BAD = "#ff3b30";
 const NEUTRAL = "#9fb3c8";
 
-function DailyTips({ hourly, current, lat, lon, utcOffsetSeconds, isDarkMode, ui }) {
+function DailyTips({ hourly, current, lat, lon, utcOffsetSeconds, isDarkMode, ui, hidden }) {
   const { IndicatorCard, IconBox, TextContent, SubText } = ui;
   const [nowKey, setNowKey] = useState(() => localNowKey(utcOffsetSeconds));
   const [air, setAir] = useState({ state: "loading", data: null });
@@ -184,9 +184,12 @@ function DailyTips({ hourly, current, lat, lon, utcOffsetSeconds, isDarkMode, ui
     }
   }
 
+  // Сховані в «Показниках» плитки не показуємо (тривогу теж можна сховати)
+  const shown = hidden ? items.filter((item) => !hidden.has(item.key)) : items;
+
   return (
     <>
-      {items.map((item) => (
+      {shown.map((item) => (
         <Tooltip key={item.key} content={item.advice} isDarkMode={isDarkMode}>
           <IndicatorCard aria-label={`${item.title}: ${item.value}. ${item.advice}`}>
             <IconBox $color={item.color}>{item.icon}</IconBox>

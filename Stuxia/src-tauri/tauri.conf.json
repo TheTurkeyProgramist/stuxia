@@ -4,21 +4,20 @@
   "version": "1.0.0",
   "identifier": "com.dimka.stuxia",
   "build": {
-  "beforeDevCommand": "",
-  "beforeBuildCommand": "bun run --cwd .. build",
-  "frontendDist": "../../dist"
-},
-
+    "beforeDevCommand": "",
+    "beforeBuildCommand": "bun run --cwd .. build",
+    "frontendDist": "../../dist"
+  },
   "app": {
     "withGlobalTauri": true,
     "windows": [
-  {
-    "title": "Стихія 1.0",
-    "width": 800,
-    "height": 600,
-    "url": "index.html"
-  }
-],
+      {
+        "title": "Стихія 1.0",
+        "width": 800,
+        "height": 600,
+        "url": "index.html"
+      }
+    ],
     "security": {
       "csp": null
     }
@@ -34,7 +33,9 @@
         "uninstallerIcon": "icons/icon.ico",
         "uninstallerHeaderImage": "icons/installer-header.bmp",
         "installerHooks": "installer-hooks.nsh",
-        "languages": ["Ukrainian"],
+        "languages": [
+          "Ukrainian"
+        ],
         "customLanguageFiles": {
           "Ukrainian": "languages/Ukrainian.nsh"
         }
@@ -46,6 +47,17 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "turkey"
+        ],
+        "name": "Stuxia Turkey Audio",
+        "description": "Stuxia living sound (.turkey)",
+        "mimeType": "audio/ogg",
+        "role": "Viewer"
+      }
     ]
   }
 }
