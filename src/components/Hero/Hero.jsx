@@ -66,7 +66,6 @@ import {
   removeCustomDay,
 } from "../../features/counter/Counter.js";
 import localforage from "localforage";
-import hills from "../../media/backgrounds/scenes/foggy-forest.webp";
 import herotext from "../../media/brand/wordmark-stykhiia.webp";
 import faded from "../../media/backgrounds/scenes/resort.webp";
 import { DEFAULT_BGS, DEFAULT_HERO_BG, MOBILE_CONTAIN_BGS } from "./defaultBgs";
@@ -120,6 +119,7 @@ import toast, { Toaster } from 'react-hot-toast';
 import { useTutorial } from "../DominoTutorial/TutorialContext.jsx";
 import { Tooltip } from "../Tooltip/Tooltip";
 import WallpaperScene, { findWallpaper } from "./WallpaperScene.jsx";
+import DayNightOverlay from "./DayNightOverlay.jsx";
 import { isWallpaperSrc } from "../../utils/wallpaperPrefs.js";
 // Модалки вантажаться при першому відкритті, а не на старті
 const TimezoneModal = lazyWithRetry(modalLoaders.timezone);
@@ -386,6 +386,9 @@ const BgLayer = React.memo((props) => {
     $videoStart,
     $videoEnd,
     $transition,
+    $dayNight,
+    $lat,
+    $lon,
   } = props;
   // { key: $image, url }
   const [blobUrl, setBlobUrl] = useState(null);
@@ -622,6 +625,8 @@ const BgLayer = React.memo((props) => {
             display: "block",
           }}
         />
+        {/* Денне фото з позначкою dayNight: тонування за сонцем і місяць для міста з картки погоди */}
+        {$dayNight && !hasFailed && <DayNightOverlay config={$dayNight} lat={$lat} lon={$lon} />}
         </>
       )}
     </BgLayerStyled>
@@ -1826,7 +1831,7 @@ const imageMap = {
   planes: planes,
   herotext: herotext,
   castle: castle,
-  hills: hills,
+  hills: DEFAULT_HERO_BG, // фото «Туманний ліс» прибрано (лишилося відео)
 };
 
 const Hero = ({
@@ -2836,6 +2841,9 @@ const Hero = ({
         $focalY={heroBgFocal1?.y || 50}
         $videoStart={allBgs.find((b) => b.src === heroBg)?.start}
         $videoEnd={allBgs.find((b) => b.src === heroBg)?.end}
+        $dayNight={allBgs.find((b) => b.src === heroBg)?.dayNight}
+        $lat={quickWeatherCard?.lat}
+        $lon={quickWeatherCard?.lon}
       />
       <BgLayer
         $isStickyBgMode={isStickyBgMode}
@@ -2853,6 +2861,9 @@ const Hero = ({
         $focalY={heroBgFocal2?.y || 50}
         $videoStart={allBgs.find((b) => b.src === heroBg2)?.start}
         $videoEnd={allBgs.find((b) => b.src === heroBg2)?.end}
+        $dayNight={allBgs.find((b) => b.src === heroBg2)?.dayNight}
+        $lat={quickWeatherCard?.lat}
+        $lon={quickWeatherCard?.lon}
       />
       <BgLayer
         $isStickyBgMode={isStickyBgMode}
@@ -2867,6 +2878,9 @@ const Hero = ({
         $focalY={heroBgFocal3?.y || 50}
         $videoStart={allBgs.find((b) => b.src === heroBg3)?.start}
         $videoEnd={allBgs.find((b) => b.src === heroBg3)?.end}
+        $dayNight={allBgs.find((b) => b.src === heroBg3)?.dayNight}
+        $lat={quickWeatherCard?.lat}
+        $lon={quickWeatherCard?.lon}
       />
       </>)}
       <HeroVersionBadge />

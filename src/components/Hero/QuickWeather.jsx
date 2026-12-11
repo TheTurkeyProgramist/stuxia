@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { formatTime, useHour12 } from "../../utils/timeFormat.js";
 import styled, { css, keyframes } from "styled-components";
 import {
@@ -15,8 +16,8 @@ import {
   WiThunderstorm,
 } from "react-icons/wi";
 import { GiMonclerJacket, GiTShirt, GiShorts } from "react-icons/gi";
-import { MdPlace, MdAir, MdWaterDrop, MdSpeed, MdWbSunny } from "react-icons/md";
-import { TbUmbrella, TbUmbrellaOff, TbCloudOff } from "react-icons/tb";
+import { MdPlace, MdAccessTime, MdClose, MdAir, MdWaterDrop, MdSpeed, MdWbSunny, MdInfoOutline } from "react-icons/md";
+import { TbUmbrella, TbUmbrellaOff, TbCloudOff, TbCalendarWeek } from "react-icons/tb";
 import { FiAlertTriangle } from "react-icons/fi";
 import { useCityAlert } from "../../utils/useCityAlert.js";
 
@@ -39,6 +40,37 @@ const WET_PROBABILITY = 40;
 
 // Скільки чекаємо прогноз, перш ніж показати «Не вдалося завантажити погоду»
 const LOAD_TIMEOUT_MS = 10000;
+// Як часто міняється рядок під містом (температура → стан → опади → одяг)
+const TICKER_MS = 4000;
+
+// Що показувати в рядку під містом — вибір людини, пам'ятаємо між візитами.
+// mode: "rotate" — по черзі все з shown; "single" — завжди лише single
+const TICKER_KEY = "quickWeatherTicker";
+const TICKER_ITEMS = ["temp", "condition", "alert", "precip", "outfit", "time", "wind", "humidity", "pressure", "uv"];
+const DEFAULT_TICKER = { mode: "rotate", shown: ["temp", "condition", "alert", "precip", "outfit"], single: "temp" };
+const readTicker = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TICKER_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      return {
+        mode: saved.mode === "single" ? "single" : "rotate",
+        shown: Array.isArray(saved.shown) ? saved.shown.filter((k) => TICKER_ITEMS.includes(k)) : DEFAULT_TICKER.shown,
+        single: TICKER_ITEMS.includes(saved.single) ? saved.single : DEFAULT_TICKER.single,
+      };
+    }
+  } catch {
+    /* зіпсований запис або немає доступу до сховища */
+  }
+  return DEFAULT_TICKER;
+};
+const saveTicker = (value) => {
+  try {
+    localStorage.setItem(TICKER_KEY, JSON.stringify(value));
+  } catch {
+    /* приватний режим — просто не запам'ятовуємо */
+  }
+};
+
 const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
 
 // Пункт у списку міст, що відкриває пошук для додавання нового
@@ -212,6 +244,35 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [offline, setOffline] = useState(isOffline);
+  // «Розгорнути» — модалка з усією погодою і вибором, що показувати в рядку
+  const [modalOpen, setModalOpen] = useState(false);
+  const [tickerPrefs, setTickerPrefs] = useState(readTicker);
+  const updateTicker = useCallback((patch) => {
+    setTickerPrefs((prev) => {
+      const next = { ...prev, ...patch };
+      saveTicker(next);
+      return next;
+    });
+  }, []);
+
+  // Esc закриває модалку
+  useEffect(() => {
+    if (!modalOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") setModalOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [modalOpen]);
+
+  // Рядок під містом: по черзі показуємо різну інфу (якщо вибрано більше одного)
+  const [tickerIndex, setTickerIndex] = useState(0);
+  const rotating = hasData && tickerPrefs.mode === "rotate" && tickerPrefs.shown.length > 1;
+  useEffect(() => {
+    if (!rotating) return undefined;
+    const timer = setInterval(() => setTickerIndex((n) => n + 1), TICKER_MS);
+    return () => clearInterval(timer);
+  }, [rotating]);
 
   // Раз на 15 с перемальовуємось, щоб місцевий час міста не відставав
   const [, setTick] = useState(0);
@@ -324,6 +385,53 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
   const localTime = cityTime(card.utcOffsetSeconds);
   const optionLabel = (label) => displayPlace(label, shortNames, cities.map((c) => c.label));
 
+  // Усе, що можна показати в рядку під містом (і в списку налаштувань у модалці)
+  const mutedColor = isDarkMode ? "rgba(244,247,251,0.85)" : "#3c4350";
+  const detailItem = (key) => {
+    const d = details.find((x) => x.key === key);
+    return d && { Icon: d.Icon, color: mutedColor, text: `${d.label}: ${d.value}` };
+  };
+  const tickerSources = {
+    temp: { Icon: ConditionIcon, color: conditionColor, text: temp, strong: true },
+    condition: { Icon: ConditionIcon, color: conditionColor, text: feels ? `${condition} ${i18n.t("newsWeather.QuickWeather.vidchuvaietsia")} ${feels}` : condition },
+    alert: cityAlert && {
+      Icon: FiAlertTriangle,
+      color: cityAlert.level === "red" ? (isDarkMode ? "#ff6b6b" : "#b91c1c") : isDarkMode ? "#ffd93b" : "#854d0e",
+      text: cityAlert.title,
+    },
+    precip: precipitation && {
+      Icon: precipitation.wet ? TbUmbrella : TbUmbrellaOff,
+      color: precipitation.wet ? (isDarkMode ? "#7dd3fc" : "#0369a1") : isDarkMode ? "#86efac" : "#15803d",
+      text: precipitation.text,
+    },
+    outfit: outfit && { Icon: outfit.Icon, color: isDarkMode ? "#fde68a" : "#92400e", text: outfit.text },
+    time: localTime && {
+      Icon: MdAccessTime,
+      color: mutedColor,
+      text: i18n.t("newsWeather.QuickWeather.mistsevyiChas", { time: formatTime(localTime, hour12) }),
+    },
+    wind: detailItem("wind"),
+    humidity: detailItem("humidity"),
+    pressure: detailItem("pressure"),
+    uv: detailItem("uv"),
+  };
+  const tickerLabels = {
+    temp: i18n.t("newsWeather.QuickWeather.itemTemp"),
+    condition: i18n.t("newsWeather.QuickWeather.itemCondition"),
+    alert: i18n.t("newsWeather.QuickWeather.itemAlert"),
+    precip: i18n.t("newsWeather.QuickWeather.itemPrecip"),
+    outfit: i18n.t("newsWeather.QuickWeather.itemOutfit"),
+    time: i18n.t("newsWeather.QuickWeather.itemTime"),
+    wind: i18n.t("newsWeather.Weather.viter"),
+    humidity: i18n.t("newsWeather.Weather.volohist"),
+    pressure: i18n.t("newsWeather.Weather.tysk"),
+    uv: i18n.t("newsWeather.Weather.ufIndeks"),
+  };
+  // Те, що зараз іде в рядок; чого немає в даних (напр. тривоги) — пропускаємо, а порожньо — температура
+  const tickerKeys = (tickerPrefs.mode === "single" ? [tickerPrefs.single] : tickerPrefs.shown).filter((k) => tickerSources[k]);
+  const ticker = (tickerKeys.length ? tickerKeys : ["temp"]).map((key) => ({ key, ...tickerSources[key] }));
+  const tick = ticker[tickerIndex % ticker.length];
+
   const handleCityChange = (e) => {
     const value = e.target.value;
     if (value === ADD_CITY_OPTION) {
@@ -332,6 +440,8 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
     }
     onSelectCity?.(value);
   };
+
+  const forecastLabel = i18n.t("newsWeather.QuickWeather.prohnoz").replace(/\s*[↓↑]\s*$/, "");
 
   return (
     <Box $isDarkMode={isDarkMode}>
@@ -348,87 +458,214 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
             <option value={ADD_CITY_OPTION}>{i18n.t("newsWeather.QuickWeather.dodatyInsheMisto")}</option>
           </select>
         </CityPicker>
-        {localTime && (
-          <LocalTime $isDarkMode={isDarkMode}>
-            {i18n.t("newsWeather.QuickWeather.mistsevyiChas", { time: formatTime(localTime, hour12) })}
-          </LocalTime>
-        )}
-        <MoreButton type="button" $isDarkMode={isDarkMode} onClick={onOpen}>
-          {i18n.t("newsWeather.QuickWeather.prohnoz")}
-        </MoreButton>
+        <TileButton type="button" $isDarkMode={isDarkMode} $accent onClick={onOpen}>
+          <TbCalendarWeek aria-hidden="true" />
+          {/* стрілка «↓» з перекладу тут зайва — є іконка */}
+          <span>{forecastLabel}</span>
+        </TileButton>
+        <TileButton type="button" $isDarkMode={isDarkMode} onClick={() => setModalOpen(true)} aria-haspopup="dialog">
+          <MdInfoOutline aria-hidden="true" />
+          <span>{i18n.t("newsWeather.QuickWeather.detailsButton")}</span>
+        </TileButton>
       </Head>
 
-      <Body
+      <MiniNow
         type="button"
-        $stack
-        onClick={onOpen}
-        aria-label={(cityAlert ? `${cityAlert.title}. ${cityAlert.details}. ` : "") + i18n.t("newsWeather.QuickWeather.pokazatyPovnyiProhnoz", { place: place, temp: temp, condition: condition, v3: precipitation ? `, ${precipitation.text}` : "", v4: outfit ? `. ${outfit.text}` : "" })}
+        onClick={() => setModalOpen(true)}
+        aria-label={(cityAlert ? `${cityAlert.title}. ` : "") + `${temp}, ${condition}`}
+        title={tick.text}
       >
-        <WeatherIcon aria-hidden="true" style={{ color: conditionColor }}>
-          <ConditionIcon />
-        </WeatherIcon>
-        <Temp>{temp}</Temp>
-        <Main>
-          {cityAlert && (
-            <Line $wrap>
-              <AlertLine $level={cityAlert.level} $isDarkMode={isDarkMode} role="status" title={i18n.t("climateMap.styxia.alertsDisclaimer")}>
-                <FiAlertTriangle aria-hidden="true" />
-                <span>
-                  {cityAlert.title}
-                  {cityAlert.details && ` · ${cityAlert.details}`}
-                </span>
-              </AlertLine>
-            </Line>
-          )}
-          <Line>
-            <strong>{condition}</strong>
-            {feels && <Muted $isDarkMode={isDarkMode}> {i18n.t("newsWeather.QuickWeather.vidchuvaietsia")} {feels}</Muted>}
-          </Line>
-          {precipitation && (
-            <Line>
-              <Precip $wet={precipitation.wet} $isDarkMode={isDarkMode}>
-                {precipitation.wet ? <TbUmbrella aria-hidden="true" /> : <TbUmbrellaOff aria-hidden="true" />}
-                <span>{precipitation.text}</span>
-              </Precip>
-            </Line>
-          )}
-          {outfit && (
-            <Line $wrap>
-              <Outfit $isDarkMode={isDarkMode}>
-                <outfit.Icon aria-hidden="true" />
-                <span>{outfit.text}</span>
-              </Outfit>
-            </Line>
-          )}
-          {details.length > 0 && (
-            <Details $isDarkMode={isDarkMode}>
-              {details.map(({ key, Icon, label, value }) => (
-                <span key={key}>
-                  <Icon aria-hidden="true" />
-                  {label}: <strong>{value}</strong>
-                </span>
-              ))}
-            </Details>
-          )}
-        </Main>
-        {/* Права частина широкої картки: найближча доба кроком 3 год (на телефоні прихована) */}
-        {hours.length > 0 && (
-          <HourStrip aria-hidden="true" $isDarkMode={isDarkMode}>
-            {hours.map((h) => {
-              const { Icon: HourIcon, color } = conditionIcon(h.weather_code, h.is_day);
-              const wet = (h.precipitation_probability ?? 0) >= WET_PROBABILITY;
-              return (
-                <HourItem key={h.fullTime} $isDarkMode={isDarkMode}>
-                  <span className="time">{formatTime(h.time, hour12)}</span>
-                  <HourIcon style={{ color }} />
-                  <span className="temp">{formatTemp(h.tempNum)}</span>
-                  {wet && <span className="rain">{h.precipitation_probability}%</span>}
-                </HourItem>
-              );
-            })}
-          </HourStrip>
-        )}
-      </Body>
+        <MiniSlide key={tick.key} aria-hidden="true" style={tick.strong ? undefined : { color: tick.color }}>
+          <tick.Icon style={{ color: tick.color }} />
+          {tick.strong ? <strong>{tick.text}</strong> : <span>{tick.text}</span>}
+        </MiniSlide>
+      </MiniNow>
+
+      {modalOpen && createPortal(
+        <ModalBackdrop
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setModalOpen(false);
+          }}
+        >
+          <ModalDialog role="dialog" aria-modal="true" aria-labelledby="quick-weather-title" $isDarkMode={isDarkMode}>
+            <ModalHeader>
+              <div>
+                <h2 id="quick-weather-title">
+                  <MdPlace aria-hidden="true" className="pin" />
+                  {displayPlace(place, shortNames)}
+                </h2>
+                {localTime && (
+                  <LocalTime $isDarkMode={isDarkMode}>
+                    <MdAccessTime aria-hidden="true" />
+                    {i18n.t("newsWeather.QuickWeather.mistsevyiChas", { time: formatTime(localTime, hour12) })}
+                  </LocalTime>
+                )}
+              </div>
+              <ModalClose
+                type="button"
+                $isDarkMode={isDarkMode}
+                onClick={() => setModalOpen(false)}
+                aria-label={i18n.t("common.close")}
+                title={i18n.t("common.close")}
+              >
+                <MdClose aria-hidden="true" />
+              </ModalClose>
+            </ModalHeader>
+
+            {/* Альбомна орієнтація: зліва погода, справа — що показувати в рядку */}
+            <ModalBody>
+            <ModalColumn>
+            <ModalNow>
+              <WeatherIcon aria-hidden="true" style={{ color: conditionColor, fontSize: 52 }}>
+                <ConditionIcon />
+              </WeatherIcon>
+              <Temp style={{ fontSize: 34 }}>{temp}</Temp>
+              <Line $wrap style={{ fontSize: 15 }}>
+                <strong>{condition}</strong>
+                {feels && <Muted $isDarkMode={isDarkMode}> {i18n.t("newsWeather.QuickWeather.vidchuvaietsia")} {feels}</Muted>}
+              </Line>
+            </ModalNow>
+
+            <ModalLines>
+              {cityAlert && (
+                <AlertLine $level={cityAlert.level} $isDarkMode={isDarkMode} role="status" title={i18n.t("climateMap.styxia.alertsDisclaimer")}>
+                  <FiAlertTriangle aria-hidden="true" />
+                  <span>
+                    {cityAlert.title}
+                    {cityAlert.details && ` · ${cityAlert.details}`}
+                  </span>
+                </AlertLine>
+              )}
+              {precipitation && (
+                <Precip $wet={precipitation.wet} $isDarkMode={isDarkMode}>
+                  {precipitation.wet ? <TbUmbrella aria-hidden="true" /> : <TbUmbrellaOff aria-hidden="true" />}
+                  <span>{precipitation.text}</span>
+                </Precip>
+              )}
+              {outfit && (
+                <Outfit $isDarkMode={isDarkMode}>
+                  <outfit.Icon aria-hidden="true" />
+                  <span>{outfit.text}</span>
+                </Outfit>
+              )}
+              {details.length > 0 && (
+                <ModalDetails $isDarkMode={isDarkMode}>
+                  {details.map(({ key, Icon, label, value }) => (
+                    <span key={key}>
+                      <Icon aria-hidden="true" />
+                      {label}: <strong>{value}</strong>
+                    </span>
+                  ))}
+                </ModalDetails>
+              )}
+            </ModalLines>
+
+            {hours.length > 0 && (
+              <ModalSection>
+                <h3>{i18n.t("newsWeather.QuickWeather.hoursTitle")}</h3>
+                <ModalHours $isDarkMode={isDarkMode}>
+                  {hours.map((h) => {
+                    const { Icon: HourIcon, color } = conditionIcon(h.weather_code, h.is_day);
+                    const wet = (h.precipitation_probability ?? 0) >= WET_PROBABILITY;
+                    return (
+                      <HourItem key={h.fullTime} $isDarkMode={isDarkMode}>
+                        <span className="time">{formatTime(h.time, hour12)}</span>
+                        <HourIcon style={{ color }} aria-hidden="true" />
+                        <span className="temp">{formatTemp(h.tempNum)}</span>
+                        {wet && <span className="rain">{h.precipitation_probability}%</span>}
+                      </HourItem>
+                    );
+                  })}
+                </ModalHours>
+              </ModalSection>
+            )}
+            </ModalColumn>
+
+            <ModalColumn>
+            <ModalSection $first>
+              <h3>{i18n.t("newsWeather.QuickWeather.tickerTitle")}</h3>
+              <ModeSwitch $isDarkMode={isDarkMode} role="radiogroup" aria-label={i18n.t("newsWeather.QuickWeather.tickerTitle")}>
+                {["rotate", "single"].map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    role="radio"
+                    aria-checked={tickerPrefs.mode === mode}
+                    onClick={() => {
+                      updateTicker({ mode });
+                      setTickerIndex(0);
+                    }}
+                  >
+                    {mode === "rotate" ? i18n.t("newsWeather.QuickWeather.tickerRotate") : i18n.t("newsWeather.QuickWeather.tickerSingle")}
+                  </button>
+                ))}
+              </ModeSwitch>
+              <Muted $isDarkMode={isDarkMode} as="p" style={{ margin: "6px 0 8px", fontSize: 13 }}>
+                {tickerPrefs.mode === "rotate"
+                  ? i18n.t("newsWeather.QuickWeather.tickerRotateHint")
+                  : i18n.t("newsWeather.QuickWeather.tickerSingleHint")}
+              </Muted>
+              <TickerList $isDarkMode={isDarkMode}>
+                {TICKER_ITEMS.map((key) => {
+                  const source = tickerSources[key];
+                  const single = tickerPrefs.mode === "single";
+                  const checked = single ? tickerPrefs.single === key : tickerPrefs.shown.includes(key);
+                  const ItemIcon = source?.Icon;
+                  return (
+                    <li key={key}>
+                      <label>
+                        <input
+                          type={single ? "radio" : "checkbox"}
+                          name="quick-weather-ticker"
+                          checked={checked}
+                          onChange={() => {
+                            setTickerIndex(0);
+                            if (single) {
+                              updateTicker({ single: key });
+                            } else {
+                              // порядок — як у списку, а не як натискали
+                              const shown = checked
+                                ? tickerPrefs.shown.filter((k) => k !== key)
+                                : TICKER_ITEMS.filter((k) => k === key || tickerPrefs.shown.includes(k));
+                              updateTicker({ shown });
+                            }
+                          }}
+                        />
+                        <span className="icon" aria-hidden="true" style={{ color: source?.color }}>
+                          {ItemIcon && <ItemIcon />}
+                        </span>
+                        <span className="text">
+                          <span className="name">{tickerLabels[key]}</span>
+                          <span className="preview">{source ? source.text : "—"}</span>
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </TickerList>
+            </ModalSection>
+
+            <ModalFooter>
+              <TileButton
+                type="button"
+                $isDarkMode={isDarkMode}
+                $accent
+                $wide
+                onClick={() => {
+                  setModalOpen(false);
+                  onOpen?.();
+                }}
+              >
+                <TbCalendarWeek aria-hidden="true" />
+                <span>{forecastLabel}</span>
+              </TileButton>
+            </ModalFooter>
+            </ModalColumn>
+            </ModalBody>
+          </ModalDialog>
+        </ModalBackdrop>,
+        document.body,
+      )}
     </Box>
   );
 };
@@ -470,12 +707,20 @@ const Head = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 `;
 
 const LocalTime = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   margin-right: auto;
+
+  svg {
+    flex: 0 0 auto;
+    font-size: 1.15em;
+  }
   font-size: 11px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -486,14 +731,29 @@ const LocalTime = styled.span`
   }
 `;
 
+/* Місто — «пігулка» в тон плиткам «Прогноз» / «Згорнути»: той самий фон, рамка й висота */
 const CityPicker = styled.label`
   display: inline-flex;
   align-items: center;
   gap: 1px;
   min-width: 0;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 4px 0 6px;
+  border: 1px solid ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)")};
+  border-radius: 10px;
+  background: ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.045)")};
   font-size: 11px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover,
+  &:focus-within {
+    border-color: #00afce;
+  }
 
   @media (min-width: 900px) {
+    height: 38px;
+
     select {
       font-size: 14px;
     }
@@ -533,43 +793,422 @@ const CityPicker = styled.label`
       font-weight: 500;
     }
 
-    &:hover {
-      border-color: ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.15)")};
-    }
-
+    /* рамку при наведенні й фокусі малює вся «пігулка» (CityPicker) */
     &:focus-visible {
-      outline: 2px solid #00afce;
-      outline-offset: 1px;
+      outline: none;
     }
+  }
+
+  &:has(select:focus-visible) {
+    box-shadow: 0 0 0 1px #00afce;
   }
 `;
 
-const MoreButton = styled.button`
+/* Плитка як у шапці сайту («Тема», «Опції», «Меню»): іконка зверху, дрібний підпис під нею */
+const TileButton = styled.button`
   flex: 0 0 auto;
-  min-height: 24px;
-  min-width: 24px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  /* обидві плитки однакової ширини */
+  min-width: 68px;
+  height: 34px;
   box-sizing: border-box;
-  padding: 1px 6px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: ${(p) => (p.$isDarkMode ? "#7dd3fc" : "#0369a1")};
+  padding: 2px 5px;
+  ${(p) => p.$accent && !p.$wide && "margin-left: auto;"}
+  ${(p) => p.$wide && "flex: 1 1 auto;"}
+  border: 1px solid ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)")};
+  border-radius: 10px;
+  background: ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.045)")};
+  color: ${(p) =>
+    p.$accent ? (p.$isDarkMode ? "#7dd3fc" : "#0369a1") : p.$isDarkMode ? "#f4f7fb" : "#1b1f26"};
   font-family: inherit;
-  font-size: 11px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 
-  @media (min-width: 900px) {
-    font-size: 14px;
+  svg {
+    font-size: 16px;
   }
 
   &:hover {
-    background: ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)")};
+    border-color: #00afce;
+    background: ${(p) => (p.$isDarkMode ? "rgba(0,175,206,0.16)" : "rgba(0,175,206,0.1)")};
   }
 
   &:focus-visible {
     outline: 2px solid #00afce;
     outline-offset: 1px;
   }
+
+  @media (min-width: 900px) {
+    height: 38px;
+    font-size: 11px;
+
+    svg {
+      font-size: 18px;
+    }
+  }
+`;
+
+/* Згорнута картка: поруч із містом по черзі температура, стан, опади, одяг */
+const MiniNow = styled.button`
+  /* окремим рядком під містом і кнопками — на всіх екранах */
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 26px;
+  margin-top: 2px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+
+  @media (min-width: 900px) {
+    font-size: 15px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #00afce;
+    outline-offset: 1px;
+  }
+`;
+
+const slideIn = keyframes`
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+`;
+
+const MiniSlide = styled.span`
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  animation: ${slideIn} 0.35s ease-out;
+
+  svg {
+    flex: 0 0 auto;
+    font-size: 18px;
+    margin: -3px 0;
+  }
+
+  strong {
+    flex: 0 0 auto;
+    font-size: 1.15em;
+    white-space: nowrap;
+  }
+
+  span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
+/* ---------- Модалка «Розгорнути» ---------- */
+const modalFade = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
+`;
+
+const modalRise = keyframes`
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+`;
+
+const ModalBackdrop = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: ${modalFade} 160ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
+// «Деталі» — на весь екран; вміст по центру, на широкому екрані — дві колонки (ModalBody)
+const ModalDialog = styled.div`
+  width: 100%;
+  height: 100dvh;
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
+  border: 0;
+  border-radius: 0;
+
+  & > * {
+    max-width: 1180px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  background: ${(p) => (p.$isDarkMode ? "#171b22" : "#f8fafc")};
+  color: ${(p) => (p.$isDarkMode ? "#f4f7fb" : "#1b1f26")};
+  font-family: var(--font-family);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+  animation: ${modalRise} 200ms ease-out;
+  text-align: left;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
+const ModalHeader = styled.div`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 2px;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .pin {
+    flex: 0 0 auto;
+    color: #f43f5e;
+  }
+`;
+
+const ModalClose = styled.button`
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border: 1px solid ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)")};
+  border-radius: 10px;
+  background: ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.045)")};
+  color: inherit;
+  font-size: 20px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #00afce;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #00afce;
+    outline-offset: 1px;
+  }
+`;
+
+const ModalNow = styled.div`
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 12px 0 8px;
+`;
+
+const ModalLines = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.35;
+
+  svg {
+    flex: 0 0 auto;
+    font-size: 16px;
+  }
+`;
+
+const ModalDetails = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 2px;
+  font-size: 13px;
+  color: ${(p) => (p.$isDarkMode ? "rgba(244,247,251,0.75)" : "#4b5260")};
+
+  & > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  strong {
+    color: ${(p) => (p.$isDarkMode ? "#f4f7fb" : "#1b1f26")};
+  }
+`;
+
+const ModalBody = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 32px;
+
+  /* Альбомна орієнтація (планшет, ПК, телефон боком): погода зліва, налаштування рядка справа */
+  @media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+  }
+`;
+
+const ModalColumn = styled.div`
+  min-width: 0;
+`;
+
+const ModalSection = styled.section`
+  margin-top: 16px;
+
+  @media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
+    ${(p) => p.$first && "margin-top: 12px;"}
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+`;
+
+const ModalHours = styled.div`
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+
+  /* На весь екран години розходяться на всю ширину колонки */
+  & > * {
+    flex: 1 0 auto;
+  }
+`;
+
+/* Перемикач «По черзі / Лише одне» */
+const ModeSwitch = styled.div`
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)")};
+  border-radius: 10px;
+  background: ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.04)")};
+
+  button {
+    min-height: 30px;
+    padding: 4px 12px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  button[aria-checked="true"] {
+    background: ${(p) => (p.$isDarkMode ? "rgba(0,175,206,0.25)" : "rgba(0,175,206,0.16)")};
+    color: ${(p) => (p.$isDarkMode ? "#7dd3fc" : "#0369a1")};
+  }
+
+  button:focus-visible {
+    outline: 2px solid #00afce;
+    outline-offset: 1px;
+  }
+`;
+
+/* Список «що показувати в рядку»: галочка (по черзі) або перемикач (лише одне) */
+const TickerList = styled.ul`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 4px 10px;
+    border: 1px solid ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)")};
+    border-radius: 10px;
+    background: ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.7)")};
+    cursor: pointer;
+  }
+
+  label:hover {
+    border-color: #00afce;
+  }
+
+  label:has(input:checked) {
+    background: ${(p) => (p.$isDarkMode ? "rgba(0,175,206,0.1)" : "rgba(0,175,206,0.08)")};
+  }
+
+  input {
+    flex: 0 0 auto;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: #00afce;
+    cursor: pointer;
+  }
+
+  .icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 22px;
+    justify-content: center;
+    font-size: 19px;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .name {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .preview {
+    overflow: hidden;
+    font-size: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: ${(p) => (p.$isDarkMode ? "rgba(244,247,251,0.6)" : "#5b6270")};
+  }
+`;
+
+const ModalFooter = styled.div`
+  display: flex;
+  margin-top: 16px;
 `;
 
 const RetryButton = styled.button`
@@ -735,63 +1374,6 @@ const Outfit = styled.span`
     margin-top: 1px;
   }
   color: ${(p) => (p.$isDarkMode ? "#fde68a" : "#92400e")};
-`;
-
-/* Вітер, вологість, тиск, УФ — лише коли панель широка */
-const Details = styled.span`
-  display: none;
-  flex-wrap: wrap;
-  gap: 2px 10px;
-  font-size: 13px;
-  color: ${(p) => (p.$isDarkMode ? "rgba(244,247,251,0.75)" : "#4b5260")};
-
-  & > span {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    white-space: nowrap;
-  }
-  strong {
-    color: ${(p) => (p.$isDarkMode ? "#f4f7fb" : "#1b1f26")};
-  }
-
-  @media (min-width: 900px) {
-    display: flex;
-  }
-`;
-
-const HourStrip = styled.span`
-  display: none;
-  flex: 0 0 auto;
-  align-self: stretch;
-  align-items: center;
-  gap: 2px;
-  padding-left: 10px;
-  border-left: 1px solid ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)")};
-
-  /* з 640px місця вистачає на 4 точки, з 900px — на 6, з 1100px — на всі 8 */
-  @media (min-width: 640px) {
-    display: flex;
-    & > :nth-child(n + 5) {
-      display: none;
-    }
-  }
-  @media (min-width: 900px) {
-    & > :nth-child(n + 5) {
-      display: flex;
-    }
-    & > :nth-child(n + 7) {
-      display: none;
-    }
-  }
-  @media (min-width: 1100px) {
-    flex: 0 0 440px;
-    justify-content: space-between;
-
-    & > :nth-child(n + 7) {
-      display: flex;
-    }
-  }
 `;
 
 const HourItem = styled.span`

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useSelector } from "react-redux";
 import styled, { keyframes, css } from "styled-components";
 import rawFaqData from "./faqData.json";
-import hills from "../../media/backgrounds/scenes/foggy-forest.webp";
+import { DEFAULT_HERO_BG as hills } from "../Hero/defaultBgs";
 import texts from "../../media/backgrounds/scenes/egyptian-hieroglyphs.webp";
 import {
   FiSearch,
@@ -19,15 +19,14 @@ import {
 import { useAccentColor } from "../Header/AccentColorPicker";
 // Фони карток — за темою розділу
 import launchImage from "../../media/characters/turkeys-team.webp";
-import weatherImage from "../../media/backgrounds/scenes/thunderstorm.webp";
+import weatherImage from "../../media/backgrounds/scenes/day-night-clock.webp";
 import newsImage from "../../media/characters/domino-reading-2.webp";
 import climateImage from "../../media/covers/styxia-map.webp";
-import aiHelpImage from "../../media/backgrounds/scenes/campfire.webp";
+import aiHelpImage from "../../media/backgrounds/scenes/chess.webp";
 import settingsImage from "../../media/backgrounds/scenes/gears.webp";
 import registrationImage from "../../media/turkeys/looking-for-a-friend.webp";
 import noAdsImage from "../../media/backgrounds/swamp/lake-of-freedom.webp";
 import limitsImage from "../../media/backgrounds/scenes/crystal-prison.webp";
-import aboutImage from "../../media/turkeys/autumn-pen.webp";
 import archiveImage from "../../media/backgrounds/scenes/day-night-clock.webp";
 import footerImage from "../../media/characters/kate-and-domino-still.webp";
 import { Tooltip } from "../Tooltip/Tooltip";
@@ -1065,7 +1064,6 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
       registration: registrationImage,
       noAds: noAdsImage,
       general: limitsImage,
-      about: aboutImage,
     };
     const baseFaqData = rawFaqData.map((item) => ({
       ...item,

@@ -98,30 +98,14 @@ export const climateSummary = (city, climate) => {
   );
 };
 
-const STYLE = {
-  section:
-    "max-width:900px;margin:24px auto;padding:16px 18px;box-sizing:border-box;border-radius:12px;background:rgba(0,0,0,.62);color:#fff;font-size:14px;line-height:1.55",
-  h1: "margin:0 0 8px;font-size:22px;line-height:1.3",
-  h2: "margin:18px 0 6px;font-size:17px;line-height:1.3",
-  p: "margin:0 0 6px",
-  muted: "margin:10px 0 0;opacity:.7;font-size:12px",
-  crumbs: "margin:0 0 8px;font-size:12px;opacity:.8",
-  link: "color:#7dd3fc",
-  table: "width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums",
-  th: "text-align:left;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.3);font-weight:600",
-  td: "padding:3px 6px;border-bottom:1px solid rgba(255,255,255,.12)",
-  list: "margin:0;padding-left:18px",
-  scroll: "overflow-x:auto",
-};
+const link = (href, text) => `<a href="${href}" class="cs-link">${escapeHtml(text)}</a>`;
 
-const link = (href, text) => `<a href="${href}" style="${STYLE.link}">${escapeHtml(text)}</a>`;
-
-const climateTable = (climate) => `<div style="${STYLE.scroll}"><table style="${STYLE.table}">
-        <thead><tr><th style="${STYLE.th}">Місяць</th><th style="${STYLE.th}">Удень</th><th style="${STYLE.th}">Уночі</th><th style="${STYLE.th}">Опади</th><th style="${STYLE.th}">Днів з опадами</th><th style="${STYLE.th}">Днів зі снігом</th></tr></thead>
+const climateTable = (climate) => `<div class="cs-scroll"><table class="cs-table">
+        <thead><tr><th class="cs-th">Місяць</th><th class="cs-th">Удень</th><th class="cs-th">Уночі</th><th class="cs-th">Опади</th><th class="cs-th">Днів з опадами</th><th class="cs-th">Днів зі снігом</th></tr></thead>
         <tbody>${climate.months
           .map(
             (m, i) =>
-              `<tr><td style="${STYLE.td}">${MONTHS[i][0].toUpperCase()}${MONTHS[i].slice(1)}</td><td style="${STYLE.td}">${fmtTemp(m.tmax)}</td><td style="${STYLE.td}">${fmtTemp(m.tmin)}</td><td style="${STYLE.td}">${m.precip} мм</td><td style="${STYLE.td}">${fmtNum(Math.round(m.wetDays))}</td><td style="${STYLE.td}">${fmtNum(Math.round(m.snowDays))}</td></tr>`,
+              `<tr><td class="cs-td">${MONTHS[i][0].toUpperCase()}${MONTHS[i].slice(1)}</td><td class="cs-td">${fmtTemp(m.tmax)}</td><td class="cs-td">${fmtTemp(m.tmin)}</td><td class="cs-td">${m.precip} мм</td><td class="cs-td">${fmtNum(Math.round(m.wetDays))}</td><td class="cs-td">${fmtNum(Math.round(m.snowDays))}</td></tr>`,
           )
           .join("")}</tbody>
       </table></div>`;
@@ -148,41 +132,41 @@ export const buildCitySection = (city, all, climateBySlug = {}) => {
   const parts = [];
   if (region) {
     parts.push(
-      `<p style="${STYLE.crumbs}">${link("/", "Стихія")} › ${link(`/pohoda/${region.slug}/`, `Погода ${region.inRegion}`)} › ${escapeHtml(city.name)}</p>`,
+      `<p class="cs-crumbs">${link("/", "Стихія")} › ${link(`/pohoda/${region.slug}/`, `Погода ${region.inRegion}`)} › ${escapeHtml(city.name)}</p>`,
     );
   }
-  parts.push(`<h1 style="${STYLE.h1}">${escapeHtml(seo.heading)}</h1>`);
-  parts.push(`<p style="${STYLE.p}">${escapeHtml(seo.description)}</p>`);
-  if (CITY_INTRO[slug]) parts.push(`<p style="${STYLE.p}">${escapeHtml(CITY_INTRO[slug])}</p>`);
-  parts.push(`<p style="${STYLE.p};opacity:.85">${escapeHtml(seo.text)}</p>`);
+  parts.push(`<h1 class="cs-h1">${escapeHtml(seo.heading)}</h1>`);
+  parts.push(`<p class="cs-p">${escapeHtml(seo.description)}</p>`);
+  if (CITY_INTRO[slug]) parts.push(`<p class="cs-p">${escapeHtml(CITY_INTRO[slug])}</p>`);
+  parts.push(`<p class="cs-p cs-dim">${escapeHtml(seo.text)}</p>`);
 
   if (climate) {
     const sun = sunFacts(city);
     const near = nearestCities(city, all);
-    parts.push(`<h2 style="${STYLE.h2}">Клімат по місяцях</h2>`);
-    parts.push(`<p style="${STYLE.p}">${escapeHtml(climateSummary(city, climate))}</p>`);
-    parts.push(`<details><summary style="cursor:pointer">Таблиця: температура й опади по місяцях (${climate.period})</summary>${climateTable(climate)}</details>`);
-    parts.push(`<h2 style="${STYLE.h2}">Світловий день</h2>`);
+    parts.push(`<h2 class="cs-h2">Клімат по місяцях</h2>`);
+    parts.push(`<p class="cs-p">${escapeHtml(climateSummary(city, climate))}</p>`);
+    parts.push(`<details><summary>Таблиця: температура й опади по місяцях (${climate.period})</summary>${climateTable(climate)}</details>`);
+    parts.push(`<h2 class="cs-h2">Світловий день</h2>`);
     parts.push(
-      `<p style="${STYLE.p}">${escapeHtml(
+      `<p class="cs-p">${escapeHtml(
         `21 грудня сонце ${getCityLocative(city)} сходить о ${sun.winter.sunrise} і сідає о ${sun.winter.sunset} — найкоротший день триває ${sun.winter.length}. ` +
           `21 червня — схід о ${sun.summer.sunrise}, захід о ${sun.summer.sunset}, день ${sun.summer.length}.`,
       )}</p>`,
     );
     if (near.length) {
-      parts.push(`<h2 style="${STYLE.h2}">Погода поруч</h2>`);
+      parts.push(`<h2 class="cs-h2">Погода поруч</h2>`);
       parts.push(
-        `<ul style="${STYLE.list}">${near
+        `<ul class="cs-list">${near
           .map(({ city: c, km }) => `<li>${link(`/pohoda/${getCitySlug(c)}/`, getCitySeo(c).heading)} — ${Math.round(km)} км</li>`)
           .join("")}${region ? `<li>${link(`/pohoda/${region.slug}/`, `Усі міста: погода ${region.inRegion}`)}</li>` : ""}</ul>`,
       );
     }
     parts.push(
-      `<p style="${STYLE.muted}">Клімат — середні за ${climate.period} роки за даними архіву Open-Meteo (реаналіз ERA5), висота ${climate.elevation} м над рівнем моря. Схід і захід сонця — за київським часом.</p>`,
+      `<p class="cs-muted">Клімат — середні за ${climate.period} роки за даними архіву Open-Meteo (реаналіз ERA5), висота ${climate.elevation} м над рівнем моря. Схід і захід сонця — за київським часом.</p>`,
     );
   }
 
-  return `<section id="city-seo" style="${STYLE.section}">
+  return `<section id="city-seo" class="cs-section">
       ${parts.join("\n      ")}
     </section>`;
 };
@@ -230,22 +214,22 @@ export const buildRegionPage = (region, all, climateBySlug = {}) => {
     .map((c) => {
       const cl = climateBySlug[getCitySlug(c)];
       const climateCells = cl
-        ? `<td style="${STYLE.td}">${fmtTemp(cl.months[0].tmax)} / ${fmtTemp(cl.months[0].tmin)}</td><td style="${STYLE.td}">${fmtTemp(cl.months[6].tmax)} / ${fmtTemp(cl.months[6].tmin)}</td>`
-        : `<td style="${STYLE.td}">—</td><td style="${STYLE.td}">—</td>`;
-      return `<tr><td style="${STYLE.td}">${link(`/pohoda/${getCitySlug(c)}/`, c.name)}</td>${climateCells}</tr>`;
+        ? `<td class="cs-td">${fmtTemp(cl.months[0].tmax)} / ${fmtTemp(cl.months[0].tmin)}</td><td class="cs-td">${fmtTemp(cl.months[6].tmax)} / ${fmtTemp(cl.months[6].tmin)}</td>`
+        : `<td class="cs-td">—</td><td class="cs-td">—</td>`;
+      return `<tr><td class="cs-td">${link(`/pohoda/${getCitySlug(c)}/`, c.name)}</td>${climateCells}</tr>`;
     })
     .join("");
-  const section = `<section id="city-seo" style="${STYLE.section}">
-      <p style="${STYLE.crumbs}">${link("/", "Стихія")} › ${escapeHtml(region.name)}</p>
-      <h1 style="${STYLE.h1}">${escapeHtml(`Погода ${region.inRegion}`)}</h1>
-      <p style="${STYLE.p}">${escapeHtml(description)}</p>
-      <p style="${STYLE.p}">Оберіть місто — Стихія відкриє його прогноз: температура зараз і як вона відчувається, опади, вітер і пориви, УФ-індекс, погодинно на тиждень і по днях на 16 днів.</p>
-      <h2 style="${STYLE.h2}">Міста</h2>
-      <div style="${STYLE.scroll}"><table style="${STYLE.table}">
-        <thead><tr><th style="${STYLE.th}">Місто</th><th style="${STYLE.th}">Січень, удень / уночі</th><th style="${STYLE.th}">Липень, удень / уночі</th></tr></thead>
+  const section = `<section id="city-seo" class="cs-section">
+      <p class="cs-crumbs">${link("/", "Стихія")} › ${escapeHtml(region.name)}</p>
+      <h1 class="cs-h1">${escapeHtml(`Погода ${region.inRegion}`)}</h1>
+      <p class="cs-p">${escapeHtml(description)}</p>
+      <p class="cs-p">Оберіть місто — Стихія відкриє його прогноз: температура зараз і як вона відчувається, опади, вітер і пориви, УФ-індекс, погодинно на тиждень і по днях на 16 днів.</p>
+      <h2 class="cs-h2">Міста</h2>
+      <div class="cs-scroll"><table class="cs-table">
+        <thead><tr><th class="cs-th">Місто</th><th class="cs-th">Січень, удень / уночі</th><th class="cs-th">Липень, удень / уночі</th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>
-      <p style="${STYLE.muted}">Клімат — середні за ${escapeHtml(Object.values(climateBySlug)[0]?.period || "останні 10")} роки (архів Open-Meteo, реаналіз ERA5).</p>
+      <p class="cs-muted">Клімат — середні за ${escapeHtml(Object.values(climateBySlug)[0]?.period || "останні 10")} роки (архів Open-Meteo, реаналіз ERA5).</p>
     </section>`;
   return { title, shortTitle: `Погода ${region.inRegion} | Стихія`, description, section, cities };
 };

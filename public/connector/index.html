@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Стихія для Claude — конектор і конфіденційність</title>
+<meta name="description" content="Конектор Стихії для Claude: погода, прогноз, повітряні тривоги і Карта Стихії прямо в чаті. Як підключити і які дані обробляються.">
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root { color-scheme: light dark; --fg:#1d1b19; --muted:#6b645d; --bg:#fbf8f4; --card:#fff; --line:#e4ddd5; --accent:#5c3d27; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#f2ede7; --muted:#a59c92; --bg:#1c1a18; --card:#26231f; --line:#3a3530; --accent:#c9a27e; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:760px; margin:0 auto; padding:40px 20px 64px; }
+  h1 { font-size:30px; margin:0 0 6px; }
+  h2 { font-size:21px; margin:36px 0 10px; }
+  h3 { font-size:17px; margin:22px 0 6px; }
+  p, li { color:var(--fg); }
+  .lead { color:var(--muted); margin:0 0 24px; }
+  code { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:.92em; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 20px; }
+  table { border-collapse:collapse; width:100%; font-size:15px; }
+  td, th { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  a { color:var(--accent); }
+  hr { border:0; border-top:1px solid var(--line); margin:48px 0; }
+  .muted { color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Стихія для Claude</h1>
+  <p class="lead">Конектор (MCP-сервер) погодного сайту <a href="https://stuxia.com/">stuxia.com</a>. Він показує погоду, прогноз, повітряні тривоги і «Карту Стихії» прямо в чаті з Claude.</p>
+
+  <div class="box">
+    <b>Адреса сервера:</b> <code>https://stuxia.com/api/mcp</code><br>
+    <b>Вхід:</b> не потрібен &nbsp;·&nbsp; <b>Транспорт:</b> Streamable HTTP
+  </div>
+
+  <h2>Як підключити</h2>
+  <ol>
+    <li>Відкрийте у Claude <b>Налаштування → Конектори</b>.</li>
+    <li>Знайдіть «Стихія» у каталозі або натисніть <b>«Додати власний конектор»</b> і вставте <code>https://stuxia.com/api/mcp</code>.</li>
+    <li>Запитайте, наприклад: «Яка погода в Конотопі?», «Покажи прогноз для Львова на тиждень», «Покажи Карту Стихії», «Покажи блискавки над Україною».</li>
+  </ol>
+
+  <h2>Що вміє</h2>
+  <table>
+    <tr><th>Інструмент</th><th>Що робить</th></tr>
+    <tr><td><code>get_current_weather</code></td><td>Погода зараз у будь-якому місті: картка з температурою, вітром і графіком на кілька днів.</td></tr>
+    <tr><td><code>get_forecast</code></td><td>Прогноз до 16 днів у вигляді інтерактивного графіка (температура, опади).</td></tr>
+    <tr><td><code>show_stuxia_map</code></td><td>«Карта Стихії»: тривоги по областях і температура у великих містах України.</td></tr>
+    <tr><td><code>show_map_frame</code></td><td>Сторонні карти з «Карти Стихії» у фреймі: Windy, Blitzortung, SaveEcoBot, alerts.in.ua, Ukraine Alarm, The Air Traffic.</td></tr>
+    <tr><td><code>get_air_alerts</code></td><td>Повітряні тривоги текстом: які області й з якого часу.</td></tr>
+    <tr><td><code>list_cities</code></td><td>Міста, для яких Стихія готує погоду на своєму сервері.</td></tr>
+  </table>
+  <p class="muted">Усі інструменти лише читають дані: конектор нічого не змінює й нічого не надсилає від вашого імені.</p>
+
+  <h2 id="privacy">Політика конфіденційності конектора</h2>
+  <p class="muted">Чинна з 11 грудня 2026 року.</p>
+
+  <h3>Які дані отримує конектор</h3>
+  <p>Лише параметри, які Claude передає інструменту: назву міста або координати, кількість днів прогнозу, назву області чи карти. Ваших повідомлень, історії чату, імені, пошти чи інших даних облікового запису конектор не отримує. Облікових записів, cookie і трекерів немає.</p>
+
+  <h3>Як дані використовуються</h3>
+  <p>Тільки щоб відповісти на цей запит. Назву міста або координати ми передаємо <a href="https://open-meteo.com/en/terms">Open-Meteo</a>, щоб знайти місто й отримати погоду. Дані про тривоги беремо з alerts.in.ua (запасне джерело — ubilling.net.ua), і їм жодних ваших даних не передаємо.</p>
+
+  <h3>Зберігання</h3>
+  <p>Стихія не зберігає ваших запитів. У кеші сервера лежать лише погодні дані для міст України, без прив'язки до людей. Сервер працює на Cloudflare, який може тимчасово вести технічні журнали запитів (зокрема IP-адресу) за своєю <a href="https://www.cloudflare.com/privacypolicy/">політикою конфіденційності</a>.</p>
+
+  <h3>Сторонні карти у фреймах</h3>
+  <p>Інструмент <code>show_map_frame</code> відкриває в чаті сторінку стороннього сайту (наприклад, Windy). Її завантажує ваш браузер напряму, тож діє політика конфіденційності того сайту.</p>
+
+  <h3>Передача третім особам</h3>
+  <p>Ми не продаємо й не передаємо дані нікому, крім описаних вище сервісів, і лише в обсязі, потрібному для відповіді.</p>
+
+  <h3>Контакти</h3>
+  <p>Питання та звернення: <a href="https://github.com/TheTureyProgramist/react-weather-music-project/issues">GitHub Issues проєкту</a>.</p>
+
+  <hr>
+
+  <h1 lang="en">Stuxia for Claude</h1>
+  <div lang="en">
+    <p class="lead">Connector (remote MCP server) for the Ukrainian weather site <a href="https://stuxia.com/">stuxia.com</a>. It shows current weather, forecasts, air-raid alerts and the Stuxia Map directly in Claude.</p>
+    <p><b>Server URL:</b> <code>https://stuxia.com/api/mcp</code> · no sign-in · Streamable HTTP.</p>
+    <p><b>Setup:</b> in Claude open Settings → Connectors, find “Стихія” in the directory (or choose “Add custom connector” and paste the URL). Try: “What's the weather in Kyiv?”, “Show me a 7-day forecast for Lviv”, “Show the Stuxia map”.</p>
+    <p><b>Tools (all read-only):</b> <code>get_current_weather</code>, <code>get_forecast</code> (interactive chart), <code>show_stuxia_map</code> (alerts by region and city temperatures), <code>show_map_frame</code> (embedded Windy, Blitzortung, SaveEcoBot, alerts.in.ua, Ukraine Alarm, The Air Traffic maps), <code>get_air_alerts</code>, <code>list_cities</code>.</p>
+    <h2 id="privacy-en">Privacy policy</h2>
+    <p class="muted">Effective December 11, 2026.</p>
+    <p><b>Data collected:</b> only the tool arguments Claude sends: a city name or coordinates, number of forecast days, a region or map name. No chat content, account data, cookies or trackers.</p>
+    <p><b>Use and sharing:</b> city names and coordinates are sent to <a href="https://open-meteo.com/en/terms">Open-Meteo</a> for geocoding and weather data, only to answer the request. Air-raid alert data comes from alerts.in.ua (fallback: ubilling.net.ua), and none of your data is sent to them. We do not sell or share data with anyone else.</p>
+    <p><b>Retention:</b> Stuxia does not store requests. The server cache holds only weather data for Ukrainian cities, not linked to any person. The server runs on Cloudflare, which may keep short-lived technical request logs (including IP addresses) under its <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.</p>
+    <p><b>Embedded maps:</b> <code>show_map_frame</code> loads a third-party page directly in your browser. That site's own privacy policy applies.</p>
+    <p><b>Contact:</b> <a href="https://github.com/TheTureyProgramist/react-weather-music-project/issues">GitHub Issues</a>.</p>
+  </div>
+</main>
+</body>
+</html>

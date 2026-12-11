@@ -1,28 +1,24 @@
 import prisonVideo from "../../media/backgrounds/scenes/crystal-prison.webp";
 import mountains from "../../media/backgrounds/scenes/mountains.webp";
 import art from "../../media/backgrounds/scenes/art-studio.webp";
-import hills from "../../media/backgrounds/scenes/foggy-forest.webp";
 import turkeyStudioForest from "../../media/backgrounds/scenes/foggy-forest-loader.webp";
 import hillsVideo from "../../media/videos/foggy-forest.webm";
 import dinofrozVideo from "../../media/third-party/dinofroz/emperor-nitseron.webm";
 import harmony from "../../media/backgrounds/asium/japanese-temple.webp";
 import theorytwo from "../../media/backgrounds/scenes/black-hole.webp";
 import theoryVideo from "../../media/videos/campfire.webm";
-import fingerdash from "../../media/third-party/dinofroz/nitseron-castle.webp";
-import electrodynamix from "../../media/backgrounds/scenes/thunderstorm.webp";
 import backrooms from "../../media/backgrounds/scenes/backrooms.webp"
 // Desert
 import desertthree from "../../media/backgrounds/desert/cacti.webp";
 import desertone from "../../media/backgrounds/desert/ships-in-desert.webp";
-import clubstep from "../../media/backgrounds/scenes/unknown-place.webp";
 import turkeys from "../../media/turkeys/kate.webp";
 // Horses
 import chess from "../../media/backgrounds/scenes/chess.webp";
 // Turkeys
 import turkeytwo from "../../media/turkeys/small-but-confident.webp";
 import turkeythree from "../../media/turkeys/look-me-in-the-eyes.webp";
-import turkeysix from "../../media/turkeys/grown-up.webp";
-import turkeysone from "../../media/turkeys/small-flock.webp";
+import dominoElderYounger from "../../media/turkeys/domino-elder-and-younger.webp";
+import dominoRedBeard from "../../media/turkeys/domino-red-beard.webp";
 import turkeyseven from "../../media/turkeys/looking-for-a-friend.webp";
 // Asium
 import asiumtwo from "../../media/backgrounds/asium/sakura-field.webp";
@@ -40,25 +36,13 @@ import swampsix from "../../media/backgrounds/swamp/crystal-cave.webp";
 import swampseven from "../../media/backgrounds/swamp/watching-fog.webp";
 import swampeight from "../../media/backgrounds/swamp/swamp-dragon.webp";
 import swampnine from "../../media/backgrounds/swamp/lake-of-freedom.webp";
-import theory from "../../media/backgrounds/scenes/campfire.webp";
 import deadlocked from "../../media/backgrounds/swamp/swamp-of-torment.webp";
 // Horror
 import horror from "../../media/backgrounds/scenes/fighting-dog.webp";
 // Дракони
-import dinofrozone from "../../media/third-party/dinofroz/emperor-nitseron.webp";
-import dinofrozthree from "../../media/third-party/dinofroz/preview.webp";
-import dinofrozfour from "../../media/third-party/dinofroz/dragemon-s2.webp";
-import dinofrozfive from "../../media/third-party/dinofroz/meltstone.webp";
-import dinofrozsix from "../../media/third-party/dinofroz/time-travel.webp";
-import dinofrozseven from "../../media/third-party/dinofroz/general-vlad-s1.webp";
-import dinofrozeight from "../../media/third-party/dinofroz/general-trick-s1.webp";
-import dinofroztwo from "../../media/third-party/dinofroz/general-vlad-s2.webp";
-import dinofroznine from "../../media/third-party/dinofroz/rockfroz-view.webp";
-import nicerone from "../../media/third-party/dinofroz/nitseron-alt.webp";
 import vladOneVideo from "../../media/third-party/dinofroz/general-vlad-s1.webm";
 // Mia and me
 import faded from "../../media/backgrounds/scenes/resort.webp";
-import volcano from "../../media/backgrounds/scenes/volcano.webp";
 import clubstepVideo from "../../media/videos/unknown-place.webm";
 // Pesimistic future
 import electrodynamixVideo from "../../media/videos/thunderstorm.webm";
@@ -87,16 +71,12 @@ export const DEFAULT_BGS = [
     get name() { return i18n.t("ui.defaultBgs.korabliUPusteli"); },
     category: "Фентезі та Легенди",
     get author() { return i18n.t("ui.defaultBgs.heneratsiiaShiGemini"); },
+    // Неба в кадрі нема — лише тонування дня й ночі, без місяця
+    dayNight: {},
   },
   {
     src: turkeyStudioForest,
     get name() { return i18n.t("ui.defaultBgs.lisTheturkeystudio"); },
-    category: "Темрява та Містика",
-    author: "TheTurkeyStudio",
-  },
-  {
-    src: hills,
-    get name() { return i18n.t("ui.defaultBgs.tumannyiLis"); },
     category: "Темрява та Містика",
     author: "TheTurkeyStudio",
   },
@@ -131,12 +111,6 @@ export const DEFAULT_BGS = [
   {
     src: mountains,
     get name() { return i18n.t("ui.defaultBgs.hory"); },
-    category: "Природа та Стихії",
-    author: "TheTurkeyStudio",
-  },
-  {
-    src: volcano,
-    get name() { return i18n.t("ui.defaultBgs.vulkan"); },
     category: "Природа та Стихії",
     author: "TheTurkeyStudio",
   },
@@ -195,119 +169,51 @@ export const DEFAULT_BGS = [
     start: 0,
     end: 300,
   },
-  {
-    src: dinofrozone,
-    get name() { return i18n.t("ui.defaultBgs.imperatorNeseron"); },
-    category: "Фентезі та Легенди",
-    author: "Mondo TV",
-    get source() { return i18n.t("ui.defaultBgs.mSDynofroz"); },
-  },
-  {
-    src: dinofroztwo,
-    get name() { return i18n.t("ui.defaultBgs.heneralVlad2Sezon"); },
-    category: "Фентезі та Легенди",
-    author: "Mondo TV",
-    get source() { return i18n.t("ui.defaultBgs.mSDynofroz"); },
-  },
-  {
-    src: dinofrozthree,
-    get name() { return i18n.t("ui.defaultBgs.previuMultfilmu"); },
-    category: "Фентезі та Легенди",
-    author: "Mondo TV",
-    get source() { return i18n.t("ui.defaultBgs.mSDynofroz"); },
-  },
-  {
-    src: dinofrozfour,
-    get name() { return i18n.t("ui.defaultBgs.drahemon2Sezon"); },
-    category: "Фентезі та Легенди",
-    author: "Mondo TV",
-    get source() { return i18n.t("ui.defaultBgs.mSDynofroz"); },
-  },
-  {
-    src: dinofrozfive,
-    get name() { return i18n.t("ui.defaultBgs.meltston"); },
-    category: "Фентезі та Легенди",
-    author: "Mondo TV",
-    get source() { return i18n.t("ui.defaultBgs.mSDynofroz"); },
-  },
-  {
-    src: dinofrozsix,
-    get name() { return i18n.t("ui.defaultBgs.peremishchenniaUChasi"); },
-    category: "Фентезі та Легенди",
-    author: "Mondo TV",
-    get source() { return i18n.t("ui.defaultBgs.mSDynofroz"); },
-  },
-  {
-    src: dinofrozseven,
-    get name() { return i18n.t("ui.defaultBgs.heneralVlad1Sezon"); },
-    category: "Фентезі та Легенди",
-    author: "Mondo TV",
-    get source() { return i18n.t("ui.defaultBgs.mSDynofroz"); },
-  },
-  {
-    src: dinofrozeight,
-    get name() { return i18n.t("ui.defaultBgs.heneralTrik1Sezon"); },
-    category: "Фентезі та Легенди",
-    author: "Mondo TV",
-    get source() { return i18n.t("ui.defaultBgs.mSDynofroz"); },
-  },
-  {
-    src: dinofroznine,
-    get name() { return i18n.t("ui.defaultBgs.pohliadURokfroz"); },
-    category: "Фентезі та Легенди",
-    author: "Mondo TV",
-    get source() { return i18n.t("ui.defaultBgs.mSDynofroz"); },
-  },
-  {
-    src: fingerdash,
-    get name() { return i18n.t("ui.defaultBgs.zamokNeserona"); },
-    category: "Фентезі та Легенди",
-    author: "Mondo TV",
-    get source() { return i18n.t("ui.defaultBgs.mSDynofroz"); },
-  },
-  {
-    src: nicerone,
-    get name() { return i18n.t("ui.defaultBgs.ishcheVariant"); },
-    category: "Фентезі та Легенди",
-    author: "Mondo TV",
-    get source() { return i18n.t("ui.defaultBgs.mSDynofroz"); },
-  },
   // Тварини та Істоти (Індики, Коні)
   {
     src: turkeys,
     get name() { return i18n.t("ui.defaultBgs.indychkaKeit"); },
     category: "Природа та Стихії",
     author: "TheTurkeyStudio",
-  },
-  {
-    src: turkeysone,
-    get name() { return i18n.t("ui.defaultBgs.maleBundiucheStado"); },
-    category: "Природа та Стихії",
-    author: "TheTurkeyStudio",
+    hasTurkeys: true, // з індиками — використовувати лише з указанням автора
   },
   {
     src: turkeytwo,
     get name() { return i18n.t("ui.defaultBgs.malyiAleVpevnenyi"); },
     category: "Природа та Стихії",
     author: "TheTurkeyStudio",
+    hasTurkeys: true, // з індиками — використовувати лише з указанням автора
+    aiEdited: true, // оригіналу нема: фото пройшло через Gemini — чесно кажемо в підказці
   },
   {
     src: turkeythree,
     get name() { return i18n.t("ui.defaultBgs.dyvysMeniVOchi"); },
     category: "Природа та Стихії",
     author: "TheTurkeyStudio",
+    hasTurkeys: true, // з індиками — використовувати лише з указанням автора
   },
+  // Нові оригінальні фото Доміно (без обробки ШІ)
   {
-    src: turkeysix,
-    get name() { return i18n.t("ui.defaultBgs.myVzheVyrosly"); },
+    src: dominoElderYounger,
+    get name() { return i18n.t("ui.defaultBgs.starshyiIMolodshyi"); },
     category: "Природа та Стихії",
     author: "TheTurkeyStudio",
+    hasTurkeys: true,
+  },
+  {
+    src: dominoRedBeard,
+    get name() { return i18n.t("ui.defaultBgs.chervonaBoroda"); },
+    category: "Природа та Стихії",
+    author: "TheTurkeyStudio",
+    hasTurkeys: true,
   },
   {
     src: turkeyseven,
     get name() { return i18n.t("ui.defaultBgs.shukaiuDruha"); },
     category: "Природа та Стихії",
     author: "TheTurkeyStudio",
+    hasTurkeys: true, // з індиками — використовувати лише з указанням автора
+    aiEdited: true, // оригіналу нема: фото пройшло через Gemini — чесно кажемо в підказці
   },
   // Природа та Локації (Пустеля, Болото, Азіум)
   {
@@ -321,12 +227,16 @@ export const DEFAULT_BGS = [
     get name() { return i18n.t("ui.defaultBgs.kaktusy"); },
     category: "Природа та Стихії",
     get author() { return i18n.t("ui.defaultBgs.heneratsiiaShiGemini"); },
+    // Місяць — у чистому небі праворуч, подалі від грози зліва
+    dayNight: { moon: { x: 80, y: 10 } },
   },
   {
     src: swampnine,
     get name() { return i18n.t("ui.defaultBgs.ozeroVoli"); },
     category: "Природа та Стихії",
     author: "TheTurkeyStudio",
+    // День і ніч за сонцем міста; місяць — у небі вгорі посередині (у % кадру)
+    dayNight: { moon: { x: 52, y: 13 } },
   },
   {
     src: swamptwo,
@@ -416,30 +326,12 @@ export const DEFAULT_BGS = [
     author: "TheTurkeyStudio",
   },
   {
-    src: electrodynamix,
-    get name() { return i18n.t("ui.defaultBgs.hroza"); },
-    category: "Природа та Стихії",
-    author: "TheTurkeyStudio",
-  },
-  {
     src: clubstepVideo,
     get name() { return i18n.t("ui.defaultBgs.nevidomeMistseVideo"); },
     category: "Темрява та Містика",
     author: "TheTurkeyStudio",
     start: 0,
     end: 300,
-  },
-  {
-    src: clubstep,
-    get name() { return i18n.t("ui.defaultBgs.nevidomeMistse"); },
-    category: "Темрява та Містика",
-    author: "TheTurkeyStudio",
-  },
-  {
-    src: theory,
-    get name() { return i18n.t("ui.defaultBgs.vohnyshche"); },
-    category: "Природа та Стихії",
-    author: "TheTurkeyStudio",
   },
   {
     src: theoryVideo,

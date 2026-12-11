@@ -13,7 +13,10 @@ import { GiShop, GiExitDoor } from "react-icons/gi";
 import relax from "../../mp3/modals/relax.mp3";
 import { FaSun } from "react-icons/fa";
 // У шапці логотип 40 px заввишки — копія 120 px (×3 для різких екранів) замість оригіналу 1667×640
-import herotext from "../../media/brand/wordmark-stykhiia.webp?h=80&format=webp&quality=55";
+import wordmarkUk from "../../media/brand/wordmark-stykhiia.webp?h=80&format=webp&quality=55";
+import wordmarkBe from "../../media/brand/wordmark-stykhiia-be.webp?h=80&format=webp&quality=55";
+import wordmarkBg from "../../media/brand/wordmark-stykhiia-bg.webp?h=80&format=webp&quality=55";
+import wordmarkEn from "../../media/brand/wordmark-stuxia-en.webp?h=80&format=webp&quality=55";
 import { prefetchProps } from "../../utils/modalChunks.js";
 import { MdSettingsSuggest, MdMenu, MdAccountCircle, MdWallpaper, MdManageAccounts, MdCalendarMonth, MdClose, MdKeyboardArrowDown, MdKeyboardArrowUp } from "react-icons/md";
 import { loadFirebase } from "../../firebaseLazy.js";
@@ -335,6 +338,26 @@ const LogoImg = styled.img`
     height: 32px;
   }
 `;
+
+// Логотип мовою сайту: українська — «Стихія», білоруська — «Стыхія», болгарська — «Стихия»,
+// решта мов — англійський «Stuxia». Ширина — за пропорціями файлу при висоті 80px.
+const WORDMARKS = {
+  uk: { src: wordmarkUk, width: 208 },
+  be: { src: wordmarkBe, width: 222 },
+  bg: { src: wordmarkBg, width: 231 },
+  en: { src: wordmarkEn, width: 208 },
+};
+const wordmarkFor = (lang) => WORDMARKS[String(lang || "").slice(0, 2)] || WORDMARKS.en;
+
+const Wordmark = () => {
+  const [lang, setLang] = useState(i18n.language);
+  useEffect(() => {
+    i18n.on("languageChanged", setLang);
+    return () => i18n.off("languageChanged", setLang);
+  }, []);
+  const { src, width } = wordmarkFor(lang);
+  return <LogoImg src={src} alt={i18n.t("ui.Header.stykhiia")} width={width} height="80" decoding="async" />;
+};
 
 // Кнопка в шапці (які саме вмістились — рахує Header за шириною блоку кнопок)
 const BarSlot = styled.div`
@@ -2232,7 +2255,7 @@ user ? (
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label={i18n.t("ui.Header.stykhiiaNaPochatokStorinky")}
     >
-      <LogoImg src={herotext} alt={i18n.t("ui.Header.stykhiia")} width="212" height="78" decoding="async" />
+      <Wordmark />
     </LogoButton>
   );
 

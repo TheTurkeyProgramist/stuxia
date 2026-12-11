@@ -3,19 +3,12 @@ import faded from "../../media/backgrounds/scenes/resort.webp";
 import harmony from "../../media/backgrounds/asium/japanese-temple.webp";
 import horse from "../../media/backgrounds/scenes/white-horse.webp";
 import theorytwo from "../../media/backgrounds/scenes/black-hole.webp";
-import fingerdash from "../../media/third-party/dinofroz/nitseron-castle.webp";
-import electrodynamix from "../../media/backgrounds/scenes/thunderstorm.webp";
 import desertthree from "../../media/backgrounds/desert/cacti.webp";
 import desertone from "../../media/backgrounds/desert/ships-in-desert.webp";
-import clubstep from "../../media/backgrounds/scenes/unknown-place.webp";
 import turkeys from "../../media/turkeys/kate.webp";
 import chess from "../../media/backgrounds/scenes/chess.webp";
 import turkeytwo from "../../media/turkeys/small-but-confident.webp";
 import turkeythree from "../../media/turkeys/look-me-in-the-eyes.webp";
-import turkeyfour from "../../media/turkeys/young-flock-in-yard.webp";
-import turkeyfive from "../../media/turkeys/autumn-pen.webp";
-import turkeysix from "../../media/turkeys/grown-up.webp";
-import turkeysone from "../../media/turkeys/small-flock.webp";
 import turkeyseven from "../../media/turkeys/looking-for-a-friend.webp";
 import asiumone from "../../media/backgrounds/asium/harmony.webp";
 import asiumtwo from "../../media/backgrounds/asium/sakura-field.webp";
@@ -32,18 +25,8 @@ import swampsix from "../../media/backgrounds/swamp/crystal-cave.webp";
 import swampseven from "../../media/backgrounds/swamp/watching-fog.webp";
 import swampeight from "../../media/backgrounds/swamp/swamp-dragon.webp";
 import swampnine from "../../media/backgrounds/swamp/lake-of-freedom.webp";
-import theory from "../../media/backgrounds/scenes/campfire.webp";
 import deadlocked from "../../media/backgrounds/swamp/swamp-of-torment.webp";
 import horror from "../../media/backgrounds/scenes/fighting-dog.webp";
-import dinofrozone from "../../media/third-party/dinofroz/emperor-nitseron.webp";
-import dinofrozthree from "../../media/third-party/dinofroz/preview.webp";
-import dinofrozfour from "../../media/third-party/dinofroz/dragemon-s2.webp";
-import dinofrozfive from "../../media/third-party/dinofroz/meltstone.webp";
-import dinofrozsix from "../../media/third-party/dinofroz/time-travel.webp";
-import dinofrozseven from "../../media/third-party/dinofroz/general-vlad-s1.webp";
-import dinofrozeight from "../../media/third-party/dinofroz/general-trick-s1.webp";
-import dinofroztwo from "../../media/third-party/dinofroz/general-vlad-s2.webp";
-import dinofroznine from "../../media/third-party/dinofroz/rockfroz-view.webp";
 import waterCover from "../../media/backgrounds/scenes/night-river-burnt-tree.webp";
 import earthCover from "../../media/backgrounds/scenes/mountains.webp";
 import viterAudio from "../../mp3/viter.turkey?url";
@@ -51,26 +34,17 @@ import vodaAudio from "../../mp3/voda.turkey?url";
 import vohonAudio from "../../mp3/vohon.turkey?url";
 import zemliaAudio from "../../mp3/zemlia.turkey?url";
 import porozhnechaAudio from "../../mp3/porozhnecha.turkey?url";
-import silent from "../../media/backgrounds/scenes/foggy-forest.webp";
 export const assetMap = {
   faded,
-  silent,
   harmony,
   horse,
   theorytwo,
-  fingerdash,
-  electrodynamix,
   desertthree,
   desertone,
-  clubstep,
   turkeys,
   chess,
   turkeytwo,
   turkeythree,
-  turkeyfour,
-  turkeyfive,
-  turkeysix,
-  turkeysone,
   turkeyseven,
   asiumone,
   asiumtwo,
@@ -87,18 +61,8 @@ export const assetMap = {
   swampseven,
   swampeight,
   swampnine,
-  theory,
   deadlocked,
   horror,
-  dinofrozone,
-  dinofrozthree,
-  dinofrozfour,
-  dinofrozfive,
-  dinofrozsix,
-  dinofrozseven,
-  dinofrozeight,
-  dinofroztwo,
-  dinofroznine,
   waterCover,
   earthCover,
   viterAudio,

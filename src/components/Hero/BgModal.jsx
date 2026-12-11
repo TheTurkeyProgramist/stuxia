@@ -1,5 +1,7 @@
 import React, { useState, useCallback, useMemo, useRef } from "react";
 import { FaHeart, FaRegHeart } from "react-icons/fa"; // Оцінка фону: серце замість емодзі
+import { GiDinosaurRex } from "react-icons/gi";
+import { SiWikimediacommons } from "react-icons/si";
 import { createPortal } from "react-dom";
 import styled, { keyframes } from "styled-components";
 import localforage from "localforage";
@@ -19,6 +21,7 @@ import {
   FiImage,
   FiMaximize2,
   FiRefreshCw,
+  FiPlay,
   FiSearch,
   FiShuffle,
   FiSliders,
@@ -225,7 +228,12 @@ const ModalHeader = styled.header`
   padding: 6px ${SIDE_PADDING} 4px;
   h2 { margin: 0; font-size: clamp(16px, 2.2vw, 24px); font-weight: 800; letter-spacing: 0.3px; }
   p { margin: 0; font-size: 13px; color: var(--bm-muted); }
-  @media (max-width: 600px) { p { display: none; } }
+  @media (max-width: 600px) {
+    p { display: none; }
+    /* Менший заголовок і кнопки, щоб назва вміщалась у два рядки, а не в три */
+    h2 { font-size: 15px; line-height: 1.25; }
+    button { min-width: 62px; min-height: 50px; padding: 4px 8px; }
+  }
 `;
 
 const HeaderActions = styled.div`
@@ -298,8 +306,53 @@ const EditBtn = styled.button`
   &:hover { background: #ffa852; transform: scale(1.1); box-shadow: 0 0 10px rgba(255, 179, 108, 0.5); }
 `;
 
+// Автор наших власних фонів (defaultBgs.js) — такі картки отримують значок індика
+const OUR_STUDIO = "TheTurkeyStudio";
+
+// Звідки фон: наш (індик), Dinofroz від Mondo TV (динозавр) чи Wikimedia Commons (їхній логотип).
+// Підказка значка називає автора; для Commons — ще й ліцензію
+// Наш справжній логотип (public/logo.svg) — векторний, тож чіткий і в значку 22px
+const StyxiaLogo = ({ style }) => (
+  <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" draggable={false} style={style} />
+);
+
+// Наші фони — відкриті (вільно, автора можна не вказувати); Dinofroz — чужий, Mondo TV
+const MONDO_TV = "Mondo TV";
+const authorBadge = (bg) => {
+  // Наше — вільно, окрім привласнення; фони з індиками (hasTurkeys) — лише з указанням автора
+  // aiEdited — наше фото, яке пройшло через Gemini (оригіналу нема): так і пишемо
+  if (bg.author === OUR_STUDIO) return { Icon: StyxiaLogo, tip: [i18n.t("ui.BgModal.nashaRobota"), bg.aiEdited && i18n.t("ui.BgModal.fotoObrobenoShi"), i18n.t(bg.hasTurkeys ? "ui.BgModal.vilnoZIndykamy" : "ui.BgModal.vilnoVykorystovuvaty")].filter(Boolean).join(" · ") };
+  if (bg.author === MONDO_TV) return { Icon: GiDinosaurRex, tip: [bg.author, bg.source, i18n.t("ui.BgModal.pravaMondoTv")].filter(Boolean).join(" · ") };
+  if (bg.source?.startsWith("Wikimedia")) return { Icon: SiWikimediacommons, tip: [bg.author, bg.source].filter(Boolean).join(" · ") };
+  return null;
+};
+
+// Dinofroz легально й безкоштовно на MEGOGO — ведемо глядачів до правовласника
+const megogoDinofrozUrl = () =>
+  `https://megogo.net/${i18n.language?.startsWith("uk") ? "ua" : "en"}/view/1812091-dinofroz.html`;
+
+const WatchLink = styled.a`
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(10, 12, 22, 0.72);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  svg { width: 12px; height: 12px; }
+  &:hover { border-color: #ffb36c; background: rgba(18, 22, 38, 0.95); }
+  &:focus-visible { outline: 2px solid #00afce; outline-offset: 2px; }
+`;
+
 const AuthorLine = styled.div`
   color: #ffb36c;
+  font-size: 10px;
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -317,8 +370,6 @@ const NameOverlay = styled.div`
   padding: 6px 8px;
   text-align: center;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -329,6 +380,10 @@ const ConfigRow = styled.div`
   display: flex;
   flex-direction: column;
   gap: 4px;
+  /* У сітці картки тягнуться до однакової висоти: усе під підписом (повзунок, select)
+     стає посередині вільного місця, а не лишає пустоту знизу */
+  & > label + * { margin-top: auto; }
+  & > :last-child { margin-bottom: auto; }
   background: rgba(var(--bm-ink, 255, 255, 255), 0.04);
   border: 1px solid rgba(var(--bm-ink, 255, 255, 255), 0.09);
   padding: 6px 8px;
@@ -409,10 +464,11 @@ const StyleCard = styled.button`
 
 const ModalConfigGrid = styled.div`
   display: grid;
-  grid-template-columns: 1fr;
+  /* На телефоні — дві колонки: по одній картці в ряд виходять високі порожні смуги */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   align-items: stretch;
-  @media (min-width: 768px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 340px) { grid-template-columns: 1fr; }
   @media (min-width: 1200px) { grid-template-columns: repeat(4, 1fr); }
 `;
 
@@ -436,7 +492,6 @@ const BgItem = styled.div`
     transform: translateY(-4px) scale(1.02);
     border-color: ${(props) => (props.$active ? "#ffb36c" : "rgba(255, 179, 108, 0.6)")};
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6), 0 0 12px rgba(255, 179, 108, 0.25);
-    ${NameOverlay} { opacity: 1; }
   }
 `;
 
@@ -925,6 +980,9 @@ const SmallButton = styled.button`
   &:disabled { opacity: 0.45; cursor: default; }
 `;
 
+// Кнопки «Усі / Зняти» в один рядок (іконка зліва), щоб картка не була вищою за сусідні
+const compactButtonStyle = { flexDirection: "row", gap: "5px", minHeight: "34px", padding: "4px 10px", fontSize: "11px" };
+
 const MIXED = "";
 
 // Спільне значення поля для вибраних шпалер або MIXED, якщо вони різні
@@ -1124,10 +1182,11 @@ const WallpaperSection = ({ heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) =>
       <ModalConfigGrid>
         <ConfigRow>
           <label><FiSliders /> {i18n.t("ui.BgModal.nalashtuvanniaDlia")}</label>
-          <div style={{ fontSize: "12px", fontWeight: 600, color: selectedIds.length ? "var(--bm-text, #fff)" : "var(--bm-muted, #8a8d9b)", minHeight: "18px" }}>{selectionLabel}</div>
-          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-            <SmallButton type="button" disabled={selectedIds.length === WALLPAPERS.length} onClick={() => setSelectedIds(WALLPAPERS.map((wallpaper) => wallpaper.id))}><FiCheckSquare aria-hidden="true" /> {i18n.t("ui.BgModal.usi")}</SmallButton>
-            <SmallButton type="button" disabled={!selectedIds.length} onClick={() => setSelectedIds([])}><FiSquare aria-hidden="true" /> {i18n.t("ui.BgModal.zniaty")}</SmallButton>
+          {/* Один ряд заввишки як select у сусідніх картках: назва вибору + компактні кнопки */}
+          <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap", minHeight: "38px" }}>
+            <span style={{ fontSize: "12px", fontWeight: 600, color: selectedIds.length ? "var(--bm-text, #fff)" : "var(--bm-muted, #8a8d9b)" }}>{selectionLabel}</span>
+            <SmallButton type="button" style={compactButtonStyle} disabled={selectedIds.length === WALLPAPERS.length} onClick={() => setSelectedIds(WALLPAPERS.map((wallpaper) => wallpaper.id))}><FiCheckSquare aria-hidden="true" /> {i18n.t("ui.BgModal.usi")}</SmallButton>
+            <SmallButton type="button" style={compactButtonStyle} disabled={!selectedIds.length} onClick={() => setSelectedIds([])}><FiSquare aria-hidden="true" /> {i18n.t("ui.BgModal.zniaty")}</SmallButton>
           </div>
         </ConfigRow>
         {settingSelect("time", WALLPAPER_TIMES, i18n.t("ui.BgModal.chasDoby"), FiClock)}
@@ -1603,6 +1662,7 @@ const BgModal = ({
         <BgGrid>
           {pagedBgs.map((bg, idx) => {
             const rating = bgRatings[bg.src] || 0;
+            const badge = authorBadge(bg);
             const qIndex = randomBgsList.findIndex((item) => item.src === bg.src);
             const cardThumbnail = bgCardThumbnails[bg.src];
             return (
@@ -1613,6 +1673,14 @@ const BgModal = ({
                     <span>{i18n.t("ui.BgModal.obrane")}</span>
                   </HeartIcon>
                   <div style={{ display: "flex", gap: "4px" }}>
+                    {/* Замість підпису автора: наші роботи позначені індиком у шапці картки */}
+                    {badge && (
+                      <Tooltip content={badge.tip} isDarkMode={isDarkMode}>
+                        <HeartIcon as="span" role="img" aria-label={badge.tip} style={{ cursor: "default" }}>
+                          <badge.Icon aria-hidden="true" style={{ width: "22px", height: "22px" }} />
+                        </HeartIcon>
+                      </Tooltip>
+                    )}
                     <Tooltip content={i18n.t("ui.BgModal.naVesEkran")} isDarkMode={isDarkMode}>
                       <HeartIcon $color="#aef" aria-label={i18n.t("ui.BgModal.vidkrytyNaVesEkran")} onClick={(e) => { e.stopPropagation(); setFullscreenBg(bg); }}><FiMaximize2 aria-hidden="true" /><span>{i18n.t("ui.BgModal.naVesEkran")}</span></HeartIcon>
                     </Tooltip>
@@ -1632,7 +1700,12 @@ const BgModal = ({
                     <span style={{ color: qIndex === randomCurrentIndex ? "#6cffe4" : "#ffb36c", marginRight: "6px", fontWeight: "bold", textShadow: qIndex === randomCurrentIndex ? "0 0 8px #6cffe4" : "none" }}>#{qIndex + 1} {qIndex === randomCurrentIndex && i18n.t("ui.BgModal.zaraz")}</span>
                   )}
                   {bg.name}
-                  {bg.author && <AuthorLine>{bg.author}{bg.source && ` · ${bg.source}`}</AuthorLine>}
+                  {bg.author && <AuthorLine>{bg.author}</AuthorLine>}
+                  {bg.author === MONDO_TV && (
+                    <WatchLink href={megogoDinofrozUrl()} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+                      <FiPlay aria-hidden="true" /> {i18n.t("ui.BgModal.dyvytysiaNaMegogo")}
+                    </WatchLink>
+                  )}
                 </NameOverlay>
                 {isVideoSource(bg.src) ? (
                   <VideoThumbnail bg={bg} onClick={() => handleSelectBg(bg.src)} />

@@ -16,8 +16,8 @@ import {
   buildCityJsonLd,
   buildRegionPage,
 } from './scripts/cityPageContent.mjs';
+import { CITY_SEO_CSS, CITY_SEO_CSS_FILE } from './scripts/cityPageStyles.mjs';
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer';
-import viteCompression from 'vite-plugin-compression';
 import { imagetools } from 'vite-imagetools';
 import reactIconsSplit from './vite-plugins/reactIconsSplit.mjs';
 import { visualizer } from 'rollup-plugin-visualizer';
@@ -258,7 +258,8 @@ function cityPagesPlugin() {
     const ld = jsonLd
       .map((item) => `<script type="application/ld+json">${JSON.stringify(item).replace(/</g, '\\u003c')}</script>`)
       .join('\n  ');
-    return html.replace('</head>', `${hreflang ? `${hreflang}\n    ` : ''}${ld}\n  </head>`);
+    const css = `<link rel="stylesheet" href="/${CITY_SEO_CSS_FILE}">`;
+    return html.replace('</head>', `${hreflang ? `${hreflang}\n    ` : ''}${ld}\n    ${css}\n  </head>`);
   };
   // slug — шлях усередині dist: «pohoda/konotop» або «en/konotop»
   const writePage = (slug, html) => {
@@ -279,6 +280,8 @@ function cityPagesPlugin() {
         const indexPath = path.join(outDir, 'index.html');
         if (!fs.existsSync(indexPath)) return;
         const base = fs.readFileSync(indexPath, 'utf8');
+        // Один спільний файл стилів для всіх сторінок міст (замість style="…" на кожному тезі)
+        fs.writeFileSync(path.join(outDir, CITY_SEO_CSS_FILE), CITY_SEO_CSS);
         const today = new Date().toISOString().slice(0, 10);
         const urls = [{ loc: `${SITE_URL}/`, priority: '1.0' }];
         const climatePath = path.resolve('src/data/cityClimate.json');
@@ -378,6 +381,20 @@ ${urls
 
 // Статистика відвідувань GoatCounter (turkeyweather.goatcounter.com); лише у збірці — локальна розробка не рахується.
 // Інший код можна задати через VITE_GOATCOUNTER_CODE у .env
+// Великий коментар-малюнок з index.html живе лише в коді (GitHub). У зібраний сайт він не йде:
+// інакше він копіювався б у кожну з ~4000 сторінок міст (≈70 МБ на Cloudflare й у десктопному інсталяторі).
+// Прибираємо лише великі коментарі (понад 2 КБ) — короткі пояснення в HTML лишаються.
+function stripBigHtmlCommentsPlugin() {
+  return {
+    name: 'strip-big-html-comments',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => html.replace(/<!--[\s\S]*?-->/g, (c) => (c.length > 2048 ? '' : c)),
+    },
+  };
+}
+
 function analyticsPlugin(code) {
   return {
     name: 'goatcounter',
@@ -410,6 +427,7 @@ export default defineConfig(({ mode }) => {
   plugins: [
     newsFeedPlugin(),
     airAlertsPlugin(),
+    stripBigHtmlCommentsPlugin(),
     weatherDataPlugin(),
     // Кожна іконка react-icons — окремий модуль, щоб іконки модалок не вантажились на старті
     reactIconsSplit(),
@@ -425,17 +443,7 @@ export default defineConfig(({ mode }) => {
       webp: { quality: 80 },
     }),
 
-    viteCompression({
-      algorithm: 'gzip',
-      ext: '.gz',
-      threshold: 10240,
-    }),
-
-    viteCompression({
-      algorithm: 'brotliCompress',
-      ext: '.br',
-      threshold: 10240,
-    }),
+    // Стиснуті копії .gz/.br не робимо: Cloudflare стискає сам, а в десктопному застосунку вони зайві (≈27 МБ)
 
     // Карта розміру файлів — лише за `bun run analyze` (ANALYZE=1). Пишеться в корінь
     // проєкту (у .gitignore), а не в dist, щоб stats.html не потрапляв на сайт.

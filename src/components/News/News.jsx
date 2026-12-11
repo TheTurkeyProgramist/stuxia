@@ -10,11 +10,9 @@ import rainbow from "../../media/backgrounds/scenes/constellations.webp";
 import asiumelevenFull from "../../media/backgrounds/asium/winter-forest.webp";
 import chessFull from "../../media/backgrounds/scenes/chess.webp";
 import studiFull from "../../media/backgrounds/scenes/art-studio.webp";
-import fireFull from "../../media/backgrounds/scenes/volcano.webp";
 import asiumelevenThumb from "../../media/thumbs/asium-winter-forest.webp?w=480&format=webp&quality=32";
 import chessThumb from "../../media/thumbs/chess.webp";
 import studiThumb from "../../media/thumbs/art-studio.webp";
-import fireThumb from "../../media/thumbs/volcano.webp";
 import asiuntwoFull from "../../media/backgrounds/asium/sakura-field.webp";
 import asiumtwelveFull from "../../media/backgrounds/asium/waterfall.webp";
 import ultraTurkeysFull from "../../media/turkeys/kate.webp";
@@ -1818,7 +1816,6 @@ const NEWS_THUMBS = new Map([
   [asiumelevenFull, asiumelevenThumb],
   [chessFull, chessThumb],
   [studiFull, studiThumb],
-  [fireFull, fireThumb],
   [asiuntwoFull, asiuntwoThumb],
   [asiumtwelveFull, asiumtwelveThumb],
   [ultraTurkeysFull, ultraTurkeysThumb],

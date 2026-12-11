@@ -54,22 +54,7 @@ const makeFormat = (lang) => {
   };
 };
 
-const STYLE = {
-  section:
-    "max-width:900px;margin:24px auto;padding:16px 18px;box-sizing:border-box;border-radius:12px;background:rgba(0,0,0,.62);color:#fff;font-size:14px;line-height:1.55",
-  h1: "margin:0 0 8px;font-size:22px;line-height:1.3",
-  h2: "margin:18px 0 6px;font-size:17px;line-height:1.3",
-  p: "margin:0 0 6px",
-  muted: "margin:10px 0 0;opacity:.7;font-size:12px",
-  link: "color:#7dd3fc",
-  table: "width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums",
-  th: "text-align:start;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.3);font-weight:600",
-  td: "padding:3px 6px;border-bottom:1px solid rgba(255,255,255,.12)",
-  list: "margin:0;padding-inline-start:18px",
-  scroll: "overflow-x:auto",
-  langs: "margin:12px 0 0;font-size:12px;opacity:.85;line-height:1.9",
-};
-const link = (href, text, extra = "") => `<a href="${href}" style="${STYLE.link}"${extra}>${escapeHtml(text)}</a>`;
+const link = (href, text, extra = "") => `<a href="${href}" class="cs-link"${extra}>${escapeHtml(text)}</a>`;
 
 // Самоназви мов для блоку «Іншими мовами» (внутрішні посилання між версіями сторінки)
 const LANG_NAMES = {
@@ -89,7 +74,7 @@ export const buildHreflangLinks = (city) =>
 
 /** Блок посилань на інші мовні версії (видимий, для людей і краулера). */
 export const buildLanguageLinks = (city, lang, label) =>
-  `<p style="${STYLE.langs}">${escapeHtml(label)}: ${["uk", ...CITY_PAGE_LANGS]
+  `<p class="cs-langs">${escapeHtml(label)}: ${["uk", ...CITY_PAGE_LANGS]
     .filter((l) => l !== lang)
     .map((l) => link(getCityPagePath(city, l), LANG_NAMES[l], ` hreflang="${l}" lang="${l}"`))
     .join(" · ")}</p>`;
@@ -101,9 +86,9 @@ export const buildLocalizedCityPage = (city, lang, all, climateBySlug, t) => {
   const name = getCityNameForLang(city, lang);
   const climate = climateBySlug[getCitySlug(city)];
   const parts = [
-    `<h1 style="${STYLE.h1}">${escapeHtml(seo.heading)}</h1>`,
-    `<p style="${STYLE.p}">${escapeHtml(seo.description)}</p>`,
-    `<p style="${STYLE.p};opacity:.85">${escapeHtml(seo.text)}</p>`,
+    `<h1 class="cs-h1">${escapeHtml(seo.heading)}</h1>`,
+    `<p class="cs-p">${escapeHtml(seo.description)}</p>`,
+    `<p class="cs-p cs-dim">${escapeHtml(seo.text)}</p>`,
   ];
 
   if (climate) {
@@ -112,9 +97,9 @@ export const buildLocalizedCityPage = (city, lang, all, climateBySlug, t) => {
     const warm = idx((x) => x.tmax);
     const cold = idx((x) => -x.tmax);
     const yearPrecip = m.reduce((s, x) => s + x.precip, 0);
-    parts.push(`<h2 style="${STYLE.h2}">${escapeHtml(t("climateTitle"))}</h2>`);
+    parts.push(`<h2 class="cs-h2">${escapeHtml(t("climateTitle"))}</h2>`);
     parts.push(
-      `<p style="${STYLE.p}">${escapeHtml(
+      `<p class="cs-p">${escapeHtml(
         t("climateSummary", {
           period: climate.period,
           warmMonth: f.month(warm),
@@ -131,8 +116,8 @@ export const buildLocalizedCityPage = (city, lang, all, climateBySlug, t) => {
         }),
       )}</p>`,
     );
-    const th = (k) => `<th style="${STYLE.th}">${escapeHtml(t(k))}</th>`;
-    const td = (v) => `<td style="${STYLE.td}">${escapeHtml(v)}</td>`;
+    const th = (k) => `<th class="cs-th">${escapeHtml(t(k))}</th>`;
+    const td = (v) => `<td class="cs-td">${escapeHtml(v)}</td>`;
     const rows = m
       .map((x, i) => {
         const month = f.month(i);
@@ -140,7 +125,7 @@ export const buildLocalizedCityPage = (city, lang, all, climateBySlug, t) => {
       })
       .join("");
     parts.push(
-      `<details><summary style="cursor:pointer">${escapeHtml(t("tableSummary", { period: climate.period }))}</summary><div style="${STYLE.scroll}"><table style="${STYLE.table}"><thead><tr>${th("colMonth")}${th("colDay")}${th("colNight")}${th("colPrecip")}${th("colWetDays")}${th("colSnowDays")}</tr></thead><tbody>${rows}</tbody></table></div></details>`,
+      `<details><summary>${escapeHtml(t("tableSummary", { period: climate.period }))}</summary><div class="cs-scroll"><table class="cs-table"><thead><tr>${th("colMonth")}${th("colDay")}${th("colNight")}${th("colPrecip")}${th("colWetDays")}${th("colSnowDays")}</tr></thead><tbody>${rows}</tbody></table></div></details>`,
     );
 
     const year = new Date().getUTCFullYear();
@@ -151,9 +136,9 @@ export const buildLocalizedCityPage = (city, lang, all, climateBySlug, t) => {
     };
     const winter = sun(11);
     const summer = sun(5);
-    parts.push(`<h2 style="${STYLE.h2}">${escapeHtml(t("daylightTitle"))}</h2>`);
+    parts.push(`<h2 class="cs-h2">${escapeHtml(t("daylightTitle"))}</h2>`);
     parts.push(
-      `<p style="${STYLE.p}">${escapeHtml(
+      `<p class="cs-p">${escapeHtml(
         t("daylightText", {
           city: name,
           wr: f.time(winter.sunrise),
@@ -168,9 +153,9 @@ export const buildLocalizedCityPage = (city, lang, all, climateBySlug, t) => {
 
     const near = nearestCities(city, all);
     if (near.length) {
-      parts.push(`<h2 style="${STYLE.h2}">${escapeHtml(t("nearbyTitle"))}</h2>`);
+      parts.push(`<h2 class="cs-h2">${escapeHtml(t("nearbyTitle"))}</h2>`);
       parts.push(
-        `<ul style="${STYLE.list}">${near
+        `<ul class="cs-list">${near
           .map(
             ({ city: c, km }) =>
               `<li>${link(getCityPagePath(c, lang), getCitySeoLocalized(c, lang, t).heading)} — ${escapeHtml(t("km", { v: f.num(Math.round(km)) }))}</li>`,
@@ -178,7 +163,7 @@ export const buildLocalizedCityPage = (city, lang, all, climateBySlug, t) => {
           .join("")}</ul>`,
       );
     }
-    parts.push(`<p style="${STYLE.muted}">${escapeHtml(t("sourceNote", { period: climate.period, elev: f.num(climate.elevation) }))}</p>`);
+    parts.push(`<p class="cs-muted">${escapeHtml(t("sourceNote", { period: climate.period, elev: f.num(climate.elevation) }))}</p>`);
   }
 
   parts.push(buildLanguageLinks(city, lang, t("otherLanguages")));
@@ -202,7 +187,7 @@ export const buildLocalizedCityPage = (city, lang, all, climateBySlug, t) => {
     title: seo.title,
     shortTitle: seo.shortTitle,
     description: seo.description,
-    section: `<section id="city-seo" lang="${lang}" style="${STYLE.section}">
+    section: `<section id="city-seo" lang="${lang}" class="cs-section">
       ${parts.join("\n      ")}
     </section>`,
     jsonLd,
