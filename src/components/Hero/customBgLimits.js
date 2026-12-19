@@ -1,7 +1,7 @@
 import i18n from "../../i18n/i18n.js";
 // Ліміти власних фонів (завантажені з пристрою та додані з Wikimedia Commons)
 
-export const MAX_CUSTOM_BGS = 30;
+export const MAX_CUSTOM_BGS = 60;
 export const MAX_IMAGE_BYTES = 200 * 1024; // картинку стискаємо до цього розміру
 export const MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 export const MAX_VIDEO_SECONDS = 2 * 60;

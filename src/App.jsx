@@ -16,6 +16,7 @@ import { useHoldReorder } from "./utils/useHoldReorder.js";
 import { swapIds } from "./components/ClimateMap/sourceDockOrder.js";
 import { CARD_ADD_EVENT, CARD_FIND_EVENT, CARD_OPEN_EVENT } from "./components/ClimateMap/styxiaCardEvents.js";
 import localforage from "localforage";
+import CardBgThumb from "./components/Weather/CardBgThumb";
 import { ensureUniqueCardBgs } from "./components/Weather/cardBgUnique";
 import { getPref, setPref, removePref } from "./utils/prefsStore.js";
 import { useTurkeyLive, useTurkeyLiveEnabled } from "./utils/turkey/useTurkeyLive.js";
@@ -1885,11 +1886,28 @@ const CitySidebarTile = styled.button`
   border-radius: 5px;
   border: 2px solid
     ${(props) => (props.$lifted ? "#00ffe5" : props.$active ? "#fc7a00" : "rgba(0, 255, 229, 0.35)")};
-  background:
-    linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.8)),
-    ${(props) => (props.$bg ? `url("${props.$bg}") center/cover no-repeat,` : "")}
-    #111;
+  position: relative;
+  isolation: isolate;
+  background: #111;
   box-shadow: ${(props) => (props.$active ? "0 0 12px rgba(252, 122, 0, 0.6)" : "none")};
+
+  /* Фон (картинка або відео) — шар під затемненням і текстом */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.8));
+  }
+  & > * {
+    position: relative;
+    z-index: 1;
+  }
+  & > [data-bg-thumb] {
+    position: absolute;
+    z-index: -1;
+  }
   color: #fff;
   text-align: left;
   cursor: pointer;
@@ -2949,7 +2967,6 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
                     title={label}
                     $active={isActive}
                     $lifted={isLifted}
-                    $bg={cardBgs[cardId] || DEFAULT_CARD_BG}
                     aria-current={isActive ? "true" : undefined}
                     onClick={() => jumpTo(index)}
                     onKeyDown={(e) => {
@@ -2958,6 +2975,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
                       moveTile(index, e.key === "ArrowUp" ? -1 : 1);
                     }}
                   >
+                    <CardBgThumb src={cardBgs[cardId] || DEFAULT_CARD_BG} />
                     <CitySidebarTileName>
                       <span className="city-name">{index + 1}. {isShort ? shownName(label) : cityName.trim()}</span>
                       {items[index]?.isServer && <ServerBolt />}

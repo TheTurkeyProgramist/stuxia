@@ -11,7 +11,7 @@ import styled, { keyframes, css } from "styled-components";
 import { BsMoonStarsFill } from "react-icons/bs";
 import { GiShop, GiExitDoor } from "react-icons/gi";
 import relax from "../../mp3/modals/relax.mp3";
-import { FaSun } from "react-icons/fa";
+import { FaSun, FaShieldAlt } from "react-icons/fa";
 // У шапці логотип 40 px заввишки — копія 120 px (×3 для різких екранів) замість оригіналу 1667×640
 import wordmarkUk from "../../media/brand/wordmark-stykhiia.webp?h=80&format=webp&quality=55";
 import wordmarkBe from "../../media/brand/wordmark-stykhiia-be.webp?h=80&format=webp&quality=55";
@@ -45,6 +45,7 @@ import { HEADER_POSITION_OPTIONS } from "./headerPositionOptions.jsx";
 import { dateLocale } from "../../utils/weatherText.js";
 // Консоль команд (/open, /soundtrack, /create…) — вантажиться лише при відкритті
 const CommandsModal = lazyWithRetry(() => import("../Commands/CommandsModal.jsx"));
+const EcoShieldModal = lazyWithRetry(() => import("../Modals/EcoShieldModal.jsx"));
 const prefetchCommands = () => import("../Commands/CommandsModal.jsx").catch(() => {});
 const flow = keyframes`
   0% { background-position: 0% 50%; }
@@ -1425,6 +1426,7 @@ const Header = ({
   const [isBurgerOpen, setIsBurgerOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isCommandsOpen, setIsCommandsOpen] = useState(false);
+  const [isEcoOpen, setIsEcoOpen] = useState(false);
   // Меню лишається в DOM, поки грає анімація закриття (ховається назад під шапку)
   const [isBurgerRendered, setIsBurgerRendered] = useState(false);
   if (isBurgerOpen && !isBurgerRendered) setIsBurgerRendered(true);
@@ -1445,7 +1447,7 @@ const Header = ({
   const isPinned = () => pinnedRef.current.hover || pinnedRef.current.focus;
 
   // Відкрите меню, вікно теми, профіль чи консоль тримають шапку на місці
-  const holdOpen = isBurgerOpen || showThemePicker || isProfileModalOpen || isCommandsOpen;
+  const holdOpen = isBurgerOpen || showThemePicker || isProfileModalOpen || isCommandsOpen || isEcoOpen;
   const hidden = autoHide && isIntroDone && isHidden && !holdOpen;
 
   useEffect(() => {
@@ -1906,6 +1908,15 @@ const Header = ({
       iconStyle: { fontSize: "19px" },
       onClick: handleShopClick,
       prefetch: "shop",
+    },
+    {
+      key: "eco",
+      label: i18n.t("ui.Header.shchyt"),
+      menuLabel: i18n.t("ui.Header.shchyt"),
+      tooltip: i18n.t("ui.Header.shchytTooltip"),
+      icon: <FaShieldAlt />,
+      iconStyle: { fontSize: "18px" },
+      onClick: () => { playSfx(relax); setIsEcoOpen(true); },
     },
     {
       key: "commands",
@@ -2411,6 +2422,11 @@ user ? (
     </HeaderDiv>
   )}
 
+  {isEcoOpen && (
+    <Suspense fallback={null}>
+      <EcoShieldModal isDarkMode={isDarkMode} onClose={() => setIsEcoOpen(false)} />
+    </Suspense>
+  )}
   {isCommandsOpen && (
     <Suspense fallback={null}>
       <CommandsModal isDarkMode={isDarkMode} onClose={() => setIsCommandsOpen(false)} />

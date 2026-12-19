@@ -9,6 +9,9 @@ import i18n from "../../i18n/i18n.js";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { fetchAirQuality, AQI_LEVELS, AQI_COLORS, aqiAdviceKey } from "../../utils/airQuality";
 import { iceRiskMorning, carSnowTip, localNowKey } from "../../utils/dailyTips";
+import { pickEcoQuest, isEcoDone, ecoTotal } from "../../utils/ecoQuests";
+import { FaShieldAlt } from "react-icons/fa";
+import EcoShieldModal from "../Modals/EcoShieldModal.jsx";
 import { dateLocale } from "../../utils/weatherText.js";
 import { fetchGeomagnetic, summarizeKp, KP_LEVEL_KEYS, KP_LEVEL_COLORS } from "../../utils/geomagnetic";
 
@@ -28,6 +31,8 @@ function DailyTips({ hourly, current, lat, lon, utcOffsetSeconds, isDarkMode, ui
   const [air, setAir] = useState({ state: "loading", data: null });
   const [geo, setGeo] = useState({ state: "loading", data: null });
   const cityAlert = useCityAlert(lat, lon);
+  const [ecoTick, setEcoTick] = useState(0); // перерахунок після позначки «зроблено»
+  const [ecoOpen, setEcoOpen] = useState(false);
 
   // «Зараз» у місті оновлюємо раз на 5 хвилин — картка рендериться щосекунди
   useEffect(() => {
@@ -77,6 +82,26 @@ function DailyTips({ hourly, current, lat, lon, utcOffsetSeconds, isDarkMode, ui
   }, [hourly, current, nowKey]);
 
   const items = [];
+
+  // «Сільський щит»: одна безпечна дія за прогнозом (заморозок, спека, злива, посуха)
+  // Для перегляду без потрібної погоди: ?eco=frost|heat|rain|dry в адресі
+  const forced = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("eco") : null;
+  const eco = useMemo(() => (["frost", "heat", "rain", "dry"].includes(forced) ? { id: forced, value: 5 } : pickEcoQuest(hourly, nowKey)), [hourly, nowKey, forced]);
+  if (!eco) {
+    items.push({ key: "eco", icon: <FaShieldAlt />, title: t("ecoTitle"), value: t("ecoCalm"), sub: t("ecoTotal", { n: ecoTotal() }), color: NEUTRAL, advice: `${t("ecoCalmAdvice")} ${t("ecoTapHint")}`, onClick: () => setEcoOpen(true) });
+  } else {
+    const done = isEcoDone(eco.id, nowKey); // ecoTick змушує перечитати журнал
+    items.push({
+      key: "eco",
+      icon: <FaShieldAlt />,
+      title: t("ecoTitle"),
+      value: done ? t("ecoDone") : t(`eco_${eco.id}`),
+      sub: t("ecoTotal", { n: ecoTotal() }),
+      color: done ? GOOD : eco.id === "frost" ? BAD : WARN,
+      advice: `${t(`eco_${eco.id}_advice`, { v: eco.value })} ${t("ecoTapHint")}`,
+      onClick: () => setEcoOpen(true),
+    });
+  }
 
   // Тривога — лише коли вона є: «немає» могло б заспокоїти даремно, якщо дані запізнюються
   if (cityAlert) {
@@ -189,9 +214,13 @@ function DailyTips({ hourly, current, lat, lon, utcOffsetSeconds, isDarkMode, ui
 
   return (
     <>
+      {ecoOpen && <EcoShieldModal isDarkMode={isDarkMode} onClose={() => setEcoOpen(false)} />}
       {shown.map((item) => (
         <Tooltip key={item.key} content={item.advice} isDarkMode={isDarkMode}>
-          <IndicatorCard aria-label={`${item.title}: ${item.value}. ${item.advice}`}>
+          <IndicatorCard
+            aria-label={`${item.title}: ${item.value}. ${item.advice}`}
+            {...(item.onClick ? { onClick: item.onClick, role: "button", tabIndex: 0, style: { cursor: "pointer" }, onKeyDown: (e) => (e.key === "Enter" || e.key === " ") && item.onClick() } : {})}
+          >
             <IconBox $color={item.color}>{item.icon}</IconBox>
             <TextContent $size="10px">
               {item.title}

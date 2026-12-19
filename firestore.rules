@@ -292,5 +292,31 @@ service cloud.firestore {
                 && request.resource.data.name.size() <= 100));
       allow delete: if false;
     }
+
+    // «Екодії»: спільні лічильники. Документ = uid власника, лише числа й назва групи.
+    // Читати можна всім (потрібно для підсумків), писати — лише справжній акаунт, до 40 записів на добу.
+    // Після створення кожен лічильник росте не більше ніж на 1 за запис; total = сума чотирьох.
+    function ecoOk() {
+      let a = request.resource.data;
+      let b = resource == null ? {} : resource.data;
+      return a.keys().hasOnly(['frost', 'heat', 'rain', 'dry', 'total', 'group', 'syncCount', 'syncAt'])
+        && a.keys().hasAll(['frost', 'heat', 'rain', 'dry', 'total', 'group', 'syncCount', 'syncAt'])
+        && a.frost is int && a.frost >= 0 && a.frost <= 3650
+        && a.heat is int && a.heat >= 0 && a.heat <= 3650
+        && a.rain is int && a.rain >= 0 && a.rain <= 3650
+        && a.dry is int && a.dry >= 0 && a.dry <= 3650
+        && a.total == a.frost + a.heat + a.rain + a.dry
+        && a.group is string && a.group.size() <= 30
+        && (resource == null
+            ? (a.frost <= 366 && a.heat <= 366 && a.rain <= 366 && a.dry <= 366)
+            : (a.frost - b.frost <= 1 && a.heat - b.heat <= 1 && a.rain - b.rain <= 1 && a.dry - b.dry <= 1))
+        && counterOk(changedKeys(), 'total', 'syncCount', 'syncAt', 40);
+    }
+
+    match /ecoActions/{uid} {
+      allow read: if true;
+      allow create, update: if isOwner(uid) && realAccount() && ecoOk();
+      allow delete: if isOwner(uid);
+    }
   }
 }

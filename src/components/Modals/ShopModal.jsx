@@ -282,22 +282,7 @@ const InviteContent = styled.div`
   padding: 12px 3px 3px; /* щоб рамка фокусу не обрізалась */
 `;
 
-const InviteChevron = styled.span`
-  display: inline-block;
-  margin-left: 4px;
-  font-size: 20px;
-  line-height: 1;
-  color: #ffd6e6;
-  transition: transform 0.35s ease;
-  transform: rotate(${(p) => (p.$open ? "90deg" : "0deg")});
-`;
-
 const InviteHead = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
   cursor: pointer;
 `;
 
@@ -328,23 +313,6 @@ const InviteText = styled.p`
   font-size: 12.5px;
   color: #f1d7e2;
   opacity: 0.85;
-`;
-
-const BadgePills = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: #f1d7e2;
-`;
-
-const BadgePill = styled.span`
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid ${PINK_SOFT};
-  background: rgba(0, 0, 0, 0.35);
-  white-space: nowrap;
 `;
 
 // Посилання й кнопки — одне поле
@@ -735,7 +703,7 @@ const InviteLinkBlock = ({ user, onUserUpdate }) => {
   );
 };
 
-// Згорнутий блок показує лише заголовок і значки; клік по ньому розгортає решту.
+// Згорнутий блок показує лише заголовок; клік по ньому розгортає решту.
 // Вміст монтується при першому розгортанні — тоді ж і перевіряються запрошення.
 const InvitePanel = forwardRef(({ user, onUserUpdate, open, onToggle }, ref) => {
   const [mounted, setMounted] = useState(open);
@@ -765,15 +733,6 @@ const InvitePanel = forwardRef(({ user, onUserUpdate, open, onToggle }, ref) => 
             {i18n.t("modals.ShopModal.druhZakhodytUStykhiiu")} {INVITE_ACTIVE_DAYS} {i18n.t("modals.ShopModal.dniIZnachkyOtrymuiete")}
           </InviteText>
         </div>
-        <BadgePills>
-          <Tooltip content={i18n.t("modals.ShopModal.vam", { name: B_INV.name })}>
-            <BadgePill><BadgeIcon badge={B_INV} /> {B_INV.name}</BadgePill>
-          </Tooltip>
-          <Tooltip content={i18n.t("modals.ShopModal.druhu", { name: B_NEW.name })}>
-            <BadgePill><BadgeIcon badge={B_NEW} /> {B_NEW.name}</BadgePill>
-          </Tooltip>
-          <InviteChevron $open={open} aria-hidden="true">›</InviteChevron>
-        </BadgePills>
       </InviteHead>
       <RulesCollapse $open={open}>
         <RulesInner $open={open} id="invite-friend-content">

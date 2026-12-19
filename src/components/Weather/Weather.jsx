@@ -74,6 +74,7 @@ const NOW_TILE_OPTIONS = [
   { key: "evap", label: "newsWeather.Weather.vyparovuvannia", Icon: GiWaterRecycling, color: "#00eeff" },
   { key: "air", label: "newsWeather.dailyTips.airTitle", Icon: MdAir, color: "#3ddc84" },
   { key: "kp", label: "newsWeather.dailyTips.kpTitle", Icon: GiMagnet, color: "#a78bfa" },
+  { key: "eco", label: "newsWeather.dailyTips.ecoTitle", Icon: FaShieldAlt, color: "#3ddc84" },
   { key: "ice", label: "newsWeather.dailyTips.iceTitle", Icon: FaExclamationTriangle, color: "#ffb300" },
   { key: "car", label: "newsWeather.dailyTips.carTitle", Icon: FaCar, color: "#f59e0b" },
   // Плитка тривоги з'являється лише під час тривоги в області міста
@@ -160,7 +161,7 @@ import {
   MORNING_ENABLED_KEY,
   MORNING_BRIEF_HOUR,
 } from "../../utils/emergencyAlerts";
-import { FaSnowflake, FaSun, FaExclamationTriangle, FaCar } from "react-icons/fa"; //Іконки
+import { FaSnowflake, FaSun, FaExclamationTriangle, FaCar, FaShieldAlt } from "react-icons/fa"; //Іконки
 import { GiSnowing, GiWaterRecycling, GiIceCube } from "react-icons/gi";//Сонячна радіація
 import { Tooltip } from "../Tooltip/Tooltip";
 import { createChartWeatherIcon, getChartIconKey, createChartWindArrow, valueLabelsPlugin, reactIconSvg } from "../../utils/chartWeatherIcon";

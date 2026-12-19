@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useMemo, useRef } from "react";
 import { FaHeart, FaRegHeart } from "react-icons/fa"; // Оцінка фону: серце замість емодзі
 import { GiDinosaurRex } from "react-icons/gi";
-import { SiWikimediacommons } from "react-icons/si";
+import { SiWikimediacommons, SiGooglegemini } from "react-icons/si";
 import { createPortal } from "react-dom";
 import styled, { keyframes } from "styled-components";
 import localforage from "localforage";
@@ -22,6 +22,7 @@ import {
   FiMaximize2,
   FiRefreshCw,
   FiPlay,
+  FiVideo,
   FiSearch,
   FiShuffle,
   FiSliders,
@@ -352,7 +353,7 @@ const WatchLink = styled.a`
 
 const AuthorLine = styled.div`
   color: #ffb36c;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -363,10 +364,10 @@ const NameOverlay = styled.div`
   bottom: ${(props) => (props.$hasSlots ? "36px" : "0")};
   left: 0;
   right: 0;
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 70%, transparent 100%);
   color: white;
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.8);
   padding: 6px 8px;
   text-align: center;
   pointer-events: none;
@@ -374,6 +375,19 @@ const NameOverlay = styled.div`
   overflow: hidden;
   text-overflow: ellipsis;
   z-index: 5;
+`;
+
+// Значки «відео» та «ШІ» — у лівому нижньому куті підпису; назва лишається по центру
+const BgMarks = styled.span`
+  position: absolute;
+  left: 8px;
+  bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  pointer-events: auto;
+  svg { width: 15px; height: 15px; display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95)); }
 `;
 
 const ConfigRow = styled.div`
@@ -474,9 +488,10 @@ const ModalConfigGrid = styled.div`
 
 const BgGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 4px;
   padding: 2px;
+  @media (min-width: 1000px) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   @media (max-width: 600px) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 `;
 
@@ -488,6 +503,18 @@ const BgItem = styled.div`
   box-shadow: ${(props) => (props.$active ? "0 0 16px rgba(255, 179, 108, 0.5), inset 0 0 0 1px #ffb36c" : "0 4px 12px rgba(0, 0, 0, 0.35)")};
   transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   background: var(--bm-thumb-bg, #0d0f19);
+  /* Затемнення знизу на всю нижню третину картки: назва й підпис читаються на будь-якому фоні */
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 70%;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.78) 40%, rgba(0, 0, 0, 0.35) 75%, transparent 100%);
+    pointer-events: none;
+    z-index: 4;
+  }
   &:hover {
     transform: translateY(-4px) scale(1.02);
     border-color: ${(props) => (props.$active ? "#ffb36c" : "rgba(255, 179, 108, 0.6)")};
@@ -832,6 +859,7 @@ const VideoThumbnail = React.memo(({ bg, onClick }) => {
       src={srcUrl}
       preload={isNearView ? "metadata" : "none"}
       muted
+      loop
       playsInline
       style={{
         width: "100%",
@@ -1325,7 +1353,7 @@ const BgModal = ({
   const [sortType, setSortType] = useState("az");
   const [visibleBgCount, setVisibleBgCount] = useState(300);
   const [fullscreenBg, setFullscreenBg] = useState(null);
-  const MAX_DAILY_HERO_CARDS = 50;
+  const MAX_DAILY_HERO_CARDS = 60;
   const fileInputRef = useRef(null);
   const contentRef = useRef(null);
   const [activeSection, setActiveSection] = useState("look");
@@ -1386,6 +1414,21 @@ const BgModal = ({
       ?.scrollIntoView({ behavior: isAnimationsDisabled() ? "auto" : "smooth", block: "start" });
   };
 
+  // Пам'ять браузера: власні фони лежать у localforage, тож попереджаємо, коли її майже немає
+  const [storage, setStorage] = useState(null);
+  const refreshStorage = useCallback(async () => {
+    try {
+      const { usage, quota } = (await navigator.storage?.estimate?.()) || {};
+      if (usage != null && quota) setStorage({ usage, quota });
+    } catch {
+      /* оцінка недоступна — просто без попередження */
+    }
+  }, []);
+  React.useEffect(() => {
+    if (isOpen) refreshStorage();
+  }, [isOpen, customHeroBgs, refreshStorage]);
+  const storageLow = storage ? storage.usage / storage.quota > 0.8 : false;
+
   const allBgs = useMemo(
     () => [...DEFAULT_BGS, ...(customHeroBgs || [])],
     [customHeroBgs],
@@ -1442,6 +1485,15 @@ const BgModal = ({
     if ((customHeroBgs?.length || 0) >= MAX_CUSTOM_BGS) {
       toast.error(customBgLimitMessage());
       return;
+    }
+    try {
+      const { usage, quota } = (await navigator.storage?.estimate?.()) || {};
+      if (usage != null && quota && quota - usage < file.size * 1.5 + 1024 * 1024) {
+        toast.error(i18n.t("ui.BgModal.quotaFull"));
+        return;
+      }
+    } catch {
+      /* без оцінки — зберігаємо як раніше */
     }
     try {
       const current = Number((await localforage.getItem(dailyCountKey())) || 0);
@@ -1699,8 +1751,15 @@ const BgModal = ({
                   {heroBgMode === "random" && qIndex !== -1 && (
                     <span style={{ color: qIndex === randomCurrentIndex ? "#6cffe4" : "#ffb36c", marginRight: "6px", fontWeight: "bold", textShadow: qIndex === randomCurrentIndex ? "0 0 8px #6cffe4" : "none" }}>#{qIndex + 1} {qIndex === randomCurrentIndex && i18n.t("ui.BgModal.zaraz")}</span>
                   )}
+                  {(isVideoSource(bg.src) || bg.aiGenerated) && (
+                    <BgMarks>
+                      {isVideoSource(bg.src) && <FiVideo aria-hidden="true" />}
+                      {bg.aiGenerated && <SiGooglegemini title={bg.author} aria-label={bg.author} style={{ color: "#ffb36c" }} />}
+                    </BgMarks>
+                  )}
                   {bg.name}
-                  {bg.author && <AuthorLine>{bg.author}</AuthorLine>}
+                  {/* Свої роботи підписуємо лише там, де є індики: з ними автора вказуємо обов’язково */}
+                  {!bg.aiGenerated && bg.author && (bg.author !== OUR_STUDIO || bg.hasTurkeys) && <AuthorLine>{bg.author}</AuthorLine>}
                   {bg.author === MONDO_TV && (
                     <WatchLink href={megogoDinofrozUrl()} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
                       <FiPlay aria-hidden="true" /> {i18n.t("ui.BgModal.dyvytysiaNaMegogo")}
@@ -1732,6 +1791,12 @@ const BgModal = ({
           <span style={{ fontSize: "11px", color: "var(--bm-muted, #8a8d9b)" }}>
             {i18n.t("ui.BgModal.vashiFony")} {customHeroBgs?.length || 0}/{MAX_CUSTOM_BGS} · {customBgLimitsText()}
           </span>
+          <span style={{ fontSize: "11px", color: "var(--bm-muted, #8a8d9b)" }}>{i18n.t("ui.BgModal.syncHint")}</span>
+          {storageLow && (
+            <span role="alert" style={{ fontSize: "11px", fontWeight: 600, color: "var(--bm-label, #ffc996)" }}>
+              {i18n.t("ui.BgModal.quotaLow", { used: Math.round(storage.usage / 1048576), total: Math.round(storage.quota / 1048576) })}
+            </span>
+          )}
           <input type="file" ref={fileInputRef} hidden accept="image/*,video/*" onChange={(e) => { handleFileUpload(e.target.files[0]); e.target.value = ""; }} />
         </DropZone>
         </ModalBody>

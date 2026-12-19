@@ -1,7 +1,9 @@
-import prisonVideo from "../../media/backgrounds/scenes/crystal-prison.webp";
-import mountains from "../../media/backgrounds/scenes/mountains.webp";
+import prisonVideo from "../../media/videos/crystal-prison.webm";
 import art from "../../media/backgrounds/scenes/art-studio.webp";
 import turkeyStudioForest from "../../media/backgrounds/scenes/foggy-forest-loader.webp";
+import mountainsVideo from "../../media/videos/mountains.webm";
+import abandonedReception from "../../media/backgrounds/scenes/abandoned-reception.webp";
+import fantasyBeachVideo from "../../media/videos/fantasy-beach.webm";
 import hillsVideo from "../../media/videos/foggy-forest.webm";
 import dinofrozVideo from "../../media/third-party/dinofroz/emperor-nitseron.webm";
 import harmony from "../../media/backgrounds/asium/japanese-temple.webp";
@@ -23,7 +25,7 @@ import turkeyseven from "../../media/turkeys/looking-for-a-friend.webp";
 // Asium
 import asiumtwo from "../../media/backgrounds/asium/sakura-field.webp";
 import asiumthree from "../../media/backgrounds/asium/cave.webp";
-import asiumfour from "../../media/backgrounds/asium/lava-river.webp";
+import lavaRiverVideo from "../../media/videos/lava-river.webm";
 import asiumfive from "../../media/backgrounds/asium/mountain-descent.webp";
 import asiumsix from "../../media/backgrounds/asium/treasury.webp";
 import asiumten from "../../media/backgrounds/asium/winter-forest.webp";
@@ -42,7 +44,6 @@ import horror from "../../media/backgrounds/scenes/fighting-dog.webp";
 // Дракони
 import vladOneVideo from "../../media/third-party/dinofroz/general-vlad-s1.webm";
 // Mia and me
-import faded from "../../media/backgrounds/scenes/resort.webp";
 import clubstepVideo from "../../media/videos/unknown-place.webm";
 // Pesimistic future
 import electrodynamixVideo from "../../media/videos/thunderstorm.webm";
@@ -71,6 +72,7 @@ export const DEFAULT_BGS = [
     get name() { return i18n.t("ui.defaultBgs.korabliUPusteli"); },
     category: "Фентезі та Легенди",
     get author() { return i18n.t("ui.defaultBgs.heneratsiiaShiGemini"); },
+    aiGenerated: true, // замість підпису — значок зірки Gemini
     // Неба в кадрі нема — лише тонування дня й ночі, без місяця
     dayNight: {},
   },
@@ -89,15 +91,9 @@ export const DEFAULT_BGS = [
     end: 300,
   },
   {
-    src: faded,
-    get name() { return i18n.t("ui.defaultBgs.kurort"); },
-    category: "Природа та Стихії",
-    author: "TheTurkeyStudio",
-  },
-  {
     src: art,
     get name() { return i18n.t("ui.defaultBgs.khudozhniaStudiia"); },
-    category: "Природа та Стихії",
+    category: "Фентезі та Легенди",
     author: "TheTurkeyStudio",
   },
   {
@@ -107,12 +103,6 @@ export const DEFAULT_BGS = [
     author: "TheTurkeyStudio",
     start: 0,
     end: 7,
-  },
-  {
-    src: mountains,
-    get name() { return i18n.t("ui.defaultBgs.hory"); },
-    category: "Природа та Стихії",
-    author: "TheTurkeyStudio",
   },
   {
     src: volcanoVideo,
@@ -134,7 +124,7 @@ export const DEFAULT_BGS = [
     category: "Темрява та Містика",
     author: "TheTurkeyStudio",
     start: 0,
-    end: 300,
+    end: 4,
   },
   {
     src: loft,
@@ -145,7 +135,7 @@ export const DEFAULT_BGS = [
   {
     src: whitesound,
     get name() { return i18n.t("ui.defaultBgs.bilyiShum"); },
-    category: "Природа та Стихії",
+    category: "Темрява та Містика",
     author: "TheTurkeyStudio",
     start: 0,
     end: 300,
@@ -173,7 +163,7 @@ export const DEFAULT_BGS = [
   {
     src: turkeys,
     get name() { return i18n.t("ui.defaultBgs.indychkaKeit"); },
-    category: "Природа та Стихії",
+    category: "Фентезі та Легенди",
     author: "TheTurkeyStudio",
     hasTurkeys: true, // з індиками — використовувати лише з указанням автора
   },
@@ -196,14 +186,14 @@ export const DEFAULT_BGS = [
   {
     src: dominoElderYounger,
     get name() { return i18n.t("ui.defaultBgs.starshyiIMolodshyi"); },
-    category: "Природа та Стихії",
+    category: "Фентезі та Легенди",
     author: "TheTurkeyStudio",
     hasTurkeys: true,
   },
   {
     src: dominoRedBeard,
     get name() { return i18n.t("ui.defaultBgs.chervonaBoroda"); },
-    category: "Природа та Стихії",
+    category: "Фентезі та Легенди",
     author: "TheTurkeyStudio",
     hasTurkeys: true,
   },
@@ -227,6 +217,7 @@ export const DEFAULT_BGS = [
     get name() { return i18n.t("ui.defaultBgs.kaktusy"); },
     category: "Природа та Стихії",
     get author() { return i18n.t("ui.defaultBgs.heneratsiiaShiGemini"); },
+    aiGenerated: true, // замість підпису — значок зірки Gemini
     // Місяць — у чистому небі праворуч, подалі від грози зліва
     dayNight: { moon: { x: 80, y: 10 } },
   },
@@ -270,10 +261,12 @@ export const DEFAULT_BGS = [
     author: "TheTurkeyStudio",
   },
   {
-    src: asiumfour,
+    src: lavaRiverVideo,
     get name() { return i18n.t("ui.defaultBgs.richkaZLavy"); },
-    category: "Природа та Стихії",
+    category: "Фентезі та Легенди",
     author: "TheTurkeyStudio",
+    start: 0,
+    end: 8,
   },
   {
     src: asiumfive,
@@ -305,6 +298,7 @@ export const DEFAULT_BGS = [
     get name() { return i18n.t("ui.defaultBgs.biitsivskaSobaka"); },
     category: "Темрява та Містика",
     get author() { return i18n.t("ui.defaultBgs.heneratsiiaShiGemini2"); },
+    aiGenerated: true, // замість підпису — значок зірки Gemini
   },
   {
     src: swampeight,
@@ -341,7 +335,7 @@ export const DEFAULT_BGS = [
     start: 0,
     end: 300,
   },
-  { src: chess, get name() { return i18n.t("ui.defaultBgs.shakhy"); }, category: "Природа та Стихії", author: "TheTurkeyStudio" },
+  { src: chess, get name() { return i18n.t("ui.defaultBgs.shakhy"); }, category: "Фентезі та Легенди", author: "TheTurkeyStudio" },
   {
     src: swampthree,
     get name() { return i18n.t("ui.defaultBgs.pidkazkaSvichky"); },
@@ -353,5 +347,28 @@ export const DEFAULT_BGS = [
     get name() { return i18n.t("ui.defaultBgs.pecheraKrystaliv"); },
     category: "Фентезі та Легенди",
     author: "TheTurkeyStudio",
+  },
+  {
+    src: mountainsVideo,
+    get name() { return i18n.t("ui.defaultBgs.horyVideo"); },
+    category: "Природа та Стихії",
+    author: "TheTurkeyStudio",
+    start: 0,
+    end: 8,
+  },
+  {
+    src: fantasyBeachVideo,
+    get name() { return i18n.t("ui.defaultBgs.kazkovyiPliazhVideo"); },
+    category: "Фентезі та Легенди",
+    author: "TheTurkeyStudio",
+    start: 0,
+    end: 8,
+  },
+  {
+    src: abandonedReception,
+    get name() { return i18n.t("ui.defaultBgs.pokynutaRetseptsiia"); },
+    category: "Темрява та Містика",
+    get author() { return i18n.t("ui.defaultBgs.heneratsiiaShiGemini"); },
+    aiGenerated: true, // замість підпису — значок зірки Gemini
   },
 ];

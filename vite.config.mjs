@@ -422,6 +422,9 @@ export default defineConfig(({ mode }) => {
   // Збірка десктопної Стихії (Tauri) пише тисячі файлів у Stuxia/src-tauri/target —
   // без цього dev-сервер перезавантажував би сторінку на кожен із них
   server: {
+    // Лінива модалка фонів тягне ~45 картинок/відео: без прогріву перше відкриття в dev висить десятки секунд,
+    // і плашка завантаження «лежить», доки не перезавантажиш сторінку
+    warmup: { clientFiles: ["./src/components/Hero/BgModal.jsx", "./src/components/Hero/defaultBgs.js"] },
     watch: { ignored: ["**/Stuxia/src-tauri/target/**", "**/Stuxia/src-tauri/gen/**", "**/Stuxia/node_modules/**"] },
   },
   plugins: [

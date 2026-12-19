@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef, useEffect, lazy, Suspense } from "rea
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import styled, { keyframes, css, StyleSheetManager } from "styled-components";
-import { FaKeyboard, FaCloudSun, FaWind, FaBell, FaPencilAlt, FaLeaf, FaPlane, FaGlobe, FaMapMarkedAlt, FaRocket, FaSatelliteDish, FaBolt, FaLock, FaFilm, FaTv, FaCode, FaBrain } from "react-icons/fa";
+import { FaKeyboard, FaCloudSun, FaWind, FaBell, FaPencilAlt, FaLeaf, FaPlane, FaGlobe, FaMapMarkedAlt, FaRocket, FaSatelliteDish, FaBolt, FaLock, FaFilm, FaTv, FaCode, FaBrain, FaWikipediaW, FaLanguage } from "react-icons/fa";
 import { FiCheck, FiEdit2, FiPlay, FiPlus, FiSearch, FiSettings, FiX } from "react-icons/fi";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { MdDragIndicator, MdVolumeUp, MdMap, MdPlace, MdPushPin, MdDeleteOutline, MdFullscreen, MdPublic } from "react-icons/md";
@@ -1562,23 +1562,49 @@ const CardText = styled.span`
   }
 `;
 
-// Примітка над назвою картки (наприклад, «Потрібна Дія»)
+// Мітки (значки, примітка) і назва джерела — в одному ряду
+const CardTitleRow = styled.span`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+
+  & > span:first-child { margin: 0; flex: 0 0 auto; }
+  & > strong { flex: 1 1 auto; min-width: 0; }
+`;
+
+// Примітка в одному ряду зі значками над назвою картки (наприклад, «За підпискою»)
 const CardNote = styled.span`
-  align-self: flex-start;
-  /* Завжди ліворуч (і в ar/fa), бо кнопки картки стоять праворуч фізично */
-  margin-right: auto;
-  max-width: 100%;
-  margin-bottom: 4px;
-  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 20px;
+  padding: 0 8px 0 6px;
+  box-sizing: border-box;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 200, 120, 0.55);
+  background: rgba(255, 179, 108, 0.22);
+  color: #ffe2bd;
   font-size: 10px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1;
   text-shadow: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  span { overflow: hidden; text-overflow: ellipsis; }
+  svg { flex-shrink: 0; font-size: 10px; }
+
+  /* Вузька картка (бічна панель): лише замок, повний текст — у підказці картки */
+  @container source-card (max-width: 239.98px) {
+    width: 20px;
+    padding: 0;
+    justify-content: center;
+    flex-shrink: 0;
+    span { display: none; }
+  }
 `;
 
 const SourceCard = styled.button`
@@ -1714,6 +1740,15 @@ const FrameBar = styled.div`
   }
 `;
 
+const WikiToggle = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  && { padding: 2px 4px; font-size: 12px; font-weight: 700; color: #ffb36c; }
+  svg { font-size: 15px; }
+  &:hover { text-decoration: underline; }
+`;
+
 const LimitScreen = styled.div`
   position: absolute;
   inset: 0;
@@ -1734,11 +1769,11 @@ const BUILTIN_SOURCES = [
   { id: "ventusky", title: "Ventusky", subtitleKey: "climateMap.sources.ventuskySubtitle", Icon: FaCloudSun, bg: "linear-gradient(135deg, #1e3c72, #2a8bd8)", cover: coverVentusky, flags: ["money"] },
   { id: "windy", title: "Windy", subtitleKey: "climateMap.sources.windySubtitle", Icon: FaWind, bg: "linear-gradient(135deg, #3b1d8f, #1fa2b8)", cover: coverWindy, flags: ["money"] },
   { id: "alerts-ua", titleKey: "climateMap.sources.alertsTitle", subtitleKey: "climateMap.sources.alertsSubtitle", Icon: FaBell, bg: "linear-gradient(135deg, #5c1010, #d63333)", cover: coverAlerts },
-  { id: "ukrainealarm", titleKey: "climateMap.sources.airTargetsTitle", subtitleKey: "climateMap.sources.airTargetsSubtitle", Icon: FaRocket, bg: "linear-gradient(135deg, #3a0d0d, #b8451f)", cover: coverAirTargets, flags: ["diia"] },
+  { id: "ukrainealarm", titleKey: "climateMap.sources.airTargetsTitle", subtitleKey: "climateMap.sources.airTargetsSubtitle", Icon: FaRocket, bg: "linear-gradient(135deg, #3a0d0d, #b8451f)", cover: coverAirTargets, flags: ["diia", "money"] },
   // Неофіційна карта цілей: офіційна з листопада 2026 показує цілі лише після входу через Дію
   { id: "trivoga-online", titleKey: "climateMap.sources.airTargetsAltTitle", subtitleKey: "climateMap.sources.airTargetsAltSubtitle", Icon: FaSatelliteDish, bg: "linear-gradient(135deg, #1a0f2e, #c2410c)", cover: coverTrivogaOnline },
   { id: "excalidraw", title: "Excalidraw", subtitleKey: "climateMap.sources.excalidrawSubtitle", Icon: FaPencilAlt, bg: "linear-gradient(135deg, #4b3fc4, #9d93f5)", cover: coverExcalidraw, flags: ["money"] },
-  { id: "saveecobot", title: "SaveEcoBot", subtitleKey: "climateMap.sources.saveEcoBotSubtitle", Icon: FaLeaf, bg: "linear-gradient(135deg, #0f6b5f, #7cbf1e)", cover: coverSaveEcoBot },
+  { id: "saveecobot", title: "SaveEcoBot", subtitleKey: "climateMap.sources.saveEcoBotSubtitle", Icon: FaLeaf, bg: "linear-gradient(135deg, #0f6b5f, #7cbf1e)", cover: coverSaveEcoBot, flags: ["ads", "money"] },
   { id: "airtraffic", titleKey: "climateMap.sources.airTrafficTitle", subtitle: "TheAirTraffic (ADS-B)", Icon: FaPlane, bg: "linear-gradient(135deg, #0b2545, #d98a0b)", cover: coverAirTraffic },
   { id: "deepstate", title: "DeepState", subtitleKey: "climateMap.sources.deepStateSubtitle", Icon: FaMapMarkedAlt, bg: "linear-gradient(135deg, #1b2a3a, #3d6b4f)", cover: coverDeepState },
   { id: "blitzortung", title: "Blitzortung", subtitleKey: "climateMap.sources.blitzortungSubtitle", Icon: FaBolt, bg: "linear-gradient(135deg, #1a1446, #e0b100)", cover: coverBlitzortung, flags: ["ads"] },
@@ -1747,6 +1782,8 @@ const BUILTIN_SOURCES = [
   // Українське кіно і ТБ: здебільшого за підпискою
   { id: "lifecell-tv", title: "lifecell TV", subtitleKey: "climateMap.sources.tvSubtitle", noteKey: "climateMap.sources.tvNote", Icon: FaTv, bg: "linear-gradient(135deg, #3a2a00, #d99b00)", cover: coverLifecellTv, flags: ["money"] },
   { id: "sweet-tv", title: "SWEET.TV", subtitleKey: "climateMap.sources.tvSubtitle", noteKey: "climateMap.sources.tvNote", Icon: FaTv, bg: "linear-gradient(135deg, #3d0a45, #c2327a)", cover: coverSweetTv, flags: ["money"] },
+  // Англійська Вікіпедія; сторінка дозволяє вбудовування
+  { id: "wikipedia", title: "Wikipedia", subtitleKey: "climateMap.sources.wikipediaSubtitle", Icon: FaWikipediaW, bg: "linear-gradient(135deg, #1c1c1c, #6b6b6b)", flags: ["money"] },
   // Розвиваючі ігри, усі з денним лімітом (gameLimit.js); остання працює без інтернету
   { id: "game-blockly", title: "Blockly Games", subtitleKey: "climateMap.sources.blocklySubtitle", Icon: FaCode, bg: "linear-gradient(135deg, #0d3b2e, #2e9e5b)", cover: coverGameBlockly, flags: ["limit"] },
   { id: "game-offline", titleKey: "climateMap.sources.mindTitle", subtitleKey: "climateMap.sources.mindSubtitle", Icon: FaBrain, bg: "linear-gradient(135deg, #14233d, #6a3fa8)", cover: coverGameOffline, flags: ["limit"] },
@@ -1851,9 +1888,12 @@ const SourceItem = ({ item, isActive, onSelect, onDelete, onEdit, editForm, spli
             <CardArt><Icon /></CardArt>
           )}
           <CardText>
-            {note && <CardNote>{note}</CardNote>}
-            <SourceFlags flags={flags} silent />
-            <strong>{title}</strong>
+            <CardTitleRow>
+              <SourceFlags flags={flags} silent>
+                {note && <CardNote><FaLock aria-hidden="true" /><span>{note}</span></CardNote>}
+              </SourceFlags>
+              <strong>{title}</strong>
+            </CardTitleRow>
             <small>{subtitle}</small>
           </CardText>
         </SourceCard>
@@ -1958,9 +1998,12 @@ const MobileSourceCard = ({ item, isActive, onSelect }) => {
             <CardArt><Icon /></CardArt>
           )}
           <CardText>
-            {note && <CardNote>{note}</CardNote>}
-            <SourceFlags flags={flags} silent />
-            <strong>{title}</strong>
+            <CardTitleRow>
+              <SourceFlags flags={flags} silent>
+                {note && <CardNote><FaLock aria-hidden="true" /><span>{note}</span></CardNote>}
+              </SourceFlags>
+              <strong>{title}</strong>
+            </CardTitleRow>
             <small>{subtitle}</small>
           </CardText>
         </SourceCard>
@@ -2170,6 +2213,8 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
   const [isAddingFrame, setIsAddingFrame] = useState(false);
   // Плашки-підказки ТБ, закриті хрестиком (до перезавантаження сторінки)
   const [closedTvHints, setClosedTvHints] = useState([]);
+  // Англійська Вікіпедія через Google Translate: сторінки перекладаються українською
+  const [wikiTranslate, setWikiTranslate] = useState(false);
   const [sourceOrder, setSourceOrder] = useState([]);
   const [sourceQuery, setSourceQuery] = useState("");
   // Перетягування карток у бічній панелі — лише після першої взаємодії з нею (див. SourceCardPlain)
@@ -3009,6 +3054,12 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
       return "https://archive.org/details/feature_films";
     }
 
+    if (provider === "wikipedia") {
+      return wikiTranslate
+        ? "https://en-m-wikipedia-org.translate.goog/?_x_tr_sl=en&_x_tr_tl=uk&_x_tr_hl=uk"
+        : "https://en.m.wikipedia.org/";
+    }
+
     if (TV_SOURCE_URLS[provider]) return TV_SOURCE_URLS[provider];
 
     if (provider === "game-blockly") {
@@ -3029,11 +3080,11 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
 
   const embedUrl = useMemo(
     () => buildEmbedUrl(provider),
-    [provider, lat, lon, zoom, overlay, customFrames, i18n.resolvedLanguage],
+    [provider, lat, lon, zoom, overlay, customFrames, i18n.resolvedLanguage, wikiTranslate],
   );
   const secondEmbedUrl = useMemo(
     () => buildEmbedUrl(secondProvider),
-    [secondProvider, lat, lon, zoom, overlay, customFrames, i18n.resolvedLanguage],
+    [secondProvider, lat, lon, zoom, overlay, customFrames, i18n.resolvedLanguage, wikiTranslate],
   );
 
   // Після закриття міні-плеєра фрейми монтуються наново — знову показуємо завантаження
@@ -3137,6 +3188,14 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
           loading="lazy"
         />
         {timeLeft}
+        {isMapActive && id === "wikipedia" && (
+          <FrameBar>
+            <WikiToggle type="button" aria-pressed={wikiTranslate} onClick={() => setWikiTranslate((v) => !v)}>
+              <FaLanguage aria-hidden="true" />
+              {wikiTranslate ? t("climateMap.wiki.original") : t("climateMap.wiki.translate")}
+            </WikiToggle>
+          </FrameBar>
+        )}
         <AnimatePresence>
         {isMapActive && TV_SOURCE_URLS[id] && !closedTvHints.includes(id) && (
           <FrameBar key="tv-hint" as={motion.div} {...fade}>

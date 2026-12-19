@@ -19,6 +19,10 @@ const Row = styled.span`
   display: flex;
   align-self: flex-start;
   margin-right: auto;
+  align-items: center;
+  flex-wrap: nowrap;
+  min-width: 0;
+  max-width: 100%;
   gap: 4px;
   margin-bottom: 4px;
   text-shadow: none;
@@ -29,15 +33,16 @@ const Flag = styled.span`
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  min-width: 18px;
-  height: 18px;
+  min-width: 20px;
+  height: 20px;
   padding: 0 4px;
   box-sizing: border-box;
   border-radius: 999px;
   background: ${(p) => p.$bg};
   color: ${(p) => p.$color};
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.35);
   line-height: 1;
 `;
 
@@ -70,12 +75,13 @@ export const useFlagLabel = () => {
 };
 
 // silent — без title: на картці значення значків уже є в її підказці
-export const SourceFlags = ({ flags, silent }) => {
+export const SourceFlags = ({ flags, silent, children }) => {
   const label = useFlagLabel();
-  if (!flags?.length) return null;
+  if (!flags?.length && !children) return null;
   return (
     <Row>
-      {flags.map((id) => <FlagIcon key={id} id={id} label={label(id)} silent={silent} />)}
+      {flags?.map((id) => <FlagIcon key={id} id={id} label={label(id)} silent={silent} />)}
+      {children}
     </Row>
   );
 };

@@ -1,5 +1,6 @@
 import React from "react";
 import styled from "styled-components";
+import { SiGooglegemini } from "react-icons/si";
 import { DEFAULT_BGS } from "../Hero/defaultBgs";
 
 import i18n from "../../i18n/i18n.js";
@@ -106,9 +107,9 @@ const WeatherBgModal = ({ locationName, bgMode, onSelect, onClose }) => (
       <BgGrid>
         {DEFAULT_BGS.filter((bg) => /\.(webp|jpe?g|png|gif)(\?.*)?$/i.test(bg.src || "")).map((bg, idx) => (
           <BgItem key={idx} $active={bgMode === bg.src} onClick={() => onSelect(bg.src)}>
-            {bg.author && (
+            {bg.author && (bg.author !== "TheTurkeyStudio" || bg.hasTurkeys) && (
               <TopOverlay>
-                <div style={{ fontWeight: "bold" }}>{bg.author}</div>
+                <div style={{ fontWeight: "bold" }} title={bg.author}>{bg.aiGenerated ? <SiGooglegemini size={13} aria-label={bg.author} style={{ display: "inline-block", verticalAlign: "-2px" }} /> : bg.author}</div>
                 {bg.source && <div>{bg.source}</div>}
               </TopOverlay>
             )}
