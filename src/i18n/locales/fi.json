@@ -356,6 +356,7 @@
       "tvSubtitle": "Ukrainalaiset elokuvat ja TV",
       "tvNote": "Tilauksella",
       "blocklySubtitle": "Ohjelmoinnin perusteet",
+      "wikipediaSubtitle": "Vapaa tietosanakirja",
       "mindTitle": "Aivotreeni",
       "mindSubtitle": "Laskut ja parit · offline"
     },
@@ -467,6 +468,10 @@
       "easy": "Helppo",
       "hard": "Vaikea",
       "madeWith": "Tehty pöyhkeällä rakkaudella"
+    },
+    "wiki": {
+      "translate": "Käännä ukrainaksi",
+      "original": "Näytä alkuperäinen"
     },
     "tv": {
       "hint": "Tyhjä? Avaa erikseen.",
@@ -790,6 +795,8 @@
       "navchannia": "Ohje",
       "ostannieOnovlennia30Serpnia": "Päivitetty viimeksi: 30. elokuuta 2026",
       "chomuTrebaObratyNas": "Miksi valita meidät?",
+      "kontakty": "Yhteystiedot",
+      "vsiKontakty": "Kaikki yhteystiedot",
       "znaityPytanniaAboVidpovid": "Etsi kysymys tai vastaus...",
       "poshukPytan": "Kysymysten haku",
       "ochystytyPoshuk": "Tyhjennä haku",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Kuvan esikatselu",
       "ostannieOnovlenniaData": "Päivitetty viimeksi: {{date}}",
       "chytatyDali": "Lue lisää",
+      "dyvytysia": "Katso",
       "znaideno": "Löytyi: {{count}}",
       "katUsi": "Kaikki",
       "katPochatok": "Aloitus",
       "katPosibnyky": "Oppaat",
+      "katVideo": "Video",
       "katProNas": "Tietoa",
       "katPravove": "Juridiset"
     },

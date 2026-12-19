@@ -7,19 +7,47 @@ import {
   signOut,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  sendEmailVerification,
 } from "firebase/auth";
 import { initializeFirestore } from "firebase/firestore";
+import { initializeAppCheck, ReCaptchaV3Provider, getToken } from "firebase/app-check";
 
-import { firebaseConfig } from "./firebaseConfig.js";
+import { firebaseConfig, appCheckSiteKey } from "./firebaseConfig.js";
 
 const app = initializeApp(firebaseConfig);
+
+// App Check: перед Firestore/Auth, щоб усі запити одразу ішли з токеном.
+// На localhost SDK друкує в консоль debug-токен — його додають у Firebase Console →
+// App Check → Apps → Manage debug tokens.
+let appCheck = null;
+if (appCheckSiteKey && typeof window !== "undefined") {
+  if (import.meta.env?.DEV) self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  try {
+    appCheck = initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider(appCheckSiteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+  } catch (err) {
+    console.warn("App Check не запустився:", err);
+  }
+}
+
+/** Токен App Check для запитів поза SDK (REST); null, якщо App Check вимкнено чи не вдався. */
+export const getAppCheckToken = async () => {
+  if (!appCheck) return null;
+  try {
+    return (await getToken(appCheck, false)).token;
+  } catch {
+    return null;
+  }
+};
 
 export const db = initializeFirestore(app, {
   experimentalForceLongPolling: true,
 });
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
-export { signInWithPopup, signInAnonymously, signOut };
+export { signInWithPopup, signInAnonymously, signOut, sendEmailVerification };
 
 /**
  * Гарантує Firebase-сесію для «локального» акаунта (пошта + пароль).

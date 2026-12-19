@@ -6,7 +6,7 @@
 // Сервер (firestore.rules) перевіряє ліміт сам: лічильник лише росте за день,
 // а час ставить сервер (muteSyncAt = serverTimestamp()).
 
-export const MUTE_SYNC_DAILY_LIMIT = 50;
+export const MUTE_SYNC_DAILY_LIMIT = 30;
 // Скільки заглушених новин зберігаємо в хмарі (старіші відкидаються)
 export const MUTED_NEWS_MAX = 1000;
 

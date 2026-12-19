@@ -356,6 +356,7 @@
       "tvSubtitle": "Film e TV ucraini",
       "tvNote": "In abbonamento",
       "blocklySubtitle": "Basi di programmazione",
+      "wikipediaSubtitle": "L’enciclopedia libera",
       "mindTitle": "Allena la mente",
       "mindSubtitle": "Calcoli e coppie · offline"
     },
@@ -467,6 +468,10 @@
       "easy": "Facile",
       "hard": "Difficile",
       "madeWith": "Fatto con amore borioso"
+    },
+    "wiki": {
+      "translate": "Traduci in ucraino",
+      "original": "Mostra originale"
     },
     "tv": {
       "hint": "Vuoto? Aprilo a parte.",
@@ -790,6 +795,8 @@
       "navchannia": "Guida",
       "ostannieOnovlennia30Serpnia": "Ultimo aggiornamento: 30 agosto 2026",
       "chomuTrebaObratyNas": "Perché scegliere noi?",
+      "kontakty": "Contatti",
+      "vsiKontakty": "Tutti i contatti",
       "znaityPytanniaAboVidpovid": "Trova una domanda o una risposta...",
       "poshukPytan": "Cerca domande",
       "ochystytyPoshuk": "Cancella ricerca",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Anteprima dell'immagine",
       "ostannieOnovlenniaData": "Ultimo aggiornamento: {{date}}",
       "chytatyDali": "Leggi di più",
+      "dyvytysia": "Guarda",
       "znaideno": "Trovati: {{count}}",
       "katUsi": "Tutto",
       "katPochatok": "Primi passi",
       "katPosibnyky": "Guide",
+      "katVideo": "Video",
       "katProNas": "Informazioni",
       "katPravove": "Legale"
     },

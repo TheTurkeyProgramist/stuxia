@@ -356,6 +356,7 @@
       "tvSubtitle": "Украинско кино и ТВ",
       "tvNote": "С абонамент",
       "blocklySubtitle": "Основи на програмирането",
+      "wikipediaSubtitle": "Свободната енциклопедия",
       "mindTitle": "Тренажор за ума",
       "mindSubtitle": "Смятане и двойки · офлайн"
     },
@@ -467,6 +468,10 @@
       "easy": "Лесно",
       "hard": "Трудно",
       "madeWith": "Направено с надута любов"
+    },
+    "wiki": {
+      "translate": "Превод на украински",
+      "original": "Покажи оригинала"
     },
     "tv": {
       "hint": "Празно? Отворете отделно.",
@@ -790,6 +795,8 @@
       "navchannia": "Помощ",
       "ostannieOnovlennia30Serpnia": "Последна актуализация: 30 август 2026 г.",
       "chomuTrebaObratyNas": "Защо да изберете нас?",
+      "kontakty": "Контакти",
+      "vsiKontakty": "Всички контакти",
       "znaityPytanniaAboVidpovid": "Намерете въпрос или отговор...",
       "poshukPytan": "Търсене на въпроси",
       "ochystytyPoshuk": "Изчисти търсенето",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Преглед на изображението",
       "ostannieOnovlenniaData": "Последна актуализация: {{date}}",
       "chytatyDali": "Прочети още",
+      "dyvytysia": "Гледай",
       "znaideno": "Намерени: {{count}}",
       "katUsi": "Всички",
       "katPochatok": "Начало",
       "katPosibnyky": "Ръководства",
+      "katVideo": "Видео",
       "katProNas": "За сайта",
       "katPravove": "Правни"
     },

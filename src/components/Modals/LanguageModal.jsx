@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { lockScroll } from "../../utils/scrollLock.js";
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import styled from 'styled-components';
@@ -80,14 +81,7 @@ const LanguageModal = ({ isOpen, onClose, isDarkMode = true }) => {
   // режимі (App.css, html.site-mirrored) — body, тож ховаємо на обох і повертаємо як було
   useEffect(() => {
     if (!isOpen) return undefined;
-    const { documentElement: html, body } = document;
-    const prev = [html.style.overflow, body.style.overflow];
-    html.style.overflow = "hidden";
-    body.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = prev[0];
-      body.style.overflow = prev[1];
-    };
+    return lockScroll();
   }, [isOpen]);
 
   if (!isOpen) return null;

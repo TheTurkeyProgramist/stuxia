@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, forwardRef } from "react";
+import { lockScroll } from "../../utils/scrollLock.js";
 import styled, { css, keyframes } from "styled-components";
 import { SiRedragon, SiDungeonsanddragons } from "react-icons/si";
 import { GiSpikedDragonHead } from "react-icons/gi";
@@ -1014,12 +1015,11 @@ const ShopModal = ({ onClose, user, onUserUpdate }) => {
     const onKeyDown = (e) => {
       if (e.key === "Escape" && !qrOpenRef.current) handleClose();
     };
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockScroll();
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = prevOverflow;
+      unlock();
     };
   }, [handleClose]);
 

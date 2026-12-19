@@ -86,7 +86,7 @@ function DailyTips({ hourly, current, lat, lon, utcOffsetSeconds, isDarkMode, ui
   // «Сільський щит»: одна безпечна дія за прогнозом (заморозок, спека, злива, посуха)
   // Для перегляду без потрібної погоди: ?eco=frost|heat|rain|dry в адресі
   const forced = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("eco") : null;
-  const eco = useMemo(() => (["frost", "heat", "rain", "dry"].includes(forced) ? { id: forced, value: 5 } : pickEcoQuest(hourly, nowKey)), [hourly, nowKey, forced]);
+  const eco = useMemo(() => (["frost", "heat", "rain", "dry"].includes(forced) ? { id: forced, value: 5 } : pickEcoQuest(hourly, nowKey, Number.isFinite(lat) ? lat : null)), [hourly, nowKey, forced, lat]);
   if (!eco) {
     items.push({ key: "eco", icon: <FaShieldAlt />, title: t("ecoTitle"), value: t("ecoCalm"), sub: t("ecoTotal", { n: ecoTotal() }), color: NEUTRAL, advice: `${t("ecoCalmAdvice")} ${t("ecoTapHint")}`, onClick: () => setEcoOpen(true) });
   } else {

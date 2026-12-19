@@ -356,6 +356,7 @@
       "tvSubtitle": "Filme și TV din Ucraina",
       "tvNote": "Cu abonament",
       "blocklySubtitle": "Bazele programării",
+      "wikipediaSubtitle": "Enciclopedia liberă",
       "mindTitle": "Antrenament mental",
       "mindSubtitle": "Calcule și perechi · offline"
     },
@@ -467,6 +468,10 @@
       "easy": "Ușor",
       "hard": "Greu",
       "madeWith": "Făcut cu dragoste îngâmfată"
+    },
+    "wiki": {
+      "translate": "Traduce în ucraineană",
+      "original": "Arată originalul"
     },
     "tv": {
       "hint": "Gol? Deschide separat.",
@@ -790,6 +795,8 @@
       "navchannia": "Ajutor",
       "ostannieOnovlennia30Serpnia": "Ultima actualizare: 30 august 2026",
       "chomuTrebaObratyNas": "De ce să ne alegi pe noi?",
+      "kontakty": "Contact",
+      "vsiKontakty": "Toate contactele",
       "znaityPytanniaAboVidpovid": "Găsește o întrebare sau un răspuns...",
       "poshukPytan": "Căutare întrebări",
       "ochystytyPoshuk": "Șterge căutarea",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Previzualizare imagine",
       "ostannieOnovlenniaData": "Ultima actualizare: {{date}}",
       "chytatyDali": "Citește mai mult",
+      "dyvytysia": "Vezi",
       "znaideno": "Găsite: {{count}}",
       "katUsi": "Toate",
       "katPochatok": "Primii pași",
       "katPosibnyky": "Ghiduri",
+      "katVideo": "Video",
       "katProNas": "Despre",
       "katPravove": "Juridic"
     },

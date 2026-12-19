@@ -356,6 +356,7 @@
       "tvSubtitle": "우크라이나 영화와 TV",
       "tvNote": "구독 필요",
       "blocklySubtitle": "프로그래밍 기초",
+      "wikipediaSubtitle": "우리 모두의 백과사전",
       "mindTitle": "두뇌 훈련",
       "mindSubtitle": "계산과 짝 맞추기 · 오프라인"
     },
@@ -467,6 +468,10 @@
       "easy": "쉬움",
       "hard": "어려움",
       "madeWith": "도도한 사랑으로 만들었습니다"
+    },
+    "wiki": {
+      "translate": "우크라이나어로 번역",
+      "original": "원문 보기"
     },
     "tv": {
       "hint": "빈 화면인가요? 따로 여세요.",
@@ -790,6 +795,8 @@
       "navchannia": "도움말",
       "ostannieOnovlennia30Serpnia": "마지막 업데이트: 2026년 8월 30일",
       "chomuTrebaObratyNas": "왜 저희를 선택해야 할까요?",
+      "kontakty": "연락처",
+      "vsiKontakty": "모든 연락처",
       "znaityPytanniaAboVidpovid": "질문이나 답변 찾기...",
       "poshukPytan": "질문 검색",
       "ochystytyPoshuk": "검색 지우기",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "이미지 미리보기",
       "ostannieOnovlenniaData": "마지막 업데이트: {{date}}",
       "chytatyDali": "더 읽기",
+      "dyvytysia": "보기",
       "znaideno": "검색 결과: {{count}}",
       "katUsi": "전체",
       "katPochatok": "시작하기",
       "katPosibnyky": "가이드",
+      "katVideo": "영상",
       "katProNas": "소개",
       "katPravove": "법적 고지"
     },

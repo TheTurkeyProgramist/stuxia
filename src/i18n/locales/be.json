@@ -356,6 +356,7 @@
       "tvSubtitle": "Украінскае кіно і ТБ",
       "tvNote": "Па падпісцы",
       "blocklySubtitle": "Асновы праграмавання",
+      "wikipediaSubtitle": "Свободная энцыклапедыя",
       "mindTitle": "Трэнажор розуму",
       "mindSubtitle": "Лік і пары · афлайн"
     },
@@ -467,6 +468,10 @@
       "easy": "Просты",
       "hard": "Складаны",
       "madeWith": "Зроблена з пыхлівай любоўю"
+    },
+    "wiki": {
+      "translate": "Перакласці на ўкраінскую",
+      "original": "Паказаць арыгінал"
     },
     "tv": {
       "hint": "Пуста? Адкрыйце асобна.",
@@ -790,6 +795,8 @@
       "navchannia": "Даведка",
       "ostannieOnovlennia30Serpnia": "Апошняе абнаўленне: 30 жніўня 2026 года",
       "chomuTrebaObratyNas": "Чаму варта абраць нас?",
+      "kontakty": "Кантакты",
+      "vsiKontakty": "Усе кантакты",
       "znaityPytanniaAboVidpovid": "Знайсці пытанне або адказ...",
       "poshukPytan": "Пошук пытанняў",
       "ochystytyPoshuk": "Ачысціць пошук",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Прэв'ю выявы",
       "ostannieOnovlenniaData": "Апошняе абнаўленне: {{date}}",
       "chytatyDali": "Чытаць далей",
+      "dyvytysia": "Глядзець",
       "znaideno": "Знойдзена: {{count}}",
       "katUsi": "Усё",
       "katPochatok": "Пачатак",
       "katPosibnyky": "Дапаможнікі",
+      "katVideo": "Відэа",
       "katProNas": "Пра Стыхію",
       "katPravove": "Прававое"
     },

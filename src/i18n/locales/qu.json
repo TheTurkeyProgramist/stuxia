@@ -356,6 +356,7 @@
       "tvSubtitle": "Ucraniamanta peliculakuna, TV",
       "tvNote": "Qullqiwan",
       "blocklySubtitle": "Programacionpa qallariynin",
+      "wikipediaSubtitle": "Kishpi yachaykamay",
       "mindTitle": "Yuyay kallpanchay",
       "mindSubtitle": "Yupay, iskaymanta · mana internet"
     },
@@ -467,6 +468,10 @@
       "easy": "Mana sasa",
       "hard": "Sasa",
       "madeWith": "Hatunchakuq munakuywan ruwasqa"
+    },
+    "wiki": {
+      "translate": "Ukraniyaman tikray",
+      "original": "Qallariq simita rikuchiy"
     },
     "tv": {
       "hint": "Chusaqchu? Sapaqpi kichay.",
@@ -790,6 +795,8 @@
       "navchannia": "Yanapay",
       "ostannieOnovlennia30Serpnia": "Qhipa musuqchay: 30 agosto 2026",
       "chomuTrebaObratyNas": "Imanaqtintaq ñuqaykuta akllanki?",
+      "kontakty": "Willanakuy",
+      "vsiKontakty": "Llapan willanakuykuna",
       "znaityPytanniaAboVidpovid": "Tapukuyta utaq kutichiyta maskay...",
       "poshukPytan": "Tapukuykunata maskay",
       "ochystytyPoshuk": "Maskayta pichay",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Siq'ipa ñawpaq rikuynin",
       "ostannieOnovlenniaData": "Qhipa musuqchay: {{date}}",
       "chytatyDali": "Astawan ñawinchay",
+      "dyvytysia": "Qhaway",
       "znaideno": "Tarisqa: {{count}}",
       "katUsi": "Llapan",
       "katPochatok": "Qallariy",
       "katPosibnyky": "Pusaqkuna",
+      "katVideo": "Video",
       "katProNas": "Imamanta",
       "katPravove": "Kamachiy"
     },

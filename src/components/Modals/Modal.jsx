@@ -1,6 +1,8 @@
+import toast from "react-hot-toast";
 import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { FaLock, FaGoogle } from "react-icons/fa";
+import { FaLock } from "react-icons/fa";
+import { FcGoogle } from "react-icons/fc";
 import styled, { keyframes } from "styled-components";
 import localforage from "localforage";
 import InfoModal from "./UserSearchModal.jsx";
@@ -15,10 +17,12 @@ import {
   googleProvider,
   signInWithPopup,
   ensureEmailPasswordAuth,
+  sendEmailVerification,
   signOut,
 } from "../../firebase";
 import { rememberDeviceAccount } from "../../utils/deviceAccounts";
 import { MAX_DEVICE_ACCOUNTS } from "../../utils/ownLimits";
+import { lockScroll } from "../../utils/scrollLock.js";
 
 import i18n from "../../i18n/i18n.js";
 const slideIn = keyframes`
@@ -59,7 +63,11 @@ const ModalOverlay = styled.div`
   justify-content: center;
   align-items: center;
   backdrop-filter: blur(3px);
-  z-index: 1000;
+  /* вище за всі секції сторінки (вони сягають 10001+), як у LanguageModal */
+  z-index: 200000;
+  overflow-y: auto;
+  padding: 12px 0;
+  box-sizing: border-box;
   animation: ${(props) => (props.$isClosing ? fadeOut : "none")} 0.5s ease-out
     forwards;
 `;
@@ -78,7 +86,7 @@ const ModalContent = styled.div`
   flex-direction: column;
   gap: 12px;
   box-shadow: 0 22px 60px rgba(15, 23, 42, 0.32);
-  max-height: 90vh;
+  max-height: calc(100dvh - 24px);
   overflow-y: auto;
   border: 1px solid ${(props) => (props.$isDarkMode ? "#3d3f4d" : "#f1d9c5")};
   animation: ${(props) => (props.$isClosing ? slideOut : slideIn)} 0.5s ease-out
@@ -104,15 +112,25 @@ const FormColumn = styled.div`
 
 const CloseButton = styled.button`
   position: absolute;
-  top: -4px;
-  right: 5px;
-  background: none;
-  border: none;
-  font-size: 34px;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid ${(props) => (props.$isDarkMode ? "#3d3f4d" : "#ebd4c0")};
+  background: ${(props) => (props.$isDarkMode ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.04)")};
+  font-size: 22px;
+  line-height: 1;
   cursor: pointer;
   color: ${(props) => (props.$isDarkMode ? "#f5f5f5" : "#000000")};
+  transition: background 0.2s ease, color 0.2s ease;
   &:hover {
     color: #ffb36c;
+    background: ${(props) => (props.$isDarkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)")};
   }
 `;
 
@@ -132,10 +150,14 @@ const Title = styled.h3`
 
 const HeaderCaption = styled.div`
   text-align: center;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.5;
   color: ${(props) => (props.$isDarkMode ? "#d6d6d6" : "#5d5d5d")};
   margin-top: -4px;
+  /* один рядок на нормальній ширині; на вузьких телефонах дозволяємо перенос */
+  @media (min-width: 480px) {
+    white-space: nowrap;
+  }
 `;
 
 
@@ -226,30 +248,50 @@ const TermsBtn = styled.button`
 `;
 
 
-const GoogleButton = styled.button`
-  background: linear-gradient(135deg, #4d8af7 0%, #2d6ae8 100%);
-  color: white;
-  font-weight: 700;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 2px solid transparent;
-  cursor: pointer;
+// Ряд кнопок входу через провайдера.
+const ProviderRow = styled.div`
   display: flex;
+  gap: 10px;
+  align-items: stretch;
+  & > button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+`;
+
+// Рівний контур, біла/темна заливка, кольорове лого.
+const GoogleButton = styled.button`
+  background: ${(props) => (props.$isDarkMode ? "#131314" : "#ffffff")};
+  color: ${(props) => (props.$isDarkMode ? "#e3e3e3" : "#1f1f1f")};
+  border: 1px solid ${(props) => (props.$isDarkMode ? "#8e918f" : "#747775")};
+  border-radius: 8px;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 8px 12px;
+  cursor: pointer;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   width: 100%;
-  font-size: 16px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: 0 10px 22px rgba(66, 133, 244, 0.25);
+  font: 500 14px/1.4286 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  white-space: nowrap;
+  svg {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
   &:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: 0 12px 26px rgba(66, 133, 244, 0.32);
+    background: ${(props) => (props.$isDarkMode ? "#262628" : "#f2f2f2")};
+  }
+  &:focus-visible {
+    outline: 2px solid ${(props) => (props.$isDarkMode ? "#e3e3e3" : "#1f1f1f")};
+    outline-offset: 2px;
   }
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-    box-shadow: none;
   }
 `;
 
@@ -282,6 +324,9 @@ const Modal = ({
 
   useEffect(() => () => clearTimeout(closeTimerRef.current), []);
 
+  // Поки модалка відкрита, сторінка під нею не гортається.
+  useEffect(() => lockScroll(), []);
+
   const handleClose = (e) => {
     if (e) e.stopPropagation();
     if (closeTimerRef.current) return;
@@ -307,7 +352,25 @@ const Modal = ({
     try {
       const saved = await localforage.getItem("registered_user");
       const savedUser = saved?.account?.toLowerCase() === login ? saved : null;
-      if (!savedUser) return setError(i18n.t("modals.Modal.nevirnyiGmailAboParol"));
+      if (!savedUser) {
+        // Локального профілю немає (новий пристрій) — пробуємо акаунт, що вже існує у Firebase.
+        // Нових акаунтів тут не створюємо (createIfMissing: false), лише підтягуємо справжні.
+        const remote = await ensureEmailPasswordAuth(login, password, { createIfMissing: false });
+        if (!remote) return setError(i18n.t("modals.Modal.nevirnyiGmailAboParol"));
+        // Підтверджена пошта — єдина ознака, що це жива людина, а не вигадана адреса чи бот.
+        if (!remote.emailVerified) {
+          await sendEmailVerification(remote).catch(() => {});
+          await signOut(auth);
+          return setError(
+            i18n.t("modals.Modal.confirmEmailSent", {
+              defaultValue: "Підтвердіть пошту: ми надіслали лист на {{email}}. Після підтвердження увійдіть знову.",
+              email: login,
+            }),
+          );
+        }
+        await finishProviderLogin(remote, { email: login });
+        return;
+      }
 
       // Старі акаунти зберігали пароль відкритим текстом — приймаємо його
       // востаннє і одразу переводимо на хеш.
@@ -362,6 +425,27 @@ const Modal = ({
         );
       }
       if (firebaseUser) {
+        // Хмарні дані пишуться лише з підтвердженою поштою: оновлюємо токен після
+        // підтвердження, а непідтвердженим раз на добу надсилаємо лист.
+        try {
+          if (!firebaseUser.emailVerified) await firebaseUser.reload();
+          if (firebaseUser.emailVerified) {
+            await firebaseUser.getIdToken(true);
+          } else {
+            const key = `verify_mail_${firebaseUser.uid}`;
+            const last = Number(localStorage.getItem(key)) || 0;
+            if (Date.now() - last > 24 * 60 * 60 * 1000) {
+              localStorage.setItem(key, String(Date.now()));
+              await sendEmailVerification(firebaseUser);
+              toast(i18n.t("modals.Modal.confirmEmailSent", {
+                defaultValue: "Підтвердіть пошту: ми надіслали лист на {{email}}. Після підтвердження увійдіть знову.",
+                email: savedUser.account,
+              }));
+            }
+          }
+        } catch (err) {
+          console.warn("Перевірка пошти не вдалася:", err?.code || err);
+        }
         loggedUser = {
           ...loggedUser,
           uid: firebaseUser.uid,
@@ -379,6 +463,57 @@ const Modal = ({
     }
   };
 
+  // Спільне завершення входу через Google чи Firebase: ліміт акаунтів на пристрої,
+  // локальний профіль і onRegister. extra — пошта/ім'я, яких може не бути у firebaseUser
+  // (напр. пошта, якої може не бути у firebaseUser).
+  const finishProviderLogin = async (firebaseUser, extra = {}, e) => {
+    if (!(await rememberDeviceAccount(firebaseUser.uid))) {
+      await signOut(auth);
+      setError(i18n.t("modals.Modal.accountsLimit", { max: MAX_DEVICE_ACCOUNTS }));
+      return false;
+    }
+
+    const registrationData = {
+      uid: firebaseUser.uid,
+      id: firebaseUser.uid,
+      account: firebaseUser.email || extra.email || "",
+      firstName:
+        firebaseUser.displayName ||
+        extra.name ||
+        firebaseUser.email ||
+        extra.email ||
+        i18n.t("modals.Modal.korystuvach"),
+      avatar: firebaseUser.photoURL || "",
+      photoURL: firebaseUser.photoURL || "",
+      textColor: "grey",
+      borderColor: "grey",
+      birthDate: "2000-01-01",
+    };
+
+    // registered_user — єдиний слот із облікових даних. Не затираємо
+    // чужий email-акаунт (і хеш пароля), а свій оновлюємо поверх.
+    const existing = await localforage.getItem("registered_user");
+    let sessionUser = registrationData;
+    if (!existing) {
+      await localforage.setItem("registered_user", registrationData);
+    } else if (
+      existing.account?.toLowerCase() === registrationData.account.toLowerCase()
+    ) {
+      const merged = {
+        ...existing,
+        uid: registrationData.uid,
+        id: registrationData.id,
+        photoURL: registrationData.photoURL || existing.photoURL || "",
+      };
+      await localforage.setItem("registered_user", merged);
+      sessionUser = stripSecrets(merged);
+    }
+    localforage.removeItem("signup_draft").catch(() => {});
+    onRegister(sessionUser);
+    handleClose(e);
+    return true;
+  };
+
   const handleGoogleAuth = async (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -388,47 +523,7 @@ const Modal = ({
     setError("");
     try {
       const result = await signInWithPopup(auth, googleProvider);
-      const firebaseUser = result.user;
-      if (!(await rememberDeviceAccount(firebaseUser.uid))) {
-        await signOut(auth);
-        setError(i18n.t("modals.Modal.accountsLimit", { max: MAX_DEVICE_ACCOUNTS }));
-        return;
-      }
-
-      const registrationData = {
-        uid: firebaseUser.uid,
-        id: firebaseUser.uid,
-        account: firebaseUser.email || "",
-        firstName:
-          firebaseUser.displayName || firebaseUser.email || i18n.t("modals.Modal.korystuvach"),
-        avatar: firebaseUser.photoURL || "",
-        photoURL: firebaseUser.photoURL || "",
-        textColor: "grey",
-        borderColor: "grey",
-        birthDate: "2000-01-01",
-      };
-
-      // registered_user — єдиний слот із облікових даних. Не затираємо
-      // чужий email-акаунт (і хеш пароля), а свій оновлюємо поверх.
-      const existing = await localforage.getItem("registered_user");
-      let sessionUser = registrationData;
-      if (!existing) {
-        await localforage.setItem("registered_user", registrationData);
-      } else if (
-        existing.account?.toLowerCase() === registrationData.account.toLowerCase()
-      ) {
-        const merged = {
-          ...existing,
-          uid: registrationData.uid,
-          id: registrationData.id,
-          photoURL: registrationData.photoURL || existing.photoURL || "",
-        };
-        await localforage.setItem("registered_user", merged);
-        sessionUser = stripSecrets(merged);
-      }
-      localforage.removeItem("signup_draft").catch(() => {});
-      onRegister(sessionUser);
-      handleClose(e);
+      await finishProviderLogin(result.user, {}, e);
     } catch (err) {
       console.error("Google Auth Error:", err);
       if (err?.code !== "auth/popup-closed-by-user") {
@@ -486,7 +581,6 @@ const Modal = ({
                 {i18n.t("modals.Modal.uviity")}
               </SubmitButton>
             </LoginForm>
-            <Divider $isDarkMode={isDarkMode}>{i18n.t("modals.Modal.abo")}</Divider>
             {error && <ErrorMessage>{error}</ErrorMessage>}
 
             <CheckboxRow $isDarkMode={isDarkMode}>
@@ -509,14 +603,17 @@ const Modal = ({
                 </TermsBtn>
               </label>
             </CheckboxRow>
+            <ProviderRow>
             <GoogleButton
               type="button"
+              $isDarkMode={isDarkMode}
               onClick={handleGoogleAuth}
               disabled={isSubmitting}
             >
-              <FaGoogle aria-hidden="true" />
+              <FcGoogle aria-hidden="true" />
               {i18n.t("modals.Modal.googleVkhid")}
             </GoogleButton>
+            </ProviderRow>
           </FormColumn>
         </ModalContent>
       </ModalOverlay>

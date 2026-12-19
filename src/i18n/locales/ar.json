@@ -356,6 +356,7 @@
       "tvSubtitle": "أفلام وتلفزيون أوكراني",
       "tvNote": "باشتراك",
       "blocklySubtitle": "أساسيات البرمجة",
+      "wikipediaSubtitle": "الموسوعة الحرة",
       "mindTitle": "تمرين العقل",
       "mindSubtitle": "حساب وأزواج · دون إنترنت"
     },
@@ -467,6 +468,10 @@
       "easy": "سهل",
       "hard": "صعب",
       "madeWith": "صُنع بحبّ متعجرف"
+    },
+    "wiki": {
+      "translate": "الترجمة إلى الأوكرانية",
+      "original": "عرض النص الأصلي"
     },
     "tv": {
       "hint": "الإطار فارغ؟ افتحه منفصلًا.",
@@ -790,6 +795,8 @@
       "navchannia": "المساعدة",
       "ostannieOnovlennia30Serpnia": "آخر تحديث: 30 أغسطس 2026",
       "chomuTrebaObratyNas": "لماذا تختارنا؟",
+      "kontakty": "التواصل",
+      "vsiKontakty": "كل جهات الاتصال",
       "znaityPytanniaAboVidpovid": "ابحث عن سؤال أو إجابة...",
       "poshukPytan": "البحث في الأسئلة",
       "ochystytyPoshuk": "مسح البحث",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "معاينة الصورة",
       "ostannieOnovlenniaData": "آخر تحديث: {{date}}",
       "chytatyDali": "اقرأ المزيد",
+      "dyvytysia": "مشاهدة",
       "znaideno": "تم العثور على: {{count}}",
       "katUsi": "الكل",
       "katPochatok": "البداية",
       "katPosibnyky": "الأدلة",
+      "katVideo": "فيديو",
       "katProNas": "حول الموقع",
       "katPravove": "قانوني"
     },

@@ -22,12 +22,12 @@ const PORT = 8085;
 const BASE = `http://${HOST}:${PORT}/v1/projects/${PROJECT}/databases/(default)/documents`;
 
 const apps = [];
-const dbFor = (uid, provider = "password") => {
+const dbFor = (uid, provider = "password", verified = true) => {
   const app = initializeApp({ projectId: PROJECT, apiKey: "demo" }, `app-${apps.length}`);
   apps.push(app);
   const db = getFirestore(app);
   const mockUserToken = uid
-    ? { user_id: uid, sub: uid, firebase: { sign_in_provider: provider } }
+    ? { user_id: uid, sub: uid, email_verified: verified, firebase: { sign_in_provider: provider } }
     : undefined;
   connectFirestoreEmulator(db, HOST, PORT, mockUserToken ? { mockUserToken } : {});
   return db;
@@ -90,6 +90,7 @@ const run = async () => {
   const bob = dbFor("bob");
   const anon = dbFor("anon1", "anonymous");
   const guest = dbFor(null);
+  const unverified = dbFor("carol", "password", false);
 
   console.log("\nconfig/{uid}: налаштування");
   await clearAll();
@@ -102,8 +103,8 @@ const run = async () => {
     setDoc(aliceCfg, counted({ settings: { isDarkMode: false } }, "settingsSyncCount", "settingsSyncAt", 1), { merge: true }));
   await expectAllow("лічильник зріс до 2", () =>
     setDoc(aliceCfg, counted({ settings: { isDarkMode: false } }, "settingsSyncCount", "settingsSyncAt", 2), { merge: true }));
-  await expectDeny("лічильник понад ліміт (101)", () =>
-    setDoc(aliceCfg, counted({ settings }, "settingsSyncCount", "settingsSyncAt", 201), { merge: true }));
+  await expectDeny("лічильник понад ліміт (61)", () =>
+    setDoc(aliceCfg, counted({ settings }, "settingsSyncCount", "settingsSyncAt", 61), { merge: true }));
   await expectDeny("час з браузера замість серверного (підробка дати)", () =>
     setDoc(aliceCfg, { settings, settingsSyncCount: 1, settingsSyncAt: Timestamp.fromDate(new Date(Date.now() - 2 * 864e5)) }, { merge: true }));
   await expectDeny("скинути лічильник без зміни налаштувань", () =>
@@ -127,13 +128,16 @@ const run = async () => {
   await expectDeny("без входу пише config/alice", () =>
     setDoc(doc(guest, "config", "alice"), { settings }, { merge: true }));
 
+  await expectDeny("пошта не підтверджена — запис у config заборонено", () =>
+    setDoc(doc(unverified, "config", "carol"), counted({ settings }, "settingsSyncCount", "settingsSyncAt", 1), { merge: true }));
+
   console.log("\nconfig/{uid}: нова доба");
   await clearAll();
   await seed("config/alice", {
-    settingsSyncCount: { integerValue: "200" },
+    settingsSyncCount: { integerValue: "60" },
     settingsSyncAt: { timestampValue: yesterdayIso() },
   });
-  await expectAllow("учора було 100 — сьогодні знову з 1", () =>
+  await expectAllow("учора було 60 — сьогодні знову з 1", () =>
     setDoc(aliceCfg, counted({ settings }, "settingsSyncCount", "settingsSyncAt", 1), { merge: true }));
   await expectDeny("сьогодні вже 1 — повтор 1 заборонено", () =>
     setDoc(aliceCfg, counted({ settings: { isDarkMode: false } }, "settingsSyncCount", "settingsSyncAt", 1), { merge: true }));
@@ -183,16 +187,16 @@ const run = async () => {
   const card = { id: 1, isMain: false, locationName: "Київ", lat: 50.45, lon: 30.52 };
   await expectAllow("2 картки з лічильником", () =>
     setDoc(aliceCfg, counted({ savedWeatherCards: [card, { ...card, id: 2 }] }, "cardsSyncCount", "cardsSyncAt", 1), { merge: true }));
-  await expectDeny("11 карток (максимум 10)", () =>
-    setDoc(aliceCfg, counted({ savedWeatherCards: Array.from({ length: 11 }, (_, i) => ({ ...card, id: i })) }, "cardsSyncCount", "cardsSyncAt", 2), { merge: true }));
+  await expectDeny("12 карток (максимум 11)", () =>
+    setDoc(aliceCfg, counted({ savedWeatherCards: Array.from({ length: 12 }, (_, i) => ({ ...card, id: i })) }, "cardsSyncCount", "cardsSyncAt", 2), { merge: true }));
   await expectDeny("картки без лічильника", () =>
     setDoc(aliceCfg, { savedWeatherCards: [card] }, { merge: true }));
   await expectAllow("заглушені новини з лічильником", () =>
     setDoc(aliceCfg, counted({ mutedNews: ["https://a"] }, "muteSyncCount", "muteSyncAt", 1), { merge: true }));
-  await expectAllow("заглушені: 50-та за добу", () =>
-    setDoc(aliceCfg, counted({ mutedNews: ["https://b"] }, "muteSyncCount", "muteSyncAt", 50), { merge: true }));
-  await expectDeny("заглушені: 51-ша за добу", () =>
-    setDoc(aliceCfg, counted({ mutedNews: ["https://c"] }, "muteSyncCount", "muteSyncAt", 51), { merge: true }));
+  await expectAllow("заглушені: 30-та за добу", () =>
+    setDoc(aliceCfg, counted({ mutedNews: ["https://b"] }, "muteSyncCount", "muteSyncAt", 30), { merge: true }));
+  await expectDeny("заглушені: 31-ша за добу", () =>
+    setDoc(aliceCfg, counted({ mutedNews: ["https://c"] }, "muteSyncCount", "muteSyncAt", 31), { merge: true }));
   await clearAll();
   const newsFilter = { enabled: true, softMode: true, categories: { politics: "show" }, customWords: ["футбол", "/уряд(?:у|ом)?/iu"] };
   await expectAllow("фільтр новин з лічильником", () =>
@@ -207,8 +211,8 @@ const run = async () => {
     setDoc(aliceCfg, counted({ mutedNews: Array.from({ length: 1001 }, (_, i) => `u${i}`) }, "muteSyncCount", "muteSyncAt", 2), { merge: true }));
   await expectAllow("додавання картки: лічильник 1", () =>
     setDoc(aliceCfg, { cardAdditionsCount: 1, cardAdditionsAt: serverTimestamp() }, { merge: true }));
-  await expectDeny("додавання картки: 21-ше", () =>
-    setDoc(aliceCfg, { cardAdditionsCount: 21, cardAdditionsAt: serverTimestamp() }, { merge: true }));
+  await expectDeny("додавання картки: 11-те", () =>
+    setDoc(aliceCfg, { cardAdditionsCount: 11, cardAdditionsAt: serverTimestamp() }, { merge: true }));
 
   console.log("\nскарги");
   await clearAll();
@@ -247,10 +251,10 @@ const run = async () => {
 
   await clearAll();
   await seed("config/alice", {
-    reportCount: { integerValue: "20" },
+    reportCount: { integerValue: "10" },
     reportAt: { timestampValue: new Date().toISOString() },
   });
-  await expectDeny("21-ша скарга за добу", () => reportBatch(alice, "alice", "n8", 21));
+  await expectDeny("11-та скарга за добу", () => reportBatch(alice, "alice", "n8", 11));
 
   console.log("\nджерела (rss_reports)");
   await clearAll();

@@ -356,6 +356,7 @@
       "tvSubtitle": "乌克兰影视",
       "tvNote": "需订阅",
       "blocklySubtitle": "编程基础",
+      "wikipediaSubtitle": "自由的百科全书",
       "mindTitle": "脑力训练",
       "mindSubtitle": "算术与配对 · 离线"
     },
@@ -467,6 +468,10 @@
       "easy": "简单",
       "hard": "困难",
       "madeWith": "怀着傲娇的爱制作"
+    },
+    "wiki": {
+      "translate": "翻译成乌克兰语",
+      "original": "显示原文"
     },
     "tv": {
       "hint": "空白？请单独打开。",
@@ -790,6 +795,8 @@
       "navchannia": "帮助",
       "ostannieOnovlennia30Serpnia": "最后更新：2026 年 8 月 30 日",
       "chomuTrebaObratyNas": "为什么选择我们？",
+      "kontakty": "联系方式",
+      "vsiKontakty": "全部联系方式",
       "znaityPytanniaAboVidpovid": "查找问题或答案...",
       "poshukPytan": "搜索问题",
       "ochystytyPoshuk": "清除搜索",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "图片预览",
       "ostannieOnovlenniaData": "最后更新：{{date}}",
       "chytatyDali": "阅读更多",
+      "dyvytysia": "观看",
       "znaideno": "找到：{{count}}",
       "katUsi": "全部",
       "katPochatok": "入门",
       "katPosibnyky": "指南",
+      "katVideo": "视频",
       "katProNas": "关于",
       "katPravove": "法律"
     },

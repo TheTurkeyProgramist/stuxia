@@ -6,12 +6,12 @@ import { loadFirebase } from "../firebaseLazy";
 import { getTodayKey, toDayKey, isPermissionDenied } from "./muteSync";
 
 export const CLOUD_LIMITS = {
-  settings: { countKey: "settingsSyncCount", atKey: "settingsSyncAt", limit: 200 },
-  cards: { countKey: "cardsSyncCount", atKey: "cardsSyncAt", limit: 100 },
+  settings: { countKey: "settingsSyncCount", atKey: "settingsSyncAt", limit: 60 },
+  cards: { countKey: "cardsSyncCount", atKey: "cardsSyncAt", limit: 30 },
   // Спільний ліміт для заглушених новин і налаштувань фільтра новин (newsFilter)
-  mute: { countKey: "muteSyncCount", atKey: "muteSyncAt", limit: 50 },
-  cardAdditions: { countKey: "cardAdditionsCount", atKey: "cardAdditionsAt", limit: 20 },
-  reports: { countKey: "reportCount", atKey: "reportAt", limit: 20 },
+  mute: { countKey: "muteSyncCount", atKey: "muteSyncAt", limit: 30 },
+  cardAdditions: { countKey: "cardAdditionsCount", atKey: "cardAdditionsAt", limit: 10 },
+  reports: { countKey: "reportCount", atKey: "reportAt", limit: 10 },
 };
 
 // Подія після вдалого запису — щоб лічильник у налаштуваннях оновлювався одразу

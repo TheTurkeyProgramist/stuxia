@@ -356,6 +356,7 @@
       "tvSubtitle": "Ukrainos filmai ir TV",
       "tvNote": "Su prenumerata",
       "blocklySubtitle": "Programavimo pagrindai",
+      "wikipediaSubtitle": "Laisvoji enciklopedija",
       "mindTitle": "Proto treniruoklis",
       "mindSubtitle": "Skaičiavimas ir poros · neprisijungus"
     },
@@ -467,6 +468,10 @@
       "easy": "Lengvas",
       "hard": "Sunkus",
       "madeWith": "Sukurta su pasipūtusia meile"
+    },
+    "wiki": {
+      "translate": "Versti į ukrainiečių kalbą",
+      "original": "Rodyti originalą"
     },
     "tv": {
       "hint": "Tuščia? Atverkite atskirai.",
@@ -790,6 +795,8 @@
       "navchannia": "Pagalba",
       "ostannieOnovlennia30Serpnia": "Paskutinis atnaujinimas: 2026 m. rugpjūčio 30 d.",
       "chomuTrebaObratyNas": "Kodėl verta rinktis mus?",
+      "kontakty": "Kontaktai",
+      "vsiKontakty": "Visi kontaktai",
       "znaityPytanniaAboVidpovid": "Raskite klausimą ar atsakymą...",
       "poshukPytan": "Ieškoti klausimų",
       "ochystytyPoshuk": "Išvalyti paiešką",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Vaizdo peržiūra",
       "ostannieOnovlenniaData": "Paskutinis atnaujinimas: {{date}}",
       "chytatyDali": "Skaityti toliau",
+      "dyvytysia": "Žiūrėti",
       "znaideno": "Rasta: {{count}}",
       "katUsi": "Visi",
       "katPochatok": "Pradžia",
       "katPosibnyky": "Vadovai",
+      "katVideo": "Vaizdo įrašai",
       "katProNas": "Apie",
       "katPravove": "Teisinė informacija"
     },

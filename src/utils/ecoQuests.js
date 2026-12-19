@@ -6,8 +6,16 @@ import { localNowKey } from "./dailyTips";
 const num = (v, d = null) => (Number.isFinite(Number(v)) && v !== null && v !== "" ? Number(v) : d);
 const LOG_KEY = "ecoQuestLog";
 
+/** Чи вегетаційний сезон: місяць із nowKey (YYYY-MM-DDTHH), півкуля за широтою. */
+const isGrowingSeason = (nowKey, lat) => {
+  let m = Number(String(nowKey).slice(5, 7));
+  if (!(m >= 1 && m <= 12)) return true;
+  if (lat !== null && lat !== undefined && lat !== "" && Number(lat) < 0) m = ((m + 5) % 12) + 1;
+  return m >= 3 && m <= 10;
+};
+
 /** Квест на найближчі ~36 год. Пріоритет: заморозок → спека → злива → посуха. */
-export const pickEcoQuest = (hourly, nowKey) => {
+export const pickEcoQuest = (hourly, nowKey, lat = null) => {
   if (!Array.isArray(hourly) || !nowKey) return null;
   const from = hourly.findIndex((h) => String(h.fullTime).slice(0, 13) >= nowKey);
   if (from === -1) return null;
@@ -22,7 +30,8 @@ export const pickEcoQuest = (hourly, nowKey) => {
   const rain24 = win.slice(0, 24).reduce((s, h) => s + num(h.precipitation, 0), 0);
 
   // Заморозок у «вегетаційну» погоду: вдень тепло, вночі ≤ 0 — саджанці й цвіт під загрозою
-  if (min <= 0 && max >= 5) return { id: "frost", value: Math.round(min) };
+  // Лише у вегетаційний сезон (берез.–жовт.; на півдні Землі зсув на пів року): узимку накривати нічого
+  if (min <= 0 && max >= 5 && isGrowingSeason(nowKey, lat)) return { id: "frost", value: Math.round(min) };
   if (max >= 30) return { id: "heat", value: Math.round(max) };
   if (rain24 >= 10) return { id: "rain", value: Math.round(rain24) };
   // Посуха: тепло й майже без опадів у вікні
@@ -108,7 +117,7 @@ export async function fetchEcoQuest(lat, lon, signal) {
   if (!res.ok) throw new Error(`forecast ${res.status}`);
   const j = await res.json();
   const hourly = (j.hourly?.time || []).map((tm, i) => ({ fullTime: tm, tempNum: j.hourly.temperature_2m[i], precipitation: j.hourly.precipitation[i] }));
-  const quest = pickEcoQuest(hourly, localNowKey(j.utc_offset_seconds));
+  const quest = pickEcoQuest(hourly, localNowKey(j.utc_offset_seconds), Number(lat));
   forecastCache.set(key, { at: Date.now(), quest });
   return quest;
 }

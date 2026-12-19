@@ -20,3 +20,11 @@ export const turnstileSiteKey = "0x4AAAAAAF7p4UWIAAnbw2_b";
 // Generate key pair → скопіюйте «Key pair» сюди.
 export const fcmVapidKey =
   "BIvwjqpK2ULD7e6R_cqPeod9Pky4z8ou3-3oyIz6EbExq08UAv6AutTEsM_k53-GOI4sl2MjRvPsf0j9A2WyOFw";
+
+// Публічний ключ сайту reCAPTCHA v3 для Firebase App Check: запити до Firestore/Auth
+// без підтвердження, що вони йдуть із справжнього сайту Стихії, сервер відхиляє
+// (коли в консолі увімкнено Enforce). Порожньо — App Check вимкнено.
+// Google Cloud / reCAPTCHA → Create key (Website, v3, домени stuxia.com і localhost) →
+// «Site key» сюди; Firebase Console → App Check → Apps → Web → reCAPTCHA → «Secret key».
+// Лише після перевірки в Metrics можна натиснути Enforce для Firestore і Authentication.
+export const appCheckSiteKey = "";

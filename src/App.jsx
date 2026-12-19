@@ -244,7 +244,7 @@ const cardLimitMessage = (hideGpsCard) =>
     : i18n.t("ui.App.mozhnaMatyNeBilshe2", { MAX_CUSTOM_WEATHER_CARDS: MAX_CUSTOM_WEATHER_CARDS });
 // Понад цю кількість — попередження про навантаження на пристрій
 const SOFT_CUSTOM_WEATHER_CARDS = 7;
-const MAX_DAILY_CARD_ADDITIONS = 20;
+const MAX_DAILY_CARD_ADDITIONS = 10;
 const Aihelp = lazyWithRetry(() => import("./components/Aihelp/Aihelp.jsx"));
 const ShopModal = lazyWithRetry(modalLoaders.shop);
 const ClimateMap = lazyWithRetry(() => import("./components/ClimateMap/ClimateMap.jsx"));

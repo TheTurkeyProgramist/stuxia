@@ -356,6 +356,7 @@
       "tvSubtitle": "Ukrayna filmleri ve TV",
       "tvNote": "Abonelikle",
       "blocklySubtitle": "Programlamanın temelleri",
+      "wikipediaSubtitle": "Özgür ansiklopedi",
       "mindTitle": "Zihin antrenmanı",
       "mindSubtitle": "Hesap ve eşleştirme · çevrimdışı"
     },
@@ -467,6 +468,10 @@
       "easy": "Kolay",
       "hard": "Zor",
       "madeWith": "Kibirli bir sevgiyle yapıldı"
+    },
+    "wiki": {
+      "translate": "Ukraynacaya çevir",
+      "original": "Aslını göster"
     },
     "tv": {
       "hint": "Boş mu? Ayrıca açın.",
@@ -790,6 +795,8 @@
       "navchannia": "Yardım",
       "ostannieOnovlennia30Serpnia": "Son güncelleme: 30 Ağustos 2026",
       "chomuTrebaObratyNas": "Neden bizi seçmelisiniz?",
+      "kontakty": "İletişim",
+      "vsiKontakty": "Tüm iletişim",
       "znaityPytanniaAboVidpovid": "Soru veya cevap bul...",
       "poshukPytan": "Soru arama",
       "ochystytyPoshuk": "Aramayı temizle",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Görsel önizleme",
       "ostannieOnovlenniaData": "Son güncelleme: {{date}}",
       "chytatyDali": "Devamını oku",
+      "dyvytysia": "İzle",
       "znaideno": "Bulunan: {{count}}",
       "katUsi": "Tümü",
       "katPochatok": "Başlarken",
       "katPosibnyky": "Rehberler",
+      "katVideo": "Video",
       "katProNas": "Hakkında",
       "katPravove": "Yasal"
     },

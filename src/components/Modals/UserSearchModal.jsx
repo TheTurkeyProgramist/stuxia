@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import { lockScroll } from "../../utils/scrollLock.js";
 import { useSelector } from "react-redux";
 import styled, { keyframes, css } from "styled-components";
 import rawFaqData from "./faqData.json";
+import ContactsSection, { ContactsList } from "./ContactsSection.jsx";
 import { DEFAULT_HERO_BG as hills } from "../Hero/defaultBgs";
 import texts from "../../media/backgrounds/scenes/egyptian-hieroglyphs.webp";
 import {
@@ -11,6 +13,8 @@ import {
   FiArrowUp,
   FiArrowRight,
   FiGrid,
+  FiVideo,
+  FiMail,
   FiFlag,
   FiBookOpen,
   FiInfo,
@@ -56,6 +60,7 @@ const FAQ_CATEGORIES = [
   { id: "all", key: "katUsi", Icon: FiGrid },
   { id: "start", key: "katPochatok", Icon: FiFlag },
   { id: "guides", key: "katPosibnyky", Icon: FiBookOpen },
+  { id: "media", key: "katVideo", Icon: FiVideo },
   { id: "about", key: "katProNas", Icon: FiInfo },
   { id: "legal", key: "katPravove", Icon: FiFileText },
 ];
@@ -233,6 +238,21 @@ const ModalTitle = styled.h1`
 `;
 
 // Дата й посилання «Чому треба обрати нас?» — одним рядком
+const ContactLink = styled.a`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: ${({ $isDarkMode }) => ($isDarkMode ? "#7ff3e6" : "#174348")};
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+`;
+
 const HeaderMeta = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -392,25 +412,36 @@ const EmptyState = styled.div`
 
 // Тиха примітка в самому низу угоди: як повернути одноразову пасхалку Доміно (DominoTutorial → DominoQuip)
 // Дно модалки — панель у стилі карток із фоном «Кейт і Доміно»
+// Той самий вигляд, що в блоку контактів і карток питань: квадратні рамки, кольорова смужка зверху
 const EasterEggNote = styled.p`
+  position: relative;
   box-sizing: border-box;
-  margin: 16px auto 8px;
-  max-width: 820px;
-  padding: 16px 20px;
-  text-align: center;
-  text-wrap: balance;
+  margin: 6px auto 8px;
+  width: 100%;
+  max-width: 1500px;
+  padding: 12px clamp(10px, 1.4vw, 16px) 10px;
+  text-align: left;
+  text-wrap: pretty;
   font-size: 13px;
   line-height: 1.45;
   color: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 12px;
-  background-color: #10262b;
-  background-image:
-    linear-gradient(rgba(6, 14, 18, 0.86), rgba(6, 14, 18, 0.9)),
-    url("${footerImage}");
-  background-position: center;
-  background-size: cover;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 0;
+  background:
+    radial-gradient(900px 200px at 0% 0%, rgba(127, 243, 230, 0.12), transparent 70%),
+    radial-gradient(700px 200px at 100% 100%, rgba(59, 110, 165, 0.22), transparent 70%),
+    linear-gradient(rgba(14, 34, 39, 0.94), rgba(14, 34, 39, 0.96)),
+    url("${footerImage}") center / cover,
+    #0e2227;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, #7ff3e6, #3b6ea5);
+  }
 
   .line {
     display: block;
@@ -421,9 +452,9 @@ const EasterEggNote = styled.p`
     display: block;
     width: fit-content;
     max-width: 100%;
-    margin: 4px auto 0;
-    padding: 3px 8px;
-    border-radius: 6px;
+    margin: 6px 0 0;
+    padding: 2px 8px;
+    border-radius: 0;
     font-family: Consolas, monospace;
     font-size: 12px;
     word-break: break-all;
@@ -494,8 +525,8 @@ const AccordionItem = styled.article`
   flex-direction: column;
   min-height: 170px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0;
   background-color: #174348;
   /* Темніший градієнт знизу: фото лишається настроєм, а не заважає читати */
   background-image: ${({ $image }) =>
@@ -506,6 +537,39 @@ const AccordionItem = styled.article`
   background-size: cover;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+
+  /* Відео: прев'ю окремим блоком ліворуч (без тексту поверх), підпис — на суцільному темному тлі; висота як у карток питань */
+  ${({ $video, $image }) =>
+    $video && $image
+      ? `
+    background-image: none;
+    background-color: #0b1a1d;
+    flex-direction: row;
+    align-items: stretch;
+    &::before {
+      content: "";
+      display: block;
+      flex: none;
+      width: 48%;
+      min-height: 100%;
+      background: url("${$image}") center / cover no-repeat;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    /* кнопка з текстом: без width:100%, інакше разом із прев'ю вона вилазить за картку */
+    & > button {
+      width: auto;
+      min-width: 0;
+    }`
+      : ""}
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, #7ff3e6, #3b6ea5);
+    pointer-events: none;
+  }
 
   &:hover,
   &:focus-within {
@@ -711,14 +775,15 @@ const FaqAnswerOverlay = styled.div`
 const FaqAnswerModal = styled.div`
   position: relative;
   box-sizing: border-box;
-  width: 95%;
+  width: ${({ $full }) => ($full ? "100%" : "95%")};
   max-width: none;
-  max-height: 85vh;
+  height: ${({ $full }) => ($full ? "100%" : "auto")};
+  max-height: ${({ $full }) => ($full ? "none" : "85vh")};
   display: flex;
   flex-direction: column;
   overflow: hidden;
   padding: 0;
-  border-radius: 14px;
+  border-radius: ${({ $full }) => ($full ? "0" : "14px")};
   color: #fff;
   background-color: #17252b;
   background-image: ${({ $backgroundImage }) =>
@@ -1034,14 +1099,7 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
   // режимі (html.site-mirrored) — body, тож ховаємо на обох і повертаємо як було
   useEffect(() => {
     if (!isOpen) return undefined;
-    const { documentElement: html, body } = document;
-    const prev = [html.style.overflow, body.style.overflow];
-    html.style.overflow = "hidden";
-    body.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = prev[0];
-      body.style.overflow = prev[1];
-    };
+    return lockScroll();
   }, [isOpen]);
 
   const pastEvents = React.useMemo(() => {
@@ -1067,7 +1125,7 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
     };
     const baseFaqData = rawFaqData.map((item) => ({
       ...item,
-      image: item.image ? (imageMap[item.image] ?? null) : null,
+      image: item.image ? (/^https:\/\//.test(item.image) ? item.image : (imageMap[item.image] ?? null)) : null,
     }));
 
     if (pastEvents.length > 0) {
@@ -1130,6 +1188,26 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
               />
             </div>
           );
+        }
+
+        if (block.type === "video") {
+          return (
+            <div key={`video-${index}`} style={{ position: "relative", width: "min(100%, calc((100dvh - 190px) * 16 / 9))", aspectRatio: "16 / 9", margin: "0 auto", overflow: "hidden", background: "#000" }}>
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${block.id}?rel=0`}
+                title={block.title || item.q}
+                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
+                loading="lazy"
+                allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            </div>
+          );
+        }
+
+        if (block.type === "contacts") {
+          return <ContactsList key={`contacts-${index}`} lang={i18n.resolvedLanguage || i18n.language} />;
         }
 
         if (block.type === "text") {
@@ -1204,6 +1282,12 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
             >
               {i18n.t("modals.UserSearchModal.chomuTrebaObratyNas")}
             </WhyUsLink>
+            <span className="dot" aria-hidden="true">·</span>
+            <span>{i18n.t("modals.UserSearchModal.kontakty")}:</span>
+            <ContactLink $isDarkMode={isDarkMode} href="mailto:theturkeystudio@gmail.com">
+              <FiMail aria-hidden="true" />
+              theturkeystudio@gmail.com
+            </ContactLink>
           </HeaderMeta>
         </Conten>
         <ScrollArea>
@@ -1291,6 +1375,7 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
                     key={originalIndex}
                     $index={displayIndex + 1}
                     $image={item.image || hills}
+                    $video={Boolean(item.cta)}
                     $accent={cardAccent}
                   >
                     <Question
@@ -1307,7 +1392,7 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
                           : i18n.t("modals.UserSearchModal.natysnitShchobPerehlianutyVidpovid")}
                       </AnswerPreview>
                       <ReadMore data-read-more $accent={cardAccent}>
-                        {i18n.t("modals.UserSearchModal.chytatyDali")}
+                        {i18n.t(item.cta === "watch" ? "modals.UserSearchModal.dyvytysia" : "modals.UserSearchModal.chytatyDali")}
                         <FiArrowRight aria-hidden="true" />
                       </ReadMore>
                     </Question>
@@ -1315,6 +1400,14 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
                 );
                 })}
               </AccordionWrapper>
+              <ContactsSection
+                lang={i18n.resolvedLanguage || i18n.language}
+                title={i18n.t("modals.UserSearchModal.kontakty")}
+                allLabel={i18n.t("modals.UserSearchModal.vsiKontakty")}
+                onOpenAll={() =>
+                  setSelectedFaq({ q: i18n.t("modals.UserSearchModal.kontakty"), a: "", image: null, full: true, content: [{ type: "contacts" }] })
+                }
+              />
               {!searchQuery && (
                 <EasterEggNote $isDarkMode={isDarkMode}>
                   <span className="line">{i18n.t("modals.UserSearchModal.dominoNoGambling")}</span>
@@ -1335,6 +1428,7 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
       {selectedFaq && (
         <FaqAnswerOverlay {...backdropProps("answer", () => setSelectedFaq(null))}>
           <FaqAnswerModal
+            $full={selectedFaq.cta === "watch" || selectedFaq.full}
             $backgroundImage={selectedFaq.image}
             onClick={(e) => e.stopPropagation()}
           >

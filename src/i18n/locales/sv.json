@@ -356,6 +356,7 @@
       "tvSubtitle": "Ukrainsk film och TV",
       "tvNote": "Med prenumeration",
       "blocklySubtitle": "Programmeringens grunder",
+      "wikipediaSubtitle": "Den fria encyklopedin",
       "mindTitle": "Hjärnträning",
       "mindSubtitle": "Räkning och par · offline"
     },
@@ -467,6 +468,10 @@
       "easy": "Lätt",
       "hard": "Svår",
       "madeWith": "Gjord med högdragen kärlek"
+    },
+    "wiki": {
+      "translate": "Översätt till ukrainska",
+      "original": "Visa originalet"
     },
     "tv": {
       "hint": "Tomt? Öppna separat.",
@@ -790,6 +795,8 @@
       "navchannia": "Hjälp",
       "ostannieOnovlennia30Serpnia": "Senast uppdaterad: 30 augusti 2026",
       "chomuTrebaObratyNas": "Varför välja oss?",
+      "kontakty": "Kontakt",
+      "vsiKontakty": "Alla kontakter",
       "znaityPytanniaAboVidpovid": "Hitta en fråga eller ett svar...",
       "poshukPytan": "Sök frågor",
       "ochystytyPoshuk": "Rensa sökningen",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Förhandsvisning av bild",
       "ostannieOnovlenniaData": "Senast uppdaterad: {{date}}",
       "chytatyDali": "Läs mer",
+      "dyvytysia": "Titta",
       "znaideno": "Hittade: {{count}}",
       "katUsi": "Alla",
       "katPochatok": "Kom igång",
       "katPosibnyky": "Guider",
+      "katVideo": "Video",
       "katProNas": "Om",
       "katPravove": "Juridiskt"
     },

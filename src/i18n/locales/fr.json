@@ -356,6 +356,7 @@
       "tvSubtitle": "Films et TV d'Ukraine",
       "tvNote": "Sur abonnement",
       "blocklySubtitle": "Bases de la programmation",
+      "wikipediaSubtitle": "L’encyclopédie libre",
       "mindTitle": "Entraînement cérébral",
       "mindSubtitle": "Calcul et paires · hors ligne"
     },
@@ -467,6 +468,10 @@
       "easy": "Facile",
       "hard": "Difficile",
       "madeWith": "Fait avec un amour prétentieux"
+    },
+    "wiki": {
+      "translate": "Traduire en ukrainien",
+      "original": "Afficher l’original"
     },
     "tv": {
       "hint": "Vide ? Ouvrez-le à part.",
@@ -790,6 +795,8 @@
       "navchannia": "Aide",
       "ostannieOnovlennia30Serpnia": "Dernière mise à jour : 30 août 2026",
       "chomuTrebaObratyNas": "Pourquoi nous choisir ?",
+      "kontakty": "Contact",
+      "vsiKontakty": "Tous les contacts",
       "znaityPytanniaAboVidpovid": "Trouver une question ou une réponse...",
       "poshukPytan": "Rechercher des questions",
       "ochystytyPoshuk": "Effacer la recherche",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Aperçu de l'image",
       "ostannieOnovlenniaData": "Dernière mise à jour : {{date}}",
       "chytatyDali": "Lire la suite",
+      "dyvytysia": "Regarder",
       "znaideno": "Trouvés : {{count}}",
       "katUsi": "Tout",
       "katPochatok": "Premiers pas",
       "katPosibnyky": "Guides",
+      "katVideo": "Vidéo",
       "katProNas": "À propos",
       "katPravove": "Juridique"
     },

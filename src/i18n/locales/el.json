@@ -356,6 +356,7 @@
       "tvSubtitle": "Ουκρανικές ταινίες και TV",
       "tvNote": "Με συνδρομή",
       "blocklySubtitle": "Βασικά προγραμματισμού",
+      "wikipediaSubtitle": "Η ελεύθερη εγκυκλοπαίδεια",
       "mindTitle": "Εξάσκηση μυαλού",
       "mindSubtitle": "Πράξεις και ζευγάρια · εκτός σύνδεσης"
     },
@@ -467,6 +468,10 @@
       "easy": "Εύκολο",
       "hard": "Δύσκολο",
       "madeWith": "Φτιαγμένο με πομπώδη αγάπη"
+    },
+    "wiki": {
+      "translate": "Μετάφραση στα ουκρανικά",
+      "original": "Εμφάνιση πρωτοτύπου"
     },
     "tv": {
       "hint": "Κενό; Ανοίξτε το ξεχωριστά.",
@@ -790,6 +795,8 @@
       "navchannia": "Βοήθεια",
       "ostannieOnovlennia30Serpnia": "Τελευταία ενημέρωση: 30 Αυγούστου 2026",
       "chomuTrebaObratyNas": "Γιατί να μας επιλέξεις;",
+      "kontakty": "Επικοινωνία",
+      "vsiKontakty": "Όλες οι επαφές",
       "znaityPytanniaAboVidpovid": "Βρες μια ερώτηση ή απάντηση...",
       "poshukPytan": "Αναζήτηση ερωτήσεων",
       "ochystytyPoshuk": "Καθαρισμός αναζήτησης",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Προεπισκόπηση εικόνας",
       "ostannieOnovlenniaData": "Τελευταία ενημέρωση: {{date}}",
       "chytatyDali": "Διαβάστε περισσότερα",
+      "dyvytysia": "Δείτε",
       "znaideno": "Βρέθηκαν: {{count}}",
       "katUsi": "Όλα",
       "katPochatok": "Ξεκινώντας",
       "katPosibnyky": "Οδηγοί",
+      "katVideo": "Βίντεο",
       "katProNas": "Σχετικά",
       "katPravove": "Νομικά"
     },

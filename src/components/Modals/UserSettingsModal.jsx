@@ -1,4 +1,5 @@
 import { Fragment, createContext, useContext, useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
+import { lockScroll } from "../../utils/scrollLock.js";
 import { formatTime, isHour12, setHour12 } from "../../utils/timeFormat.js";
 import avatarPlaceholder from "../../media/characters/domino-avatar.webp";
 import { createPortal } from "react-dom";
@@ -1996,14 +1997,7 @@ const UserSettingsModal = ({
   // Поки «Параметри» відкриті — без скролбару сайту. Скролиться html, а в дзеркальному
   // режимі (App.css, html.site-mirrored) — body, тож ховаємо на обох і повертаємо як було
   useEffect(() => {
-    const { documentElement: html, body } = document;
-    const prev = [html.style.overflow, body.style.overflow];
-    html.style.overflow = "hidden";
-    body.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = prev[0];
-      body.style.overflow = prev[1];
-    };
+    return lockScroll();
   }, []);
 
   const isGuest = !user;

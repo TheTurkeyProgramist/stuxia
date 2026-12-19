@@ -356,6 +356,7 @@
       "tvSubtitle": "فیلم و تلویزیون اوکراینی",
       "tvNote": "با اشتراک",
       "blocklySubtitle": "مبانی برنامه‌نویسی",
+      "wikipediaSubtitle": "دانشنامهٔ آزاد",
       "mindTitle": "تمرین ذهن",
       "mindSubtitle": "حساب و جفت‌ها · آفلاین"
     },
@@ -467,6 +468,10 @@
       "easy": "آسان",
       "hard": "سخت",
       "madeWith": "ساخته‌شده با عشقی پرافاده"
+    },
+    "wiki": {
+      "translate": "ترجمه به اوکراینی",
+      "original": "نمایش متن اصلی"
     },
     "tv": {
       "hint": "خالی است؟ جداگانه باز کنید.",
@@ -790,6 +795,8 @@
       "navchannia": "راهنما",
       "ostannieOnovlennia30Serpnia": "آخرین به‌روزرسانی: ۳۰ اوت ۲۰۲۶",
       "chomuTrebaObratyNas": "چرا ما را انتخاب کنید؟",
+      "kontakty": "تماس",
+      "vsiKontakty": "همهٔ مخاطبان",
       "znaityPytanniaAboVidpovid": "پرسش یا پاسخی پیدا کنید...",
       "poshukPytan": "جست‌وجوی پرسش‌ها",
       "ochystytyPoshuk": "پاک کردن جست‌وجو",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "پیش‌نمایش تصویر",
       "ostannieOnovlenniaData": "آخرین به‌روزرسانی: {{date}}",
       "chytatyDali": "ادامه مطلب",
+      "dyvytysia": "تماشا",
       "znaideno": "یافت‌شده: {{count}}",
       "katUsi": "همه",
       "katPochatok": "شروع",
       "katPosibnyky": "راهنماها",
+      "katVideo": "ویدیو",
       "katProNas": "درباره",
       "katPravove": "حقوقی"
     },

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { lockScroll } from "../../utils/scrollLock.js";
 import { createPortal } from "react-dom";
 import localforage from "localforage";
 import { FaShieldAlt, FaSnowflake, FaSun, FaCloudRain, FaTint, FaTimes, FaCheck, FaMapMarkerAlt, FaUsers, FaChevronDown, FaTasks, FaUserShield, FaLock } from "react-icons/fa";
@@ -78,14 +79,7 @@ export default function EcoShieldModal({ isDarkMode, onClose }) {
 
   // Сторінка під модалкою не прокручується — інакше з'являється другий скролбар
   useEffect(() => {
-    const { overflow } = document.body;
-    const htmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = overflow;
-      document.documentElement.style.overflow = htmlOverflow;
-    };
+    return lockScroll();
   }, []);
 
   // Збережені картки міст

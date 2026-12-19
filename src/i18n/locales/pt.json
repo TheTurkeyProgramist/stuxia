@@ -356,6 +356,7 @@
       "tvSubtitle": "Filmes e TV da Ucrânia",
       "tvNote": "Com assinatura",
       "blocklySubtitle": "Noções de programação",
+      "wikipediaSubtitle": "A enciclopédia livre",
       "mindTitle": "Treino mental",
       "mindSubtitle": "Contas e pares · offline"
     },
@@ -467,6 +468,10 @@
       "easy": "Fácil",
       "hard": "Difícil",
       "madeWith": "Feito com amor pomposo"
+    },
+    "wiki": {
+      "translate": "Traduzir para ucraniano",
+      "original": "Mostrar original"
     },
     "tv": {
       "hint": "Em branco? Abra à parte.",
@@ -790,6 +795,8 @@
       "navchannia": "Ajuda",
       "ostannieOnovlennia30Serpnia": "Última atualização: 30 de agosto de 2026",
       "chomuTrebaObratyNas": "Por que escolher a gente?",
+      "kontakty": "Contacto",
+      "vsiKontakty": "Todos os contactos",
       "znaityPytanniaAboVidpovid": "Encontrar uma pergunta ou resposta...",
       "poshukPytan": "Buscar perguntas",
       "ochystytyPoshuk": "Limpar busca",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Prévia da imagem",
       "ostannieOnovlenniaData": "Última atualização: {{date}}",
       "chytatyDali": "Ler mais",
+      "dyvytysia": "Assistir",
       "znaideno": "Encontrados: {{count}}",
       "katUsi": "Tudo",
       "katPochatok": "Primeiros passos",
       "katPosibnyky": "Guias",
+      "katVideo": "Vídeo",
       "katProNas": "Sobre",
       "katPravove": "Jurídico"
     },

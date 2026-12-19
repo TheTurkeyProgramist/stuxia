@@ -5,11 +5,11 @@ rules_version = '2';
 // Доба рахується за UTC (request.time), час запису ставить сервер (serverTimestamp()).
 //
 // Добові ліміти на акаунт (поля в config/{uid}):
-//   settings + customFeeds + customFrames → settingsSyncCount / settingsSyncAt — 200 (спільний)
-//   savedWeatherCards → cardsSyncCount    / cardsSyncAt     — 100
-//   mutedNews + newsFilter → muteSyncCount / muteSyncAt — 50 (спільний лічильник)
-//   додавання карток  → cardAdditionsCount / cardAdditionsAt — 20
-//   скарги на новини  → reportCount       / reportAt        — 20
+//   settings + customFeeds + customFrames → settingsSyncCount / settingsSyncAt — 60 (спільний)
+//   savedWeatherCards → cardsSyncCount    / cardsSyncAt     — 30
+//   mutedNews + newsFilter → muteSyncCount / muteSyncAt — 30 (спільний лічильник)
+//   додавання карток  → cardAdditionsCount / cardAdditionsAt — 10
+//   скарги на новини  → reportCount       / reportAt        — 10
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -23,9 +23,16 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // Справжній акаунт (Google, email), не анонімний вхід
-    function realAccount() {
+    // Справжній акаунт (Google, email), не анонімний вхід, з підтвердженою поштою:
+    // для ботів потрібні справжні скриньки, тож масово акаунти не наплодити.
+    // Вхід через Google підтверджений завжди.
+    function verifiedAccount() {
       return signedIn()
+        && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function realAccount() {
+      return verifiedAccount()
         && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
@@ -110,21 +117,21 @@ service cloud.firestore {
           'cardAdditionsCount', 'cardAdditionsAt',
           'reportCount', 'reportAt', 'customFeeds', 'customFrames'
         ])
-        && counterOk(keys, 'settings', 'settingsSyncCount', 'settingsSyncAt', 200)
-        && counterOk(keys, 'customFeeds', 'settingsSyncCount', 'settingsSyncAt', 200)
-        && counterOk(keys, 'customFrames', 'settingsSyncCount', 'settingsSyncAt', 200)
+        && counterOk(keys, 'settings', 'settingsSyncCount', 'settingsSyncAt', 60)
+        && counterOk(keys, 'customFeeds', 'settingsSyncCount', 'settingsSyncAt', 60)
+        && counterOk(keys, 'customFrames', 'settingsSyncCount', 'settingsSyncAt', 60)
         && (!keys.hasAny(['customFeeds'])
             || (d.customFeeds is list && d.customFeeds.size() <= 30))
         && (!keys.hasAny(['customFrames'])
             || (d.customFrames is list && d.customFrames.size() <= 30))
-        && counterOk(keys, 'savedWeatherCards', 'cardsSyncCount', 'cardsSyncAt', 100)
-        && counterOk(keys, 'mutedNews', 'muteSyncCount', 'muteSyncAt', 50)
-        && counterOk(keys, 'newsFilter', 'muteSyncCount', 'muteSyncAt', 50)
-        && counterOk(keys, 'cardAdditionsCount', 'cardAdditionsCount', 'cardAdditionsAt', 20)
-        && counterOk(keys, 'reportCount', 'reportCount', 'reportAt', 20)
+        && counterOk(keys, 'savedWeatherCards', 'cardsSyncCount', 'cardsSyncAt', 30)
+        && counterOk(keys, 'mutedNews', 'muteSyncCount', 'muteSyncAt', 30)
+        && counterOk(keys, 'newsFilter', 'muteSyncCount', 'muteSyncAt', 30)
+        && counterOk(keys, 'cardAdditionsCount', 'cardAdditionsCount', 'cardAdditionsAt', 10)
+        && counterOk(keys, 'reportCount', 'reportCount', 'reportAt', 10)
         && (!keys.hasAny(['settings']) || settingsOk())
         && (!keys.hasAny(['savedWeatherCards'])
-            || (d.savedWeatherCards is list && d.savedWeatherCards.size() <= 10))
+            || (d.savedWeatherCards is list && d.savedWeatherCards.size() <= 11))
         && (!keys.hasAny(['mutedNews'])
             || (d.mutedNews is list && d.mutedNews.size() <= 1000))
         && (!keys.hasAny(['newsFilter']) || newsFilterOk(d.newsFilter));
@@ -147,7 +154,7 @@ service cloud.firestore {
 
     // Скарга: додається/оновлюється рівно один запис — свій uid з часом сервера,
     // не частіше ніж раз на 24 год. Разом зі скаргою в тій самій транзакції
-    // має зрости лічильник скарг у config/{uid} (ліміт 20 на добу).
+    // має зрости лічильник скарг у config/{uid} (ліміт 10 на добу).
     function reporterOk() {
       let before = resource == null ? {} : resource.data.get('reporters', {});
       let after = request.resource.data.reporters;
@@ -176,8 +183,9 @@ service cloud.firestore {
     // але власник може стерти з нього свої дані (wipeOk) — для видалення акаунта
     match /config/{uid} {
       allow read: if isOwner(uid);
-      allow create: if isOwner(uid) && uid != 'global' && configWriteOk();
-      allow update: if isOwner(uid) && uid != 'global' && (configWriteOk() || wipeOk());
+      allow create: if isOwner(uid) && verifiedAccount() && uid != 'global' && configWriteOk();
+      // Видалити свої дані (wipeOk) можна й без підтвердженої пошти
+      allow update: if isOwner(uid) && uid != 'global' && ((verifiedAccount() && configWriteOk()) || wipeOk());
       allow delete: if false;
     }
 

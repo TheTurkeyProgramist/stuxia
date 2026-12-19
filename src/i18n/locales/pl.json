@@ -356,6 +356,7 @@
       "tvSubtitle": "Ukraińskie filmy i TV",
       "tvNote": "W abonamencie",
       "blocklySubtitle": "Podstawy programowania",
+      "wikipediaSubtitle": "Wolna encyklopedia",
       "mindTitle": "Trening umysłu",
       "mindSubtitle": "Rachunki i pary · offline"
     },
@@ -467,6 +468,10 @@
       "easy": "Łatwy",
       "hard": "Trudny",
       "madeWith": "Zrobione z nadętą miłością"
+    },
+    "wiki": {
+      "translate": "Przetłumacz na ukraiński",
+      "original": "Pokaż oryginał"
     },
     "tv": {
       "hint": "Pusto? Otwórz osobno.",
@@ -790,6 +795,8 @@
       "navchannia": "Pomoc",
       "ostannieOnovlennia30Serpnia": "Ostatnia aktualizacja: 30 sierpnia 2026",
       "chomuTrebaObratyNas": "Dlaczego warto wybrać nas?",
+      "kontakty": "Kontakt",
+      "vsiKontakty": "Wszystkie kontakty",
       "znaityPytanniaAboVidpovid": "Znajdź pytanie lub odpowiedź...",
       "poshukPytan": "Wyszukiwanie pytań",
       "ochystytyPoshuk": "Wyczyść wyszukiwanie",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Podgląd obrazu",
       "ostannieOnovlenniaData": "Ostatnia aktualizacja: {{date}}",
       "chytatyDali": "Czytaj dalej",
+      "dyvytysia": "Obejrzyj",
       "znaideno": "Znaleziono: {{count}}",
       "katUsi": "Wszystko",
       "katPochatok": "Pierwsze kroki",
       "katPosibnyky": "Poradniki",
+      "katVideo": "Wideo",
       "katProNas": "O stronie",
       "katPravove": "Prawne"
     },

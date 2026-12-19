@@ -1,4 +1,4 @@
-import { firebaseConfig } from "./firebaseConfig.js";
+import { firebaseConfig, appCheckSiteKey } from "./firebaseConfig.js";
 
 let firebasePromise = null;
 
@@ -47,9 +47,16 @@ const fromRestFields = (fields = {}) =>
 export async function listCollection(name) {
   const docs = [];
   let pageToken = "";
+  // REST не проходить через SDK, тож токен App Check додаємо самі (SDK тоді вантажиться)
+  const headers = {};
+  if (appCheckSiteKey) {
+    const token = await import("./firebase.js").then((fb) => fb.getAppCheckToken()).catch(() => null);
+    if (token) headers["X-Firebase-AppCheck"] = token;
+  }
   do {
     const res = await fetch(
       `${REST_BASE}/${name}?pageSize=300&key=${firebaseConfig.apiKey}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`,
+      { headers },
     );
     if (!res.ok) throw new Error(`Firestore REST ${res.status}`);
     const json = await res.json();

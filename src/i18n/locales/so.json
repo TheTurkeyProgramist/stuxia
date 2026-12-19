@@ -356,6 +356,7 @@
       "tvSubtitle": "Filimaan iyo TV Yukreeniyaan",
       "tvNote": "Rukumo",
       "blocklySubtitle": "Aasaaska barnaamij-samaynta",
+      "wikipediaSubtitle": "Ensaykloobidiyada xorta ah",
       "mindTitle": "Tababarka maskaxda",
       "mindSubtitle": "Xisaab iyo lammaane · offline"
     },
@@ -467,6 +468,10 @@
       "easy": "Fudud",
       "hard": "Adag",
       "madeWith": "Waxaa lagu sameeyay jacayl faan leh"
+    },
+    "wiki": {
+      "translate": "U tarjum Ukrayniyaan",
+      "original": "Muuji asalka"
     },
     "tv": {
       "hint": "Ma madhan yahay? Gooni u fur.",
@@ -790,6 +795,8 @@
       "navchannia": "Caawimaad",
       "ostannieOnovlennia30Serpnia": "Cusboonaysiintii ugu dambeysay: 30 Agoosto 2026",
       "chomuTrebaObratyNas": "Maxaad noo dooranaysaa?",
+      "kontakty": "Xiriir",
+      "vsiKontakty": "Dhammaan xiriirada",
       "znaityPytanniaAboVidpovid": "Raadi su'aal ama jawaab...",
       "poshukPytan": "Raadi su'aalaha",
       "ochystytyPoshuk": "Nadiifi raadinta",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Muuqaalka sawirka",
       "ostannieOnovlenniaData": "Cusboonaysiintii ugu dambaysay: {{date}}",
       "chytatyDali": "Akhri wax dheeraad ah",
+      "dyvytysia": "Daawo",
       "znaideno": "La helay: {{count}}",
       "katUsi": "Dhammaan",
       "katPochatok": "Bilow",
       "katPosibnyky": "Hagayaal",
+      "katVideo": "Fiidiyo",
       "katProNas": "Ku saabsan",
       "katPravove": "Sharci"
     },

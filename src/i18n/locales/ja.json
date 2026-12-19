@@ -356,6 +356,7 @@
       "tvSubtitle": "ウクライナの映画とTV",
       "tvNote": "要契約",
       "blocklySubtitle": "プログラミングの基礎",
+      "wikipediaSubtitle": "フリー百科事典",
       "mindTitle": "脳トレ",
       "mindSubtitle": "計算と神経衰弱・オフライン"
     },
@@ -467,6 +468,10 @@
       "easy": "かんたん",
       "hard": "むずかしい",
       "madeWith": "尊大な愛を込めて制作"
+    },
+    "wiki": {
+      "translate": "ウクライナ語に翻訳",
+      "original": "原文を表示"
     },
     "tv": {
       "hint": "空白の場合は別画面で開いてください。",
@@ -790,6 +795,8 @@
       "navchannia": "ヘルプ",
       "ostannieOnovlennia30Serpnia": "最終更新：2026年8月30日",
       "chomuTrebaObratyNas": "私たちを選ぶ理由",
+      "kontakty": "連絡先",
+      "vsiKontakty": "すべての連絡先",
       "znaityPytanniaAboVidpovid": "質問や回答を探す...",
       "poshukPytan": "質問を検索",
       "ochystytyPoshuk": "検索をクリア",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "画像のプレビュー",
       "ostannieOnovlenniaData": "最終更新：{{date}}",
       "chytatyDali": "続きを読む",
+      "dyvytysia": "見る",
       "znaideno": "見つかった件数：{{count}}",
       "katUsi": "すべて",
       "katPochatok": "はじめに",
       "katPosibnyky": "ガイド",
+      "katVideo": "動画",
       "katProNas": "概要",
       "katPravove": "規約"
     },

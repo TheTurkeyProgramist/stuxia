@@ -356,6 +356,7 @@
       "tvSubtitle": "Ukrán filmek és TV",
       "tvNote": "Előfizetéssel",
       "blocklySubtitle": "Programozási alapok",
+      "wikipediaSubtitle": "A szabad enciklopédia",
       "mindTitle": "Agytorna",
       "mindSubtitle": "Számolás és párok · offline"
     },
@@ -467,6 +468,10 @@
       "easy": "Könnyű",
       "hard": "Nehéz",
       "madeWith": "Dölyfös szeretettel készült"
+    },
+    "wiki": {
+      "translate": "Fordítás ukránra",
+      "original": "Eredeti megjelenítése"
     },
     "tv": {
       "hint": "Üres? Nyisd meg külön.",
@@ -790,6 +795,8 @@
       "navchannia": "Súgó",
       "ostannieOnovlennia30Serpnia": "Utolsó frissítés: 2026. augusztus 30.",
       "chomuTrebaObratyNas": "Miért minket válassz?",
+      "kontakty": "Kapcsolat",
+      "vsiKontakty": "Minden kapcsolat",
       "znaityPytanniaAboVidpovid": "Keress kérdést vagy választ...",
       "poshukPytan": "Kérdések keresése",
       "ochystytyPoshuk": "Keresés törlése",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Kép előnézete",
       "ostannieOnovlenniaData": "Utolsó frissítés: {{date}}",
       "chytatyDali": "Tovább",
+      "dyvytysia": "Megnézem",
       "znaideno": "Találatok: {{count}}",
       "katUsi": "Összes",
       "katPochatok": "Kezdés",
       "katPosibnyky": "Útmutatók",
+      "katVideo": "Videó",
       "katProNas": "Névjegy",
       "katPravove": "Jogi"
     },

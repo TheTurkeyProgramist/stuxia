@@ -13,7 +13,12 @@ describe("pickEcoQuest", () => {
     const h = make((i) => ({ tempNum: i % 24 < 6 ? -1 : 10 }));
     expect(pickEcoQuest(h, NOW)).toEqual({ id: "frost", value: -1 });
   });
-  it("спека", () => expect(pickEcoQuest(make(() => ({ tempNum: 32 })), NOW).id).toBe("heat"));
+  it("узимку відлига з нічним морозом — без квесту про заморозок", () => {
+    const h = Array.from({ length: 48 }, (_, i) => ({ fullTime: new Date(Date.UTC(2026, 11, 19, i)).toISOString().slice(0, 16), tempNum: i % 24 < 6 ? -1 : 8, precipitation: 0 }));
+    expect(pickEcoQuest(h, "2026-12-19T00")).toBeNull();
+    expect(pickEcoQuest(h, "2026-12-19T00", -33)?.id).toBe("frost"); // на півдні грудень — літо
+  });
+  it("спека",() => expect(pickEcoQuest(make(() => ({ tempNum: 32 })), NOW).id).toBe("heat"));
   it("злива", () => expect(pickEcoQuest(make((i) => ({ precipitation: i < 6 ? 2 : 0 })), NOW).id).toBe("rain"));
   it("посуха", () => expect(pickEcoQuest(make(() => ({ tempNum: 26 })), NOW).id).toBe("dry"));
   it("звичайна погода — без квесту", () => expect(pickEcoQuest(make(() => ({})), NOW)).toBeNull());

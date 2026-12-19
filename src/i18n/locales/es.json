@@ -356,6 +356,7 @@
       "tvSubtitle": "Cine y TV de Ucrania",
       "tvNote": "Con suscripción",
       "blocklySubtitle": "Bases de programación",
+      "wikipediaSubtitle": "La enciclopedia libre",
       "mindTitle": "Entrena la mente",
       "mindSubtitle": "Cálculo y parejas · sin conexión"
     },
@@ -467,6 +468,10 @@
       "easy": "Fácil",
       "hard": "Difícil",
       "madeWith": "Hecho con amor pretencioso"
+    },
+    "wiki": {
+      "translate": "Traducir al ucraniano",
+      "original": "Mostrar original"
     },
     "tv": {
       "hint": "¿En blanco? Ábrelo aparte.",
@@ -790,6 +795,8 @@
       "navchannia": "Ayuda",
       "ostannieOnovlennia30Serpnia": "Última actualización: 30 de agosto de 2026",
       "chomuTrebaObratyNas": "¿Por qué elegirnos?",
+      "kontakty": "Contacto",
+      "vsiKontakty": "Todos los contactos",
       "znaityPytanniaAboVidpovid": "Buscar una pregunta o respuesta...",
       "poshukPytan": "Buscar preguntas",
       "ochystytyPoshuk": "Borrar búsqueda",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Vista previa de la imagen",
       "ostannieOnovlenniaData": "Última actualización: {{date}}",
       "chytatyDali": "Leer más",
+      "dyvytysia": "Ver",
       "znaideno": "Encontrados: {{count}}",
       "katUsi": "Todo",
       "katPochatok": "Primeros pasos",
       "katPosibnyky": "Guías",
+      "katVideo": "Vídeo",
       "katProNas": "Acerca de",
       "katPravove": "Legal"
     },

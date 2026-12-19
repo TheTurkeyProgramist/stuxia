@@ -356,6 +356,7 @@
       "tvSubtitle": "Oekraïense films en tv",
       "tvNote": "Met abonnement",
       "blocklySubtitle": "Basis van programmeren",
+      "wikipediaSubtitle": "De vrije encyclopedie",
       "mindTitle": "Breintrainer",
       "mindSubtitle": "Rekenen en paren · offline"
     },
@@ -467,6 +468,10 @@
       "easy": "Makkelijk",
       "hard": "Moeilijk",
       "madeWith": "Gemaakt met hoogdravende liefde"
+    },
+    "wiki": {
+      "translate": "Vertalen naar het Oekraïens",
+      "original": "Origineel tonen"
     },
     "tv": {
       "hint": "Leeg? Open apart.",
@@ -790,6 +795,8 @@
       "navchannia": "Help",
       "ostannieOnovlennia30Serpnia": "Laatst bijgewerkt: 30 augustus 2026",
       "chomuTrebaObratyNas": "Waarom voor ons kiezen?",
+      "kontakty": "Contact",
+      "vsiKontakty": "Alle contacten",
       "znaityPytanniaAboVidpovid": "Zoek een vraag of antwoord...",
       "poshukPytan": "Vragen zoeken",
       "ochystytyPoshuk": "Zoekopdracht wissen",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Voorbeeld van de afbeelding",
       "ostannieOnovlenniaData": "Laatst bijgewerkt: {{date}}",
       "chytatyDali": "Lees meer",
+      "dyvytysia": "Bekijken",
       "znaideno": "Gevonden: {{count}}",
       "katUsi": "Alles",
       "katPochatok": "Aan de slag",
       "katPosibnyky": "Handleidingen",
+      "katVideo": "Video",
       "katProNas": "Over",
       "katPravove": "Juridisch"
     },

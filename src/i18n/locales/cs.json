@@ -356,6 +356,7 @@
       "tvSubtitle": "Ukrajinské filmy a TV",
       "tvNote": "Za předplatné",
       "blocklySubtitle": "Základy programování",
+      "wikipediaSubtitle": "Otevřená encyklopedie",
       "mindTitle": "Trénink mozku",
       "mindSubtitle": "Počítání a pexeso · offline"
     },
@@ -467,6 +468,10 @@
       "easy": "Lehká",
       "hard": "Těžká",
       "madeWith": "Vyrobeno s nafoukanou láskou"
+    },
+    "wiki": {
+      "translate": "Přeložit do ukrajinštiny",
+      "original": "Zobrazit originál"
     },
     "tv": {
       "hint": "Prázdné? Otevřete zvlášť.",
@@ -790,6 +795,8 @@
       "navchannia": "Nápověda",
       "ostannieOnovlennia30Serpnia": "Poslední aktualizace: 30. srpna 2026",
       "chomuTrebaObratyNas": "Proč si vybrat nás?",
+      "kontakty": "Kontakt",
+      "vsiKontakty": "Všechny kontakty",
       "znaityPytanniaAboVidpovid": "Najít otázku nebo odpověď...",
       "poshukPytan": "Hledání otázek",
       "ochystytyPoshuk": "Vymazat hledání",
@@ -806,10 +813,12 @@
       "previuZobrazhennia": "Náhled obrázku",
       "ostannieOnovlenniaData": "Poslední aktualizace: {{date}}",
       "chytatyDali": "Číst dál",
+      "dyvytysia": "Přehrát",
       "znaideno": "Nalezeno: {{count}}",
       "katUsi": "Vše",
       "katPochatok": "Začínáme",
       "katPosibnyky": "Návody",
+      "katVideo": "Video",
       "katProNas": "O webu",
       "katPravove": "Právní"
     },
