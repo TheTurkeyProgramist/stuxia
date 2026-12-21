@@ -718,7 +718,7 @@
       "druhu": "Para o amigo: «{{name}}»",
       "uviiditVAkauntKnopka": "Entre na sua conta (botão «Conta» no topo) para obter seu link.",
       "dopomohaTvarynam": "Ajuda aos animais",
-      "riatuiutTvarynIakiPostrazhdaly": "Resgatam animais atingidos pela guerra",
+      "riatuiutTvarynIakiPostrazhdaly": "Resgatam animais em perigo",
       "pidtrymatyUanimals": "Apoiar a UAnimals",
       "zakhystPryrody": "Proteção da natureza",
       "zakhyshchaiutDovkilliaIKlimat": "Protegem o meio ambiente e o clima da Ucrânia",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Pronto",
       "turkeyDecode": "Descodificar de .turkey",
       "turkeyNotTurkey": "Isto não é um ficheiro .turkey",
-      "turkeyCover": "Capa"
+      "turkeyCover": "Capa",
+      "langPacksBackup": "Os seus pacotes de idioma ({{n}}) também serão apagados. Descarregue-os como ficheiro e volte a carregá-los depois na janela de idiomas.",
+      "langPacksDownload": "Descarregar pacotes de idioma"
     },
     "WeatherBgModal": {
       "zminaFonu": "Trocar o fundo:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Fundo em todo o site: {{v0}}",
       "uvimkneno": "ligado",
       "vymkneno": "desligado",
-      "mahazyn": "Loja",
-      "mahazynIPidtrymka": "Loja e apoio",
+      "mahazyn": "Apoie-nos",
+      "mahazynIPidtrymka": "Apoie-nos",
       "stanteNashymSposoromTa": "Torne-se nosso patrocinador e apoie outras empresas ecológicas!",
       "komandy": "Comandos",
       "konsolKomandKlavisha": "Consola de comandos (tecla /)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Embaixador da Stykhiia",
       "vyPryishlyUStykhiiu": "Chegou à Stykhiia por convite de um amigo!",
       "parostokStykhii2": "Rebento da Stykhiia",
+      "dubokStykhii": "Carvalho da Stykhiia",
+      "dniVStykhii": "Dias na Stykhiia: {{days}}",
       "nalashtuvanniaAkaunta": "Definições da conta",
       "vyityZAkaunta": "Sair da conta",
       "uviityVAkaunt": "Entrar na conta",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Transferir instantâneo (como soa agora)",
       "preparing": "A preparar o ficheiro… {{p}}%",
       "exportFail": "Não foi possível preparar o ficheiro"
+    },
+    "PixelFestive": {
+      "title": "Cena pixel festiva",
+      "hint": "Clique em Domino e Kate",
+      "today": "Hoje",
+      "next": "Próximo feriado — {{date}}",
+      "noHoliday": "Hoje não há feriado no calendário — apenas um bom dia!",
+      "domino1": "Kate, olha como está o tempo hoje!",
+      "domino2": "Não me despenteies as penas, sou um peru respeitável!",
+      "domino3": "Fico igualmente feliz em saudar vocês este mês pelo calendário novo e no próximo pelo antigo. Feliz Natal!",
+      "domino4": "São Nicolau me deu um carvãozinho pelo bom comportamento. Além disso, nós não comemos doces :)",
+      "kate1": "O Domino está outra vez a ler notícias em vez de passear…",
+      "kate2": "Festa é quando estamos todos juntos. Ainda bem que estás connosco!",
+      "kate3": "Foi o Domino que fez o boneco de neve, mas eu queria um peru!",
+      "kate4": "Que igreja linda lá ao longe!",
+      "janDomino1": "Kate, feliz Ano Novo e nova felicidade!",
+      "janKate1": "Obrigada, para você também! E feliz Natal pelo calendário antigo!",
+      "janDomino2": "Kate, você fez uma kutia tão gostosa!",
+      "janKate2": "Obrigada, eu me esforcei!",
+      "janKateMystic": "Maryna e Zhenia são meus personagens favoritos de “Mística real”!",
+      "domino5": "Aqui em dezembro chega a noite mais longa do ano, e para alguém é só mais um dia de dia polar ou de noite polar…"
     }
   },
   "seo": {

@@ -718,7 +718,7 @@
       "druhu": "Draugui: «{{name}}»",
       "uviiditVAkauntKnopka": "Prisijunkite prie paskyros (mygtukas «Paskyra» viršuje), kad gautumėte savo nuorodą.",
       "dopomohaTvarynam": "Pagalba gyvūnams",
-      "riatuiutTvarynIakiPostrazhdaly": "Gelbėti nuo karo nukentėjusius gyvūnus",
+      "riatuiutTvarynIakiPostrazhdaly": "Gelbsti bėdon patekusius gyvūnus",
       "pidtrymatyUanimals": "Paremti UAnimals",
       "zakhystPryrody": "Gamtos apsauga",
       "zakhyshchaiutDovkilliaIKlimat": "Saugoti Ukrainos aplinką ir klimatą",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Paruošta",
       "turkeyDecode": "Atkoduoti iš .turkey",
       "turkeyNotTurkey": "Tai nėra .turkey failas",
-      "turkeyCover": "Viršelis"
+      "turkeyCover": "Viršelis",
+      "langPacksBackup": "Jūsų kalbos paketai ({{n}}) taip pat bus ištrinti. Atsisiųskite juos failu ir vėliau įkelkite atgal kalbų lange.",
+      "langPacksDownload": "Atsisiųsti kalbos paketus"
     },
     "WeatherBgModal": {
       "zminaFonu": "Keisti foną:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Fonas visoje svetainėje: {{v0}}",
       "uvimkneno": "įjungta",
       "vymkneno": "išjungta",
-      "mahazyn": "Parduotuvė",
-      "mahazynIPidtrymka": "Parduotuvė ir parama",
+      "mahazyn": "Paremkite mus",
+      "mahazynIPidtrymka": "Paremkite mus",
       "stanteNashymSposoromTa": "Tapkite mūsų rėmėju ir paremkite kitas ekologiškas įmones!",
       "komandy": "Komandos",
       "konsolKomandKlavisha": "Komandų konsolė (klavišas /)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Stykhiia ambasadorius",
       "vyPryishlyUStykhiiu": "Atėjote į Stykhiia draugo kvietimu!",
       "parostokStykhii2": "Stykhiia daigas",
+      "dubokStykhii": "Stykhiia ąžuoliukas",
+      "dniVStykhii": "Dienos Stykhiia: {{days}}",
       "nalashtuvanniaAkaunta": "Paskyros nustatymai",
       "vyityZAkaunta": "Atsijungti",
       "uviityVAkaunt": "Prisijungti prie paskyros",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Atsisiųsti momentinę kopiją (kaip skamba dabar)",
       "preparing": "Ruošiamas failas… {{p}} %",
       "exportFail": "Nepavyko paruošti failo"
+    },
+    "PixelFestive": {
+      "title": "Šventinė pikselių scena",
+      "hint": "Spustelėk Domino ir Kate",
+      "today": "Šiandien",
+      "next": "Kita šventė — {{date}}",
+      "noHoliday": "Šiandien kalendoriuje švenčių nėra — tiesiog graži diena!",
+      "domino1": "Kate, pažiūrėk, koks šiandien oras!",
+      "domino2": "Nepešiok man plunksnų, aš garbingas kalakutas!",
+      "domino3": "Taip pat džiaugiuosi sveikindamas jus šį mėnesį pagal naująjį kalendorių, o kitą — pagal senąjį. Linksmų Kalėdų!",
+      "domino4": "Šventasis Mikalojus už gerą elgesį padovanojo man anglies gabalėlį. Be to, mes nevalgome saldumynų :)",
+      "kate1": "Domino vėl skaito naujienas, užuot išėjęs pasivaikščioti…",
+      "kate2": "Šventė — kai visi kartu. Smagu, kad esi su mumis!",
+      "kate3": "Šį senį besmegenį nulipdė Domino, o aš norėjau kalakuto!",
+      "kate4": "Kokia graži bažnyčia tolumoje!",
+      "janDomino1": "Kate, laimingų Naujųjų metų ir naujos laimės!",
+      "janKate1": "Ačiū, ir tau! Ir linksmų Kalėdų pagal senąjį kalendorių!",
+      "janDomino2": "Kate, išvirei tokią skanią kūčią!",
+      "janKate2": "Ačiū, stengiausi!",
+      "janKateMystic": "Maryna ir Ženia — mano mėgstamiausi „Tikrosios mistikos“ herojai!",
+      "domino5": "Pas mus gruodį — ilgiausia metų naktis, o kažkam tai tiesiog dar viena poliarinės dienos ar poliarinės nakties diena…"
     }
   },
   "seo": {

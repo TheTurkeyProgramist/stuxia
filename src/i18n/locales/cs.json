@@ -718,7 +718,7 @@
       "druhu": "Pro kamaráda: „{{name}}“",
       "uviiditVAkauntKnopka": "Přihlaste se k účtu (tlačítko „Účet“ nahoře), abyste získali svůj odkaz.",
       "dopomohaTvarynam": "Pomoc zvířatům",
-      "riatuiutTvarynIakiPostrazhdaly": "Zachraňují zvířata postižená válkou",
+      "riatuiutTvarynIakiPostrazhdaly": "Zachraňují zvířata v nouzi",
       "pidtrymatyUanimals": "Podpořit UAnimals",
       "zakhystPryrody": "Ochrana přírody",
       "zakhyshchaiutDovkilliaIKlimat": "Chrání životní prostředí a klima Ukrajiny",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Hotovo",
       "turkeyDecode": "Dekódovat z .turkey",
       "turkeyNotTurkey": "Toto není soubor .turkey",
-      "turkeyCover": "Obal"
+      "turkeyCover": "Obal",
+      "langPacksBackup": "Vaše vlastní jazykové balíčky ({{n}}) se také smažou. Stáhněte si je jako soubor a později je nahrajte zpět v okně jazyků.",
+      "langPacksDownload": "Stáhnout jazykové balíčky"
     },
     "WeatherBgModal": {
       "zminaFonu": "Změna pozadí:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Pozadí na celém webu: {{v0}}",
       "uvimkneno": "zapnuto",
       "vymkneno": "vypnuto",
-      "mahazyn": "Obchod",
-      "mahazynIPidtrymka": "Obchod a podpora",
+      "mahazyn": "Podpořte nás",
+      "mahazynIPidtrymka": "Podpořte nás",
       "stanteNashymSposoromTa": "Staňte se naším sponzorem a podpořte další ekologické firmy!",
       "komandy": "Příkazy",
       "konsolKomandKlavisha": "Konzole příkazů (klávesa /)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Velvyslanec Stykhiie",
       "vyPryishlyUStykhiiu": "Do Stykhiie jste přišli na pozvání přítele!",
       "parostokStykhii2": "Výhonek Stykhiie",
+      "dubokStykhii": "Doubek Stykhiie",
+      "dniVStykhii": "Dní ve Stykhiie: {{days}}",
       "nalashtuvanniaAkaunta": "Nastavení účtu",
       "vyityZAkaunta": "Odhlásit se",
       "uviityVAkaunt": "Přihlásit se k účtu",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Stáhnout snímek (jak zní teď)",
       "preparing": "Připravuji soubor… {{p}} %",
       "exportFail": "Soubor se nepodařilo připravit"
+    },
+    "PixelFestive": {
+      "title": "Sváteční pixelová scéna",
+      "hint": "Klikni na Domina a Kate",
+      "today": "Dnes",
+      "next": "Další svátek — {{date}}",
+      "noHoliday": "Dnes v kalendáři žádný svátek není — prostě hezký den!",
+      "domino1": "Kate, podívej, jaké je dnes počasí!",
+      "domino2": "Necuchej mi peří, jsem vážený krocan!",
+      "domino3": "Stejně rád vás pozdravím tento měsíc podle nového kalendáře i příští měsíc podle starého. Veselé Vánoce!",
+      "domino4": "Svatý Mikuláš mi za dobré chování nadělil uhlík. Ostatně sladkosti stejně nejíme :)",
+      "kate1": "Domino zase čte zprávy místo procházky…",
+      "kate2": "Svátek je, když jsou všichni spolu. Jsem ráda, že jsi s námi!",
+      "kate3": "Tohohle sněhuláka postavil Domino, ale já chtěla krocana!",
+      "kate4": "V dálce je tak krásný kostel!",
+      "janDomino1": "Kate, šťastný nový rok a nové štěstí!",
+      "janKate1": "Děkuju, tobě taky! A veselé Vánoce podle starého kalendáře!",
+      "janDomino2": "Kate, uvařila jsi tak dobrou kuťju!",
+      "janKate2": "Děkuju, snažila jsem se!",
+      "janKateMystic": "Maryna a Žeňa jsou moje oblíbené postavy z „Reálné mystiky“!",
+      "domino5": "U nás je v prosinci nejdelší noc roku a pro někoho je to jen další den polárního dne nebo polární noci…"
     }
   },
   "seo": {

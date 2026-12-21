@@ -718,7 +718,7 @@
       "druhu": "Pour votre ami : « {{name}} »",
       "uviiditVAkauntKnopka": "Connectez-vous (bouton « Compte » en haut) pour obtenir votre lien.",
       "dopomohaTvarynam": "Aide aux animaux",
-      "riatuiutTvarynIakiPostrazhdaly": "Sauvent les animaux touchés par la guerre",
+      "riatuiutTvarynIakiPostrazhdaly": "Sauvent les animaux en détresse",
       "pidtrymatyUanimals": "Soutenir UAnimals",
       "zakhystPryrody": "Protection de la nature",
       "zakhyshchaiutDovkilliaIKlimat": "Protègent l'environnement et le climat de l'Ukraine",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Prêt",
       "turkeyDecode": "Décoder depuis .turkey",
       "turkeyNotTurkey": "Ce n’est pas un fichier .turkey",
-      "turkeyCover": "Pochette"
+      "turkeyCover": "Pochette",
+      "langPacksBackup": "Vos packs de langue ({{n}}) seront aussi effacés. Téléchargez-les en fichier pour les réimporter ensuite dans la fenêtre des langues.",
+      "langPacksDownload": "Télécharger les packs de langue"
     },
     "WeatherBgModal": {
       "zminaFonu": "Changer le fond :",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Fond sur tout le site : {{v0}}",
       "uvimkneno": "activé",
       "vymkneno": "désactivé",
-      "mahazyn": "Boutique",
-      "mahazynIPidtrymka": "Boutique et soutien",
+      "mahazyn": "Soutenez-nous",
+      "mahazynIPidtrymka": "Soutenez-nous",
       "stanteNashymSposoromTa": "Devenez notre sponsor et soutenez d'autres entreprises écologiques !",
       "komandy": "Commandes",
       "konsolKomandKlavisha": "Console de commandes (touche /)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Ambassadeur de Stykhiia",
       "vyPryishlyUStykhiiu": "Vous êtes venu sur Stykhiia sur invitation d'un ami !",
       "parostokStykhii2": "Pousse de Stykhiia",
+      "dubokStykhii": "Chêne de Stykhiia",
+      "dniVStykhii": "Jours sur Stykhiia : {{days}}",
       "nalashtuvanniaAkaunta": "Paramètres du compte",
       "vyityZAkaunta": "Se déconnecter",
       "uviityVAkaunt": "Se connecter au compte",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Télécharger un instantané (tel qu’il sonne maintenant)",
       "preparing": "Préparation du fichier… {{p}} %",
       "exportFail": "Impossible de préparer le fichier"
+    },
+    "PixelFestive": {
+      "title": "Scène pixel festive",
+      "hint": "Clique sur Domino et Kate",
+      "today": "Aujourd'hui",
+      "next": "Prochaine fête — {{date}}",
+      "noHoliday": "Pas de fête au calendrier aujourd'hui — juste une belle journée !",
+      "domino1": "Kate, regarde le temps qu'il fait aujourd'hui !",
+      "domino2": "Ne m'ébouriffe pas les plumes, je suis un dindon respectable !",
+      "domino3": "Je suis tout aussi heureux de vous saluer ce mois-ci selon le nouveau calendrier, et le mois prochain selon l'ancien. Joyeux Noël !",
+      "domino4": "Saint Nicolas m'a offert un petit charbon pour ma bonne conduite. De toute façon, nous ne mangeons pas de sucreries :)",
+      "kate1": "Domino lit encore les nouvelles au lieu de se promener…",
+      "kate2": "Une fête, c'est quand tout le monde est ensemble. Contente que tu sois là !",
+      "kate3": "C'est Domino qui a fait le bonhomme de neige, mais moi je voulais une dinde !",
+      "kate4": "Quelle belle église au loin !",
+      "janDomino1": "Kate, bonne année et nouveau bonheur !",
+      "janKate1": "Merci, toi aussi ! Et joyeux Noël selon l'ancien calendrier !",
+      "janDomino2": "Kate, tu as préparé une koutia si délicieuse !",
+      "janKate2": "Merci, j'ai fait de mon mieux !",
+      "janKateMystic": "Maryna et Jénia sont mes personnages préférés de « Mystique réelle » !",
+      "domino5": "Chez nous, décembre apporte la nuit la plus longue de l'année, et pour d'autres, ce n'est qu'un jour de plus de jour polaire ou de nuit polaire…"
     }
   },
   "seo": {

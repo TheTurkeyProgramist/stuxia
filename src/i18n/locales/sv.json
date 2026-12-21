@@ -718,7 +718,7 @@
       "druhu": "Till vännen: ”{{name}}”",
       "uviiditVAkauntKnopka": "Logga in (knappen ”Konto” högst upp) för att få din länk.",
       "dopomohaTvarynam": "Hjälp till djur",
-      "riatuiutTvarynIakiPostrazhdaly": "Räddar djur som drabbats av kriget",
+      "riatuiutTvarynIakiPostrazhdaly": "Räddar djur i nöd",
       "pidtrymatyUanimals": "Stöd UAnimals",
       "zakhystPryrody": "Naturskydd",
       "zakhyshchaiutDovkilliaIKlimat": "Skyddar Ukrainas miljö och klimat",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Klart",
       "turkeyDecode": "Avkoda från .turkey",
       "turkeyNotTurkey": "Det här är ingen .turkey-fil",
-      "turkeyCover": "Omslag"
+      "turkeyCover": "Omslag",
+      "langPacksBackup": "Dina egna språkpaket ({{n}}) raderas också. Ladda ner dem som fil och ladda upp dem igen i språkfönstret senare.",
+      "langPacksDownload": "Ladda ner språkpaket"
     },
     "WeatherBgModal": {
       "zminaFonu": "Byt bakgrund:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Bakgrund på hela webbplatsen: {{v0}}",
       "uvimkneno": "på",
       "vymkneno": "av",
-      "mahazyn": "Butik",
-      "mahazynIPidtrymka": "Butik och stöd",
+      "mahazyn": "Stöd oss",
+      "mahazynIPidtrymka": "Stöd oss",
       "stanteNashymSposoromTa": "Bli vår sponsor och stöd andra miljövänliga företag!",
       "komandy": "Kommandon",
       "konsolKomandKlavisha": "Kommandokonsol (tangent /)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Stykhiia-ambassadör",
       "vyPryishlyUStykhiiu": "Du kom till Stykhiia på inbjudan av en vän!",
       "parostokStykhii2": "Stykhiia-skott",
+      "dubokStykhii": "Stykhiia-ek",
+      "dniVStykhii": "Dagar hos Stykhiia: {{days}}",
       "nalashtuvanniaAkaunta": "Kontoinställningar",
       "vyityZAkaunta": "Logga ut",
       "uviityVAkaunt": "Logga in på kontot",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Ladda ner ögonblicksbild (som det låter nu)",
       "preparing": "Förbereder filen… {{p}} %",
       "exportFail": "Filen kunde inte förberedas"
+    },
+    "PixelFestive": {
+      "title": "Festlig pixelscen",
+      "hint": "Klicka på Domino och Kate",
+      "today": "I dag",
+      "next": "Nästa högtid — {{date}}",
+      "noHoliday": "Ingen högtid i kalendern i dag — bara en fin dag!",
+      "domino1": "Kate, titta vilket väder det är i dag!",
+      "domino2": "Rufsa inte mina fjädrar, jag är en ärbar kalkon!",
+      "domino3": "Jag hälsar er lika glatt den här månaden enligt den nya kalendern och nästa månad enligt den gamla. God jul!",
+      "domino4": "Sankt Nikolaus gav mig en kolbit för gott uppförande. Dessutom äter vi inte godis :)",
+      "kate1": "Domino läser nyheter igen i stället för att gå på promenad…",
+      "kate2": "En högtid är när alla är tillsammans. Kul att du är med oss!",
+      "kate3": "Det var Domino som gjorde snögubben, men jag ville ha en kalkon!",
+      "kate4": "Vilken vacker kyrka där borta i fjärran!",
+      "janDomino1": "Kate, gott nytt år och ny lycka!",
+      "janKate1": "Tack, detsamma! Och god jul enligt den gamla kalendern!",
+      "janDomino2": "Kate, vilken god kutja du har lagat!",
+      "janKate2": "Tack, jag gjorde mitt bästa!",
+      "janKateMystic": "Maryna och Zjenja är mina favoritfigurer i ”Verklig mystik”!",
+      "domino5": "Hos oss är det årets längsta natt i december, och för någon annan är det bara ännu en dag av midnattssol eller polarnatt…"
     }
   },
   "seo": {

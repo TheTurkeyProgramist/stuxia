@@ -235,22 +235,27 @@ html[data-theme="dark"] select {
   color-scheme: dark;
 }
 
-/* Списки з рівними відступами (вибір дня, показник графіка). Звичайний список браузера
-   padding пунктів ігнорує, тому тут стилізований (Chrome/Edge 135+); інші браузери — як було */
+/* Усі випадаючі списки сайту — однакові: рівні відступи, підсвітка пункту, плавне відкриття.
+   Звичайний список браузера padding пунктів ігнорує, тому тут стилізований (Chrome/Edge 135+);
+   інші браузери показують свій звичайний список. Списки-переліки (multiple/size) не чіпаємо */
 @supports (appearance: base-select) {
-  select.themed-picker,
-  select.themed-picker::picker(select) {
+  select:not([multiple], [size]),
+  select:not([multiple], [size])::picker(select) {
     appearance: base-select;
+  }
+  /* Розмір і розташування списку задає його компонент; тут лише вміст кнопки */
+  select:not([multiple], [size]) {
+    align-items: center;
+    justify-content: space-between;
+    white-space: nowrap;
   }
   select.themed-picker {
     display: inline-flex;
-    align-items: center;
     justify-content: center;
     min-height: 0;
-    white-space: nowrap;
   }
   /* Стрілка ∨ як була в звичайного списку; у вибору дня — своя, намальована фоном */
-  select.themed-picker::picker-icon {
+  select:not([multiple], [size])::picker-icon {
     content: "";
     flex: none;
     width: 5px;
@@ -260,23 +265,26 @@ html[data-theme="dark"] select {
     border-bottom: 2px solid currentColor;
     transform: rotate(45deg);
   }
-  select.themed-picker.day-picker::picker-icon {
+  select.day-picker::picker-icon {
     display: none;
   }
-  select.themed-picker::picker(select) {
+  select:not([multiple], [size])::picker(select) {
     padding: 4px;
     margin-block: 2px;
     border: 1px solid rgba(0, 0, 0, 0.2);
     border-radius: 6px;
     background: #ffffff;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    min-width: anchor-size(width);
+    max-height: min(60vh, 420px);
+    overflow-y: auto;
   }
-  html[data-theme="dark"] select.themed-picker::picker(select) {
+  html[data-theme="dark"] select:not([multiple], [size])::picker(select) {
     border-color: rgba(255, 255, 255, 0.25);
     background: #1c1c1f;
   }
   /* Плавне відкриття й закриття списку */
-  select.themed-picker::picker(select) {
+  select:not([multiple], [size])::picker(select) {
     opacity: 0;
     translate: 0 -8px;
     transition:
@@ -285,23 +293,23 @@ html[data-theme="dark"] select {
       overlay 0.2s ease allow-discrete,
       display 0.2s ease allow-discrete;
   }
-  select.themed-picker:open::picker(select) {
+  select:not([multiple], [size]):open::picker(select) {
     opacity: 1;
     translate: 0 0;
   }
   @starting-style {
-    select.themed-picker:open::picker(select) {
+    select:not([multiple], [size]):open::picker(select) {
       opacity: 0;
       translate: 0 -8px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    select.themed-picker::picker(select) {
+    select:not([multiple], [size])::picker(select) {
       transition: none;
     }
   }
-  select.themed-picker option {
-    justify-content: center;
+  select:not([multiple], [size]) option {
+    justify-content: flex-start;
     min-height: 0;
     padding: 5px 12px;
     border-radius: 4px;
@@ -309,17 +317,20 @@ html[data-theme="dark"] select {
     white-space: nowrap;
     cursor: pointer;
   }
-  select.themed-picker option::checkmark {
+  select.themed-picker option {
+    justify-content: center;
+  }
+  select:not([multiple], [size]) option::checkmark {
     display: none;
   }
-  select.themed-picker option:checked,
-  select.themed-picker option:hover,
-  select.themed-picker option:focus-visible {
+  select:not([multiple], [size]) option:checked,
+  select:not([multiple], [size]) option:hover,
+  select:not([multiple], [size]) option:focus-visible {
     background-color: #e4e4e7 !important;
   }
-  html[data-theme="dark"] select.themed-picker option:checked,
-  html[data-theme="dark"] select.themed-picker option:hover,
-  html[data-theme="dark"] select.themed-picker option:focus-visible {
+  html[data-theme="dark"] select:not([multiple], [size]) option:checked,
+  html[data-theme="dark"] select:not([multiple], [size]) option:hover,
+  html[data-theme="dark"] select:not([multiple], [size]) option:focus-visible {
     background-color: #3a3a40 !important;
   }
 }

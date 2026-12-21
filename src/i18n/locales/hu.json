@@ -718,7 +718,7 @@
       "druhu": "A barátodnak: «{{name}}»",
       "uviiditVAkauntKnopka": "Jelentkezz be a fiókodba (fent a «Fiók» gomb), hogy megkapd a linkedet.",
       "dopomohaTvarynam": "Állatok segítése",
-      "riatuiutTvarynIakiPostrazhdaly": "A háború által sújtott állatok mentése",
+      "riatuiutTvarynIakiPostrazhdaly": "Bajba jutott állatokat mentenek",
       "pidtrymatyUanimals": "Támogasd az UAnimals-t",
       "zakhystPryrody": "A természet védelme",
       "zakhyshchaiutDovkilliaIKlimat": "Ukrajna környezetének és klímájának védelme",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Kész",
       "turkeyDecode": "Visszaalakítás .turkey-ből",
       "turkeyNotTurkey": "Ez nem .turkey fájl",
-      "turkeyCover": "Borító"
+      "turkeyCover": "Borító",
+      "langPacksBackup": "A saját nyelvi csomagjai ({{n}}) is törlődnek. Töltse le őket fájlként, és később töltse vissza a nyelvek ablakban.",
+      "langPacksDownload": "Nyelvi csomagok letöltése"
     },
     "WeatherBgModal": {
       "zminaFonu": "Háttér módosítása:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Háttér az egész oldalon: {{v0}}",
       "uvimkneno": "be",
       "vymkneno": "ki",
-      "mahazyn": "Bolt",
-      "mahazynIPidtrymka": "Bolt és támogatás",
+      "mahazyn": "Támogass minket",
+      "mahazynIPidtrymka": "Támogass minket",
       "stanteNashymSposoromTa": "Legyen a szponzorunk, és támogasson más zöld cégeket is!",
       "komandy": "Parancsok",
       "konsolKomandKlavisha": "Parancskonzol (/ billentyű)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Stykhiia-nagykövet",
       "vyPryishlyUStykhiiu": "Egy barát meghívására jött a Stykhiiába!",
       "parostokStykhii2": "Stykhiia-hajtás",
+      "dubokStykhii": "Stykhiia-tölgy",
+      "dniVStykhii": "Napok a Stykhiiában: {{days}}",
       "nalashtuvanniaAkaunta": "Fiókbeállítások",
       "vyityZAkaunta": "Kijelentkezés",
       "uviityVAkaunt": "Bejelentkezés a fiókba",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Pillanatkép letöltése (ahogy most szól)",
       "preparing": "Fájl előkészítése… {{p}}%",
       "exportFail": "A fájlt nem sikerült előkészíteni"
+    },
+    "PixelFestive": {
+      "title": "Ünnepi pixeles jelenet",
+      "hint": "Kattints Dominóra és Kate-re",
+      "today": "Ma",
+      "next": "Következő ünnep — {{date}}",
+      "noHoliday": "Ma nincs ünnep a naptárban — egyszerűen szép nap!",
+      "domino1": "Kate, nézd, milyen ma az idő!",
+      "domino2": "Ne borzold a tollaimat, tiszteletre méltó pulyka vagyok!",
+      "domino3": "Ugyanolyan örömmel köszöntelek titeket ebben a hónapban az új naptár szerint, és a következőben a régi szerint. Boldog karácsonyt!",
+      "domino4": "Szent Miklós egy darab szenet hozott nekem a jó viselkedésemért. Különben sem eszünk édességet :)",
+      "kate1": "Domino megint újságot olvas séta helyett…",
+      "kate2": "Ünnep az, amikor mindenki együtt van. Örülök, hogy velünk vagy!",
+      "kate3": "Ezt a hóembert Domino építette, de én pulykát akartam!",
+      "kate4": "Milyen szép templom ott a távolban!",
+      "janDomino1": "Kate, boldog új évet és új boldogságot!",
+      "janKate1": "Köszönöm, neked is! És boldog karácsonyt a régi naptár szerint!",
+      "janDomino2": "Kate, milyen finom kutyját főztél!",
+      "janKate2": "Köszönöm, igyekeztem!",
+      "janKateMystic": "Marina és Zsenya a kedvenc szereplőim a „Valódi misztikum”-ból!",
+      "domino5": "Nálunk decemberben van az év leghosszabb éjszakája, máshol pedig csak egy újabb nap a sarki nappalból vagy sarki éjszakából…"
     }
   },
   "seo": {

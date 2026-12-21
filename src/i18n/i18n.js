@@ -3,6 +3,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 import { getPref, setPref } from '../utils/prefsStore.js';
 import { reloadOnceForStaleBuild } from '../utils/staleBuildReload.js';
+import { overridesFor, applyStrings } from './customPacks.js';
 
 export const RTL_LANGUAGES = new Set(['ar', 'fa']);
 
@@ -34,7 +35,18 @@ const lazyLocalesBackend = {
   type: 'backend',
   read(lng, _ns, callback) {
     import(`./locales/${lng}.json`)
-      .then((mod) => callback(null, mod.default))
+      .then((mod) => {
+        // Власний мовний пакет на цій основі — накладаємо його переклади (див. customPacks.js)
+        // Зіпсований пакет не має ламати сайт: тоді просто мова-основа
+        let data = mod.default;
+        try {
+          const own = overridesFor(lng);
+          if (own) data = applyStrings(mod.default, own);
+        } catch (e) {
+          console.error('[i18n] custom pack ignored', e);
+        }
+        callback(null, data);
+      })
       .catch((err) => {
         // Файл мови зі старої збірки вже не існує — перезавантажуємо на нову
         console.error('[i18n] locale load failed', lng, err);

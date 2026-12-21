@@ -718,7 +718,7 @@
       "druhu": "Dla znajomego: «{{name}}»",
       "uviiditVAkauntKnopka": "Zaloguj się (przycisk «Konto» u góry), aby dostać swój link.",
       "dopomohaTvarynam": "Pomoc zwierzętom",
-      "riatuiutTvarynIakiPostrazhdaly": "Ratują zwierzęta poszkodowane przez wojnę",
+      "riatuiutTvarynIakiPostrazhdaly": "Ratują zwierzęta w potrzebie",
       "pidtrymatyUanimals": "Wesprzyj UAnimals",
       "zakhystPryrody": "Ochrona przyrody",
       "zakhyshchaiutDovkilliaIKlimat": "Chronią środowisko i klimat Ukrainy",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Gotowe",
       "turkeyDecode": "Zdekoduj z .turkey",
       "turkeyNotTurkey": "To nie jest plik .turkey",
-      "turkeyCover": "Okładka"
+      "turkeyCover": "Okładka",
+      "langPacksBackup": "Twoje pakiety językowe ({{n}}) też zostaną usunięte. Pobierz je jako plik i wgraj potem z powrotem w oknie języków.",
+      "langPacksDownload": "Pobierz pakiety językowe"
     },
     "WeatherBgModal": {
       "zminaFonu": "Zmiana tła:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Tło na całej stronie: {{v0}}",
       "uvimkneno": "włączone",
       "vymkneno": "wyłączone",
-      "mahazyn": "Sklep",
-      "mahazynIPidtrymka": "Sklep i wsparcie",
+      "mahazyn": "Wesprzyj nas",
+      "mahazynIPidtrymka": "Wesprzyj nas",
       "stanteNashymSposoromTa": "Zostań naszym sponsorem i wspieraj inne ekologiczne firmy!",
       "komandy": "Polecenia",
       "konsolKomandKlavisha": "Konsola poleceń (klawisz /)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Ambasador Stykhii",
       "vyPryishlyUStykhiiu": "Trafiłeś do Stykhii z zaproszenia przyjaciela!",
       "parostokStykhii2": "Kiełek Stykhii",
+      "dubokStykhii": "Dąbek Stykhii",
+      "dniVStykhii": "Dni w Stykhii: {{days}}",
       "nalashtuvanniaAkaunta": "Ustawienia konta",
       "vyityZAkaunta": "Wyloguj się",
       "uviityVAkaunt": "Zaloguj się do konta",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Pobierz migawkę (jak brzmi teraz)",
       "preparing": "Przygotowuję plik… {{p}}%",
       "exportFail": "Nie udało się przygotować pliku"
+    },
+    "PixelFestive": {
+      "title": "Świąteczna scena pikselowa",
+      "hint": "Kliknij Domino i Kate",
+      "today": "Dziś",
+      "next": "Następne święto — {{date}}",
+      "noHoliday": "Dziś w kalendarzu nie ma świąt — po prostu dobry dzień!",
+      "domino1": "Kate, zobacz, jaka dziś pogoda!",
+      "domino2": "Nie targaj mi piór, jestem szanowanym indykiem!",
+      "domino3": "Tak samo cieszę się, że mogę was pozdrowić w tym miesiącu według nowego kalendarza, a w następnym według starego. Wesołych Świąt!",
+      "domino4": "Święty Mikołaj dał mi węgielek za dobre zachowanie. Zresztą my nie jemy słodyczy :)",
+      "kate1": "Domino znowu czyta wiadomości zamiast iść na spacer…",
+      "kate2": "Święto to czas, gdy wszyscy są razem. Dobrze, że jesteś z nami!",
+      "kate3": "Tego bałwana ulepił Domino, a ja chciałam indyka!",
+      "kate4": "Jaki piękny kościół w oddali!",
+      "janDomino1": "Kate, szczęśliwego Nowego Roku i nowego szczęścia!",
+      "janKate1": "Dziękuję, wzajemnie! A także wesołych Świąt według starego kalendarza!",
+      "janDomino2": "Kate, przygotowałaś taką pyszną kutię!",
+      "janKate2": "Dziękuję, starałam się!",
+      "janKateMystic": "Maryna i Żenia to moi ulubieni bohaterowie „Prawdziwej mistyki”!",
+      "domino5": "U nas w grudniu jest najdłuższa noc w roku, a dla kogoś to po prostu kolejny dzień dnia polarnego albo nocy polarnej…"
     }
   },
   "seo": {

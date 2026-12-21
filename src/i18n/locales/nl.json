@@ -718,7 +718,7 @@
       "druhu": "Voor je vriend: ‘{{name}}’",
       "uviiditVAkauntKnopka": "Log in (knop ‘Account’ bovenaan) om je link te krijgen.",
       "dopomohaTvarynam": "Hulp voor dieren",
-      "riatuiutTvarynIakiPostrazhdaly": "Redden dieren die door de oorlog zijn getroffen",
+      "riatuiutTvarynIakiPostrazhdaly": "Redden dieren in nood",
       "pidtrymatyUanimals": "Steun UAnimals",
       "zakhystPryrody": "Natuurbescherming",
       "zakhyshchaiutDovkilliaIKlimat": "Beschermen het milieu en klimaat van Oekraïne",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Klaar",
       "turkeyDecode": "Terugzetten uit .turkey",
       "turkeyNotTurkey": "Dit is geen .turkey-bestand",
-      "turkeyCover": "Hoes"
+      "turkeyCover": "Hoes",
+      "langPacksBackup": "Je eigen taalpakketten ({{n}}) worden ook gewist. Download ze als bestand en upload ze later weer in het taalvenster.",
+      "langPacksDownload": "Taalpakketten downloaden"
     },
     "WeatherBgModal": {
       "zminaFonu": "Achtergrond wijzigen:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Achtergrond op de hele site: {{v0}}",
       "uvimkneno": "aan",
       "vymkneno": "uit",
-      "mahazyn": "Winkel",
-      "mahazynIPidtrymka": "Winkel en steun",
+      "mahazyn": "Steun ons",
+      "mahazynIPidtrymka": "Steun ons",
       "stanteNashymSposoromTa": "Word onze sponsor en steun andere ecologische bedrijven!",
       "komandy": "Opdrachten",
       "konsolKomandKlavisha": "Opdrachtconsole (toets /)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Stykhiia-ambassadeur",
       "vyPryishlyUStykhiiu": "Je kwam naar Stykhiia op uitnodiging van een vriend!",
       "parostokStykhii2": "Stykhiia-scheut",
+      "dubokStykhii": "Stykhiia-eik",
+      "dniVStykhii": "Dagen bij Stykhiia: {{days}}",
       "nalashtuvanniaAkaunta": "Accountinstellingen",
       "vyityZAkaunta": "Uitloggen",
       "uviityVAkaunt": "Inloggen op account",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Momentopname downloaden (zoals het nu klinkt)",
       "preparing": "Bestand voorbereiden… {{p}}%",
       "exportFail": "Bestand kon niet worden voorbereid"
+    },
+    "PixelFestive": {
+      "title": "Feestelijke pixelscène",
+      "hint": "Klik op Domino en Kate",
+      "today": "Vandaag",
+      "next": "Volgende feestdag — {{date}}",
+      "noHoliday": "Vandaag staat er geen feestdag in de kalender — gewoon een fijne dag!",
+      "domino1": "Kate, kijk eens wat voor weer het vandaag is!",
+      "domino2": "Niet aan mijn veren plukken, ik ben een deftige kalkoen!",
+      "domino3": "Ik groet jullie net zo graag deze maand volgens de nieuwe kalender en volgende maand volgens de oude. Vrolijk kerstfeest!",
+      "domino4": "Sinterklaas gaf me een stukje kool voor mijn goede gedrag. Bovendien eten wij geen snoep :)",
+      "kate1": "Domino leest weer nieuws in plaats van te wandelen…",
+      "kate2": "Feest is als iedereen samen is. Fijn dat je erbij bent!",
+      "kate3": "Domino heeft de sneeuwpop gemaakt, maar ik wilde een kalkoen!",
+      "kate4": "Wat een mooie kerk daar in de verte!",
+      "janDomino1": "Kate, gelukkig nieuwjaar en nieuw geluk!",
+      "janKate1": "Dank je, jij ook! En vrolijk kerstfeest volgens de oude kalender!",
+      "janDomino2": "Kate, wat heb je een lekkere koetja gemaakt!",
+      "janKate2": "Dank je, ik heb mijn best gedaan!",
+      "janKateMystic": "Maryna en Zjenja zijn mijn favoriete personages uit ‘Echte mystiek’!",
+      "domino5": "Bij ons is in december de langste nacht van het jaar, en voor een ander is het gewoon weer een dag van de poolzomer of poolnacht…"
     }
   },
   "seo": {

@@ -718,7 +718,7 @@
       "druhu": "友達に：「{{name}}」",
       "uviiditVAkauntKnopka": "アカウントにログイン（上部の「アカウント」ボタン）して、リンクを取得してください。",
       "dopomohaTvarynam": "動物を助ける",
-      "riatuiutTvarynIakiPostrazhdaly": "戦争の被害を受けた動物を救う",
+      "riatuiutTvarynIakiPostrazhdaly": "困っている動物を救います",
       "pidtrymatyUanimals": "UAnimals を支援",
       "zakhystPryrody": "自然を守る",
       "zakhyshchaiutDovkilliaIKlimat": "ウクライナの環境と気候を守る",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "完了",
       "turkeyDecode": ".turkey から元に戻す",
       "turkeyNotTurkey": "これは .turkey ファイルではありません",
-      "turkeyCover": "カバー"
+      "turkeyCover": "カバー",
+      "langPacksBackup": "自分の言語パック（{{n}}）も消去されます。ファイルとしてダウンロードし、後で言語ウィンドウから読み込めます。",
+      "langPacksDownload": "言語パックをダウンロード"
     },
     "WeatherBgModal": {
       "zminaFonu": "背景を変更：",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "サイト全体の背景：{{v0}}",
       "uvimkneno": "オン",
       "vymkneno": "オフ",
-      "mahazyn": "ショップ",
-      "mahazynIPidtrymka": "ショップとサポート",
+      "mahazyn": "ご支援",
+      "mahazynIPidtrymka": "ご支援",
       "stanteNashymSposoromTa": "スポンサーになって、ほかのエコ企業も応援しよう！",
       "komandy": "コマンド",
       "konsolKomandKlavisha": "コマンドコンソール（/ キー）",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Stykhiia アンバサダー",
       "vyPryishlyUStykhiiu": "友だちの招待で Stykhiia に来ました！",
       "parostokStykhii2": "Stykhiia の芽",
+      "dubokStykhii": "Stykhiia の樫",
+      "dniVStykhii": "Stykhiia での日数: {{days}}",
       "nalashtuvanniaAkaunta": "アカウント設定",
       "vyityZAkaunta": "ログアウト",
       "uviityVAkaunt": "アカウントにログイン",
@@ -4231,6 +4235,27 @@
       "downloadLive": "スナップショットをダウンロード(今の聞こえ方)",
       "preparing": "ファイルを準備中… {{p}}%",
       "exportFail": "ファイルを準備できませんでした"
+    },
+    "PixelFestive": {
+      "title": "お祝いのピクセルシーン",
+      "hint": "ドミノとケイトをクリックしてね",
+      "today": "今日",
+      "next": "次のお祝い — {{date}}",
+      "noHoliday": "今日はカレンダーにお祝いがありません。でも素敵な一日!",
+      "domino1": "ケイト、今日の天気を見て!",
+      "domino2": "羽をくしゃくしゃにしないで、ぼくは立派な七面鳥なんだ!",
+      "domino3": "今月は新しい暦で、来月は古い暦で、同じようにうれしくごあいさつします。メリークリスマス！",
+      "domino4": "聖ニコラウスがいい子にしていたごほうびに炭をくれたよ。それにぼくたちは甘いものを食べないしね :)",
+      "kate1": "ドミノったら、また散歩しないでニュースを読んでる…",
+      "kate2": "お祝いはみんなが一緒にいること。来てくれてうれしい!",
+      "kate3": "この雪だるまはドミノが作ったの。でも私は七面鳥がよかったな！",
+      "kate4": "遠くにとてもきれいな教会が見えるね！",
+      "janDomino1": "ケイト、あけましておめでとう！新しい幸せを！",
+      "janKate1": "ありがとう、あなたもね！それに旧暦のクリスマスもおめでとう！",
+      "janDomino2": "ケイト、こんなにおいしいクチャを作ってくれたんだね！",
+      "janKate2": "ありがとう、がんばったの！",
+      "janKateMystic": "マリーナとジェーニャは「リアル・ミスティカ」で一番好きな登場人物なの！",
+      "domino5": "ここでは12月に一年でいちばん長い夜が来るけど、どこかでは白夜や極夜のただの一日なんだよね…"
     }
   },
   "seo": {

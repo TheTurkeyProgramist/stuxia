@@ -7,7 +7,7 @@ import { IoLogoFirebase } from "react-icons/io5";
 import { TiWeatherPartlySunny } from "react-icons/ti";
 import { RiGeminiFill } from "react-icons/ri";
 import hostingerLogo from "../../media/_unused/logos/logo-iq.webp";
-import { CREDITS_HIDDEN_UNTIL_KEY, LOADER_POWERED_BY_KEY, usePrefValue } from "../../utils/betaFeatures";
+import { CREDITS_HIDDEN_UNTIL_KEY } from "../../utils/betaFeatures";
 import { getPref, setPref } from "../../utils/prefsStore";
 import { useAnimationsDisabled } from "../../utils/animationsPref";
 
@@ -15,7 +15,7 @@ import i18n from "../../i18n/i18n.js";
 // Колись це була заставка завантаження (Loader). Заставку прибрали — вона на кілька секунд
 // закривала сайт, — а версію з індиком і блок «Працює на базі» перенесли на головну (Hero)
 
-const TECH_STACK = [
+export const TECH_STACK = [
   { Icon: TbBrandVite, color: "#646CFF", title: "Vite" },
   { Icon: TbBrandWindy, color: "#00c6ff", title: "Windy API" },
   { Icon: TiWeatherPartlySunny, color: "#FFB300", title: "WeatherAPI" },
@@ -291,34 +291,6 @@ const PoweredByWrapper = styled.div`
   flex-direction: column;
   align-items: center;
   gap: 6px;
-
-  > span {
-    font-size: 15px;
-    letter-spacing: 1.5px;
-    color: #fff;
-    font-weight: 700;
-  }
-`;
-
-const IconsGrid = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-
-  img,
-  svg {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
-    transition: transform 0.2s ease;
-
-    &:hover {
-      transform: scale(1.15);
-    }
-  }
 `;
 
 const PhraseText = styled.div`
@@ -399,14 +371,10 @@ function InlineVersionBadge() {
 // більш ніж наполовину — плавно з'їжджає вниз за край екрана й прибирається зовсім
 // (індик і фраза з іскрами далі не анімуються). До перезавантаження сторінки не повертається
 export default function HeroCredits({ randomPhrase }) {
-  // «Працює на базі»: повністю, лише іконки або сховано (Параметри → Режими та застосунки)
-  const poweredBy = usePrefValue(LOADER_POWERED_BY_KEY, "full");
-  const showTitle = poweredBy === "full";
-  const showIcons = poweredBy === "full" || poweredBy === "icons";
-  // "off" — картку вимкнено зовсім (Параметри → Режими та застосунки);
-  // або її сховали натисканням менш ніж тиждень тому (перевіряємо раз — при відкритті сайту)
+  // «Працює на базі» тепер у Довідці (PoweredBySection). Картку можна сховати натисканням
+  // на тиждень (перевіряємо раз — при відкритті сайту)
   const [hiddenForWeek] = useState(isHiddenForWeek);
-  const isOff = poweredBy === "off" || hiddenForWeek;
+  const isOff = hiddenForWeek;
   const [phase, hide] = useTimedExit(CREDITS_SHOW_MS, CREDITS_SLIDE_MS);
 
   // Прокрутили Hero більш ніж наполовину — ховаємо, не чекаючи таймера
@@ -449,21 +417,9 @@ export default function HeroCredits({ randomPhrase }) {
       }}
     >
         <InlineVersionBadge />
-        {(showIcons || randomPhrase) && (
+        {randomPhrase && (
           <PoweredByWrapper>
-            {showTitle && <span>{i18n.t("ui.HeroCredits.pratsiuieNaBazi")}</span>}
-            {showIcons && (
-              <IconsGrid>
-                {TECH_STACK.map(({ Icon, src, color, title }) =>
-                  src ? (
-                    <img key={title} src={src} alt={title} title={title} />
-                  ) : (
-                    <Icon key={title} style={{ color }} title={title} />
-                  ),
-                )}
-              </IconsGrid>
-            )}
-            {randomPhrase && <PhraseText>{randomPhrase}</PhraseText>}
+            <PhraseText>{randomPhrase}</PhraseText>
           </PoweredByWrapper>
         )}
         <CopyrightText>

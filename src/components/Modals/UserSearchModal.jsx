@@ -4,6 +4,8 @@ import { useSelector } from "react-redux";
 import styled, { keyframes, css } from "styled-components";
 import rawFaqData from "./faqData.json";
 import ContactsSection, { ContactsList } from "./ContactsSection.jsx";
+import ThanksSection from "./ThanksSection.jsx";
+import PoweredBySection from "./PoweredBySection.jsx";
 import { DEFAULT_HERO_BG as hills } from "../Hero/defaultBgs";
 import texts from "../../media/backgrounds/scenes/egyptian-hieroglyphs.webp";
 import {
@@ -1408,6 +1410,8 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
                   setSelectedFaq({ q: i18n.t("modals.UserSearchModal.kontakty"), a: "", image: null, full: true, content: [{ type: "contacts" }] })
                 }
               />
+              <PoweredBySection />
+              <ThanksSection />
               {!searchQuery && (
                 <EasterEggNote $isDarkMode={isDarkMode}>
                   <span className="line">{i18n.t("modals.UserSearchModal.dominoNoGambling")}</span>

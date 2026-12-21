@@ -718,7 +718,7 @@
       "druhu": "لصديقك: «{{name}}»",
       "uviiditVAkauntKnopka": "سجّل الدخول إلى حسابك (زر «الحساب» في الأعلى) للحصول على رابطك.",
       "dopomohaTvarynam": "مساعدة الحيوانات",
-      "riatuiutTvarynIakiPostrazhdaly": "إنقاذ الحيوانات المتضررة من الحرب",
+      "riatuiutTvarynIakiPostrazhdaly": "ينقذون الحيوانات التي في محنة",
       "pidtrymatyUanimals": "ادعم UAnimals",
       "zakhystPryrody": "حماية الطبيعة",
       "zakhyshchaiutDovkilliaIKlimat": "حماية بيئة أوكرانيا ومناخها",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "جاهز",
       "turkeyDecode": "فك ترميز من .turkey",
       "turkeyNotTurkey": "هذا ليس ملف .turkey",
-      "turkeyCover": "الغلاف"
+      "turkeyCover": "الغلاف",
+      "langPacksBackup": "ستُحذف أيضًا حزم اللغة الخاصة بك ({{n}}). نزّلها كملف ثم ارفعها لاحقًا من نافذة اللغات.",
+      "langPacksDownload": "تنزيل حزم اللغة"
     },
     "WeatherBgModal": {
       "zminaFonu": "تغيير الخلفية:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "خلفية لكامل الموقع: {{v0}}",
       "uvimkneno": "مفعّلة",
       "vymkneno": "معطّلة",
-      "mahazyn": "المتجر",
-      "mahazynIPidtrymka": "المتجر والدعم",
+      "mahazyn": "ادعمنا",
+      "mahazynIPidtrymka": "ادعمنا",
       "stanteNashymSposoromTa": "كن راعينا وادعم شركات بيئية أخرى!",
       "komandy": "الأوامر",
       "konsolKomandKlavisha": "وحدة الأوامر (مفتاح /)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "سفير Stykhiia",
       "vyPryishlyUStykhiiu": "جئت إلى Stykhiia بدعوة من صديق!",
       "parostokStykhii2": "برعم Stykhiia",
+      "dubokStykhii": "بلوطة Stykhiia",
+      "dniVStykhii": "أيام في Stykhiia: {{days}}",
       "nalashtuvanniaAkaunta": "إعدادات الحساب",
       "vyityZAkaunta": "تسجيل الخروج",
       "uviityVAkaunt": "تسجيل الدخول إلى الحساب",
@@ -4231,6 +4235,27 @@
       "downloadLive": "تنزيل لقطة (كما يبدو الآن)",
       "preparing": "جارٍ تجهيز الملف… {{p}}٪",
       "exportFail": "تعذّر تجهيز الملف"
+    },
+    "PixelFestive": {
+      "title": "مشهد بكسلي احتفالي",
+      "hint": "انقر على دومينو وكيت",
+      "today": "اليوم",
+      "next": "العيد القادم — {{date}}",
+      "noHoliday": "لا أعياد في التقويم اليوم — مجرد يوم جميل!",
+      "domino1": "كيت، انظري كيف الطقس اليوم!",
+      "domino2": "لا تبعثر ريشي، أنا ديك رومي محترم!",
+      "domino3": "يسعدني بالقدر نفسه أن أهنئكم هذا الشهر حسب التقويم الجديد، والشهر القادم حسب التقويم القديم. عيد ميلاد مجيد!",
+      "domino4": "أهداني القديس نيكولاس قطعة فحم صغيرة لحسن سلوكي. ثم إننا لا نأكل الحلوى :)",
+      "kate1": "دومينو يقرأ الأخبار مجددًا بدل التنزه…",
+      "kate2": "العيد هو أن نكون جميعًا معًا. سعيدة بوجودك معنا!",
+      "kate3": "دومينو هو من صنع رجل الثلج، لكنني أردت ديكًا روميًا!",
+      "kate4": "يا لها من كنيسة جميلة في البعيد!",
+      "janDomino1": "كيت، كل عام وأنتِ بخير، وسعادة جديدة!",
+      "janKate1": "شكرًا، ولك أيضًا! وعيد ميلاد مجيد حسب التقويم القديم!",
+      "janDomino2": "كيت، لقد أعددتِ كوتيا لذيذة جدًا!",
+      "janKate2": "شكرًا، بذلت جهدي!",
+      "janKateMystic": "مارينا وجينيا هما شخصيتاي المفضلتان في «التصوف الحقيقي»!",
+      "domino5": "عندنا في ديسمبر أطول ليلة في السنة، وعند غيرنا هو مجرد يوم آخر من النهار القطبي أو الليل القطبي…"
     }
   },
   "seo": {

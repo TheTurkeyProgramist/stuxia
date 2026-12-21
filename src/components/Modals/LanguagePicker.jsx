@@ -9,6 +9,8 @@ import LanguageScene from './LanguageScene.jsx';
 import { useSceneDecor } from '../../utils/sceneDecor.js';
 import { ALL_LANGUAGES, isRTL } from '../../i18n/useI18nHelpers';
 import { saveChosenLanguage } from '../../i18n/i18n.js';
+import { getActivePack, activatePack } from '../../i18n/customPacks.js';
+import CustomLangPacks from './CustomLangPacks.jsx';
 import '../../../src/i18n/i18n.css';
 
 // ── Styled Components ──────────────────────────────────────────────────────────
@@ -380,8 +382,10 @@ const LanguagePicker = () => {
     );
   }, [search]);
 
-  const handleSelectLanguage = (code) => {
+  // Звичайна мова вимикає свій мовний пакет, якщо він був увімкнений
+  const handleSelectLanguage = async (code) => {
     saveChosenLanguage(code);
+    if (getActivePack()) await activatePack(i18n, null);
     i18n.changeLanguage(code);
   };
 
@@ -467,6 +471,8 @@ const LanguagePicker = () => {
           <span>{t('settings.language.rtlNote')}</span>
         </InfoNote>
       )}
+
+      {!search && <CustomLangPacks />}
 
       {/* No results */}
       {filteredLanguages.length === 0 && (

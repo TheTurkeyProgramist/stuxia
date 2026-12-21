@@ -718,7 +718,7 @@
       "druhu": "给朋友：“{{name}}”",
       "uviiditVAkauntKnopka": "登录你的账户（顶部的“账户”按钮）以获取链接。",
       "dopomohaTvarynam": "帮助动物",
-      "riatuiutTvarynIakiPostrazhdaly": "救助受战争伤害的动物",
+      "riatuiutTvarynIakiPostrazhdaly": "救助陷入困境的动物",
       "pidtrymatyUanimals": "支持 UAnimals",
       "zakhystPryrody": "保护自然",
       "zakhyshchaiutDovkilliaIKlimat": "保护乌克兰的环境与气候",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "完成",
       "turkeyDecode": "从 .turkey 还原",
       "turkeyNotTurkey": "这不是 .turkey 文件",
-      "turkeyCover": "封面"
+      "turkeyCover": "封面",
+      "langPacksBackup": "你的自定义语言包（{{n}} 个）也会被清除。请先下载为文件，之后可在语言窗口中重新导入。",
+      "langPacksDownload": "下载语言包"
     },
     "WeatherBgModal": {
       "zminaFonu": "更换背景：",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "全站背景：{{v0}}",
       "uvimkneno": "开启",
       "vymkneno": "关闭",
-      "mahazyn": "商店",
-      "mahazynIPidtrymka": "商店与支持",
+      "mahazyn": "支持我们",
+      "mahazynIPidtrymka": "支持我们",
       "stanteNashymSposoromTa": "成为我们的赞助者，并支持其他环保企业！",
       "komandy": "命令",
       "konsolKomandKlavisha": "命令控制台（/ 键）",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Stykhiia 大使",
       "vyPryishlyUStykhiiu": "你是受朋友邀请来到 Stykhiia 的！",
       "parostokStykhii2": "Stykhiia 新芽",
+      "dubokStykhii": "Stykhiia 橡树",
+      "dniVStykhii": "在 Stykhiia 的天数：{{days}}",
       "nalashtuvanniaAkaunta": "账户设置",
       "vyityZAkaunta": "退出账户",
       "uviityVAkaunt": "登录账户",
@@ -4231,6 +4235,27 @@
       "downloadLive": "下载快照(此刻的听感)",
       "preparing": "正在准备文件… {{p}}%",
       "exportFail": "无法准备文件"
+    },
+    "PixelFestive": {
+      "title": "节日像素场景",
+      "hint": "点击多米诺和凯特",
+      "today": "今天",
+      "next": "下一个节日 — {{date}}",
+      "noHoliday": "今天日历上没有节日——只是美好的一天!",
+      "domino1": "凯特,快看今天的天气!",
+      "domino2": "别弄乱我的羽毛,我可是体面的火鸡!",
+      "domino3": "这个月按新历、下个月按旧历，我都同样高兴地向大家问好。圣诞快乐！",
+      "domino4": "圣尼古拉因为我表现好送了我一小块煤。再说我们也不吃甜食 :)",
+      "kate1": "多米诺又在看新闻,不去散步了……",
+      "kate2": "节日就是大家在一起。真高兴你和我们在一起!",
+      "kate3": "这个雪人是多米诺堆的，可我想要一只火鸡！",
+      "kate4": "远处的教堂真漂亮！",
+      "janDomino1": "凯特，新年快乐，万事如意！",
+      "janKate1": "谢谢，你也是！还有，按旧历圣诞快乐！",
+      "janDomino2": "凯特，你做的库佳粥真好吃！",
+      "janKate2": "谢谢，我很用心做的！",
+      "janKateMystic": "玛丽娜和热尼亚是我在《真实神秘》里最喜欢的角色！",
+      "domino5": "我们这里十二月有一年中最长的夜，而对别人来说，这只是极昼或极夜里普通的又一天……"
     }
   },
   "seo": {

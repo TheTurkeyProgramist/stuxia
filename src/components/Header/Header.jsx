@@ -12,15 +12,16 @@ import { BsMoonStarsFill } from "react-icons/bs";
 import { GiShop, GiExitDoor } from "react-icons/gi";
 import relax from "../../mp3/modals/relax.mp3";
 import { FaSun, FaShieldAlt } from "react-icons/fa";
+import { FaPuzzlePiece } from "react-icons/fa6";
+import { openInformer, informerLabels } from "../../utils/informerEvents.js";
 // У шапці логотип 40 px заввишки — копія 120 px (×3 для різких екранів) замість оригіналу 1667×640
 import wordmarkUk from "../../media/brand/wordmark-stykhiia.webp?h=80&format=webp&quality=55";
 import wordmarkBe from "../../media/brand/wordmark-stykhiia-be.webp?h=80&format=webp&quality=55";
 import wordmarkBg from "../../media/brand/wordmark-stykhiia-bg.webp?h=80&format=webp&quality=55";
 import wordmarkEn from "../../media/brand/wordmark-stuxia-en.webp?h=80&format=webp&quality=55";
 import { prefetchProps } from "../../utils/modalChunks.js";
-import { MdSettingsSuggest, MdMenu, MdAccountCircle, MdWallpaper, MdManageAccounts, MdCalendarMonth, MdClose, MdKeyboardArrowDown, MdKeyboardArrowUp } from "react-icons/md";
+import { MdSettingsSuggest, MdMenu, MdAccountCircle, MdWallpaper, MdManageAccounts, MdCalendarMonth, MdClose, MdKeyboardArrowDown, MdKeyboardArrowUp, MdForest } from "react-icons/md";
 import { loadFirebase } from "../../firebaseLazy.js";
-import { FaBookOpen } from "react-icons/fa6";
 import { IoColorPalette } from "react-icons/io5";
 import NetworkBadge, {
   useNetworkStatus,
@@ -35,7 +36,7 @@ import userDefault from "../../media/ui/user-placeholder.webp";
 import { useVisualFilters, presetName, selectFilter, CUSTOM_PRESET_ICON as CustomPresetIcon } from "./useVisualFilters";
 import { useTutorial } from "../DominoTutorial/TutorialContext.jsx";
 import { isSupporter } from "../Support/supportConfig";
-import { isInviter, isInvitee } from "../../utils/referral.js";
+import { isInviter, isInvitee, veteranStatus } from "../../utils/referral.js";
 // import AntiHeaderAd from "./AntiHeaderAd";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { lazyWithRetry } from "../../utils/lazyWithRetry.js";
@@ -43,6 +44,7 @@ import i18n from "../../i18n/i18n.js";
 import { useHeaderPosition, useHeaderAutoHide, headerEdges } from "../../utils/headerPosition.js";
 import { HEADER_POSITION_OPTIONS } from "./headerPositionOptions.jsx";
 import { dateLocale } from "../../utils/weatherText.js";
+import LogoFestiveDecor from "../PixelFestive/LogoFestiveDecor.jsx";
 // Консоль команд (/open, /soundtrack, /create…) — вантажиться лише при відкритті
 const CommandsModal = lazyWithRetry(() => import("../Commands/CommandsModal.jsx"));
 const EcoShieldModal = lazyWithRetry(() => import("../Modals/EcoShieldModal.jsx"));
@@ -311,6 +313,8 @@ const IconLabel = styled.span`
 const BAR_CELL_MIN = 68;
 const BAR_CELL_GAP = 4;
 const ALWAYS_IN_BAR = 2;
+// Магазин і Екодії — перші в headerActions, стоять у шапці, коли є місце; решта завжди в меню
+const PRIMARY_BAR_ACTIONS = 2;
 
 const LogoButton = styled.button`
   flex: 0 0 auto;
@@ -328,6 +332,14 @@ const LogoButton = styled.button`
     outline: 2px solid #00afce;
     outline-offset: 2px;
   }
+`;
+
+// Лого + піксельна святкова прикраса поруч (окремою кнопкою: кнопку в кнопку не вкладають)
+const LogoWrap = styled.div`
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: 100%;
 `;
 
 const LogoImg = styled.img`
@@ -1559,6 +1571,8 @@ const Header = ({
   // Зберігаємо разом з uid, щоб після зміни акаунта не показати чужу дату.
   const [joined, setJoined] = useState(null); // { uid, at }
   const joinedAt = joined && joined.uid === user?.uid ? joined.at : null;
+  // «Дубок Стихії» — 20 днів від створення акаунта (та сама дата, що «З нами з…»)
+  const { days: daysWithUs, veteran } = veteranStatus(joinedAt);
 
   useEffect(() => {
     if (!isProfileModalOpen || !user?.uid || joinedAt) return;
@@ -1890,16 +1904,6 @@ const Header = ({
   //     першою в шапці з'являється Довідка, останньою — Подяка. Тема й Параметри — завжди в шапці.
   const headerActions = [
     {
-      key: "help",
-      label: i18n.t("ui.Header.dovidka"),
-      menuLabel: user ? i18n.t("ui.Header.dovidka") : i18n.t("ui.Header.dovidkaINavchannia"),
-      tooltip: user ? i18n.t("ui.Header.dopomohaZSaitom") : i18n.t("ui.Header.navchannia"),
-      icon: "?",
-      iconStyle: { fontWeight: 900 },
-      onClick: handleHelpClick,
-      prefetch: "help",
-    },
-    {
       key: "shop",
       label: i18n.t("ui.Header.mahazyn"),
       menuLabel: i18n.t("ui.Header.mahazynIPidtrymka"),
@@ -1919,6 +1923,16 @@ const Header = ({
       onClick: () => { playSfx(relax); setIsEcoOpen(true); },
     },
     {
+      key: "help",
+      label: i18n.t("ui.Header.dovidka"),
+      menuLabel: user ? i18n.t("ui.Header.dovidka") : i18n.t("ui.Header.dovidkaINavchannia"),
+      tooltip: user ? i18n.t("ui.Header.dopomohaZSaitom") : i18n.t("ui.Header.navchannia"),
+      icon: "?",
+      iconStyle: { fontWeight: 900 },
+      onClick: handleHelpClick,
+      prefetch: "help",
+    },
+    {
       key: "commands",
       label: i18n.t("ui.Header.komandy"),
       menuLabel: i18n.t("ui.Header.komandy"),
@@ -1929,20 +1943,20 @@ const Header = ({
       prefetchFn: prefetchCommands,
     },
     {
-      key: "authors",
-      label: i18n.t("ui.Header.podiaka"),
-      menuLabel: i18n.t("ui.Header.podiaka"),
-      tooltip: i18n.t("ui.Header.podiakaAvtoramIDzherelam"),
-      icon: <FaBookOpen />,
-      iconStyle: { fontSize: "18px" },
-      onClick: () => onOpenAuthorsDirectory?.(),
-      prefetch: "authors",
+      // Як «Інформер» у навігації Метеофора: конструктор погоди для чужих сайтів
+      key: "informer",
+      label: informerLabels().title,
+      menuLabel: informerLabels().menu,
+      tooltip: informerLabels().text,
+      icon: <FaPuzzlePiece />,
+      iconStyle: { fontSize: "17px" },
+      onClick: () => { playSfx(relax); openInformer("script"); },
     },
   ];
 
   // Скільки кнопок (за порядком важливості) стоїть у шапці; решта — у бургері.
-  // Якщо влізли всі — бургера немає. Якщо ні — одну комірку займає сам бургер.
-  const headerActionCount = headerActions.length;
+  // Меню є завжди (Довідка, Команди) і займає одну комірку; Магазин і Екодії — у шапці, якщо влізли.
+  const headerActionCount = PRIMARY_BAR_ACTIONS;
   const [barCount, setBarCount] = useState(0);
   const buttonsGroupRef = useRef(null);
   useLayoutEffect(() => {
@@ -1952,7 +1966,8 @@ const Header = ({
     const measure = () => {
       const cells = Math.floor((el.clientWidth + BAR_CELL_GAP) / (BAR_CELL_MIN + BAR_CELL_GAP));
       const free = cells - ALWAYS_IN_BAR;
-      setBarCount(free >= total ? total : Math.max(0, free - 1));
+      // одну комірку завжди займає «Меню» (Довідка, Команди)
+      setBarCount(Math.max(0, Math.min(total, free - 1)));
     };
     measure();
     if (typeof ResizeObserver === "undefined") return undefined;
@@ -2040,6 +2055,12 @@ user ? (
                    )}
                    {invitee && (
                      <SupporterChip title={i18n.t("ui.Header.vyPryishlyUStykhiiu")}>{i18n.t("ui.Header.parostokStykhii2")}</SupporterChip>
+                   )}
+                   {veteran && (
+                     <SupporterChip title={i18n.t("ui.Header.dniVStykhii", { days: daysWithUs })}>
+                       <MdForest aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 4 }} />
+                       {i18n.t("ui.Header.dubokStykhii")}
+                     </SupporterChip>
                    )}
                 </ProfileModalInfo>
               </ProfileModalBody>
@@ -2261,13 +2282,16 @@ user ? (
 
   // Логотип — як у погодних сайтах: зліва в шапці, веде на початок сторінки
   const logoNode = (
-    <LogoButton
-      type="button"
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      aria-label={i18n.t("ui.Header.stykhiiaNaPochatokStorinky")}
-    >
-      <Wordmark />
-    </LogoButton>
+    <LogoWrap>
+      <LogoButton
+        type="button"
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        aria-label={i18n.t("ui.Header.stykhiiaNaPochatokStorinky")}
+      >
+        <Wordmark />
+      </LogoButton>
+      <LogoFestiveDecor edge={topPos} />
+    </LogoWrap>
   );
 
   // Вміст смужки біля краю edge: логотип (з профілем, якщо кнопки на іншій смужці) і/або кнопки

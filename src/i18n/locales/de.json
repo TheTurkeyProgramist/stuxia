@@ -718,7 +718,7 @@
       "druhu": "Für deinen Freund: «{{name}}»",
       "uviiditVAkauntKnopka": "Melde dich an (Schaltfläche «Konto» oben), um deinen Link zu bekommen.",
       "dopomohaTvarynam": "Hilfe für Tiere",
-      "riatuiutTvarynIakiPostrazhdaly": "Retten Tiere, die unter dem Krieg gelitten haben",
+      "riatuiutTvarynIakiPostrazhdaly": "Retten Tiere in Not",
       "pidtrymatyUanimals": "UAnimals unterstützen",
       "zakhystPryrody": "Naturschutz",
       "zakhyshchaiutDovkilliaIKlimat": "Schützen Umwelt und Klima der Ukraine",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Fertig",
       "turkeyDecode": "Aus .turkey zurückwandeln",
       "turkeyNotTurkey": "Das ist keine .turkey-Datei",
-      "turkeyCover": "Cover"
+      "turkeyCover": "Cover",
+      "langPacksBackup": "Ihre eigenen Sprachpakete ({{n}}) werden ebenfalls gelöscht. Laden Sie sie als Datei herunter und später im Sprachfenster wieder hoch.",
+      "langPacksDownload": "Sprachpakete herunterladen"
     },
     "WeatherBgModal": {
       "zminaFonu": "Hintergrund ändern:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Hintergrund für die ganze Website: {{v0}}",
       "uvimkneno": "an",
       "vymkneno": "aus",
-      "mahazyn": "Shop",
-      "mahazynIPidtrymka": "Shop und Unterstützung",
+      "mahazyn": "Unterstützen Sie uns",
+      "mahazynIPidtrymka": "Unterstützen Sie uns",
       "stanteNashymSposoromTa": "Werden Sie unser Sponsor und unterstützen Sie andere Öko-Unternehmen!",
       "komandy": "Befehle",
       "konsolKomandKlavisha": "Befehlskonsole (Taste /)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Stykhiia-Botschafter",
       "vyPryishlyUStykhiiu": "Sie sind auf Einladung eines Freundes zu Stykhiia gekommen!",
       "parostokStykhii2": "Stykhiia-Spross",
+      "dubokStykhii": "Stykhiia-Eiche",
+      "dniVStykhii": "Tage bei Stykhiia: {{days}}",
       "nalashtuvanniaAkaunta": "Kontoeinstellungen",
       "vyityZAkaunta": "Abmelden",
       "uviityVAkaunt": "Im Konto anmelden",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Momentaufnahme herunterladen (wie es jetzt klingt)",
       "preparing": "Datei wird vorbereitet… {{p}} %",
       "exportFail": "Die Datei konnte nicht vorbereitet werden"
+    },
+    "PixelFestive": {
+      "title": "Festliche Pixelszene",
+      "hint": "Klick auf Domino und Kate",
+      "today": "Heute",
+      "next": "Nächster Feiertag — {{date}}",
+      "noHoliday": "Heute steht kein Feiertag im Kalender — einfach ein schöner Tag!",
+      "domino1": "Kate, schau mal, wie das Wetter heute ist!",
+      "domino2": "Zupf nicht an meinen Federn, ich bin ein ehrenwerter Truthahn!",
+      "domino3": "Ich freue mich genauso, euch diesen Monat nach dem neuen Kalender und nächsten Monat nach dem alten zu grüßen. Frohe Weihnachten!",
+      "domino4": "Der Nikolaus hat mir für gutes Benehmen ein Stück Kohle geschenkt. Süßes essen wir sowieso nicht :)",
+      "kate1": "Domino liest schon wieder Nachrichten statt spazieren zu gehen…",
+      "kate2": "Ein Fest ist, wenn alle zusammen sind. Schön, dass du da bist!",
+      "kate3": "Domino hat den Schneemann gebaut, aber ich wollte einen Truthahn!",
+      "kate4": "Was für eine schöne Kirche dort in der Ferne!",
+      "janDomino1": "Kate, frohes neues Jahr und neues Glück!",
+      "janKate1": "Danke, dir auch! Und frohe Weihnachten nach dem alten Kalender!",
+      "janDomino2": "Kate, du hast so eine leckere Kutja gemacht!",
+      "janKate2": "Danke, ich habe mir Mühe gegeben!",
+      "janKateMystic": "Maryna und Schenja sind meine Lieblingsfiguren aus „Reale Mystik“!",
+      "domino5": "Bei uns ist im Dezember die längste Nacht des Jahres – und anderswo ist es einfach noch ein Tag Polartag oder Polarnacht…"
     }
   },
   "seo": {

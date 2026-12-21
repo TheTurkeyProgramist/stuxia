@@ -14,6 +14,11 @@ export default [
     ],
   },
   js.configs.recommended,
+  // Пакет інформера: браузерні глобали (fetch, customElements, localStorage…)
+  {
+    files: ["packages/**/*.{js,jsx,mjs}"],
+    languageOptions: { globals: { ...globals.browser, ...globals.serviceworker, Bun: "readonly" } },
+  },
   // 1. Основний конфіг для коду в src/
   {
     files: ["src/**/*.{js,jsx,mjs,cjs}"],

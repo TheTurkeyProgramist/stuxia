@@ -572,10 +572,19 @@ export const generateRuleBasedForecast = (
     headline += i18n.t("newsWeather.ruleBasedForecast.stiikaTaKomfortnaPohoda");
   }
 
+  // Час для тексту. Сюди інколи приходить не рядок, а React-елемент годинника (<HeroClock>):
+  // на екрані він малюється, а в скопійованому тексті давав «[object Object]».
+  // Тоді беремо місцевий час міста з utcOffsetSeconds картки.
+  const offset = Number.isFinite(card.utcOffsetSeconds) ? card.utcOffsetSeconds : -now.getTimezoneOffset() * 60;
+  const timeText =
+    typeof currentTimeString === "string" && currentTimeString
+      ? currentTimeString
+      : formatTime(new Date(now.getTime() + offset * 1000).toISOString().slice(11, 16));
+
   // Текст без емодзі для чистого експорту
   const fullText = [
     i18n.t("newsWeather.ruleBasedForecast.prohnozDlia2", { locationNameGenitive: locationNameGenitive }),
-    i18n.t("newsWeather.ruleBasedForecast.chas", { v0: currentTimeString || i18n.t("newsWeather.ruleBasedForecast.nowLower") }),
+    i18n.t("newsWeather.ruleBasedForecast.chas", { v0: timeText }),
     "",
     i18n.t("newsWeather.ruleBasedForecast.dobovyiBalans"),
     dayNight.message,

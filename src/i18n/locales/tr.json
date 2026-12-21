@@ -718,7 +718,7 @@
       "druhu": "Arkadaşınıza: «{{name}}»",
       "uviiditVAkauntKnopka": "Bağlantınızı almak için hesabınıza giriş yapın (üstteki «Hesap» düğmesi).",
       "dopomohaTvarynam": "Hayvanlara yardım",
-      "riatuiutTvarynIakiPostrazhdaly": "Savaştan zarar gören hayvanları kurtarır",
+      "riatuiutTvarynIakiPostrazhdaly": "Zor durumdaki hayvanları kurtarıyor",
       "pidtrymatyUanimals": "UAnimals'ı destekle",
       "zakhystPryrody": "Doğa koruma",
       "zakhyshchaiutDovkilliaIKlimat": "Ukrayna'nın çevresini ve iklimini korur",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Hazır",
       "turkeyDecode": ".turkey’den geri çevir",
       "turkeyNotTurkey": "Bu bir .turkey dosyası değil",
-      "turkeyCover": "Kapak"
+      "turkeyCover": "Kapak",
+      "langPacksBackup": "Kendi dil paketleriniz ({{n}}) de silinecek. Bunları dosya olarak indirip daha sonra dil penceresinden geri yükleyin.",
+      "langPacksDownload": "Dil paketlerini indir"
     },
     "WeatherBgModal": {
       "zminaFonu": "Arka planı değiştir:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Tüm sitede arka plan: {{v0}}",
       "uvimkneno": "açık",
       "vymkneno": "kapalı",
-      "mahazyn": "Mağaza",
-      "mahazynIPidtrymka": "Mağaza ve destek",
+      "mahazyn": "Bizi destekleyin",
+      "mahazynIPidtrymka": "Bizi destekleyin",
       "stanteNashymSposoromTa": "Sponsorumuz olun ve diğer çevreci şirketleri destekleyin!",
       "komandy": "Komutlar",
       "konsolKomandKlavisha": "Komut konsolu (/ tuşu)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Stykhiia Elçisi",
       "vyPryishlyUStykhiiu": "Stykhiia'ya bir arkadaşın daveti ile geldiniz!",
       "parostokStykhii2": "Stykhiia Filizi",
+      "dubokStykhii": "Stykhiia Meşesi",
+      "dniVStykhii": "Stykhiia'daki günler: {{days}}",
       "nalashtuvanniaAkaunta": "Hesap ayarları",
       "vyityZAkaunta": "Hesaptan çık",
       "uviityVAkaunt": "Hesaba giriş yap",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Anlık görüntüyü indir (şu an nasıl duyuluyorsa)",
       "preparing": "Dosya hazırlanıyor… %{{p}}",
       "exportFail": "Dosya hazırlanamadı"
+    },
+    "PixelFestive": {
+      "title": "Bayram piksel sahnesi",
+      "hint": "Domino ile Kate'e tıkla",
+      "today": "Bugün",
+      "next": "Sonraki bayram — {{date}}",
+      "noHoliday": "Bugün takvimde bayram yok — sadece güzel bir gün!",
+      "domino1": "Kate, bak bugün hava nasıl!",
+      "domino2": "Tüylerimi karıştırma, ben saygın bir hindiyim!",
+      "domino3": "Sizi bu ay yeni takvime, gelecek ay da eski takvime göre aynı sevinçle selamlıyorum. Mutlu Noeller!",
+      "domino4": "Aziz Nikolaos iyi davrandığım için bana bir parça kömür verdi. Zaten biz tatlı yemiyoruz :)",
+      "kate1": "Domino yine yürüyüşe çıkmak yerine haber okuyor…",
+      "kate2": "Bayram, herkesin bir arada olmasıdır. İyi ki bizimlesin!",
+      "kate3": "Bu kardan adamı Domino yaptı ama ben hindi istemiştim!",
+      "kate4": "Uzaktaki kilise ne kadar güzel!",
+      "janDomino1": "Kate, yeni yılın ve yeni mutluluğun kutlu olsun!",
+      "janKate1": "Teşekkürler, seninki de! Eski takvime göre de mutlu Noeller!",
+      "janDomino2": "Kate, ne kadar lezzetli kutya yapmışsın!",
+      "janKate2": "Teşekkürler, elimden geleni yaptım!",
+      "janKateMystic": "Marina ile Jenya, “Gerçek Mistisizm”deki en sevdiğim kahramanlar!",
+      "domino5": "Bizde aralıkta yılın en uzun gecesi olur, başkası içinse kutup gündüzünün ya da kutup gecesinin sıradan bir günüdür…"
     }
   },
   "seo": {

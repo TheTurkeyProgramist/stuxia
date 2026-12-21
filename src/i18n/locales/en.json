@@ -718,7 +718,7 @@
       "druhu": "For your friend: «{{name}}»",
       "uviiditVAkauntKnopka": "Sign in to your account (the «Account» button at the top) to get your link.",
       "dopomohaTvarynam": "Helping animals",
-      "riatuiutTvarynIakiPostrazhdaly": "Rescue animals harmed by the war",
+      "riatuiutTvarynIakiPostrazhdaly": "Rescue animals in trouble",
       "pidtrymatyUanimals": "Support UAnimals",
       "zakhystPryrody": "Protecting nature",
       "zakhyshchaiutDovkilliaIKlimat": "Protect Ukraine's environment and climate",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Ready",
       "turkeyDecode": "Decode from .turkey",
       "turkeyNotTurkey": "This is not a .turkey file",
-      "turkeyCover": "Cover"
+      "turkeyCover": "Cover",
+      "langPacksBackup": "Your own language packs ({{n}}) will be erased too. Download them as a file and upload them back in the language window later.",
+      "langPacksDownload": "Download language packs"
     },
     "WeatherBgModal": {
       "zminaFonu": "Change background:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Site-wide background: {{v0}}",
       "uvimkneno": "on",
       "vymkneno": "off",
-      "mahazyn": "Shop",
-      "mahazynIPidtrymka": "Shop and support",
+      "mahazyn": "Support us",
+      "mahazynIPidtrymka": "Support us",
       "stanteNashymSposoromTa": "Become our sponsor and support other eco-friendly companies!",
       "komandy": "Commands",
       "konsolKomandKlavisha": "Command console (/ key)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Stykhiia Ambassador",
       "vyPryishlyUStykhiiu": "You came to Stykhiia on a friend's invitation!",
       "parostokStykhii2": "Stykhiia Sprout",
+      "dubokStykhii": "Stykhiia Oak",
+      "dniVStykhii": "Days with Stykhiia: {{days}}",
       "nalashtuvanniaAkaunta": "Account settings",
       "vyityZAkaunta": "Sign out",
       "uviityVAkaunt": "Sign in to account",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Download snapshot (as it sounds now)",
       "preparing": "Preparing the file… {{p}}%",
       "exportFail": "Could not prepare the file"
+    },
+    "PixelFestive": {
+      "title": "Festive pixel scene",
+      "hint": "Click Domino and Kate",
+      "today": "Today",
+      "next": "Next holiday — {{date}}",
+      "noHoliday": "No holidays on the calendar today — just a nice day!",
+      "domino1": "Kate, look at the weather today!",
+      "domino2": "Don't ruffle my feathers, I'm a respectable turkey!",
+      "domino3": "I'm just as happy to greet you this month by the new calendar and next month by the old one. Merry Christmas!",
+      "domino4": "Saint Nicholas gave me a lump of coal for good behaviour. Besides, we don't eat sweets :)",
+      "kate1": "Domino is reading the news again instead of going for a walk…",
+      "kate2": "A holiday is when everyone is together. Glad you're with us!",
+      "kate3": "Domino made this snowman, but I wanted a turkey!",
+      "kate4": "What a beautiful church in the distance!",
+      "janDomino1": "Kate, Happy New Year — and new happiness!",
+      "janKate1": "Thank you, you too! And Merry Christmas by the old calendar!",
+      "janDomino2": "Kate, you made such delicious kutia!",
+      "janKate2": "Thanks, I did my best!",
+      "janKateMystic": "Maryna and Zhenia are my favourite characters in “Real Mysticism”!",
+      "domino5": "Here December brings the longest night of the year, and for someone it's just another day of polar day or polar night…"
     }
   },
   "seo": {

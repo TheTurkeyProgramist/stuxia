@@ -13,3 +13,8 @@
 # Формат .turkey — це звичайний Ogg Opus
 /*.turkey
   Content-Type: audio/ogg
+
+# Мовні пакети інформера читають чужі сайти (widget.js з data-lang="de"), тож дозволяємо CORS
+/widget-locales/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400

@@ -718,7 +718,7 @@
       "druhu": "Pentru prieten: «{{name}}»",
       "uviiditVAkauntKnopka": "Intră în cont (butonul «Cont» de sus) ca să primești linkul tău.",
       "dopomohaTvarynam": "Ajutor pentru animale",
-      "riatuiutTvarynIakiPostrazhdaly": "Salvează animale afectate de război",
+      "riatuiutTvarynIakiPostrazhdaly": "Salvează animalele aflate în necaz",
       "pidtrymatyUanimals": "Susține UAnimals",
       "zakhystPryrody": "Protecția naturii",
       "zakhyshchaiutDovkilliaIKlimat": "Protejează mediul și clima Ucrainei",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Gata",
       "turkeyDecode": "Decodează din .turkey",
       "turkeyNotTurkey": "Acesta nu este un fișier .turkey",
-      "turkeyCover": "Copertă"
+      "turkeyCover": "Copertă",
+      "langPacksBackup": "Pachetele tale de limbă ({{n}}) vor fi și ele șterse. Descarcă-le ca fișier și încarcă-le apoi înapoi în fereastra limbilor.",
+      "langPacksDownload": "Descarcă pachetele de limbă"
     },
     "WeatherBgModal": {
       "zminaFonu": "Schimbarea fundalului:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Fundal pe tot site-ul: {{v0}}",
       "uvimkneno": "activat",
       "vymkneno": "dezactivat",
-      "mahazyn": "Magazin",
-      "mahazynIPidtrymka": "Magazin și sprijin",
+      "mahazyn": "Susține-ne",
+      "mahazynIPidtrymka": "Susține-ne",
       "stanteNashymSposoromTa": "Deveniți sponsorul nostru și sprijiniți alte companii ecologice!",
       "komandy": "Comenzi",
       "konsolKomandKlavisha": "Consola de comenzi (tasta /)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Ambasador Stykhiia",
       "vyPryishlyUStykhiiu": "Ai venit în Stykhiia la invitația unui prieten!",
       "parostokStykhii2": "Mlădiță Stykhiia",
+      "dubokStykhii": "Stejar Stykhiia",
+      "dniVStykhii": "Zile în Stykhiia: {{days}}",
       "nalashtuvanniaAkaunta": "Setările contului",
       "vyityZAkaunta": "Ieși din cont",
       "uviityVAkaunt": "Intră în cont",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Descarcă o captură (cum sună acum)",
       "preparing": "Pregătesc fișierul… {{p}}%",
       "exportFail": "Fișierul nu a putut fi pregătit"
+    },
+    "PixelFestive": {
+      "title": "Scenă pixel festivă",
+      "hint": "Dă clic pe Domino și Kate",
+      "today": "Azi",
+      "next": "Următoarea sărbătoare — {{date}}",
+      "noHoliday": "Azi nu e nicio sărbătoare în calendar — doar o zi frumoasă!",
+      "domino1": "Kate, uite ce vreme e azi!",
+      "domino2": "Nu-mi zbârli penele, sunt un curcan respectabil!",
+      "domino3": "Mă bucur la fel să vă salut luna aceasta după calendarul nou și luna viitoare după cel vechi. Crăciun fericit!",
+      "domino4": "Sfântul Nicolae mi-a dăruit un cărbune pentru purtare bună. Oricum, noi nu mâncăm dulciuri :)",
+      "kate1": "Domino citește iar știri în loc să se plimbe…",
+      "kate2": "Sărbătoarea e când suntem toți împreună. Mă bucur că ești cu noi!",
+      "kate3": "Domino a făcut omul de zăpadă, dar eu voiam un curcan!",
+      "kate4": "Ce biserică frumoasă în depărtare!",
+      "janDomino1": "Kate, la mulți ani și noroc nou!",
+      "janKate1": "Mulțumesc, și ție! Și Crăciun fericit pe stil vechi!",
+      "janDomino2": "Kate, ai pregătit o kutia atât de gustoasă!",
+      "janKate2": "Mulțumesc, m-am străduit!",
+      "janKateMystic": "Marina și Jenia sunt personajele mele preferate din „Mistică reală”!",
+      "domino5": "La noi, în decembrie e cea mai lungă noapte a anului, iar pentru altcineva e doar încă o zi de zi polară sau noapte polară…"
     }
   },
   "seo": {

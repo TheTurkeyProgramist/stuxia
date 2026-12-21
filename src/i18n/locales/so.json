@@ -718,7 +718,7 @@
       "druhu": "Saaxiibkaa: «{{name}}»",
       "uviiditVAkauntKnopka": "Soo gal akoonkaaga (badhanka «Akoon» ee sare) si aad u hesho xiriirkaaga.",
       "dopomohaTvarynam": "Caawinta xayawaanka",
-      "riatuiutTvarynIakiPostrazhdaly": "Badbaadi xayawaanka dagaalku waxyeeleeyay",
+      "riatuiutTvarynIakiPostrazhdaly": "Waxay badbaadiyaan xayawaanka dhibaataysan",
       "pidtrymatyUanimals": "Taageer UAnimals",
       "zakhystPryrody": "Ilaalinta dabeecadda",
       "zakhyshchaiutDovkilliaIKlimat": "Ilaali deegaanka iyo cimilada Yukreeyn",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Diyaar",
       "turkeyDecode": ".turkey ka soo celi",
       "turkeyNotTurkey": "Kani maaha fayl .turkey ah",
-      "turkeyCover": "Jaldi"
+      "turkeyCover": "Jaldi",
+      "langPacksBackup": "Xirmooyinkaaga luqadda ({{n}}) sidoo kale waa la tirtiri doonaa. U soo deji fayl ahaan, kadibna dib ugu soo geli daaqadda luqadaha.",
+      "langPacksDownload": "Soo deji xirmooyinka luqadda"
     },
     "WeatherBgModal": {
       "zminaFonu": "Beddel asalka:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Asal bogga oo dhan: {{v0}}",
       "uvimkneno": "shidan",
       "vymkneno": "dansan",
-      "mahazyn": "Dukaan",
-      "mahazynIPidtrymka": "Dukaan iyo taageero",
+      "mahazyn": "Na taageer",
+      "mahazynIPidtrymka": "Na taageer",
       "stanteNashymSposoromTa": "Noqo kafaalaqaadahayaga oo taageer shirkadaha kale ee deegaanka ilaaliya!",
       "komandy": "Amarro",
       "konsolKomandKlavisha": "Konsoolka amarrada (furaha /)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Safiirka Stykhiia",
       "vyPryishlyUStykhiiu": "Waxaad timid Stykhiia adigoo saaxiib ku martiqaaday!",
       "parostokStykhii2": "Biqilka Stykhiia",
+      "dubokStykhii": "Geedka Stykhiia",
+      "dniVStykhii": "Maalmaha Stykhiia: {{days}}",
       "nalashtuvanniaAkaunta": "Dejinta akoonka",
       "vyityZAkaunta": "Ka bax akoonka",
       "uviityVAkaunt": "Gal akoonka",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Soo deji sawir-xilliyeed (sida uu hadda u dhawaaqo)",
       "preparing": "Faylka ayaan diyaarinayaa… {{p}}%",
       "exportFail": "Faylka lama diyaarin karo"
+    },
+    "PixelFestive": {
+      "title": "Muuqaal pixel dabaaldeg",
+      "hint": "Riix Domino iyo Kate",
+      "today": "Maanta",
+      "next": "Dabaaldegga xiga — {{date}}",
+      "noHoliday": "Maanta kalandarka dabaaldeg kuma jiro — waa maalin wanaagsan oo keliya!",
+      "domino1": "Kate, eeg cimilada maanta!",
+      "domino2": "Baalasha ha i qasin, waxaan ahay turki la ixtiraamo!",
+      "domino3": "Si isku mid ah ayaan ugu farxsanahay inaan idin salaamo bishan sida kalandarka cusub, bisha dambana sida kan hore. Kirismas wanaagsan!",
+      "domino4": "Saint Nicholas wuxuu ii siiyay xabbad dhuxul ah dabeecaddayda wanaagsan awgeed. Intaas waxaa dheer, ma cunno macmacaan :)",
+      "kate1": "Domino mar kale wuxuu akhrinayaa warar halkii uu socod u bixi lahaa…",
+      "kate2": "Dabaaldeggu waa marka dhammaanteen wada joogno. Waan ku faraxsanahay inaad nala joogto!",
+      "kate3": "Domino ayaa sameeyay ninka barafka ah, laakiin anigu waxaan rabay turkey!",
+      "kate4": "Kaniisad aad u qurux badan oo meel fog ah!",
+      "janDomino1": "Kate, sanad cusub oo farxad cusub leh!",
+      "janKate1": "Mahadsanid, adigana! Iyo Kirismas wanaagsan sida kalandarka hore!",
+      "janDomino2": "Kate, waxaad karisay kutia aad u macaan!",
+      "janKate2": "Mahadsanid, waan isku dayay!",
+      "janKateMystic": "Maryna iyo Zhenia waa jilayaasha aan ugu jeclahay ee “Real Mystic”!",
+      "domino5": "Halkan bisha Diseembar waa habeenka ugu dheer sanadka, qof kalena waa uun maalin kale oo maalinta ama habeenka cirifka…"
     }
   },
   "seo": {

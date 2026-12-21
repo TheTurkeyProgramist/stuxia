@@ -57,6 +57,7 @@ import { lazyWithRetry } from "./utils/lazyWithRetry.js";
 import { modalLoaders } from "./utils/modalChunks.js";
 import { ModalSuspense } from "./components/Loader/ModalLoading.jsx";
 import { setCommandHost, OPEN_HERO_MODAL_EVENT } from "./components/Commands/commandHost.js";
+import { OPEN_INFORMER_EVENT } from "./utils/informerEvents.js";
 //import { useSelector } from "react-redux";
 // Картка погоди (~90 КБ) — окремим файлом. Телефон: після першого показу сторінки (поки вантажиться,
 // на її місці WeatherCardSkeleton тієї ж висоти). ПК: уже завантажена до першого малювання (eagerChunks.js)
@@ -246,7 +247,12 @@ const cardLimitMessage = (hideGpsCard) =>
 const SOFT_CUSTOM_WEATHER_CARDS = 7;
 const MAX_DAILY_CARD_ADDITIONS = 10;
 const Aihelp = lazyWithRetry(() => import("./components/Aihelp/Aihelp.jsx"));
+// Святкова піксельна сцена внизу сторінки (місяць, свята, Доміно й Кейт) — окремим файлом
+const PixelFestiveFooter = lazyWithRetry(() => import("./components/PixelFestive/PixelFestiveFooter.jsx"));
 const ShopModal = lazyWithRetry(modalLoaders.shop);
+const OtherCitiesWeather = lazyWithRetry(() => import("./components/Weather/OtherCitiesWeather.jsx"));
+const InformerBanner = lazyWithRetry(() => import("./components/Weather/InformerBanner.jsx"));
+const InformerModal = lazyWithRetry(() => import("./components/Modals/InformerModal.jsx"));
 const ClimateMap = lazyWithRetry(() => import("./components/ClimateMap/ClimateMap.jsx"));
 const Modal = lazyWithRetry(modalLoaders.register);
 const UserSettingsModal = lazyWithRetry(modalLoaders.settings);
@@ -3172,6 +3178,12 @@ const LoadingPhraseWrapper = styled.div`
 
 const SECTION_ORDER_STORAGE_KEY = "siteSectionsOrder";
 
+// Збережений порядок розділів не знає про розділи, додані пізніше, — дописуємо їх у кінець
+const withNewSections = (list) => [
+  ...list,
+  ...DEFAULT_SITE_SECTIONS.filter((d) => !list.some((s) => s.key === d.key)),
+];
+
 // Збережені картки не повинні затирати ті, що вже встигли завантажитися (напр. Київ у нового відвідувача)
 const mergeSavedWeatherCards = (prev, savedCards) => {
   const saved = sanitizeWeatherCards(savedCards);
@@ -3231,6 +3243,19 @@ const mergeFanArtBackgrounds = (backgrounds, fanArtImages) => {
   return merged;
 };
 
+// Заглушка карти: видима рамка замість порожнечі над фоном, поки карта вантажиться
+const ClimateMapSkeleton = styled.div`
+  position: relative;
+  z-index: 1; /* липкий фон головної малюється поверх непозиційованих блоків */
+  box-sizing: border-box;
+  min-height: 560px;
+  margin-bottom: 30px;
+  border-radius: 12px;
+  border: 1.5px solid ${(props) => (props.$isDarkMode ? "rgba(0, 255, 229, 0.35)" : "rgba(0, 0, 0, 0.2)")};
+  background: ${(props) => (props.$isDarkMode ? "rgba(0, 0, 0, 0.55)" : "rgba(255, 255, 255, 0.6)")};
+  animation: ${weatherSkeletonPulse} 1.6s ease-in-out infinite;
+`;
+
 // Монтуємо ClimateMap (відео + iframe) лише коли секція наближається до viewport.
 const LazyClimateMap = (props) => {
   const placeholderRef = useRef(null);
@@ -3261,7 +3286,7 @@ const LazyClimateMap = (props) => {
   // Висота й нижній відступ — як у MapLayout у ClimateMap.jsx (карта min-height 560 + margin 30),
   // щоб поява карти не зсувала вміст нижче
   const placeholder = (
-    <div ref={placeholderRef} style={{ minHeight: "560px", marginBottom: "30px" }} />
+    <ClimateMapSkeleton ref={placeholderRef} $isDarkMode={props.isDarkMode} aria-hidden="true" />
   );
 
   if (!isNearViewport) return placeholder;
@@ -3375,6 +3400,19 @@ const SectionContent = memo(
               );
             })}
           </WeatherCarousel>
+          <Suspense fallback={null}>
+            <OtherCitiesWeather isDarkMode={isDarkMode} isStickyBgMode={isStickyBgMode} />
+          </Suspense>
+        </div>
+      );
+    }
+    if (section.key === "informer") {
+      return (
+        // -5px: між розділами 10px, а банер стоїть щільніше — 5px до блоку над ним
+        <div id="informer" style={{ marginTop: -5 }}>
+          <Suspense fallback={null}>
+            <InformerBanner isDarkMode={isDarkMode} isStickyBgMode={isStickyBgMode} />
+          </Suspense>
         </div>
       );
     }
@@ -3474,6 +3512,13 @@ const App = () => {
   }, []);
   const [isVipModalOpen, setIsVipModalOpen] = useState(false);
   const [isShopOpen, setIsShopOpen] = useState(false);
+  // Модалка «Інформер»: null — закрита, інакше обраний спосіб ("script" | "react")
+  const [informerTab, setInformerTab] = useState(null);
+  useEffect(() => {
+    const open = (e) => setInformerTab(e.detail?.tab === "react" ? "react" : "script");
+    window.addEventListener(OPEN_INFORMER_EVENT, open);
+    return () => window.removeEventListener(OPEN_INFORMER_EVENT, open);
+  }, []);
   const [isAchivmentsOpen, setIsAchivmentsOpen] = useState(false);
   const [isUserSearchOpen, setIsUserSearchOpen] = useState(false);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
@@ -3634,7 +3679,7 @@ const App = () => {
           const filteredOrder = savedOrder.filter(
             (s) => s.key !== "aihelp" && s.key !== "fanart",
           );
-          setSiteSections(filteredOrder);
+          setSiteSections(withNewSections(filteredOrder));
         }
 
         const savedCustomBgs = await localforage.getItem(
@@ -4196,7 +4241,7 @@ const App = () => {
                 setWeatherCardLayout(s.weatherCardLayout);
               if (s.siteSections) {
                 setSiteSections(
-                  s.siteSections.filter((section) => section.key !== "fanart"),
+                  withNewSections(s.siteSections.filter((section) => section.key !== "fanart")),
                 );
               }
               if (s.isStickyBgMode !== undefined)
@@ -5801,6 +5846,7 @@ const App = () => {
     isOtherOptionsOpen ||
     isVipModalOpen ||
     isShopOpen ||
+    informerTab !== null ||
     isAchivmentsOpen ||
     isUserSearchOpen ||
     isFirstTimeHelpOpen ||
@@ -5814,6 +5860,7 @@ const App = () => {
     setSettingsInitialTab(null);
     setIsVipModalOpen(false);
     setIsShopOpen(false);
+    setInformerTab(null);
     setIsAchivmentsOpen(false);
     setIsUserSearchOpen(false);
     setIsFirstTimeHelpOpen(false);
@@ -5833,6 +5880,9 @@ const App = () => {
             return true;
           case "shop":
             setIsShopOpen(true);
+            return true;
+          case "informer":
+            setInformerTab(tab === "react" ? "react" : "script");
             return true;
           case "help":
             setIsUserSearchOpen(true);
@@ -6106,6 +6156,11 @@ const App = () => {
               {LandingPage}
             </Suspense>
           </main>
+          {isHydrated && (
+            <Suspense fallback={null}>
+              <PixelFestiveFooter />
+            </Suspense>
+          )}
           <ModalSuspense active={isAnyModalOpen} onCancel={closeAllModals}>
             {isModalOpen && (
               <Modal
@@ -6210,6 +6265,9 @@ const App = () => {
               />
             )}
             {isInfoOpen && <TermsModal onClose={() => setIsInfoOpen(false)} />}
+            {informerTab !== null && (
+              <InformerModal tab={informerTab} onTabChange={setInformerTab} onClose={() => setInformerTab(null)} />
+            )}
             {authorsDirectoryMounted && (
               <AuthorsDirectoryModal
                 isOpen={isAuthorsDirectoryOpen}

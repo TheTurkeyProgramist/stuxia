@@ -27,6 +27,13 @@ const CREATION_SLACK_MS = 10 * 60 * 1000;
 
 export const INVITES_FOR_BADGE = 1; // скільки друзів треба для «Посла Стихії»
 export const INVITE_ACTIVE_DAYS = 3; // скільки різних днів друг має зайти
+export const VETERAN_DAYS = 20; // «Дубок Стихії»: стільки днів від створення акаунта
+
+/** Днів від створення акаунта (joinedAt — мс) і чи вже є «Дубок Стихії». */
+export const veteranStatus = (joinedAt, now = Date.now()) => {
+  const days = Number.isFinite(joinedAt) ? Math.max(0, Math.floor((now - joinedAt) / 86400000)) : 0;
+  return { days, veteran: days >= VETERAN_DAYS };
+};
 
 export const BADGES = {
   supporter: { emoji: "🦃", get name() { return i18n.t("ui.referral.druhIndykiv"); } },

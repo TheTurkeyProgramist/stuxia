@@ -1,0 +1,44 @@
+{
+  "name": "@theturkeystudio/stuxia-widget",
+  "version": "0.1.0",
+  "description": "Інформер погоди «Стихія»: Web Component, React-обгортка й headless-хук. Без реклами й трекерів.",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": true,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./react": "./dist/react.js",
+    "./core": "./dist/core.js",
+    "./locales/*.json": "./dist/locales/*.json",
+    "./locales/*": "./dist/locales/*.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LOCALES.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "bun run build.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "weather",
+    "widget",
+    "web-component",
+    "react",
+    "ukraine",
+    "i18n",
+    "rtl"
+  ],
+  "homepage": "https://stuxia.com"
+}

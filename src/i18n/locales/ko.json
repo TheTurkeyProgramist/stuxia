@@ -718,7 +718,7 @@
       "druhu": "친구에게: «{{name}}»",
       "uviiditVAkauntKnopka": "링크를 받으려면 계정에 로그인하세요 (상단의 «계정» 버튼).",
       "dopomohaTvarynam": "동물 돕기",
-      "riatuiutTvarynIakiPostrazhdaly": "전쟁 피해를 입은 동물 구조",
+      "riatuiutTvarynIakiPostrazhdaly": "어려움에 처한 동물을 구합니다",
       "pidtrymatyUanimals": "UAnimals 후원",
       "zakhystPryrody": "자연 보호",
       "zakhyshchaiutDovkilliaIKlimat": "우크라이나의 환경과 기후 보호",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "완료",
       "turkeyDecode": ".turkey에서 복원",
       "turkeyNotTurkey": "이것은 .turkey 파일이 아닙니다",
-      "turkeyCover": "커버"
+      "turkeyCover": "커버",
+      "langPacksBackup": "내 언어 팩({{n}}개)도 지워집니다. 파일로 내려받아 두었다가 나중에 언어 창에서 다시 불러오세요.",
+      "langPacksDownload": "언어 팩 내려받기"
     },
     "WeatherBgModal": {
       "zminaFonu": "배경 변경:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "사이트 전체 배경: {{v0}}",
       "uvimkneno": "켜짐",
       "vymkneno": "꺼짐",
-      "mahazyn": "상점",
-      "mahazynIPidtrymka": "상점 및 후원",
+      "mahazyn": "후원하기",
+      "mahazynIPidtrymka": "후원하기",
       "stanteNashymSposoromTa": "저희 스폰서가 되어 다른 친환경 기업도 응원해 주세요!",
       "komandy": "명령어",
       "konsolKomandKlavisha": "명령어 콘솔 (/ 키)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Stykhiia 홍보대사",
       "vyPryishlyUStykhiiu": "친구의 초대로 Stykhiia에 오셨어요!",
       "parostokStykhii2": "Stykhiia 새싹",
+      "dubokStykhii": "Stykhiia 참나무",
+      "dniVStykhii": "Stykhiia와 함께한 날: {{days}}",
       "nalashtuvanniaAkaunta": "계정 설정",
       "vyityZAkaunta": "로그아웃",
       "uviityVAkaunt": "계정에 로그인",
@@ -4231,6 +4235,27 @@
       "downloadLive": "스냅숏 다운로드(지금 들리는 대로)",
       "preparing": "파일 준비 중… {{p}}%",
       "exportFail": "파일을 준비하지 못했습니다"
+    },
+    "PixelFestive": {
+      "title": "축제 픽셀 장면",
+      "hint": "도미노와 케이트를 눌러 봐",
+      "today": "오늘",
+      "next": "다음 기념일 — {{date}}",
+      "noHoliday": "오늘은 달력에 기념일이 없어요 — 그냥 좋은 하루!",
+      "domino1": "케이트, 오늘 날씨 좀 봐!",
+      "domino2": "깃털 헝클지 마, 난 점잖은 칠면조라고!",
+      "domino3": "이번 달에는 새 달력으로, 다음 달에는 옛 달력으로 똑같이 반갑게 인사드려요. 메리 크리스마스!",
+      "domino4": "성 니콜라스가 착하게 지냈다고 숯 한 조각을 선물해 줬어. 게다가 우리는 단것을 안 먹잖아 :)",
+      "kate1": "도미노는 또 산책 대신 뉴스를 읽고 있어…",
+      "kate2": "축제는 모두 함께 있는 거야. 네가 함께해서 기뻐!",
+      "kate3": "이 눈사람은 도미노가 만들었지만, 나는 칠면조를 원했어!",
+      "kate4": "저 멀리 교회가 정말 예쁘다!",
+      "janDomino1": "케이트, 새해 복 많이 받고 새로운 행복을!",
+      "janKate1": "고마워, 너도! 그리고 옛 달력으로 메리 크리스마스!",
+      "janDomino2": "케이트, 쿠탸를 정말 맛있게 만들었구나!",
+      "janKate2": "고마워, 열심히 만들었어!",
+      "janKateMystic": "마리나와 제냐는 「리얼 미스티카」에서 내가 가장 좋아하는 주인공이야!",
+      "domino5": "여기는 12월에 일 년 중 가장 긴 밤이 오지만, 누군가에게는 그저 백야나 극야의 또 하루일 뿐이야…"
     }
   },
   "seo": {

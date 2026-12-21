@@ -31,9 +31,11 @@ import {
 } from "../../utils/referral.js";
 
 import i18n from "../../i18n/i18n.js";
+import { FaBolt, FaNpm, FaPuzzlePiece, FaPaw, FaLeaf, FaHouseChimney, FaMountainSun, FaWater, FaTree } from "react-icons/fa6";
+import { openInformer, informerLabels } from "../../utils/informerEvents.js";
 // Значок: іконка (Посол, Паросток) або індик — єдине дозволене емодзі
 const BadgeIcon = ({ badge }) =>
-  badge?.Icon ? <badge.Icon aria-hidden="true" style={{ verticalAlign: "-2px" }} /> : badge?.emoji || null;
+  badge?.Icon ? <badge.Icon aria-hidden="true" style={{ display: "inline-block", verticalAlign: "-2px", marginRight: 3 }} /> : badge?.emoji || null;
 
 const CLOSE_DURATION_MS = 500;
 
@@ -173,7 +175,7 @@ const Battlements = styled.div`
   overflow-x: clip;
   overflow-y: visible;
   z-index: 2;
-  margin-top: 56px;
+  margin-top: 44px;
 `;
 
 const MerlonSlot = styled.div`
@@ -193,7 +195,7 @@ const Mascot = styled.span`
   display: flex;
   justify-content: center;
   color: ${WALL_COLOR};
-  font-size: 52px;
+  font-size: 42px;
   line-height: 0;
 `;
 
@@ -224,8 +226,13 @@ const MASCOTS = [
 ];
 
 const FundsHeader = styled.div`
-  padding: 10px 16px 8px;
+  padding: 5px 16px;
   text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px 14px;
   background: rgba(8, 28, 16, 0.88);
   border-bottom: 1px solid rgba(47, 191, 113, 0.6);
   /* не ховається під липку шапку */
@@ -233,9 +240,9 @@ const FundsHeader = styled.div`
 `;
 
 const FundsTitle = styled.h3`
-  margin: 0 0 4px;
+  margin: 0;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 22px;
+  font-size: 18px;
   letter-spacing: 1px;
   color: #b8f5cf;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
@@ -249,11 +256,16 @@ const FundsSubtitle = styled.p`
 `;
 
 const FundDesc = styled.div`
-  font-size: 12px;
+  font-size: 11.5px;
+  line-height: 1.3;
   color: #f1e6e0;
   opacity: 0.85;
   text-align: center;
-  max-width: 260px;
+  max-width: 100%;
+  /* Один рядок: довгий опис обрізається трикрапкою, повний — у підказці */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 `;
 
@@ -263,9 +275,12 @@ const FundDesc = styled.div`
 const PINK = "#ffb3d1";
 const PINK_SOFT = "rgba(255, 179, 209, 0.35)";
 
+const RULES_ANIM_MS = 350; // вище за всі стилі, що його використовують (інакше TDZ-помилка при завантаженні)
+
 const InviteBox = styled.section`
-  margin: 4px 10px 10px;
-  padding: 12px 16px;
+  margin: 0;
+  padding: 8px 14px;
+  justify-content: center;
   border-radius: 14px;
   background: linear-gradient(135deg, rgba(48, 12, 34, 0.92) 0%, rgba(26, 8, 22, 0.92) 100%);
   border: 1px solid ${PINK_SOFT};
@@ -285,12 +300,37 @@ const InviteContent = styled.div`
 
 const InviteHead = styled.div`
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+`;
+
+// Видима кнопка «Умови та як це працює»: раніше розгортав лише клік по заголовку, і його не знаходили
+const ExpandPill = styled.span`
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid ${PINK_SOFT};
+  font-size: 12px;
+  color: #ffd6e6;
+  white-space: nowrap;
+
+  &::after {
+    content: "›";
+    display: inline-block;
+    transition: transform ${RULES_ANIM_MS}ms ease;
+    transform: rotate(${(p) => (p.$open ? "90deg" : "0deg")});
+  }
 `;
 
 const InviteTitle = styled.h3`
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: normal;
   color: #ffe3ee;
 
@@ -310,7 +350,7 @@ const InviteTitle = styled.h3`
 `;
 
 const InviteText = styled.p`
-  margin: 2px 0 0;
+  margin: 0;
   font-size: 12.5px;
   color: #f1d7e2;
   opacity: 0.85;
@@ -432,8 +472,6 @@ const ProgressDots = ({ value, total }) => (
   </Dots>
 );
 
-const RULES_ANIM_MS = 350;
-
 const InviteRules = styled.div`
   font-size: 12.5px;
   line-height: 1.5;
@@ -509,10 +547,11 @@ const RulesInner = styled.div`
 const { supporter: B_SUP, inviter: B_INV, invitee: B_NEW } = BADGES;
 
 // Умови й опис значків — видно завжди, навіть без акаунта
-const InviteRulesBlock = () => {
-  const [open, setOpen] = useState(false);
+const InviteRulesBlock = ({ defaultOpen = false }) => {
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <InviteRules>
+      {!defaultOpen && (
       <RulesToggle
         type="button"
         aria-expanded={open}
@@ -521,6 +560,7 @@ const InviteRulesBlock = () => {
       >
         {i18n.t("modals.ShopModal.umovyTaIakTse")}
       </RulesToggle>
+      )}
       <RulesCollapse $open={open}>
         <RulesInner $open={open} id="invite-rules">
 
@@ -713,9 +753,8 @@ const InvitePanel = forwardRef(({ user, onUserUpdate, open, onToggle }, ref) => 
   }, [open]);
 
   return (
-    <InviteBox ref={ref} id="invite-friend" aria-labelledby="invite-friend-title">
+    <InviteBox ref={ref} id="invite-friend" data-open={open ? "true" : "false"} aria-labelledby="invite-friend-title">
       <InviteHead onClick={onToggle}>
-        <div>
           <InviteTitle>
             <button
               type="button"
@@ -733,7 +772,9 @@ const InvitePanel = forwardRef(({ user, onUserUpdate, open, onToggle }, ref) => 
           <InviteText>
             {i18n.t("modals.ShopModal.druhZakhodytUStykhiiu")} {INVITE_ACTIVE_DAYS} {i18n.t("modals.ShopModal.dniIZnachkyOtrymuiete")}
           </InviteText>
-        </div>
+          <ExpandPill $open={open} aria-hidden="true">
+            {i18n.t("modals.ShopModal.umovyTaIakTse")}
+          </ExpandPill>
       </InviteHead>
       <RulesCollapse $open={open}>
         <RulesInner $open={open} id="invite-friend-content">
@@ -744,7 +785,7 @@ const InvitePanel = forwardRef(({ user, onUserUpdate, open, onToggle }, ref) => 
               ) : (
                 <InviteStatus>{i18n.t("modals.ShopModal.uviiditVAkauntKnopka")}</InviteStatus>
               )}
-              <InviteRulesBlock />
+              <InviteRulesBlock defaultOpen />
             </InviteContent>
           )}
         </RulesInner>
@@ -761,13 +802,17 @@ const FundList = styled.div`
   @media (min-width: 768px) {
     grid-template-columns: repeat(3, 1fr);
   }
+  /* Широкий екран: усі шість фондів в один ряд */
+  @media (min-width: 1500px) {
+    grid-template-columns: repeat(6, 1fr);
+  }
 `;
 
 const FundRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 16px;
+  padding: 7px 10px;
   min-height: 0;
   border-bottom: 1px solid rgba(47, 191, 113, 0.45);
   border-right: 1px solid rgba(47, 191, 113, 0.2);
@@ -782,39 +827,32 @@ const FundRow = styled.div`
   }
 `;
 
-const SupportCard = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  padding: 8px 10px 4px;
-`;
-
-const SupportBody = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  flex: 1 1 260px;
-`;
-
-
 const RowContent = styled.div`
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
 `;
 
 const FundName = styled.div`
   font-family: Georgia, "Times New Roman", serif;
   font-weight: bold;
-  letter-spacing: 1px;
-  font-size: 18px;
+  letter-spacing: 0.5px;
+  font-size: 15px;
   color: #ffffff;
   text-align: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  & > svg {
+    flex: none;
+    font-size: 15px;
+    color: #7ee2a8;
+  }
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
 `;
 
@@ -851,8 +889,8 @@ const LinkButton = styled.a`
   ${(props) =>
     props.$eco &&
     css`
-      padding: 10px 18px;
-      font-size: 14px;
+      padding: 5px 14px;
+      font-size: 12.5px;
       background: linear-gradient(135deg, #2fbf71 0%, #149a52 100%);
       border-color: #b8f5cf;
       box-shadow: 0 4px 14px rgba(47, 191, 113, 0.35);
@@ -862,6 +900,153 @@ const LinkButton = styled.a`
         box-shadow: 0 6px 18px rgba(47, 191, 113, 0.5);
       }
     `}
+`;
+
+// «Погодний інформер» — теж спосіб підтримати: Стихію побачать на інших сайтах
+const TEAL = "#5ff5e3";
+const TEAL_SOFT = "rgba(95, 245, 227, 0.35)";
+
+const InformerCard = styled.section`
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(8, 38, 44, 0.92) 0%, rgba(6, 18, 26, 0.92) 100%);
+  border: 1px solid ${TEAL_SOFT};
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+
+  .top {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  h3 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    font-weight: normal;
+    color: #e3fffb;
+    & > svg {
+      color: ${TEAL};
+      font-size: 15px;
+    }
+  }
+  p {
+    margin: 0;
+    flex: 1 1 220px;
+    font-size: 12.5px;
+    color: #d7f1ee;
+    opacity: 0.85;
+  }
+  .btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    border: 1px solid ${TEAL_SOFT};
+    color: ${TEAL};
+    background: transparent;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  button:hover {
+    background: rgba(95, 245, 227, 0.12);
+  }
+  button.primary {
+    color: #04201d;
+    background: ${TEAL};
+    border-color: ${TEAL};
+  }
+  button.primary:hover {
+    background: #8ffaee;
+  }
+  button:focus-visible {
+    outline: 2px solid #00afce;
+    outline-offset: 2px;
+  }
+`;
+
+const SideBySide = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  margin: 4px 10px 6px;
+
+  /* Розгорнуте «Запроси друга» — на всю ширину, і інформер під ним теж, без порожньої половини */
+  & > #invite-friend[data-open="true"],
+  & > #invite-friend[data-open="true"] + * {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+// Доміно, «Скільки коштує», «Запроси друга» й інформер — одна суцільна панель без проміжків:
+// спільна рамка зовні, тонкі лінії-розділювачі всередині
+const DIVIDER = "1px solid rgba(255, 108, 108, 0.3)";
+// Впритул до шапки: на всю ширину, без заокруглень і бічних рамок
+const Stack = styled.div`
+  margin: 0 0 6px;
+  border-radius: 0;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 108, 108, 0.45);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+
+  && > * {
+    margin: 0;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+  && > * + * {
+    border-top: ${DIVIDER};
+  }
+  /* Доміно — з тією ж золотою позначкою зліва */
+  && > :first-child {
+    border-left: 3px solid #f3a83b;
+  }
+  && > ${SideBySide} {
+    gap: 0;
+  }
+  && > ${SideBySide} > * {
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+  && > ${SideBySide} > * + * {
+    border-left: ${DIVIDER};
+  }
+  /* Розгорнуте «Запроси друга» на всю ширину — інформер переходить нижче */
+  && > ${SideBySide} > #invite-friend[data-open="true"] + * {
+    border-left: none;
+    border-top: ${DIVIDER};
+  }
+  @media (max-width: 900px) {
+    && > ${SideBySide} > * + * {
+      border-left: none;
+      border-top: ${DIVIDER};
+    }
+  }
 `;
 
 const CharacterText = styled.div`
@@ -886,6 +1071,7 @@ const AnimatedContent = styled.div`
 const funds = [
   {
     id: "uanimals",
+    Icon: FaPaw,
     get title() { return i18n.t("modals.ShopModal.dopomohaTvarynam"); },
     get desc() { return i18n.t("modals.ShopModal.riatuiutTvarynIakiPostrazhdaly"); },
     get buttonText() { return i18n.t("modals.ShopModal.pidtrymatyUanimals"); },
@@ -893,6 +1079,7 @@ const funds = [
   },
   {
     id: "ecoaction",
+    Icon: FaLeaf,
     get title() { return i18n.t("modals.ShopModal.zakhystPryrody"); },
     get desc() { return i18n.t("modals.ShopModal.zakhyshchaiutDovkilliaIKlimat"); },
     get buttonText() { return i18n.t("modals.ShopModal.pidtrymatyEkodiiu"); },
@@ -900,6 +1087,7 @@ const funds = [
   },
   {
     id: "happypaw",
+    Icon: FaHouseChimney,
     get title() { return i18n.t("modals.ShopModal.prytulkyDliaTvaryn"); },
     get desc() { return i18n.t("modals.ShopModal.dopomahaiutBezprytulnymTvarynamZnaity"); },
     get buttonText() { return i18n.t("modals.ShopModal.pidtrymatyHappyPaw"); },
@@ -907,6 +1095,7 @@ const funds = [
   },
   {
     id: "tnc",
+    Icon: FaMountainSun,
     get title() { return i18n.t("modals.ShopModal.okhoronaZemelIVod"); },
     get desc() { return i18n.t("modals.ShopModal.berezhutZemliIVody"); },
     get buttonText() { return i18n.t("modals.ShopModal.pidtrymatyNatureConservancy"); },
@@ -914,6 +1103,7 @@ const funds = [
   },
   {
     id: "oceana",
+    Icon: FaWater,
     get title() { return i18n.t("modals.ShopModal.zakhystOkeaniv"); },
     get desc() { return i18n.t("modals.ShopModal.zakhyshchaiutOkeanyTaMorske"); },
     get buttonText() { return i18n.t("modals.ShopModal.pidtrymatyOceana"); },
@@ -921,6 +1111,7 @@ const funds = [
   },
   {
     id: "rainforest",
+    Icon: FaTree,
     get title() { return i18n.t("modals.ShopModal.zakhystTropichnykhLisiv"); },
     get desc() { return i18n.t("modals.ShopModal.berezhutTropichniLisyVid"); },
     get buttonText() { return i18n.t("modals.ShopModal.pidtrymatyRainforestTrust"); },
@@ -1074,12 +1265,10 @@ const ShopModal = ({ onClose, user, onUserUpdate }) => {
           </ModalHeaderActions>
         </ShopHeader>
         <AnimatedContent>
-          <SupportCard>
-            <SupportBody>
-              <CharacterText>{i18n.t("modals.ShopModal.meneZvatyDominoU")}</CharacterText>
-            </SupportBody>
-          </SupportCard>
+          <Stack>
+          <CharacterText>{i18n.t("modals.ShopModal.meneZvatyDominoU")}</CharacterText>
           <SupportCosts user={user} onUserUpdate={onUserUpdate} />
+          <SideBySide>
           <InvitePanel
             ref={inviteRef}
             user={user}
@@ -1087,6 +1276,32 @@ const ShopModal = ({ onClose, user, onUserUpdate }) => {
             open={inviteOpen}
             onToggle={() => setInviteOpen((v) => !v)}
           />
+          {(() => {
+            const t = informerLabels();
+            return (
+              <InformerCard aria-label={t.title}>
+                <div className="top">
+                  <h3>
+                    <FaPuzzlePiece aria-hidden="true" />
+                    {t.title}
+                  </h3>
+                  <p>{t.shop}</p>
+                </div>
+                <div className="btns">
+                  <button type="button" className="primary" onClick={() => openInformer("script")}>
+                    <FaBolt aria-hidden="true" />
+                    {t.fast}
+                  </button>
+                  <button type="button" onClick={() => openInformer("react")}>
+                    <FaNpm aria-hidden="true" />
+                    {t.npm}
+                  </button>
+                </div>
+              </InformerCard>
+            );
+          })()}
+          </SideBySide>
+          </Stack>
           <Battlements>
             {Array.from({ length: MERLON_COUNT }, (_, i) => {
               const { Icon } = MASCOTS[i % MASCOTS.length];
@@ -1109,8 +1324,11 @@ const ShopModal = ({ onClose, user, onUserUpdate }) => {
             {funds.map((fund) => (
               <FundRow key={fund.id}>
                 <RowContent>
-                  <FundName>{fund.title}</FundName>
-                  <FundDesc>{fund.desc}</FundDesc>
+                  <FundName>
+                    <fund.Icon aria-hidden="true" />
+                    {fund.title}
+                  </FundName>
+                  <FundDesc title={fund.desc}>{fund.desc}</FundDesc>
                   <ActionWrapper>
                     <LinkButton href={fund.linkUrl} target="_blank" rel="noopener noreferrer" $eco>
                       {fund.buttonText}

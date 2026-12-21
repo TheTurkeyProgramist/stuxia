@@ -10,6 +10,7 @@ import InfoModal from "./UserSearchModal.jsx";
 import KatSceneModal from "./KatSceneModal";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { factoryReset } from "../../utils/factoryReset";
+import { listPacks, downloadAllPacks } from "../../i18n/customPacks.js";
 import { useAgeGate } from "./AgeGateModal";
 import { GAMBLING_MIN_AGE } from "../../utils/ageGate";
 import localforage from "localforage";
@@ -100,7 +101,6 @@ import {
   useBeta,
   setBetaOn,
   usePrefValue,
-  LOADER_POWERED_BY_KEY,
   TAB_AUTOPLAY_KEY,
   WEATHER_VIEW_KEY,
   TAB_AUTOPLAY_DEFAULT,
@@ -1129,12 +1129,6 @@ const SegmentBtn = styled.button`
   transition: background 0.15s ease, color 0.15s ease;
   &:hover { color: var(--s-text); }
 `;
-const LOADER_POWERED_BY_OPTIONS = [
-  { id: "full", get label() { return i18n.t("modals.UserSettingsModal.povnistiu"); } },
-  { id: "icons", get label() { return i18n.t("modals.UserSettingsModal.ikonky"); } },
-  { id: "hidden", get label() { return i18n.t("modals.UserSettingsModal.lysheFraza"); } },
-  { id: "off", get label() { return i18n.t("modals.UserSettingsModal.vymknuty"); } },
-];
 const FontDownloads = styled.div`display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;`;
 const FontDownloadLink = styled.a`
   display: inline-flex; align-items: center; gap: 4px;
@@ -1501,6 +1495,8 @@ const ConfirmDangerButton = styled(WinButton)`
 
 const ResetConfirmDialog = ({ onConfirm, onCancel, loading }) => {
   const cancelRef = useRef(null);
+  // Свої мовні пакети живуть лише в браузері — скидання їх зітре, тож пропонуємо скачати
+  const [packCount] = useState(() => listPacks().length);
   useEffect(() => {
     // Фокус на безпечній кнопці: випадковий Enter нічого не зітре
     cancelRef.current?.focus();
@@ -1540,6 +1536,17 @@ const ResetConfirmDialog = ({ onConfirm, onCancel, loading }) => {
           <FiCloud aria-hidden="true" />
           <span>{i18n.t("modals.UserSettingsModal.akauntIKhmarniDani")}</span>
         </ConfirmNote>
+        {packCount > 0 && (
+          <ConfirmNote>
+            <FiDownload aria-hidden="true" />
+            <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
+              {i18n.t("modals.UserSettingsModal.langPacksBackup", { n: packCount })}
+              <WinButton type="button" onClick={downloadAllPacks} disabled={loading}>
+                {i18n.t("modals.UserSettingsModal.langPacksDownload")}
+              </WinButton>
+            </span>
+          </ConfirmNote>
+        )}
         <ConfirmActions>
           <WinButton ref={cancelRef} type="button" onClick={onCancel} disabled={loading}>
             {i18n.t("modals.UserSettingsModal.skasuvaty")}
@@ -2017,7 +2024,6 @@ const UserSettingsModal = ({
 
   // Режим налаштувань (Простий / Середній / Професійний) — живе в prefsStore цього браузера.
   const settingsLevel = useSettingsLevel();
-  const loaderPoweredBy = usePrefValue(LOADER_POWERED_BY_KEY, "full");
   // Загальне автоперемикання вкладок карток погоди ({ on, seconds })
   const tabAutoplay = parseTabAutoplay(usePrefValue(TAB_AUTOPLAY_KEY, null)) || TAB_AUTOPLAY_DEFAULT;
   const weatherView = usePrefValue(WEATHER_VIEW_KEY, "detailed") === "simple" ? "simple" : "detailed";
@@ -4971,46 +4977,6 @@ const UserSettingsModal = ({
                       ))}
                     </div>
                   </CardExpanded>
-
-                  {/* Картка «Працює на базі» внизу екрана при відкритті сайту (HeroCredits).
-                      Режим «Простий · Бетельгейзе» — щоб вимкнути її міг кожен */}
-                  <Card>
-                    <CardLeft>
-                      <CardIconBox $color="#a3e635"><FiLayers /></CardIconBox>
-                      <CardInfo>
-                        <CardTitle>{i18n.t("modals.UserSettingsModal.pratsiuieNaBaziPry")}</CardTitle>
-                        <CardDescription>
-                          {loaderPoweredBy === "off"
-                            ? i18n.t("modals.UserSettingsModal.kartkuVymknenoPryVidkrytti")
-                            : loaderPoweredBy === "hidden"
-                            ? i18n.t("modals.UserSettingsModal.uKarttsiLysheFraza")
-                            : loaderPoweredBy === "icons"
-                              ? i18n.t("modals.UserSettingsModal.lysheIkonkyServisivBez")
-                              : i18n.t("modals.UserSettingsModal.pidpysPratsiuieNaBazi")}
-                        </CardDescription>
-                      </CardInfo>
-                    </CardLeft>
-                    <CardControl>
-                      <Segmented role="radiogroup" aria-label={i18n.t("modals.UserSettingsModal.pratsiuieNaBaziPry")}>
-                        {LOADER_POWERED_BY_OPTIONS.map((option) => {
-                          const active = loaderPoweredBy === option.id;
-                          return (
-                            <SegmentBtn
-                              key={option.id}
-                              type="button"
-                              role="radio"
-                              aria-checked={active}
-                              $active={active}
-                              $tone={option.id === "off" ? "hide" : "show"}
-                              onClick={() => setPref(LOADER_POWERED_BY_KEY, option.id)}
-                            >
-                              {option.label}
-                            </SegmentBtn>
-                          );
-                        })}
-                      </Segmented>
-                    </CardControl>
-                  </Card>
 
                   {/* Decorator Mode. data-decorator-ignore — щоб кліки по цій картці не перехоплював сам Декоратор */}
                   <CardExpanded level="pro" data-decorator-ignore="true">

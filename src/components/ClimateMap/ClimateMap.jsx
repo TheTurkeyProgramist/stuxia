@@ -1126,7 +1126,7 @@ const MapLayout = styled.div`
   gap: 5px;
   width: 100%;
   max-width: 1200px;
-  margin: 0 auto 30px;
+  margin: 0 auto; /* проміжок до наступного розділу дає сам контейнер розділу */
 
   & > ${MapWrapper} {
     margin: 0;

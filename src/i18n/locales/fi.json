@@ -718,7 +718,7 @@
       "druhu": "Ystävälle: ”{{name}}”",
       "uviiditVAkauntKnopka": "Kirjaudu tilillesi (painike ”Tili” ylhäällä) saadaksesi linkkisi.",
       "dopomohaTvarynam": "Apua eläimille",
-      "riatuiutTvarynIakiPostrazhdaly": "Pelastavat sodasta kärsineitä eläimiä",
+      "riatuiutTvarynIakiPostrazhdaly": "Pelastavat hädässä olevia eläimiä",
       "pidtrymatyUanimals": "Tue UAnimalsia",
       "zakhystPryrody": "Luonnonsuojelu",
       "zakhyshchaiutDovkilliaIKlimat": "Suojelevat Ukrainan ympäristöä ja ilmastoa",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Valmis",
       "turkeyDecode": "Pura .turkey",
       "turkeyNotTurkey": "Tämä ei ole .turkey-tiedosto",
-      "turkeyCover": "Kansikuva"
+      "turkeyCover": "Kansikuva",
+      "langPacksBackup": "Omat kielipakettisi ({{n}}) poistetaan myös. Lataa ne tiedostona ja tuo ne myöhemmin takaisin kieli-ikkunassa.",
+      "langPacksDownload": "Lataa kielipaketit"
     },
     "WeatherBgModal": {
       "zminaFonu": "Taustan vaihto:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Tausta koko sivustolla: {{v0}}",
       "uvimkneno": "päällä",
       "vymkneno": "pois",
-      "mahazyn": "Kauppa",
-      "mahazynIPidtrymka": "Kauppa ja tuki",
+      "mahazyn": "Tue meitä",
+      "mahazynIPidtrymka": "Tue meitä",
       "stanteNashymSposoromTa": "Ryhdy sponsoriksemme ja tue muita ekologisia yrityksiä!",
       "komandy": "Komennot",
       "konsolKomandKlavisha": "Komentokonsoli (näppäin /)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Stykhiian lähettiläs",
       "vyPryishlyUStykhiiu": "Tulit Stykhiiaan ystävän kutsusta!",
       "parostokStykhii2": "Stykhiian verso",
+      "dubokStykhii": "Stykhiian tammi",
+      "dniVStykhii": "Päiviä Stykhiiassa: {{days}}",
       "nalashtuvanniaAkaunta": "Tilin asetukset",
       "vyityZAkaunta": "Kirjaudu ulos",
       "uviityVAkaunt": "Kirjaudu tilille",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Lataa tilannekuva (miltä se nyt kuulostaa)",
       "preparing": "Valmistellaan tiedostoa… {{p}} %",
       "exportFail": "Tiedostoa ei voitu valmistella"
+    },
+    "PixelFestive": {
+      "title": "Juhlava pikselikohtaus",
+      "hint": "Klikkaa Dominoa ja Katea",
+      "today": "Tänään",
+      "next": "Seuraava juhla — {{date}}",
+      "noHoliday": "Kalenterissa ei ole tänään juhlaa — vain mukava päivä!",
+      "domino1": "Kate, katso millainen sää tänään on!",
+      "domino2": "Älä pörrötä höyheniäni, olen arvokas kalkkuna!",
+      "domino3": "Tervehdin teitä yhtä iloisesti tässä kuussa uuden kalenterin mukaan ja ensi kuussa vanhan mukaan. Hyvää joulua!",
+      "domino4": "Pyhä Nikolaus antoi minulle hiilenpalan hyvästä käytöksestä. Sitä paitsi emme syö makeisia :)",
+      "kate1": "Domino lukee taas uutisia eikä lähde kävelylle…",
+      "kate2": "Juhla on sitä, kun kaikki ovat yhdessä. Kiva, että olet mukana!",
+      "kate3": "Domino teki lumiukon, mutta minä halusin kalkkunan!",
+      "kate4": "Kuinka kaunis kirkko tuolla kaukana!",
+      "janDomino1": "Kate, hyvää uutta vuotta ja uutta onnea!",
+      "janKate1": "Kiitos, samoin! Ja hyvää joulua vanhan kalenterin mukaan!",
+      "janDomino2": "Kate, teit niin herkullista kutjaa!",
+      "janKate2": "Kiitos, yritin parhaani!",
+      "janKateMystic": "Maryna ja Zhenja ovat lempihahmojani sarjassa ”Todellinen mystiikka”!",
+      "domino5": "Meillä joulukuussa on vuoden pisin yö, ja jollekulle se on vain taas yksi yöttömän yön tai kaamoksen päivä…"
     }
   },
   "seo": {

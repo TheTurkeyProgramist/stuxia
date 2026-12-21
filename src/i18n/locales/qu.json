@@ -718,7 +718,7 @@
       "druhu": "Masiykipaq: «{{name}}»",
       "uviiditVAkauntKnopka": "Enlaceykita hap'inaykipaq cuentaykiman yaykuy (hawapi «Cuenta» boton).",
       "dopomohaTvarynam": "Uywakunata yanapay",
-      "riatuiutTvarynIakiPostrazhdaly": "Awqanakuywan nanachisqa uywakunata qispichiy",
+      "riatuiutTvarynIakiPostrazhdaly": "Llakipi kaq uywakunata qispichinku",
       "pidtrymatyUanimals": "UAnimalsta yanapay",
       "zakhystPryrody": "Pachamamata waqaychay",
       "zakhyshchaiutDovkilliaIKlimat": "Ucraniapa pachamamanta hinaspa climanta waqaychay",
@@ -1355,7 +1355,9 @@
       "turkeyReady": "Wakichisqa",
       "turkeyDecode": ".turkey nisqamanta kicharay",
       "turkeyNotTurkey": "Kayqa mana .turkey willañawi",
-      "turkeyCover": "Qhata"
+      "turkeyCover": "Qhata",
+      "langPacksBackup": "Kikiykipa simi q'ipiykikuna ({{n}}) chinkachisqa kanqa. Archivo hina uraykachiy, qhipaman simikuna ventanapi kutichiy.",
+      "langPacksDownload": "Simi q'ipikunata uraykachiy"
     },
     "WeatherBgModal": {
       "zminaFonu": "Fondota tikray:",
@@ -2594,8 +2596,8 @@
       "fonNaUvesSait2": "Llapan p'anqapaq qhipa rikch'ay: {{v0}}",
       "uvimkneno": "hap'ichisqa",
       "vymkneno": "wañuchisqa",
-      "mahazyn": "Rantina wasi",
-      "mahazynIPidtrymka": "Rantina wasi hinallataq yanapakuy",
+      "mahazyn": "Yanapawayku",
+      "mahazynIPidtrymka": "Yanapawayku",
       "stanteNashymSposoromTa": "Yanapaqniyku kay, hinallataq huk pachamamata waqaychaq kampaniyakunatapas yanapay!",
       "komandy": "Kamachikuykuna",
       "konsolKomandKlavisha": "Kamachikuy consola (/ llave)",
@@ -2622,6 +2624,8 @@
       "posolStykhii2": "Stykhiiaq kamachin",
       "vyPryishlyUStykhiiu": "Huk masiyki waqyasqanwan Stykhiiaman hamurqanki!",
       "parostokStykhii2": "Stykhiiaq ch'ullan",
+      "dubokStykhii": "Stykhiiaq sach'an",
+      "dniVStykhii": "Stykhiiapi p'unchawkuna: {{days}}",
       "nalashtuvanniaAkaunta": "Cuenta allichanakuna",
       "vyityZAkaunta": "Cuentamanta lluqsiy",
       "uviityVAkaunt": "Cuentaman yaykuy",
@@ -4231,6 +4235,27 @@
       "downloadLive": "Kunan uyariyninta uraykachiy (kunan imayna uyarikun)",
       "preparing": "Willañawita wakichichkani… {{p}}%",
       "exportFail": "Willañawita mana wakichiyta atirqanchu"
+    },
+    "PixelFestive": {
+      "title": "Raymi pixel rikuchiy",
+      "hint": "Domino Kate ñit'iy",
+      "today": "Kunan",
+      "next": "Hamuq raymi — {{date}}",
+      "noHoliday": "Kunan kalendariopi mana raymi kanchu — sumaq p'unchaylla!",
+      "domino1": "Kate, qhawariy kunan pacha imaynachus!",
+      "domino2": "Ama phurunayta ch'aqchuychu, allin pavom kani!",
+      "domino3": "Kay killapi musuq pachakutiqwan, hamuq killapitaq ñawpa pachakutiqwan kikin kusikuywan napaykamuykichik. Sumaq Navidad kachun!",
+      "domino4": "San Nicolasmi allin kawsasqaymanta huk k'illimsata quwarqan. Chaymantapas manam misk'ikunata mikhunchikchu :)",
+      "kate1": "Domino purinanmanta willakuykunata yapamanta ñawinchachkan…",
+      "kate2": "Raymiqa llapanchik huñulla kaymi. Kusikuni nuqaykuwan kasqaykimanta!",
+      "kate3": "Domino kay rit'i runata ruwarqan, ñuqataq chumpi wallpata munarqani!",
+      "kate4": "Karupi ancha sumaq iglesia!",
+      "janDomino1": "Kate, sumaq musuq wata, musuq kusikuy!",
+      "janKate1": "Añay, qampaqpas! Ñawpa pachakutiqman hina sumaq Navidad kachun!",
+      "janDomino2": "Kate, ancha misk'i kutiata wayk'urqanki!",
+      "janKate2": "Añay, kallpachakurqanim!",
+      "janKateMystic": "Maryna Zhenia ima «Cheqaq mistica» nisqapi aswan munasqay runakuna!",
+      "domino5": "Kaypiqa diciembre killapim wata ukhupi aswan suni tuta, wakinkunapaqtaq polar p'unchaw utaq polar tutapa huk p'unchawnillan…"
     }
   },
   "seo": {
