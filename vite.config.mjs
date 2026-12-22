@@ -466,7 +466,7 @@ export default defineConfig(({ mode }) => {
       manifest: false, // лишаємо public/manifest.json
       workbox: {
         // Обробник натискання на сповіщення про термінові новини
-        importScripts: ['sw-notifications.js'],
+        importScripts: ['sw-notifications.js', 'sw-widgets.js'], // + віджет панелі Windows 11 (лише Edge)
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         // Firebase і ШІ без мережі все одно не працюють — не витрачаємо на них трафік наперед
         globIgnores: [
@@ -485,6 +485,11 @@ export default defineConfig(({ mode }) => {
           '**/MapPicker-*',
           // Карта Стихії з MapLibre: без мережі вона все одно не працює
           '**/maplibre-gl*', '**/StyxiaMap-*',
+          // Інформер для чужих сайтів (widget.js ~90 КБ) і його конструктор (~130 КБ) потрібні рідко —
+          // не тягнемо їх в офлайн-кеш кожного відвідувача
+          'widget.js', 'widget-editor.js', '**/InformerModal-*', '**/InformerMapPicker-*',
+          // Шаблон, іконки й зразок віджета панелі Windows бере сама панель з мережі
+          'widgets/**',
         ],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: '/index.html',

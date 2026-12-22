@@ -1,4 +1,4 @@
-// عبارات Stykhiia بالعربية — بنفس الترتيب والعدد كما في utils/funPhrases.js
+// عبارات Stuxia بالعربية — بنفس الترتيب والعدد كما في utils/funPhrases.js
 export const PREFIXES = ["حقيقة", "نصيحة"];
 
 export const JOKES = [

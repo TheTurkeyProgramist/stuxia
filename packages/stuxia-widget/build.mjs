@@ -1,6 +1,7 @@
 // bun run build: ESM для npm (dist/) і мінімізований IIFE-скрипт для <script> (../../public/widget.js),
 // а також мовні пакети: dist/locales/*.json (npm, jsDelivr) і ../../public/widget-locales/*.json (stuxia.com)
 /* global process */
+import { resolve } from "node:path";
 import { existsSync, mkdirSync, copyFileSync, statSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
@@ -16,14 +17,28 @@ const esm = await Bun.build({
   external: ["react"],
   minify: true,
   define,
+  // editor.js (карта й редактор мов) — окремим чанком, вантажиться при першому відкритті
+  splitting: true,
+  naming: { entry: "[name].[ext]", chunk: "chunks/[name]-[hash].[ext]" },
 });
-const script = await Bun.build({ entrypoints: ["src/script.js"], outdir: "dist", naming: "widget.js", format: "iife", target: "browser", minify: true, define });
-if (!esm.success || !script.success) {
-  console.error([...esm.logs, ...script.logs].join("\n"));
+// <script>-збірка: IIFE не вміє чанків, тож редактор — окремий widget-editor.js поруч,
+// а import("./editor.js") підміняємо завантажувачем через <script>
+const scriptLoader = {
+  name: "editor-script-loader",
+  setup(b) {
+    b.onResolve({ filter: /\/editorLoader\.js$/ }, () => ({ path: resolve("src/editorLoader.script.js") }));
+  },
+};
+const script = await Bun.build({ entrypoints: ["src/script.js"], outdir: "dist", naming: "widget.js", format: "iife", target: "browser", minify: true, define, plugins: [scriptLoader] });
+const editor = await Bun.build({ entrypoints: ["src/editor.script.js"], outdir: "dist", naming: "widget-editor.js", format: "iife", target: "browser", minify: true, define });
+if (!esm.success || !script.success || !editor.success) {
+  console.error([...esm.logs, ...script.logs, ...editor.logs].join("\n"));
   process.exit(1);
 }
-copyFileSync("dist/widget.js", "../../public/widget.js");
-console.log(`widget.js: ${(statSync("dist/widget.js").size / 1024).toFixed(1)} КБ`);
+for (const f of ["widget.js", "widget-editor.js"]) {
+  copyFileSync(`dist/${f}`, `../../public/${f}`);
+  console.log(`${f}: ${(statSync(`dist/${f}`).size / 1024).toFixed(1)} КБ`);
+}
 
 // Мовні пакети: перевіряємо, що це JSON з полем code, і кладемо стиснутими
 ensureDir("../../public/widget-locales");

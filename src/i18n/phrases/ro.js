@@ -1,4 +1,4 @@
-// Frazele Stykhiia în română — aceeași ordine și număr ca în utils/funPhrases.js
+// Frazele Stuxia în română — aceeași ordine și număr ca în utils/funPhrases.js
 export const PREFIXES = ["Fapt", "Sfat"];
 
 export const JOKES = [

@@ -38,42 +38,6 @@
   z-index: 1;
 }
 
-/* Перемикач місяців — лише в режимі розробки */
-.pf-month-switch {
-  position: absolute;
-  right: 12px;
-  top: 8px;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px 4px;
-  font-size: 12px;
-  color: #1b1b1f;
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: 4px;
-}
-.pf-month-switch span {
-  min-width: 70px;
-  text-align: center;
-}
-.pf-month-switch button {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 0;
-  border-radius: 3px;
-  color: #1b1b1f;
-  background: transparent;
-  cursor: pointer;
-}
-.pf-month-switch button:hover,
-.pf-month-switch button:focus-visible {
-  background: rgba(0, 0, 0, 0.1);
-}
-
 .pf-paused *,
 .pf-paused {
   animation-play-state: paused !important;
@@ -249,6 +213,14 @@
 }
 .pf-item-past {
   opacity: 0.6;
+}
+/* Предмети-прикраси (грудень): не клікаються й не бліднуть після свята */
+.pf-item-silent {
+  cursor: default;
+  pointer-events: none;
+}
+.pf-item-silent.pf-item-past {
+  opacity: 1;
 }
 .pf-item-today > g {
   animation: pf-bob 1.6s steps(2) infinite;
@@ -469,9 +441,18 @@
   left: 35.3%;
   top: 90.6%;
 }
-.pf-cast-xmas .pf-d-leg-a,
-.pf-cast-xmas .pf-d-leg-b {
+/* Лапи не хитаються: при хитанні права відривалася від тулуба */
+.pf-cast .pf-d-leg-a,
+.pf-cast .pf-d-leg-b {
   animation: none;
+}
+/* Тулуб (і з газетою, і без) сідає нижче (18 px малюнка з 276): верх лап ховається в пір'ї, як у справжнього індика.
+   translate, а не transform, — щоб не збити анімації шарів (хвіст, борода, подарунок). */
+.pf-domino .pf-l:not(.pf-d-leg-a):not(.pf-d-leg-b):not(.pf-d-shadow) {
+  translate: 0 6.5%;
+}
+.pf-cast-xmas .pf-domino .pf-gift {
+  top: 47.5%;
 }
 
 /* Вертепна зірка Кейт: палиця від крила, зірка не крутиться, стрічки майорять */
@@ -953,6 +934,632 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .pf-d-beard {
+    animation: none;
+  }
+}
+
+/* Лютий: північне сяйво пливе й дихає, білий ведмідь ходить по льоду */
+.pf-aurora {
+  animation: pf-aurora 16s ease-in-out infinite alternate;
+}
+.pf-aurora-b {
+  animation-duration: 21s;
+  animation-direction: alternate-reverse;
+}
+@keyframes pf-aurora {
+  from {
+    transform: translateX(-10px);
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(10px);
+    opacity: 0.7;
+  }
+}
+.pf-bear {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: pf-bear 70s linear infinite;
+}
+@keyframes pf-bear {
+  0% {
+    transform: translateX(0) scaleX(1);
+  }
+  49.9% {
+    transform: translateX(var(--d)) scaleX(1);
+  }
+  50% {
+    transform: translateX(var(--d)) scaleX(-1);
+  }
+  100% {
+    transform: translateX(0) scaleX(-1);
+  }
+}
+.pf-bear-a {
+  animation: pf-bear-step 0.8s steps(1) infinite;
+}
+.pf-bear-b {
+  animation: pf-bear-step-b 0.8s steps(1) infinite;
+}
+@keyframes pf-bear-step-b {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes pf-bear-step {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-aurora,
+  .pf-bear,
+  .pf-bear-a,
+  .pf-bear-b {
+    animation: none;
+  }
+  .pf-bear-b {
+    opacity: 0;
+  }
+}
+
+/* Лютий: Кейт тримає валентинку; Доміно час від часу показує шлюбний танець — розпускає й тремтить хвостом,
+   надимається, переступає; Кейт у цей момент присідає. Обидві анімації одної тривалості — йдуть разом. */
+.pf-gap {
+  flex: 0 0 auto;
+  width: 4cqh;
+}
+.pf-valentine {
+  left: 12%;
+  top: 47%;
+  width: 19%;
+  transform-origin: 80% 80%;
+  animation: pf-valentine 3.4s ease-in-out infinite alternate;
+}
+@keyframes pf-valentine {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(-2deg);
+  }
+}
+.pf-cast-valentine .pf-domino .pf-layers {
+  transform-origin: 50% 100%;
+  animation: pf-strut 16s ease-in-out infinite;
+}
+.pf-cast-valentine .pf-d-fan {
+  animation: pf-strut-fan 16s ease-in-out infinite;
+}
+.pf-kate-crouch {
+  transform-origin: 50% 100%;
+  animation: pf-crouch 16s ease-in-out infinite;
+}
+@keyframes pf-strut {
+  0%,
+  62%,
+  100% {
+    transform: translateX(0) scale(1);
+  }
+  66% {
+    transform: translateX(1.5cqh) scale(1.04, 1.03);
+  }
+  71% {
+    transform: translateX(3cqh) scale(1.05, 1.02);
+  }
+  76% {
+    transform: translateX(1.5cqh) scale(1.05, 1.04);
+  }
+  81% {
+    transform: translateX(3cqh) scale(1.05, 1.02);
+  }
+  86% {
+    transform: translateX(1.5cqh) scale(1.04, 1.03);
+  }
+  92% {
+    transform: translateX(0) scale(1.02);
+  }
+}
+@keyframes pf-strut-fan {
+  0%,
+  62%,
+  94%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  66% {
+    transform: scale(1.08) rotate(-2deg);
+  }
+  68%,
+  72%,
+  76%,
+  80%,
+  84% {
+    transform: scale(1.1) rotate(-3deg);
+  }
+  70%,
+  74%,
+  78%,
+  82%,
+  86% {
+    transform: scale(1.1) rotate(-1deg);
+  }
+}
+@keyframes pf-crouch {
+  0%,
+  64%,
+  96%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  70%,
+  88% {
+    transform: translateY(1.5cqh) scaleY(0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-valentine,
+  .pf-cast-valentine .pf-domino .pf-layers,
+  .pf-cast-valentine .pf-d-fan,
+  .pf-kate-crouch {
+    animation: none;
+  }
+}
+
+/* Галочка «Розмовляють самі» — під підказкою */
+.pf-talk {
+  position: absolute;
+  left: 12px;
+  top: 34px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 3px 8px;
+  font-size: 12px;
+  color: #1b1b1f;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+.pf-talk input {
+  margin: 0;
+  width: 14px;
+  height: 14px;
+  accent-color: #3f2a1b;
+  cursor: pointer;
+}
+
+/* Колядка: ноти в заголовку й ноти, що злітають над реплікою */
+.pf-note {
+  display: inline-block;
+  margin-left: 6px;
+  vertical-align: -2px;
+  color: #c4621a;
+}
+.pf-song > span[aria-hidden="true"]:not(.pf-notes) {
+  font-style: italic;
+}
+.pf-notes {
+  position: absolute;
+  right: 10px;
+  top: -6px;
+  pointer-events: none;
+}
+.pf-notes svg {
+  max-width: none;
+  width: 14px;
+  height: 14px;
+  position: absolute;
+  color: #c4621a;
+  opacity: 0;
+  animation: pf-note-fly 2.4s ease-out infinite;
+}
+.pf-notes svg:nth-child(2) {
+  right: 14px;
+  animation-delay: 0.8s;
+  color: #2f6fc4;
+}
+.pf-notes svg:nth-child(3) {
+  right: 28px;
+  animation-delay: 1.6s;
+  color: #3f9b4a;
+}
+@keyframes pf-note-fly {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(-8deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px) rotate(10deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-notes {
+    display: none;
+  }
+}
+
+/* Гірлянда в замку (січень): лампочки блимають по черзі */
+.pf-bulb {
+  animation: pf-bulb 1.8s steps(1) infinite;
+}
+@keyframes pf-bulb {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-bulb {
+    animation: none;
+  }
+}
+
+/* Хрестик, щоб закрити репліку */
+.pf-bubble-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: #5c3d27;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.pf-bubble-close:hover {
+  color: #1b1b1f;
+  background: rgba(92, 61, 39, 0.12);
+}
+.pf-bubble-close:focus-visible {
+  outline: 2px solid #00afce;
+  outline-offset: 1px;
+}
+.pf-bubble-close svg {
+  width: 16px;
+  height: 16px;
+  max-width: none;
+}
+.pf-bubble b {
+  padding-right: 22px;
+}
+
+/* Панди (травень): велика жує бамбук, мала гойдається */
+.pf-panda {
+  animation: pf-panda-chew 1.2s steps(1) infinite;
+}
+.pf-panda-cub {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pf-panda-sway 2.6s steps(3) infinite alternate;
+}
+@keyframes pf-panda-chew {
+  50% {
+    transform: translateY(0.5px);
+  }
+}
+@keyframes pf-panda-sway {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-panda,
+  .pf-panda-cub {
+    animation: none;
+  }
+}
+
+/* Чарівний предмет місяця: курсор-рука й легке світіння при наведенні; сцена плавно змінює фільтр */
+.pf-svg,
+.pf-cast {
+  transition: filter 0.7s ease;
+}
+.pf-fx,
+.pf-fx-html {
+  cursor: pointer;
+  outline: none;
+}
+.pf-fx:hover,
+.pf-fx:focus-visible {
+  filter: brightness(1.15) drop-shadow(0 0 1.5px #fff3b0);
+}
+.pf-fx-html {
+  pointer-events: auto;
+}
+.pf-fx-html:hover,
+.pf-fx-html:focus-visible {
+  filter: brightness(1.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-svg,
+  .pf-cast {
+    transition: none;
+  }
+}
+
+/* Червень: човен із вудками — під обома героями, як стіл у замку; герої стоять у ньому (лапи за бортом) */
+.pf-boat {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100cqh;
+  height: 50cqh;
+  margin: 0 -37cqh 0 -46cqh;
+  pointer-events: none;
+}
+.pf-boat-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: pf-boat-rock 4s ease-in-out infinite alternate;
+}
+.pf-boat-rods {
+  z-index: 0;
+}
+.pf-boat-hull {
+  z-index: 2;
+}
+/* вода перед човном — ширша за нього, щоб краї не обривались */
+.pf-boat-water {
+  position: absolute;
+  z-index: 3;
+  left: -20%;
+  bottom: 0;
+  width: 140%;
+  max-width: none;
+  height: 100%;
+}
+.pf-cast-boat .pf-domino,
+.pf-cast-boat .pf-kate {
+  z-index: 1;
+  margin-bottom: -1cqh;
+}
+/* у човні тіней на воді немає */
+.pf-cast-boat .pf-d-shadow,
+.pf-cast-boat .pf-k-shadow,
+.pf-cast-noshadow .pf-d-shadow,
+.pf-cast-noshadow .pf-k-shadow {
+  display: none;
+}
+@keyframes pf-boat-rock {
+  from {
+    transform: translateY(0) rotate(-0.6deg);
+  }
+  to {
+    transform: translateY(0.6cqh) rotate(0.6deg);
+  }
+}
+
+/* Море: хвилі біжать, місячна доріжка мерехтить, кривавий місяць ледь пульсує */
+.pf-wave {
+  animation: pf-wave 6s linear infinite alternate;
+}
+@keyframes pf-wave {
+  from {
+    transform: translateX(-3px);
+  }
+  to {
+    transform: translateX(3px);
+  }
+}
+.pf-moonpath {
+  animation: pf-twinkle 1.6s steps(2) infinite;
+}
+.pf-blood-glow {
+  animation: pf-blood-glow 5s ease-in-out infinite alternate;
+}
+@keyframes pf-blood-glow {
+  to {
+    opacity: 0.32;
+  }
+}
+
+/* Далекий шторм: рідкі спалахи блискавок і відсвіт у хмарах */
+.pf-lightning {
+  opacity: 0;
+  animation: pf-lightning 6.5s steps(1) infinite;
+}
+.pf-lightning-b {
+  animation-delay: -3.7s;
+  animation-duration: 8s;
+}
+.pf-storm-flash {
+  opacity: 0;
+  animation: pf-storm-flash 6.5s ease-out infinite;
+}
+@keyframes pf-lightning {
+  0%,
+  88%,
+  91%,
+  100% {
+    opacity: 0;
+  }
+  89%,
+  92% {
+    opacity: 1;
+  }
+}
+@keyframes pf-storm-flash {
+  /* спалахує разом із блискавкою (89 %), двічі мигає й плавно згасає */
+  0%,
+  87.5% {
+    opacity: 0;
+  }
+  89% {
+    opacity: 0.5;
+  }
+  90.5% {
+    opacity: 0.15;
+  }
+  92% {
+    opacity: 0.45;
+  }
+  97% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-boat-svg,
+  .pf-wave,
+  .pf-moonpath,
+  .pf-blood-glow,
+  .pf-lightning,
+  .pf-storm-flash {
+    animation: none;
+  }
+}
+/* Кейт стоїть ближче до носа, де дно вище, — опускаємо глибше, щоб лапи були в човні */
+.pf-cast-boat .pf-kate {
+  margin-bottom: -2cqh;
+}
+
+/* Герой показується, коли завантажились усі його шари (плавно, без «частинами») */
+.pf-layers {
+  transition: opacity 0.25s ease;
+}
+.pf-layers.pf-wait {
+  opacity: 0;
+}
+
+/* Липень: сонячні промені з вікон ледь мерехтять */
+.pf-sunbeam {
+  animation: pf-sunbeam 5s ease-in-out infinite alternate;
+}
+@keyframes pf-sunbeam {
+  to {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-sunbeam {
+    animation: none;
+  }
+}
+
+/* Серпень: комбайн повільно їде полем і повертається; корона затемнення ледь дихає */
+.pf-combine {
+  animation: pf-combine 36s linear infinite alternate;
+}
+@keyframes pf-combine {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--d));
+  }
+}
+.pf-corona {
+  animation: pf-corona 4s ease-in-out infinite alternate;
+}
+@keyframes pf-corona {
+  to {
+    opacity: 0.75;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-combine,
+  .pf-corona {
+    animation: none;
+  }
+}
+
+/* Жовтень: повідомлення в стилі ігрового чату при «негативі» */
+.pf-mc-chat {
+  position: absolute;
+  left: 12px;
+  bottom: 14px;
+  z-index: 6;
+  margin: 0;
+  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffff55;
+  font: 700 15px/1.3 "Courier New", ui-monospace, monospace;
+  letter-spacing: 0.5px;
+  text-shadow: 2px 2px 0 #3f3f15;
+  pointer-events: none;
+  animation: pf-mc-chat 3s linear both;
+}
+@keyframes pf-mc-chat {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Листопад: туман повільно пливе, круги на калюжах, журавлі летять на південь (праворуч → ліворуч) */
+.pf-fog {
+  animation: pf-fog 46s linear infinite alternate;
+}
+@keyframes pf-fog {
+  from {
+    transform: translateX(-60px);
+  }
+  to {
+    transform: translateX(60px);
+  }
+}
+.pf-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pf-ripple 2.1s ease-out infinite;
+}
+@keyframes pf-ripple {
+  from {
+    transform: scale(0.2);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+.pf-cranes {
+  animation: pf-cranes 60s linear infinite;
+}
+@keyframes pf-cranes {
+  from {
+    transform: translateX(160px);
+  }
+  to {
+    transform: translateX(-260px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-fog,
+  .pf-ripple,
+  .pf-cranes {
     animation: none;
   }
 }

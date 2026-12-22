@@ -5,7 +5,11 @@ import { registerLocale, LANGUAGES } from "./core.js";
 
 // Мовні пакети лежать поруч зі скриптом: https://stuxia.com/widget-locales/de.json
 const src = document.currentScript?.src || "https://stuxia.com/widget.js";
-const localeUrl = `${src.replace(/[^/]*(\?.*)?$/, "")}widget-locales/{lang}.json`;
+const base = src.replace(/[^/]*(\?.*)?$/, "");
+const localeUrl = `${base}widget-locales/{lang}.json`;
+// Карта й редактор мов — окремим файлом поруч, вантажиться лише при першому відкритті
+/* global __SW_VERSION__ */
+const editorUrl = `${base}widget-editor.js?v=${typeof __SW_VERSION__ === "undefined" ? "dev" : __SW_VERSION__}`; // ?v — не змішати з кешем старої версії
 
 const mount = (root = document) => {
   root.querySelectorAll("[data-stykhiia-weather]:not([data-sw-ready])").forEach((host) => {
@@ -19,6 +23,6 @@ const mount = (root = document) => {
   });
 };
 // Власна мова без збірки: StykhiiaWeather.registerLocale({ code: "eo", ui: { … } })
-window.StykhiiaWeather = { ...window.StykhiiaWeather, mount, registerLocale, languages: LANGUAGES, localeUrl: window.StykhiiaWeather?.localeUrl || localeUrl };
+window.StykhiiaWeather = { ...window.StykhiiaWeather, mount, registerLocale, languages: LANGUAGES, localeUrl: window.StykhiiaWeather?.localeUrl || localeUrl, editorUrl: window.StykhiiaWeather?.editorUrl || editorUrl };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => mount());
 else mount();

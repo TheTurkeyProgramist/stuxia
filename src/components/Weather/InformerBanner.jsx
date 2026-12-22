@@ -23,6 +23,22 @@ const Banner = styled.div`
   backdrop-filter: ${(p) => (p.$sticky ? "blur(14px)" : "none")};
   -webkit-backdrop-filter: ${(p) => (p.$sticky ? "blur(14px)" : "none")};
   border: 2px solid ${(p) => (p.$isDarkMode ? "rgba(0, 255, 229, 0.45)" : "rgba(0, 0, 0, 0.18)")};
+
+  /* Телефон: стовпчик — заголовок з іконкою, текст, дві кнопки поруч на всю ширину */
+  @media (max-width: 560px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+`;
+
+// Іконка й заголовок — один рядок
+const Head = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 `;
 
 const Art = styled.div`
@@ -61,6 +77,12 @@ const Text = styled.p`
   flex: 1 1 220px;
   font-size: 14px;
   opacity: 0.85;
+
+  @media (max-width: 560px) {
+    flex: none;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
 `;
 
 const Buttons = styled.div`
@@ -68,6 +90,20 @@ const Buttons = styled.div`
   gap: 8px;
   flex-wrap: wrap;
   margin-left: auto;
+
+  @media (max-width: 560px) {
+    flex-wrap: nowrap;
+    margin-left: 0;
+
+    & > button {
+      flex: 1 1 0;
+      min-width: 0;
+      justify-content: center;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+  }
 `;
 
 const Btn = styled.button`
@@ -89,6 +125,7 @@ const Btn = styled.button`
     background: ${(p) => (p.$primary ? "#6ffff0" : "rgba(0, 255, 229, 0.15)")};
   }
   & > svg {
+    flex: none;
     font-size: 16px;
   }
 `;
@@ -97,11 +134,13 @@ const InformerBanner = ({ isDarkMode = true, isStickyBgMode = false }) => {
   const t = informerLabels();
   return (
     <Banner $isDarkMode={isDarkMode} $sticky={isStickyBgMode} role="region" aria-label={t.title}>
-      <Art aria-hidden="true">
-        <FaCloudSun className="sun" />
-        <FaTemperatureHalf className="therm" />
-      </Art>
-      <Title $isDarkMode={isDarkMode}>{t.title}</Title>
+      <Head>
+        <Art aria-hidden="true">
+          <FaCloudSun className="sun" />
+          <FaTemperatureHalf className="therm" />
+        </Art>
+        <Title $isDarkMode={isDarkMode}>{t.title}</Title>
+      </Head>
       <Text>{t.text}</Text>
       <Buttons>
         <Btn type="button" $primary onClick={() => openInformer("script")}>

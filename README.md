@@ -1,4 +1,4 @@
-# Stykhiia (stuxia.com)
+# Stuxia (stuxia.com)
 
 ## Desktop and Android releases
 

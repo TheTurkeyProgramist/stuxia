@@ -2,7 +2,7 @@
 // Затиснув іконку чи цифру — можна перетягнути на інше місце, вони поміняються.
 import React, { useCallback, useEffect, useRef } from "react";
 import styled from "styled-components";
-import { FiChevronLeft, FiChevronRight, FiPlus } from "react-icons/fi";
+import { FiChevronDown, FiChevronLeft, FiChevronRight, FiPlus } from "react-icons/fi";
 import { mergeRow } from "./sourceDockOrder.js";
 import { useHoldReorder } from "../../utils/useHoldReorder.js";
 
@@ -76,7 +76,7 @@ const Row = ({ items, activeId, numbered, labels, onSelect, onReorder, onAdd }) 
   );
 };
 
-const SourceDock = ({ sources, activeId, isDarkMode, labels, hint, onSelect, onReorder, onAdd }) => {
+const SourceDock = ({ sources, activeId, isDarkMode, labels, hint, onSelect, onReorder, onAdd, collapsed = false, onToggleCollapsed }) => {
   const builtin = sources.filter((item) => !item.frame);
   const own = sources.filter((item) => item.frame);
   const allIds = sources.map((item) => item.id);
@@ -84,27 +84,46 @@ const SourceDock = ({ sources, activeId, isDarkMode, labels, hint, onSelect, onR
   const active = sources.find((item) => item.id === activeId);
 
   return (
-    <Dock $dark={isDarkMode} role="group" aria-label={labels.group}>
+    <Dock $dark={isDarkMode} $collapsed={collapsed} role="group" aria-label={labels.group}>
       <Name>
         <strong>{active?.title}</strong>
-        <span>{hint}</span>
+        {!collapsed && <span>{hint}</span>}
+        {/* Стиснути: лишається тонкий рядок із назвою, мапа стає вищою */}
+        <CollapseButton
+          type="button"
+          $dark={isDarkMode}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? labels.expand : labels.collapse}
+          title={collapsed ? labels.expand : labels.collapse}
+          onClick={onToggleCollapsed}
+        >
+          <FiChevronDown aria-hidden="true" />
+        </CollapseButton>
       </Name>
-      {/* Власних фреймів ще немає — окремий порожній ряд не потрібен, «+» стоїть у кінці першого */}
-      <Row items={builtin} activeId={activeId} labels={labels} onSelect={onSelect} onReorder={reorderRow} onAdd={own.length ? undefined : onAdd} />
-      {own.length > 0 && (
-        <Row items={own} activeId={activeId} numbered labels={labels} onSelect={onSelect} onReorder={reorderRow} onAdd={onAdd} />
-      )}
+      <Rows $open={!collapsed} aria-hidden={collapsed} inert={collapsed}>
+        <div>
+          {/* Власних фреймів ще немає — окремий порожній ряд не потрібен, «+» стоїть у кінці першого */}
+          <Row items={builtin} activeId={activeId} labels={labels} onSelect={onSelect} onReorder={reorderRow} onAdd={own.length ? undefined : onAdd} />
+          {own.length > 0 && (
+            <Row items={own} activeId={activeId} numbered labels={labels} onSelect={onSelect} onReorder={reorderRow} onAdd={onAdd} />
+          )}
+        </div>
+      </Rows>
     </Dock>
   );
 };
 
 const Dock = styled.div`
+  /* Позиціонований блок: інакше липкий фон головної малюється поверх і ряд джерел «зникає» */
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: ${(p) => (p.$collapsed ? "0" : "2px")};
   min-width: 0;
   margin: 4px 0 24px;
-  padding: 4px;
+  padding: ${(p) => (p.$collapsed ? "2px 4px" : "4px")};
+  transition: padding 0.3s ease;
   border-radius: 14px;
   border: 1px solid ${(p) => (p.$dark ? "rgba(255, 255, 255, 0.14)" : "rgba(0, 0, 0, 0.12)")};
   background: ${(p) => (p.$dark ? "rgba(16, 20, 32, 0.92)" : "rgba(255, 255, 255, 0.95)")};
@@ -114,13 +133,14 @@ const Dock = styled.div`
 
 const Name = styled.div`
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
-  padding: 0 4px;
+  padding: 0 0 0 4px;
   font-size: 13px;
 
   strong {
+    flex: 1 1 auto;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -129,6 +149,60 @@ const Name = styled.div`
     flex-shrink: 0;
     font-size: 10px;
     opacity: 0.65;
+  }
+`;
+
+const CollapseButton = styled.button`
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid ${(p) => (p.$dark ? "rgba(255, 255, 255, 0.16)" : "rgba(0, 0, 0, 0.14)")};
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  cursor: pointer;
+
+  svg {
+    transition: transform 0.3s ease;
+  }
+  /* Розгорнуто — стрілка вгору («стиснути») */
+  &[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #ffaa00;
+    outline-offset: 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    svg {
+      transition: none;
+    }
+  }
+`;
+
+// Плавне стискання рядів: grid-template-rows 0fr ↔ 1fr
+const Rows = styled.div`
+  display: grid;
+  grid-template-rows: ${(p) => (p.$open ? "1fr" : "0fr")};
+  opacity: ${(p) => (p.$open ? 1 : 0)};
+  transition: grid-template-rows 0.3s ease, opacity 0.25s ease;
+
+  & > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 `;
 

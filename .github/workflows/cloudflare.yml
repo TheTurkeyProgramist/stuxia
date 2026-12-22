@@ -47,6 +47,29 @@ jobs:
           path: weather-data
           key: weather-data-${{ github.run_id }}
 
+      # «Міста-рекордсмени»: річний рейтинг (public/records/<рік>.json). Скрипт сам пропускає,
+      # якщо дані вже свіжі, тож реально рахує ~5 хв не частіше разу на добу, а за повний рік — ніколи
+      - uses: actions/cache/restore@v4
+        with:
+          path: records-cache
+          key: city-records-${{ github.run_id }}
+          restore-keys: city-records-
+      - name: Річні рекорди міст
+        timeout-minutes: 20
+        run: |
+          mkdir -p records-cache
+          # файли з репозиторію — як запасні, свіжіший кеш не перетираємо
+          cp -n public/records/*.json records-cache/ 2>/dev/null || true
+          if ! bun run records:build --if-stale --dir=records-cache; then
+            echo "::warning::Не вдалося оновити рекорди міст, лишаються попередні"
+          fi
+          mkdir -p dist/records
+          cp records-cache/*.json dist/records/ 2>/dev/null || true
+      - uses: actions/cache/save@v4
+        with:
+          path: records-cache
+          key: city-records-${{ github.run_id }}
+
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

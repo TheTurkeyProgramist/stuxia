@@ -1,4 +1,4 @@
-// Stykhiia 中文语句 — 顺序和数量与 utils/funPhrases.js 相同
+// Stuxia 中文语句 — 顺序和数量与 utils/funPhrases.js 相同
 export const PREFIXES = ["趣闻", "提示"];
 
 export const JOKES = [

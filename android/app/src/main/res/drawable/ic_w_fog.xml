@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Згенеровано scripts/build-widget-icons.mjs з react-icons fa/FaSmog. Не правити вручну. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="640"
+    android:viewportHeight="640">
+    <group android:translateX="0" android:translateY="64">
+        <path android:fillColor="#CFD8DC" android:pathData="M624 368 H80 c-8.8 0 -16 7.2 -16 16 v16 c0 8.8 7.2 16 16 16 h544 c8.8 0 16 -7.2 16 -16 v-16 c0 -8.8 -7.2 -16 -16 -16 z m-480 96 H16 c-8.8 0 -16 7.2 -16 16 v16 c0 8.8 7.2 16 16 16 h128 c8.8 0 16 -7.2 16 -16 v-16 c0 -8.8 -7.2 -16 -16 -16 z m416 0 H224 c-8.8 0 -16 7.2 -16 16 v16 c0 8.8 7.2 16 16 16 h336 c8.8 0 16 -7.2 16 -16 v-16 c0 -8.8 -7.2 -16 -16 -16 z M144 288 h156.1 c22.5 19.7 51.6 32 83.9 32 s61.3 -12.3 83.9 -32 H528 c61.9 0 112 -50.1 112 -112 S589.9 64 528 64 c-18 0 -34.7 4.6 -49.7 12.1 C454 31 406.8 0 352 0 c-41 0 -77.8 17.3 -104 44.8 C221.8 17.3 185 0 144 0 C64.5 0 0 64.5 0 144 s64.5 144 144 144 z" />
+    </group>
+</vector>

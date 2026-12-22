@@ -1,4 +1,4 @@
-// Stykhiia のフレーズ（日本語）— utils/funPhrases.js と同じ順序・数
+// Stuxia のフレーズ（日本語）— utils/funPhrases.js と同じ順序・数
 export const PREFIXES = ["豆知識", "ヒント"];
 
 export const JOKES = [

@@ -374,9 +374,13 @@ const Wordmark = () => {
 
 // Кнопка в шапці (які саме вмістились — рахує Header за шириною блоку кнопок)
 const BarSlot = styled.div`
+  min-width: 0;
   & > span:first-child {
     flex: 1;
     justify-content: center;
+    /* без min-width: 0 довгий підпис розпирає обгортку підказки і налазить на сусідні кнопки */
+    min-width: 0;
+    max-width: 100%;
   }
 `;
 

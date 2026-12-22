@@ -412,6 +412,37 @@ const DominoTutorial = ({ user }) => {
     return () => clearTimeout(t);
   }, [showInitialModal]);
 
+  // Телефон: смужка «Почати навчання» fixed унизу й закривала низ сторінки (підвал).
+  // Поки вона показана, додаємо під сторінкою відступ її висоти — низ можна прокрутити над нею
+  const promptRef = useRef(null);
+  useEffect(() => {
+    const el = promptRef.current;
+    if (!showInitialModal || !el) return undefined;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const body = document.body;
+    const prev = body.style.paddingBottom;
+    const apply = () => {
+      if (!mq.matches || getComputedStyle(el).display === 'none') {
+        body.style.paddingBottom = prev;
+        return;
+      }
+      // висота смужки + її відступ від краю (не getBoundingClientRect: анімація появи масштабує смужку)
+      const gap = el.offsetHeight + (parseFloat(getComputedStyle(el).bottom) || 0);
+      body.style.paddingBottom = `${Math.ceil(gap) + 8}px`;
+    };
+    apply();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(apply);
+    ro?.observe(el);
+    mq.addEventListener?.('change', apply);
+    window.addEventListener('resize', apply);
+    return () => {
+      ro?.disconnect();
+      mq.removeEventListener?.('change', apply);
+      window.removeEventListener('resize', apply);
+      body.style.paddingBottom = prev;
+    };
+  }, [showInitialModal]);
+
   const recalcPosition = useCallback((targetEl) => {
     if (!targetEl) return;
     const rect = targetEl.getBoundingClientRect();
@@ -599,7 +630,7 @@ const DominoTutorial = ({ user }) => {
 
   if (promptMounted || showInitialModal) {
     return (
-      <CornerPrompt $closing={!showInitialModal} role="dialog" aria-label={i18n.t("ui.DominoTutorial.navchanniaVidDomino")}>
+      <CornerPrompt ref={promptRef} $closing={!showInitialModal} role="dialog" aria-label={i18n.t("ui.DominoTutorial.navchanniaVidDomino")}>
         <CornerClose onClick={skipTutorial} aria-label={i18n.t("ui.DominoTutorial.zakryty")}>×</CornerClose>
         <CornerHead>
           <DominoMascot size={52} />

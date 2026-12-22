@@ -1,4 +1,4 @@
-// Hlášky Stykhiie česky — stejné pořadí a počet jako utils/funPhrases.js
+// Hlášky Stychie česky — stejné pořadí a počet jako utils/funPhrases.js
 export const PREFIXES = ["Zajímavost", "Tip"];
 
 export const JOKES = [

@@ -1,4 +1,4 @@
-// Stykhiian lausahdukset suomeksi — sama järjestys ja määrä kuin utils/funPhrases.js
+// Stuxian lausahdukset suomeksi — sama järjestys ja määrä kuin utils/funPhrases.js
 export const PREFIXES = ["Fakta", "Vinkki"];
 
 export const JOKES = [

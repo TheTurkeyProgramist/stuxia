@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <title>Стихія</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="card" class="card">
+      <header class="head">
+        <button type="button" id="city" class="city"></button>
+        <span id="updated" class="updated"></span>
+        <button type="button" id="refresh" class="icon-btn"><img src="icons/refresh.svg" alt="" /></button>
+      </header>
+
+      <section id="weather" hidden>
+        <div class="now">
+          <img id="now-icon" class="now-icon" alt="" />
+          <div class="now-text">
+            <button type="button" id="temp" class="temp"></button>
+            <div id="desc" class="desc"></div>
+          </div>
+        </div>
+        <div class="facts">
+          <span id="feels"></span>
+          <span id="range"></span>
+          <span><img src="icons/wind.svg" alt="" class="inline-icon" /> <span id="wind"></span></span>
+        </div>
+        <div id="hours" class="row"></div>
+        <div id="days" class="row"></div>
+      </section>
+
+      <section id="search" class="search" hidden>
+        <input id="query" type="search" autocomplete="off" spellcheck="false" />
+        <ul id="results" class="results"></ul>
+      </section>
+
+      <div id="status" class="status" role="status" hidden></div>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

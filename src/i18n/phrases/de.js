@@ -1,4 +1,4 @@
-// Stykhiia-Sprüche auf Deutsch — gleiche Reihenfolge und Anzahl wie utils/funPhrases.js
+// Stuxia-Sprüche auf Deutsch — gleiche Reihenfolge und Anzahl wie utils/funPhrases.js
 export const PREFIXES = ["Fakt", "Tipp"];
 
 export const JOKES = [

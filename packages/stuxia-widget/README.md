@@ -96,4 +96,5 @@ registerLocale({ code: "eo", name: "Esperanto", ui: { clear: "Klara", rain: "Plu
 ## Збірка
 
 `bun run widget:build` → `dist/` для npm і `public/widget.js` для формату «скрипт».
+Карта вибору місця й редактор мовних пакетів вантажаться окремо, лише коли відвідувач їх уперше відкриє: у npm це чанк `dist/chunks/editor-*.js`, у форматі «скрипт» — `widget-editor.js` поруч із `widget.js` (його адресу можна змінити через `window.StykhiiaWeather.editorUrl`).
 Дані: браузер відвідувача сам звертається до Open-Meteo, тож ліміти (≈10 000 запитів на добу) рахуються на IP кожного відвідувача, а не на сервер Стихії. Кеш у localStorage: прогноз 15 хв, координати міста 30 днів. Публікація в npm: `npm publish --access public` з цієї папки.

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { FaSnowflake, FaCloud, FaCloudRain, FaCloudSun, FaWind, FaSun, FaRegSun, FaMoon, FaUmbrella } from "react-icons/fa";
-import { FaDroplet, FaTemperatureHalf, FaTemperatureArrowUp, FaTemperatureArrowDown, FaGaugeHigh } from "react-icons/fa6";
+import { FaDroplet, FaTemperatureHalf, FaTemperatureArrowUp, FaTemperatureArrowDown, FaGaugeHigh, FaTrophy } from "react-icons/fa6";
 import i18n from "../../i18n/i18n.js";
 import { archiveMonthName } from "./useArchiveMonths.js";
 import { getArchiveRecords } from "../../utils/weatherArchive.js";
@@ -280,53 +280,96 @@ const RecordTile = styled.div`
   }
 `;
 
+/* Заголовок «Рекорди за N міс.» — з кубком */
+const RecordsTitle = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+  svg {
+    flex: none;
+    color: #ffc83d;
+    font-size: 15px;
+  }
+`;
+
+/* Телефон — список рядків; планшет і ПК — картки в ряд */
 const RecordsRow = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 8px;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+  }
 `;
 
-/* Значок у кольорі рекорду, під ним — велике число, назва й дата */
+/* Телефон: рядок «значок | назва й дата | велике число».
+   ПК: значок, під ним велике число, назва й дата (order міняє місцями число й текст) */
 const RecordCard = styled.div`
   display: flex;
-  flex-direction: column;
   align-items: center;
-  text-align: center;
-  gap: 6px;
+  gap: 10px;
   min-width: 0;
-  padding: 10px 12px;
+  padding: 8px 12px 8px 8px;
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, ${(p) => p.$accent} 45%, transparent);
-  background: linear-gradient(135deg, color-mix(in srgb, ${(p) => p.$accent} 22%, transparent), transparent 70%),
+  background: linear-gradient(90deg, color-mix(in srgb, ${(p) => p.$accent} 24%, transparent), transparent 75%),
     ${(p) => (p.$dark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)")};
+  @media (min-width: 768px) {
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+    padding: 12px;
+    background: linear-gradient(135deg, color-mix(in srgb, ${(p) => p.$accent} 22%, transparent), transparent 70%),
+      ${(p) => (p.$dark ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.03)")};
+  }
 `;
 
+/* Круглий значок: ширина й висота задані обидві — інакше в колонці він сплющувався в овал */
 const RecordIcon = styled.span`
-  flex: 0 0 42px;
-  height: 42px;
+  flex: none;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  font-size: 20px;
+  font-size: 19px;
   color: ${(p) => p.$accent};
-  background: color-mix(in srgb, ${(p) => p.$accent} 20%, transparent);
+  background: color-mix(in srgb, ${(p) => p.$accent} 22%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, ${(p) => p.$accent} 35%, transparent);
 `;
 
 const RecordText = styled.div`
+  flex: 1 1 auto;
   min-width: 0;
   font-size: 12px;
-  line-height: 1.3;
-  b {
-    display: block;
-    font-size: 24px;
-    line-height: 1.15;
-    font-variant-numeric: tabular-nums;
-  }
+  font-weight: 700;
+  line-height: 1.25;
   small {
     display: block;
+    margin-top: 1px;
     font-size: 11px;
-    opacity: 0.65;
+    font-weight: 500;
+    opacity: 0.7;
+  }
+  @media (min-width: 768px) {
+    order: 2;
+  }
+`;
+
+const RecordValue = styled.b`
+  flex: none;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  @media (min-width: 768px) {
+    order: 1;
+    font-size: 24px;
   }
 `;
 
@@ -471,7 +514,10 @@ export function ArchiveRecords({ months, fmt, formatTemp, isDarkMode, compact = 
 
   return (
     <Wrap $dark={isDarkMode}>
-      <Title>{t("recordsTitle", { n: months.length })}</Title>
+      <RecordsTitle>
+        <FaTrophy aria-hidden="true" />
+        {t("recordsTitle", { n: months.length })}
+      </RecordsTitle>
       <RecordsRow>
         {items.map(({ key, Icon, accent, label, value, when }) => (
             <RecordCard key={key} $dark={isDarkMode} $accent={accent}>
@@ -479,10 +525,10 @@ export function ArchiveRecords({ months, fmt, formatTemp, isDarkMode, compact = 
                 <Icon />
               </RecordIcon>
               <RecordText>
-                <b style={{ color: accent }}>{value}</b>
                 {label}
                 <small>{when}</small>
               </RecordText>
+              <RecordValue style={{ color: accent }}>{value}</RecordValue>
             </RecordCard>
           ))}
       </RecordsRow>

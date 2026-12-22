@@ -1,4 +1,4 @@
-// Weedhaha Stykhiia ee af-Soomaali — isla kala horreyn iyo tiro sida utils/funPhrases.js
+// Weedhaha Stuxia ee af-Soomaali — isla kala horreyn iyo tiro sida utils/funPhrases.js
 export const PREFIXES = ["Xaqiiq", "Talo"];
 
 export const JOKES = [

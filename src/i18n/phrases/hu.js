@@ -1,4 +1,4 @@
-// Stykhiia-mondások magyarul — ugyanaz a sorrend és darabszám, mint az utils/funPhrases.js-ben
+// Stuxia-mondások magyarul — ugyanaz a sorrend és darabszám, mint az utils/funPhrases.js-ben
 export const PREFIXES = ["Tény", "Tipp"];
 
 export const JOKES = [

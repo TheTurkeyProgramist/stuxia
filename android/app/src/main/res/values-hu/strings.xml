@@ -5,7 +5,7 @@
     <string name="widget_loading">Időjárás betöltése…</string>
     <string name="widget_refresh">Frissítés</string>
     <string name="widget_feels">Hőérzet %1$s</string>
-    <string name="widget_wind">💨 %1$s m/s</string>
+    <string name="widget_wind">%1$s m/s</string>
     <string name="wmo_clear">Derült</string>
     <string name="wmo_cloudy">Felhős</string>
     <string name="wmo_fog">Köd</string>

@@ -16,10 +16,11 @@ import {
   WiThunderstorm,
 } from "react-icons/wi";
 import { GiMonclerJacket, GiTShirt, GiShorts } from "react-icons/gi";
-import { MdPlace, MdAccessTime, MdClose, MdAir, MdWaterDrop, MdSpeed, MdWbSunny, MdInfoOutline } from "react-icons/md";
-import { TbUmbrella, TbUmbrellaOff, TbCloudOff, TbCalendarWeek } from "react-icons/tb";
+import { MdPlace, MdAccessTime, MdClose, MdAir, MdWaterDrop, MdSpeed, MdWbSunny } from "react-icons/md";
+import { TbUmbrella, TbUmbrellaOff, TbCloudOff, TbCalendarWeek, TbChartAreaLine } from "react-icons/tb";
 import { FiAlertTriangle } from "react-icons/fi";
 import { useCityAlert } from "../../utils/useCityAlert.js";
+import { lockScroll } from "../../utils/scrollLock.js";
 
 import i18n from "../../i18n/i18n.js";
 import { displayPlace, useShortPlaceNames } from "../../utils/placeName.js";
@@ -186,6 +187,79 @@ export const getHourStrip = (card) => {
   return out;
 };
 
+// Графік на добу: погодинно, 24 точки після поточної години
+const DAY_CHART_HOURS = 24;
+const getDayHours = (card) => {
+  const nowKey = cityHourKey(card?.utcOffsetSeconds);
+  return (card?.hourly || [])
+    .filter((h) => typeof h?.fullTime === "string" && h.fullTime.slice(0, 13) >= nowKey && Number.isFinite(h.tempNum))
+    .slice(0, DAY_CHART_HOURS);
+};
+
+// Крива температури + стовпчики ймовірності опадів. SVG розтягується на всю висоту блоку
+// (preserveAspectRatio="none"), тому підписи — звичайним HTML поверх, у відсотках.
+const DayChart = ({ hours, isDarkMode, hour12 }) => {
+  if (hours.length < 2) return null;
+  const temps = hours.map((h) => h.tempNum);
+  const min = Math.min(...temps);
+  const max = Math.max(...temps);
+  const span = Math.max(max - min, 4);
+  const mid = (max + min) / 2;
+  const lo = mid - span / 2;
+  // Крива займає верхні ~70%, низ — під стовпчики опадів
+  const x = (i) => (i / (hours.length - 1)) * 100;
+  const y = (t) => 12 + (1 - (t - lo) / span) * 56;
+  const line = hours.map((h, i) => `${i ? "L" : "M"}${x(i).toFixed(2)},${y(h.tempNum).toFixed(2)}`).join(" ");
+  const area = `${line} L100,100 L0,100 Z`;
+  const iMax = temps.indexOf(max);
+  const iMin = temps.indexOf(min);
+  const barW = 100 / hours.length;
+  const marks = [iMax, iMin].filter((v, i, a) => a.indexOf(v) === i);
+  const gradId = isDarkMode ? "qw-day-grad-dark" : "qw-day-grad-light";
+  return (
+    <DayChartBox $isDarkMode={isDarkMode} aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f59e0b" stopOpacity={isDarkMode ? 0.35 : 0.3} />
+            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {hours.map((h, i) => {
+          const p = h.precipitation_probability ?? 0;
+          if (p <= 0) return null;
+          const hgt = (p / 100) * 28;
+          return (
+            <rect
+              key={h.fullTime}
+              x={i * barW + barW * 0.15}
+              y={100 - hgt}
+              width={barW * 0.7}
+              height={hgt}
+              fill="#38bdf8"
+              opacity={p >= WET_PROBABILITY ? 0.75 : 0.35}
+            />
+          );
+        })}
+        <path d={area} fill={`url(#${gradId})`} />
+        <path d={line} fill="none" stroke="#f59e0b" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {marks.map((i) => (
+        <span
+          key={i}
+          className="mark"
+          style={{ left: `${x(i)}%`, top: `${y(temps[i])}%` }}
+          data-edge={i === 0 ? "start" : i === hours.length - 1 ? "end" : undefined}
+        >
+          <i />
+          <b>{formatTemp(temps[i])}</b>
+          <small>{formatTime(hours[i].time, hour12)}</small>
+        </span>
+      ))}
+    </DayChartBox>
+  );
+};
+
 const joinUk = (list) =>
   list.length <= 1 ? list.join("") : i18n.t("newsWeather.QuickWeather.i", { v0: list.slice(0, -1).join(", "), v1: list[list.length - 1] });
 
@@ -262,7 +336,17 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
       if (e.key === "Escape") setModalOpen(false);
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    // Сторінка під модалкою не прокручується — інакше два скролбари.
+    // scrollbar-gutter тримає місце скролбара сайту, щоб сторінка під модалкою не стрибала вбік.
+    const html = document.documentElement;
+    const prevGutter = html.style.scrollbarGutter;
+    html.style.scrollbarGutter = "stable";
+    const unlock = lockScroll();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      unlock();
+      html.style.scrollbarGutter = prevGutter;
+    };
   }, [modalOpen]);
 
   // Рядок під містом: по черзі показуємо різну інфу (якщо вибрано більше одного)
@@ -372,6 +456,7 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
   const precipitation = getPrecipitationLine(card);
   const outfit = getOutfitAdvice(card, precipitation);
   const hours = getHourStrip(card);
+  const dayHours = getDayHours(card);
   const fmt = makeFormatters(units);
   // Додаткові показники для широкого екрана; чого немає в даних — не показуємо
   const details = [
@@ -464,8 +549,8 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
           <span>{forecastLabel}</span>
         </TileButton>
         <TileButton type="button" $isDarkMode={isDarkMode} onClick={() => setModalOpen(true)} aria-haspopup="dialog">
-          <MdInfoOutline aria-hidden="true" />
-          <span>{i18n.t("newsWeather.QuickWeather.detailsButton")}</span>
+          <TbChartAreaLine aria-hidden="true" />
+          <span>{i18n.t("newsWeather.QuickWeather.todayButton")}</span>
         </TileButton>
       </Head>
 
@@ -488,7 +573,7 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
           }}
         >
           <ModalDialog role="dialog" aria-modal="true" aria-labelledby="quick-weather-title" $isDarkMode={isDarkMode}>
-            <ModalHeader>
+            <ModalHeader $isDarkMode={isDarkMode}>
               <div>
                 <h2 id="quick-weather-title">
                   <MdPlace aria-hidden="true" className="pin" />
@@ -561,8 +646,9 @@ const QuickWeather = ({ card, cities = [], isDarkMode, onOpen, onSelectCity, onR
             </ModalLines>
 
             {hours.length > 0 && (
-              <ModalSection>
+              <ModalSection $bottom>
                 <h3>{i18n.t("newsWeather.QuickWeather.hoursTitle")}</h3>
+                <DayChart hours={dayHours} isDarkMode={isDarkMode} hour12={hour12} />
                 <ModalHours $isDarkMode={isDarkMode}>
                   {hours.map((h) => {
                     const { Icon: HourIcon, color } = conditionIcon(h.weather_code, h.is_day);
@@ -707,7 +793,7 @@ const Head = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 `;
 
@@ -811,12 +897,12 @@ const TileButton = styled.button`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 0;
   /* обидві плитки однакової ширини */
-  min-width: 68px;
+  min-width: 54px;
   height: 34px;
   box-sizing: border-box;
-  padding: 2px 5px;
+  padding: 1px 6px;
   ${(p) => p.$accent && !p.$wide && "margin-left: auto;"}
   ${(p) => p.$wide && "flex: 1 1 auto;"}
   border: 1px solid ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.1)")};
@@ -924,11 +1010,6 @@ const MiniSlide = styled.span`
 `;
 
 /* ---------- Модалка «Розгорнути» ---------- */
-const modalFade = keyframes`
-  from { opacity: 0; }
-  to { opacity: 1; }
-`;
-
 const modalRise = keyframes`
   from { opacity: 0; transform: translateY(14px) scale(0.98); }
   to { opacity: 1; transform: none; }
@@ -945,11 +1026,8 @@ const ModalBackdrop = styled.div`
   background: rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  animation: ${modalFade} 160ms ease-out;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
+  /* Без анімації появи: підкладка лежить поза aria-modal, і pageActivity.css ставить її анімацію
+     на паузу — вона застигала напівпрозорою, і крізь модалку просвічувала сторінка. */
 `;
 
 // «Деталі» — на весь екран; вміст по центру, на широкому екрані — дві колонки (ModalBody)
@@ -958,8 +1036,8 @@ const ModalDialog = styled.div`
   height: 100dvh;
   box-sizing: border-box;
   overflow-y: auto;
-  padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom))
-    max(18px, env(safe-area-inset-left));
+  /* Верхній відступ — у липкій шапці, щоб вміст не просвічував над нею */
+  padding: 0 max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
   border: 0;
   border-radius: 0;
 
@@ -980,11 +1058,22 @@ const ModalDialog = styled.div`
   }
 `;
 
+// Липка шапка: місто і хрестик лишаються зверху під час прокрутки.
+// Фон розтягнуто на всю ширину тінню (clip-path обрізає її лише по вертикалі), знизу — тонка лінія.
 const ModalHeader = styled.div`
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  padding: max(16px, env(safe-area-inset-top)) 0 10px;
+  background: ${(p) => (p.$isDarkMode ? "#171b22" : "#f8fafc")};
+  box-shadow:
+    0 0 0 100vmax ${(p) => (p.$isDarkMode ? "#171b22" : "#f8fafc")},
+    0 1px 0 100vmax ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)")};
+  clip-path: inset(0 -100vmax -1px);
 
   h2 {
     display: flex;
@@ -1072,17 +1161,24 @@ const ModalBody = styled.div`
 
   /* Альбомна орієнтація (планшет, ПК, телефон боком): погода зліва, налаштування рядка справа */
   @media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    /* обидві колонки однакової висоти, низ вирівняно (години зліва, кнопка справа) */
+    align-items: stretch;
   }
 `;
 
 const ModalColumn = styled.div`
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 `;
 
 const ModalSection = styled.section`
   margin-top: 16px;
+
+  @media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
+    ${(p) => p.$bottom && "flex: 1 1 auto; display: flex; flex-direction: column;"}
+  }
 
   @media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
     ${(p) => p.$first && "margin-top: 12px;"}
@@ -1092,6 +1188,72 @@ const ModalSection = styled.section`
     margin: 0 0 8px;
     font-size: 14px;
     font-weight: 700;
+  }
+`;
+
+const DayChartBox = styled.div`
+  position: relative;
+  flex: 1 1 auto;
+  height: 130px;
+  min-height: 130px;
+  margin: 18px 0 8px;
+  border-bottom: 1px solid ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.1)")};
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .mark {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translate(-50%, -100%);
+    padding-bottom: 6px;
+    line-height: 1.1;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .mark[data-edge="start"] {
+    transform: translate(0, -100%);
+    align-items: flex-start;
+  }
+  .mark[data-edge="end"] {
+    transform: translate(-100%, -100%);
+    align-items: flex-end;
+  }
+  .mark i {
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border: 2px solid #f59e0b;
+    border-radius: 50%;
+    background: ${(p) => (p.$isDarkMode ? "#171b22" : "#f8fafc")};
+  }
+  .mark[data-edge="start"] i {
+    left: 0;
+  }
+  .mark[data-edge="end"] i {
+    left: auto;
+    right: -4px;
+  }
+  .mark b {
+    font-size: 13px;
+  }
+  .mark small {
+    font-size: 11px;
+    color: ${(p) => (p.$isDarkMode ? "rgba(244,247,251,0.6)" : "#5b6270")};
+  }
+
+  @media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
+    height: auto;
   }
 `;
 
@@ -1148,6 +1310,12 @@ const TickerList = styled.ul`
   margin: 0;
   padding: 0;
   list-style: none;
+
+  /* Широкий екран: список у дві колонки, щоб права частина не була вдвічі вища за ліву */
+  @media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
   label {
     display: flex;
@@ -1208,7 +1376,8 @@ const TickerList = styled.ul`
 
 const ModalFooter = styled.div`
   display: flex;
-  margin-top: 16px;
+  margin-top: auto;
+  padding-top: 16px;
 `;
 
 const RetryButton = styled.button`

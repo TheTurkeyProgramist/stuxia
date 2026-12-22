@@ -1,4 +1,4 @@
-// Stykhiia 문구(한국어) — utils/funPhrases.js와 같은 순서와 개수
+// Stuxia 문구(한국어) — utils/funPhrases.js와 같은 순서와 개수
 export const PREFIXES = ["사실", "팁"];
 
 export const JOKES = [

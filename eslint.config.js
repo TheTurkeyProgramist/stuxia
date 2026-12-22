@@ -11,6 +11,9 @@ export default [
       "public/**",
       "pb_migrations/**",
       "Stuxia/**",
+      "desktop/**/dist/**",
+      "desktop/app/node_modules/**",
+      "desktop/app/src-tauri/**",
     ],
   },
   js.configs.recommended,
@@ -18,6 +21,11 @@ export default [
   {
     files: ["packages/**/*.{js,jsx,mjs}"],
     languageOptions: { globals: { ...globals.browser, ...globals.serviceworker, Bun: "readonly" } },
+  },
+  // Стихія на робочому столі: інтерфейс програми — браузерний (WebView2), збирачі — Bun
+  {
+    files: ["desktop/**/*.{js,mjs}"],
+    languageOptions: { globals: { ...globals.browser, ...globals.node, Bun: "readonly" } },
   },
   // 1. Основний конфіг для коду в src/
   {

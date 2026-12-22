@@ -693,6 +693,403 @@ SPRITES.table = (() => {
   return rows;
 })();
 
+// Білий ведмідь удалині (дивиться праворуч): високий зад, низька витягнута голова з вушками й чорним носом,
+// товсті лапи; два кадри ходи
+SPRITES.polarBear = [
+  "...wwwwwwwwwww..............",
+  ".wwwwwwwwwwwwwwww...........",
+  "wwwwwwwwwwwwwwwwwww..ww.....",
+  "wwwwwwwwwwwwwwwwwwwwwWww....",
+  "wwwwwwwwwwwwwwwwwwwwwwkwwww.",
+  "WwwwwwwwwwwwwwwwwwwwWwwwwwwk",
+  "WWwwwwwwwwwwwwwwwWWwWWWWWWW.",
+  ".WWWwwwwwwwwwwWWWW.WWWW.....",
+  ".WWwW..gWg.....WwW..gWg.....",
+  ".WWw...gWg.....Ww...gWg.....",
+  ".WW.....gg.....Ww....gg.....",
+  ".gg.....gg.....gg....gg.....",
+];
+SPRITES.polarBearB = [
+  "...wwwwwwwwwww..............",
+  ".wwwwwwwwwwwwwwww...........",
+  "wwwwwwwwwwwwwwwwwww..ww.....",
+  "wwwwwwwwwwwwwwwwwwwwwWww....",
+  "wwwwwwwwwwwwwwwwwwwwwwkwwww.",
+  "WwwwwwwwwwwwwwwwwwwwWwwwwwwk",
+  "WWwwwwwwwwwwwwwwwWWwWWWWWWW.",
+  ".WWWwwwwwwwwwwWWWW.WWWW.....",
+  "..WWwgWg........WwWgWg......",
+  "..WWwgg..........WWgg.......",
+  "...WWg...........WWg........",
+  "...ggg...........ggg........",
+];
+// Крижані брили на березі
+// Брили льоду — пласкі, з рівним верхом і тінню з боку
+SPRITES.iceChunk = [
+  "...cwwwwwww...",
+  ".ccwwwwwWWWww.",
+  "cccbwwwwwWWWww",
+  "ccbbccwwwwWWWw",
+];
+SPRITES.iceChunkSmall = [
+  ".ccwwww.",
+  "cbcwwWWw",
+  "cbbcwWWw",
+];
+// Торос — нагромадження крижин, що налізли одна на одну
+SPRITES.iceRidge = [
+  ".......cw.............",
+  "......ccww.....cw.....",
+  "....cccwwWw...ccww....",
+  "...ccbcwwWWwcccwwWw...",
+  "..ccbbccwwWWccbcwwWWw.",
+  ".cccbccwwwWWWcbbccwWWw",
+  "cccbbbccwwwWWWccbcwwWW",
+];
+
+// Береза навесні: біла кора з чорними рисками, тонкі звислі гілки з першими бруньками
+SPRITES.birch = [
+  "....g..g...g...",
+  "...g..g.g...g..",
+  "..g..g..g.g..g.",
+  ".g..g...gg...g.",
+  ".l..g..g.g..g..",
+  "...l.g.gg.g.l..",
+  "......gww.g....",
+  "......wWg......",
+  "......wW.......",
+  "......kW.......",
+  "......wW.......",
+  "......wk.......",
+  "......wW.......",
+  "......kk.......",
+  "......wW.......",
+  "......wW.......",
+  "......kW.......",
+  "......wW.......",
+  "......wk.......",
+  "......wW.......",
+  "......kW.......",
+  "......wW.......",
+  ".....wwWW......",
+  "....kw..Wk.....",
+];
+// Березовий сік: жолобок зі стовбура, крапля, скляна банка з соком (ставимо впритул праворуч від стовбура)
+SPRITES.sapJar = [
+  "gg.....",
+  ".gg....",
+  "..g....",
+  "..c....",
+  ".WWWWW.",
+  ".wcccW.",
+  ".wcccW.",
+  ".WWWWW.",
+];
+
+// Великдень на столі: червоні крашанки в тарілці, писанки в іншій, паска
+SPRITES.plateKrashanky = [
+  ".....rr......",
+  "....rwrR.....",
+  "..rr.rrR.rr..",
+  ".rwrRrRRrwrR.",
+  ".rrrR...rrrR.",
+  "WwwwwwwwwwwwW",
+  ".WWWWWWWWWWW.",
+];
+SPRITES.platePysanky = [
+  ".....yy......",
+  "....bbbb.....",
+  "..rr.yyy.GG..",
+  ".ywyrbbbywyG.",
+  ".rrrr...GGGG.",
+  "WwwwwwwwwwwwW",
+  ".WWWWWWWWWWW.",
+];
+SPRITES.paska = [
+  "....y....",
+  "...yyy...",
+  "..wwyww..",
+  ".wpwwwbw.",
+  ".wwwywwW.",
+  "wWwwwWwWW",
+  ".OoOOOoO.",
+  ".OOoOOOO.",
+  ".OOOOoOO.",
+  ".nnnnnnn.",
+];
+
+// Травень — Китай, Токіо, Сеул: пагода, палацова брама (ханок), торії, бамбук, червоні ліхтарики
+SPRITES.pagoda = [
+  "......y......",
+  "......y......",
+  ".....DDD.....",
+  "D..DDDDDDD..D",
+  ".DDDDDDDDDDD.",
+  "...rrkrkrr...",
+  "...rrrrrrr...",
+  "D.DDDDDDDDD.D",
+  ".DDDDDDDDDDD.",
+  "..rrrkrkrrr..",
+  "..rrrrrrrrr..",
+  "DDDDDDDDDDDDD",
+  ".DDDDDDDDDDD.",
+  "..rrkrrrkrr..",
+  "..rrkrrrkrr..",
+  "..rrrrrrrrr..",
+  ".WWWWWWWWWWW.",
+];
+SPRITES.hanok = [
+  ".....kkkkkkkkkkk.....",
+  "k..kkkkkkkkkkkkkkk..k",
+  ".kkkgkgkgkgkgkgkgkkk.",
+  "...GbGbGbGbGbGbGbG...",
+  "...r......r......r...",
+  "...rssssssrssssssr...",
+  "...rssssssrssssssr...",
+  "...r......r......r...",
+  ".WWWWWWWWWWWWWWWWWWW.",
+];
+SPRITES.torii = [
+  "kkkkkkkkkkkkkkkkk",
+  ".rrrrrrrrrrrrrrr.",
+  "...rr.......rr...",
+  ".rrrrrrrrrrrrrrr.",
+  "...rr.......rr...",
+  "...rr.......rr...",
+  "...rr.......rr...",
+  "...rr.......rr...",
+  "...rr.......rr...",
+  "...rr.......rr...",
+  "...rr.......rr...",
+  "...rr.......rr...",
+  "..kkkk.....kkkk..",
+];
+SPRITES.bamboo = [
+  "..l...l..",
+  ".lGl.lGl.",
+  "..G.l.G..",
+  "lGG..GGl.",
+  "..G...Gl.",
+  "..D...D..",
+  "..G..lG..",
+  ".lG...G..",
+  "..G...D..",
+  "..D..lG..",
+  "..G...G..",
+  "..Gl..G..",
+  "..G...Gl.",
+  "..D...D..",
+  "..G...G..",
+  "..G..lG..",
+  ".lG...G..",
+  "..D...D..",
+  "..G...G..",
+  "..G...G..",
+  "..G...G..",
+  "..D...D..",
+  "..G...G..",
+  "..G...G..",
+];
+// Панда сидить і жує бамбук; поруч пандочка
+SPRITES.panda = [
+  ".kk....kk..l.",
+  "kwwwwwwwwk.Gl",
+  "wwkkwwkkww.G.",
+  "wwkwwwwkww.G.",
+  "wwwwkkwwwwkG.",
+  ".wwwwwwww.kG.",
+  "kkwwwwwwkkkG.",
+  "kkwwwwwwwkkG.",
+  "kwwwwwwwWwk..",
+  "kwwwwwwWWwk..",
+  "kkk.....kkk..",
+  ".kk.....kk...",
+];
+SPRITES.pandaCub = [
+  ".k....k.",
+  "kwwwwwwk",
+  "wkkwwkkw",
+  "wwwkkwww",
+  "kkwwwwkk",
+  "kwwwwWwk",
+  ".kk..kk.",
+];
+SPRITES.lanternRed = [
+  "..nnnnn",
+  "..n..k.",
+  "..n.yy.",
+  "..nrrrr",
+  "..nrRrr",
+  "..nrrrr",
+  "..n.yy.",
+  "..n..y.",
+  "..n....",
+  "..n....",
+  "..n....",
+  "..n....",
+  ".nnn...",
+];
+
+// Червень — човен: корпус (попереду героїв) і вудки з волосінню (позаду героїв, кінчики стирчать над ними), полотно 100×50
+const boatCanvas = (draw) => {
+  const W = 100, H = 50;
+  const g = Array.from({ length: H }, () => Array(W).fill("."));
+  draw((x, y, c) => { if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = c; });
+  return g.map((r) => r.join(""));
+};
+const BOAT_TOP = 36;
+SPRITES.boatHull = boatCanvas((put) => {
+  // справжній човен: борт вигнутий — ніс (праворуч) задертий, корма нижча; дно — дуга; дошки й синя смуга йдуть уздовж борту
+  const top = (x) => Math.round(BOAT_TOP - Math.max(0, (x - 76) / 17) ** 2 * 6 - Math.max(0, (22 - x) / 14) ** 2 * 2);
+  const bottom = (x) => Math.round(48 - ((x - 50) / 44) ** 2 * 4);
+  for (let x = 6; x <= 94; x++) {
+    const t = top(x), btm = bottom(x);
+    for (let y = t; y <= btm; y++) {
+      const d = y - t;
+      let c = "n";
+      if (d === 0 || y === btm) c = "N";
+      else if (d === 2 || d === 3) c = "b";
+      else if (d > 3 && (d - 4) % 4 === 3) c = "N";
+      if (x === 6 || x === 94) c = "N";
+      put(x, y, c);
+    }
+  }
+});
+// Вода поверх дна човна: гребінь хвилі й темна вода (ховає дно й лапи героїв)
+SPRITES.boatWater = boatCanvas((put) => {
+  for (let x = 0; x < 100; x++) {
+    const crest = 45 + (Math.floor(x / 5) % 2);
+    put(x, crest, x % 3 === 0 ? "M" : "L");
+    for (let y = crest + 1; y < 50; y++) put(x, y, "L");
+  }
+});
+SPRITES.boatRods = boatCanvas((put) => {
+  // вудки від борту круто вгору назовні; з кінчика — волосінь у воду, на ній поплавець
+  for (let y = BOAT_TOP + 2; y >= 3; y--) {
+    const k = Math.round(((BOAT_TOP + 2 - y) / (BOAT_TOP - 1)) * 15);
+    put(16 - k, y, "Y");
+    put(83 + k, y, "Y");
+  }
+  for (let y = 4; y < 50; y++) { put(1, y, "W"); put(98, y, "W"); }
+  for (const x of [1, 98]) { put(x, 44, "r"); put(x, 45, "w"); }
+});
+// Кривавий місяць (повне місячне затемнення): темно-червоний диск із темнішим краєм
+SPRITES.bloodMoon = [
+  "...RRRRR...",
+  "..RrrrrrR..",
+  ".RroOrrrrR.",
+  "RrrOrrrrrRR",
+  "RrrrrrrOrRR",
+  "RrrrrrrrrRR",
+  "RrOrrrrrRRR",
+  "RrrrrrrRRRR",
+  ".RrrrRRRRR.",
+  "..RRRRRRR..",
+  "...RRRRR...",
+];
+
+// Липень у замку: літній стіл — скибка кавуна, черешні в мисці, глечик лимонаду; вазони з квітами на підвіконнях
+SPRITES.watermelon = [
+  ".rrrrrrrrr.",
+  "rrkrrrrkrrr",
+  "rrrrrkrrrrr",
+  ".wwwwwwwww.",
+  "..GGGGGGG..",
+];
+SPRITES.cherries = [
+  "...G.G...",
+  "..rR.rR..",
+  ".rrRrrRr.",
+  "WwwwwwwwW",
+  ".WwwwwwW.",
+  "..WWWWW..",
+];
+SPRITES.lemonade = [
+  ".WWWWW.",
+  ".wcccw.",
+  ".wyyywW",
+  ".wyoyw.W",
+  ".wyyywW",
+  ".wyyyw.",
+  ".WWWWW.",
+].map((r) => r.padEnd(8, ".").slice(0, 8));
+SPRITES.flowerPot = [
+  "p.y.p",
+  "GpGyG",
+  ".GGG.",
+  "OOOOO",
+  ".OOO.",
+];
+
+// Серпень — ферма й жнива: комбайн (їде праворуч, жатка спереду), стодола, силосна вежа, круглі тюки сіна
+SPRITES.combine = [
+  "DDDD........cccc........",
+  "...DD......GccccG.......",
+  "....DGGGGGGGGGGGG.......",
+  ".....GGGGGGGGGGGGG.yyyy.",
+  ".....GGwwGGGGGGGGGyYyYyy",
+  ".....GGGGGGGGGGGGGyyyyyy",
+  ".....GGGGGGGGGGGGGYyYyYy",
+  ".....DDDDDDDDDDDDD.yyyy.",
+  "......kkk......kkkk.....",
+  ".....kkgkk....kkggkk....",
+  "......kkk......kkkk.....",
+];
+SPRITES.barn = [
+  "........NN........",
+  "......NNNNNN......",
+  "....NNNNNNNNNN....",
+  "..NNNNNNNNNNNNNN..",
+  "NNNNNNNNNNNNNNNNNN",
+  ".rrrrrrrwwrrrrrrr.",
+  ".rrrrrrrwwrrrrrrr.",
+  ".rrrrrrrrrrrrrrrR.",
+  ".rrrwwwwwwwwwrrrR.",
+  ".rrrwwrrrrrwwrrrR.",
+  ".rrrwrwrrrwrwrrrR.",
+  ".rrrwrrwrwrrwrrrR.",
+  ".rrrwrrrwrrrwrrrR.",
+  ".RRRwRRRRRRRwRRRR.",
+];
+SPRITES.silo = [
+  "..WW..",
+  ".WWWW.",
+  "WWWWWW",
+  "gWWWWg",
+  "gWWWWg",
+  "gggggg",
+  "gWWWWg",
+  "gWWWWg",
+  "gggggg",
+  "gWWWWg",
+  "gWWWWg",
+  "gggggg",
+  "gWWWWg",
+  "gWWWWg",
+  "gWWWWg",
+  "gggggg",
+];
+SPRITES.hayBale = [
+  ".yyyy.",
+  "yYyyYy",
+  "yyYYyy",
+  "yYyyYy",
+  ".yyyy.",
+];
+
+// Валентинка: листівка з серцем
+SPRITES.valentine = [
+  ".wwwwwwwww.",
+  "wwwrrwrrwww",
+  "wwrrrrrrrww",
+  "wwrrrrrrrww",
+  "wwwrrrrrwww",
+  "wwwwrrrwwww",
+  "wwwwwrwwwww",
+  "Wwwwwwwwwww",
+  ".WWWWWWWWW.",
+];
+
 // Кутя в мисці: пшениця, мак, мед
 SPRITES.kutia = [
   "..sYsks..",
@@ -773,6 +1170,120 @@ SPRITES.cushion = (() => {
   }
   return rows;
 })();
+
+
+// ——— Вересень, Рим ———
+const grid = (W, H, fn) =>
+  Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => fn(x, y) || ".").join(""));
+// Колізей: три яруси арок і аттик, лівий край обвалений (як у справжнього)
+SPRITES.colosseum = grid(48, 19, (x, y) => {
+  const ruin = x < 14 ? Math.max(0, 6 - Math.floor(x / 2)) + Math.max(0, 9 - x) : 0; // скільки рядків згори зруйновано
+  if (y < ruin) return null;
+  if (y <= 3) return y === 3 ? "Y" : x % 6 === 3 && y === 1 ? "n" : "s"; // аттик із вікнами
+  const tier = Math.floor((y - 4) / 5), ty = (y - 4) % 5;
+  if (ty === 0) return "Y"; // карниз ярусу
+  if (x % 4 === 0) return "s"; // пілястри
+  if (ty === 1) return x % 4 === 2 ? "n" : "s"; // заокруглений верх арки
+  return tier === 2 && ty === 4 ? "Y" : x < ruin * 2 && tier === 0 ? "s" : "n";
+});
+// Купол собору: ліхтар із хрестиком, сірий купол із ребрами, барабан із колонами, фасад
+SPRITES.basilica = grid(26, 24, (x, y) => {
+  const c = 12.5, dx = Math.abs(x - c);
+  if (y === 0) return dx < 1 ? "y" : null;
+  if (y <= 3) return dx < 1.6 ? (y === 3 ? "s" : "W") : null; // ліхтар
+  if (y <= 10) {
+    const r = Math.sqrt(Math.max(0, 49 - (y - 10) ** 2 * 0.9)) + 0.5;
+    if (dx > r) return null;
+    return Math.round(x - c + 0.5) % 3 === 0 ? "g" : "W"; // ребра купола
+  }
+  if (y <= 14) return dx <= 8 ? (y === 11 || y === 14 ? "s" : x % 2 ? "s" : "Y") : null; // барабан
+  if (y === 15) return "Y";
+  if (y >= 16) return y === 16 ? "s" : x % 3 === 1 && y < 23 ? "Y" : "s"; // фасад із колонадою
+});
+// Кипарис — вузький і високий
+SPRITES.cypress = grid(7, 26, (x, y) => {
+  if (y >= 23) return x === 3 ? (y === 25 ? "N" : "n") : null;
+  const half = y < 2 ? 0.6 : Math.min(3.2, 1 + y * 0.18) - (y > 19 ? (y - 19) * 0.35 : 0);
+  if (Math.abs(x - 3) > half) return null;
+  return (x + y) % 4 === 0 ? "M" : "L";
+});
+// Італійська сосна-«парасолька»: пласка крона на голому стовбурі
+SPRITES.stonePine = grid(28, 22, (x, y) => {
+  const c = 14;
+  if (y <= 6) {
+    const half = [8, 11, 13, 14, 14, 13, 10][y];
+    if (Math.abs(x - c) > half) return null;
+    return y === 6 || (x * 3 + y * 5) % 7 === 0 ? "M" : "L";
+  }
+  if (y === 7 && (x === 10 || x === 18)) return "n"; // гілки
+  if (y === 8 && (x === 11 || x === 17)) return "n";
+  if (y === 9 && (x === 12 || x === 16)) return "n";
+  if (y >= 9 && (x === 13 || x === 14)) return y === 21 || x === 14 ? "N" : "n";
+  if (y === 21 && (x === 12 || x === 15)) return "n";
+  return null;
+});
+// Руїни римської колони: капітель, жолобки, зламаний верх
+SPRITES.column = grid(5, 13, (x, y) => (y === 12 ? "Y" : y === 0 ? (x === 0 ? null : "s") : y === 1 ? "Y" : x === 2 ? "W" : "s"));
+SPRITES.columnBroken = grid(5, 8, (x, y) => (y === 7 ? "Y" : y === 0 ? (x < 2 ? "s" : null) : y === 1 ? (x < 4 ? "s" : null) : x === 2 ? "W" : "s"));
+
+// ——— Жовтень, осінній замок ———
+SPRITES.applePie = [
+  "....YYYYY....",
+  "..YyYnYyYnY..",
+  ".YyyyyyyyyyY.",
+  "YnYyYnYyYnYyY",
+  ".wwwwwwwwwww.",
+  "..WWWWWWWWW..",
+];
+SPRITES.corn = [
+  "..yY..",
+  ".yyyY.",
+  "GyYyyG",
+  "GyyYyG",
+  "GYyyyG",
+  "GyyYyG",
+  ".GyyG.",
+  ".GGGG.",
+  "..GG..",
+];
+SPRITES.appleBasket = [
+  "...rr..rr....",
+  "..rrrrRrrrr..",
+  ".rRrrrrrRrrr.",
+  "nNnNnNnNnNnNn",
+  ".nNnNnNnNnNn.",
+  ".NnNnNnNnNnN.",
+  "..nnnnnnnnn..",
+];
+
+// ——— Листопад, сільце ———
+// Біла хата під солом’яною стріхою, у вікні тепле світло, з димаря дим
+SPRITES.khata = [
+  "............g.....",
+  "...........g......",
+  "......YYYYYnn.....",
+  ".....YYyYYYnnY....",
+  "....YyYYYyYYYyY...",
+  "...YYYYyYYYYyYYY..",
+  "..YYyYYYYYyYYYYyY.",
+  "...wwwwwwwwwwwww..",
+  "...wnnnwwwwwnnnw..",
+  "...wnywwnnnwnyyw..",
+  "...wnyywnNnwnyyw..",
+  "...wwwwwnNnwwwww..",
+  "...wwwwwnNnwwwww..",
+  "..gggggggggggggg..",
+];
+// Тин — плетений паркан
+SPRITES.fence = [
+  "n...n...n...",
+  "n...n...n...",
+  "NnNnNnNnNnNn",
+  "nNnNnNnNnNnN",
+  "NnNnNnNnNnNn",
+  "n...n...n...",
+  "n...n...n...",
+];
 
 /** Ширина й висота спрайта (рядки вирівнюються до найдовшого). */
 export const spriteSize = (name) => {

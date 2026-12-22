@@ -1,4 +1,4 @@
-// Stykhiia sözleri Türkçe — utils/funPhrases.js ile aynı sıra ve sayı
+// Stuxia sözleri Türkçe — utils/funPhrases.js ile aynı sıra ve sayı
 export const PREFIXES = ["Bilgi", "İpucu"];
 
 export const JOKES = [

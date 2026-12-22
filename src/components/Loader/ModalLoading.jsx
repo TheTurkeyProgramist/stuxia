@@ -144,7 +144,9 @@ export const ModalLoading = ({ onCancel, error = false, onRetry }) => {
           {dots && <Dots aria-hidden="true" />}
         </Phrase>
 
-        {!error && isSlow && online && (
+        {/* Лише до появи кнопок: після GIVE_UP_AFTER_MS плашка закриває модалку сама,
+            тож обіцянка «відкриється саме» далі була б неправдою */}
+        {!error && isSlow && !isStuck && online && (
           <Hint>{i18n.t("ui.ModalLoading.viknoVidkryietsiaSameShchoino")}</Hint>
         )}
 

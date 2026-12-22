@@ -5,7 +5,7 @@
     <string name="widget_loading">Pachata apamushan…</string>
     <string name="widget_refresh">Musuqchay</string>
     <string name="widget_feels">Sientekun %1$s</string>
-    <string name="widget_wind">💨 %1$s m/s</string>
+    <string name="widget_wind">%1$s m/s</string>
     <string name="wmo_clear">Pacha q\'illu</string>
     <string name="wmo_cloudy">Phuyusqa</string>
     <string name="wmo_fog">Phuyu</string>

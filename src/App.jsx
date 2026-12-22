@@ -251,6 +251,7 @@ const Aihelp = lazyWithRetry(() => import("./components/Aihelp/Aihelp.jsx"));
 const PixelFestiveFooter = lazyWithRetry(() => import("./components/PixelFestive/PixelFestiveFooter.jsx"));
 const ShopModal = lazyWithRetry(modalLoaders.shop);
 const OtherCitiesWeather = lazyWithRetry(() => import("./components/Weather/OtherCitiesWeather.jsx"));
+const CityRecords = lazyWithRetry(() => import("./components/Weather/CityRecords.jsx"));
 const InformerBanner = lazyWithRetry(() => import("./components/Weather/InformerBanner.jsx"));
 const InformerModal = lazyWithRetry(() => import("./components/Modals/InformerModal.jsx"));
 const ClimateMap = lazyWithRetry(() => import("./components/ClimateMap/ClimateMap.jsx"));
@@ -2797,8 +2798,9 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
   // Окремо вимикаються в «Налаштування» картки та в панелі міст
   const numbersInCard = isWideRow && !!sidebarBox;
   // Номери — по центру смуги між основною частиною картки й її нижньою рамкою.
-  // Якщо смуга вужча за кнопки (30px + запас) — притискаємо до низу основної частини
-  const NUMBER_BUTTON_ROOM = 38;
+  // Якщо смуга вужча за кнопки (30px + запас) — ставимо по центру смуги 40px,
+  // яку основна частина лишає під номери (padding-bottom у MainBannerArea, Weather.jsx)
+  const NUMBER_BUTTON_ROOM = 40;
   const numbersCenterY = numbersInCard
     ? sidebarBox.cardBottom - sidebarBox.mainBottom >= NUMBER_BUTTON_ROOM
       ? (sidebarBox.mainBottom + sidebarBox.cardBottom) / 2
@@ -3059,7 +3061,12 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
       {citySidebar}
       <CarouselMain ref={carouselMainRef}>
       {!isWideRow && cityJumpBlock}
-      <WeatherCardsContainer ref={scrollRef}>
+      {/* data-card-numbers: номери 1, 2, 3… стоять у картці — вона лишає під них смугу внизу,
+          щоб кнопки не лягали на плитки (див. MainBannerArea у Weather.jsx) */}
+      <WeatherCardsContainer
+        ref={scrollRef}
+        data-card-numbers={isWideRow && showNumbers && childCount > 1 ? "" : undefined}
+      >
         {/* Монтуємо лише видиму картку та сусідні; далекі — порожні заглушки тієї ж ширини, щоб не тримати їх у пам'яті */}
         {childrenArray.map((child, i) =>
           Math.abs(i - activeIndex) <= CAROUSEL_MOUNT_RADIUS ? (
@@ -3251,6 +3258,11 @@ const ClimateMapSkeleton = styled.div`
   min-height: 560px;
   margin-bottom: 30px;
   border-radius: 12px;
+
+  /* Телефон: мапа нижча (357px, як у ClimateMap.jsx) + шапка над нею */
+  @media (max-width: 767.98px) {
+    min-height: 401px;
+  }
   border: 1.5px solid ${(props) => (props.$isDarkMode ? "rgba(0, 255, 229, 0.35)" : "rgba(0, 0, 0, 0.2)")};
   background: ${(props) => (props.$isDarkMode ? "rgba(0, 0, 0, 0.55)" : "rgba(255, 255, 255, 0.6)")};
   animation: ${weatherSkeletonPulse} 1.6s ease-in-out infinite;
@@ -3402,6 +3414,9 @@ const SectionContent = memo(
           </WeatherCarousel>
           <Suspense fallback={null}>
             <OtherCitiesWeather isDarkMode={isDarkMode} isStickyBgMode={isStickyBgMode} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <CityRecords isDarkMode={isDarkMode} isStickyBgMode={isStickyBgMode} />
           </Suspense>
         </div>
       );

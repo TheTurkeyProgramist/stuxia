@@ -5,7 +5,7 @@
     <string name="widget_loading">날씨를 불러오는 중…</string>
     <string name="widget_refresh">새로고침</string>
     <string name="widget_feels">체감 %1$s</string>
-    <string name="widget_wind">💨 %1$s m/s</string>
+    <string name="widget_wind">%1$s m/s</string>
     <string name="wmo_clear">맑음</string>
     <string name="wmo_cloudy">흐림</string>
     <string name="wmo_fog">안개</string>

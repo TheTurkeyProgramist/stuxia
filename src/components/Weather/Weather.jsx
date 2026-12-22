@@ -109,6 +109,8 @@ import { linearTrend } from "../../utils/chartTrend";
 import { DEFAULT_LINE_STYLES, DEFAULT_DIM, mergeLineStyles, lineStyleProps } from "../../utils/chartLineStyles";
 import { fadePlugin } from "../../utils/chartFade";
 import { syncAndroidWidget } from "../../utils/androidWidget";
+import MiniWeatherButton from "../DesktopWidget/MiniWeatherButton";
+import { syncWindowsWidget } from "../DesktopWidget/miniWeather";
 import { metricGradient, metricPointColor, metricScale } from "../../utils/metricColors";
 import { tempScale, tempGradient, tempColorRgb, hotOutlinePlugin, TEMP_LEGEND_GRADIENT } from "../../utils/tempColors";
 import { FaCalendarPlus, FaClock, FaDroplet, FaCloudRain, FaCalendarDays, FaEye, FaEyeSlash, FaMoon, FaPlantWilt, FaCloud, FaLightbulb } from "react-icons/fa6";
@@ -502,6 +504,15 @@ const MainBannerArea = styled.div`
     height: 542px;
     padding: 0;
     overflow: hidden;
+    transition: padding-bottom 0.3s ease;
+    /* Номери карток 1, 2, 3… стоять у низу цієї частини (App.jsx) — лишаємо під них смугу,
+       інакше вони лягають на нижній ряд плиток («Повітря», «Сніг на машині»…) */
+    [data-card-numbers] & {
+      padding-bottom: 40px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 `;
 
@@ -1113,6 +1124,56 @@ const ViewToggleButton = styled.button`
   }
 `;
 
+/* Перемикачі над 16/28 днями («Вчора», «28 днів», Графіки…Рядки).
+   Телефон: зліплені в один суцільний блок — без проміжків і заокруглень, рамки впритул */
+const DailyViewsStrip = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  @media (max-width: 767px) {
+    gap: 0;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    /* На всю ширину, а кнопки стискаються й ділять її: 8 кнопок не вилазять за лівий край */
+    width: 100%;
+    min-width: 0;
+    ${ViewToggleGroup},
+    ${ViewToggleButton} {
+      border-radius: 0;
+    }
+    /* Групи (і обгортки-підказки навколо них) ростуть за кількістю вмісту */
+    & > * {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    & > * > ${ViewToggleGroup} {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    ${ViewToggleGroup} {
+      padding: 1px;
+      gap: 1px;
+    }
+    ${ViewToggleButton} {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 0 1px;
+    }
+    ${ViewToggleButton} small {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 8.5px;
+    }
+    /* Сусідні рамки зливаються в одну лінію, а не подвоюються */
+    & > * + * {
+      margin-left: -1px;
+    }
+  }
+`;
+
 /* Панель над годинним прогнозом. Телефон: вибір дня, гортання годин і перемикач вигляду — в одному рядку */
 const HourlyToolbar = styled.div`
   display: flex;
@@ -1344,6 +1405,15 @@ const HourlyToolbar = styled.div`
         font-size: 20px;
       }
     `}
+    /* Блоки годин: вибір дня й гортання липнуть зверху, коли картки годин прокручено вниз */
+    ${(p) =>
+      p.$sticky &&
+      css`
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: ${p.$isDarkMode ? "rgba(10, 10, 18, 0.92)" : "rgba(255, 255, 255, 0.95)"};
+      `}
   }
 `;
 
@@ -1838,6 +1908,28 @@ const BlockStatGrid = styled.div`
       grid-column: span 2;
     }
   }
+  /* Телефон, день на всю ширину: плитки по 3 в ряд (сітка з 6 частин). Неповний останній ряд
+     без порожнечі: одна плитка — на всю ширину, дві — по половині */
+  ${(p) =>
+    p.$three &&
+    css`
+      @media (max-width: 767px) {
+        && {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+          gap: 5px;
+        }
+        && > * {
+          grid-column: span 2;
+        }
+        && > :last-child:nth-child(3n + 1) {
+          grid-column: 1 / -1;
+        }
+        && > :nth-last-child(2):nth-child(3n + 1),
+        && > :last-child:nth-child(3n + 2) {
+          grid-column: span 3;
+        }
+      }
+    `}
 `;
 const BlockStatTile = styled.div`
   display: flex;
@@ -1852,14 +1944,48 @@ const BlockStatTile = styled.div`
   text-align: center;
   background: rgba(255, 255, 255, 0.08);
   border-radius: 8px;
-  /* Телефон: пласкі, як і картки годин/днів */
+  /* Телефон: м’яко заокруглені, як половинки «День / Ніч» */
   @media (max-width: 767px) {
-    border-radius: 0;
+    border-radius: 8px;
   }
   svg {
     font-size: 19px;
     flex-shrink: 0;
     margin-bottom: 1px;
+  }
+  /* Телефон: плитка нижча — маленька іконка в одному рядку з підписом, значення під ними.
+     Так картка дня (12 плиток у 2 стовпчики) коротша майже на третину */
+  /* Рядок, що переноситься, а не сітка з центруванням: ширший за плитку вміст іде лише вправо
+     (і обрізається), а не вилазить за лівий край, як було з justify-content: center */
+  @media (max-width: 767px) {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    justify-content: flex-start;
+    gap: 0 3px;
+    min-height: 0;
+    padding: 5px 6px;
+    text-align: left;
+    overflow: hidden;
+    svg {
+      font-size: 14px;
+      margin-bottom: 0;
+    }
+    & > :first-child {
+      flex: 0 0 auto;
+      display: inline-flex;
+    }
+    /* Підпис — поруч з іконкою, переноситься словами */
+    & > :nth-child(2) {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    /* Значення й допис (напрям, пориви) — на всю ширину плитки */
+    & > :nth-child(n + 3) {
+      flex: 0 0 100%;
+      min-width: 0;
+    }
   }
   /* Світла тема: темний ореол навколо іконки (перший дочірній) — бліді кольори
      (сніг, хмарність, видимість) інакше зливаються з білим фоном */
@@ -1871,6 +1997,8 @@ const BlockStatLabel = styled.div`
   font-size: 10px;
   line-height: 1.15;
   opacity: 0.75;
+  /* Слово, довше за вузьку плитку («Ймовірність»), переноситься, а не обрізається краєм */
+  overflow-wrap: break-word;
 `;
 const BlockStatValue = styled.div`
   font-size: 13px;
@@ -1881,13 +2009,20 @@ const BlockStatValue = styled.div`
   @media (min-width: 768px) {
     font-size: 12px;
   }
+  /* Телефон: значення — головне в плитці, трохи більше й з відступом від підпису */
+  @media (max-width: 767px) {
+    font-size: 14px;
+    margin-top: 1px;
+  }
 `;
 const EXTENDED_DAYS_PREF = "dailyExtended28"; // перемикач «28 днів» (дні 17–28 — тенденція EC46)
 // Блоки 16 днів: "all" — усі в ряд, "2" — по 2 дні на сторінку
 const DAILY_BLOCKS_GAP = 10; // px між картками днів (і годин)
 // Блоки годин: планшет і ПК — по 4 на сторінку (2 вгорі, 2 внизу), телефон — парами, як дні
 const HOURLY_PER_PAGE_WIDE = 4;
-const HOURLY_PER_PAGE_PHONE = 2;
+// Телефон — по ОДНІЙ годині на всю ширину (як дні): у пів ширини плитки були вузькі,
+// підписи («Пориви», «Вологість») рвались посеред слова
+const HOURLY_PER_PAGE_PHONE = 1;
 
 /* Годинна картка 2×2: 8 плиток у два ряди по 4, значок — у кольоровому кружечку */
 const CompactHourStats = styled.div`
@@ -2043,6 +2178,10 @@ const DailyPager = styled.div`
     &:disabled {
       opacity: 0.35;
       cursor: default;
+    }
+    /* Телефон: кнопки ‹ Вчора / › без рамки */
+    @media (max-width: 767px) {
+      border: none;
     }
     svg {
       max-width: none;
@@ -2226,26 +2365,6 @@ const WeatherCardComponent = ({
   const [dailyViewMode, setDailyViewMode] = useState("charts");
   // Телефон, «Рядки»: розгорнутий список показників (кнопка в рядку перемикачів)
   const [rowsPickerOpen, setRowsPickerOpen] = useState(false);
-  // «Блоки» годин на телефоні: які плитки сховані (ключ — назва плитки), пам'ятається.
-  // За замовчуванням сховані рідко потрібні щодня: ґрунт, випаровування, рівень 0°C — лишається 8 (4 ряди по 2)
-  // Свій вибір у кожної картки; «Застосувати до всіх карток» робить його загальним
-  const BLOCKS_PICK_KEY = "weatherBlocks.v2.hidden.hourly";
-  const blocksHiddenRaw = useCardPick(BLOCKS_PICK_KEY, card.id, legacyLocal(BLOCKS_PICK_KEY));
-  const blocksHidden = useMemo(() => {
-    try {
-      const v = blocksHiddenRaw ? JSON.parse(blocksHiddenRaw) : null;
-      if (Array.isArray(v)) return v;
-    } catch {
-      /* зіпсоване значення — беремо типове */
-    }
-    return [
-      i18n.t("newsWeather.Weather.grunt"),
-      i18n.t("newsWeather.Weather.vyparovuvannia"),
-      i18n.t("newsWeather.Weather.riven0C"),
-    ];
-  }, [blocksHiddenRaw]);
-  const setBlocksHidden = (update) =>
-    setCardPick(BLOCKS_PICK_KEY, card.id, JSON.stringify(typeof update === "function" ? update(blocksHidden) : update));
   // Телефон: згорнута шапка картки — лише назва й кнопки в один рядок (пам'ятається)
   const [headerCollapsed, setHeaderCollapsed] = useState(() => {
     try {
@@ -2272,6 +2391,55 @@ const WeatherCardComponent = ({
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
+  // «Блоки» годин: які плитки сховані (ключ — назва плитки), свій вибір у кожної картки;
+  // «Застосувати до всіх карток» робить його загальним.
+  // Телефон (година на всю ширину, плитки по 3) — окремий вибір: типово видно перші 6
+  // (вітер, пориви, градус вітру, вологість, точка роси, опади), решта — у «Показниках».
+  // ПК — як було: сховані лише ґрунт, випаровування, рівень 0°C
+  const BLOCKS_PICK_KEY = isNarrowScreen ? "weatherBlocks.v3.hidden.hourly" : "weatherBlocks.v2.hidden.hourly";
+  const blocksHiddenRaw = useCardPick(BLOCKS_PICK_KEY, card.id, isNarrowScreen ? undefined : legacyLocal(BLOCKS_PICK_KEY));
+  const blocksHidden = useMemo(() => {
+    try {
+      const v = blocksHiddenRaw ? JSON.parse(blocksHiddenRaw) : null;
+      if (Array.isArray(v)) return v;
+    } catch {
+      /* зіпсоване значення — беремо типове */
+    }
+    const keys = isNarrowScreen
+      ? ["snihovyiPokryv", "grunt", "riven0C", "vyparovuvannia", "tysk"]
+      : ["grunt", "vyparovuvannia", "riven0C"];
+    return keys.map((k) => i18n.t(`newsWeather.Weather.${k}`));
+  }, [blocksHiddenRaw, isNarrowScreen]);
+  const setBlocksHidden = (update) =>
+    setCardPick(BLOCKS_PICK_KEY, card.id, JSON.stringify(typeof update === "function" ? update(blocksHidden) : update));
+  // «Блоки» днів: які плитки сховані (ключ — назва плитки), свій вибір у кожної картки.
+  // Телефон — окремий вибір: типово видно перші 6 (вітер, градус вітру, УФ, ймовірність опадів,
+  // дощ, сніг), решта — у «Показниках». На ПК типово видно все
+  const DAILY_BLOCKS_PICK_KEY = isNarrowScreen ? "weatherBlocks.v1.hidden.daily" : "weatherBlocks.v1.hidden.daily.wide";
+  const dailyBlocksHiddenRaw = useCardPick(DAILY_BLOCKS_PICK_KEY, card.id);
+  const dailyBlocksHidden = useMemo(() => {
+    try {
+      const v = dailyBlocksHiddenRaw ? JSON.parse(dailyBlocksHiddenRaw) : null;
+      if (Array.isArray(v)) return v;
+    } catch {
+      /* зіпсоване значення — беремо типове */
+    }
+    if (!isNarrowScreen) return [];
+    return [
+      "khmarnist",
+      "vydymist",
+      "vyparovuvannia",
+      "tsyvilniSutinky",
+      "navihatsiiniSutinky",
+      "astronomichniSutinky",
+    ].map((k) => i18n.t(`newsWeather.Weather.${k}`));
+  }, [dailyBlocksHiddenRaw, isNarrowScreen]);
+  const setDailyBlocksHidden = (update) =>
+    setCardPick(
+      DAILY_BLOCKS_PICK_KEY,
+      card.id,
+      JSON.stringify(typeof update === "function" ? update(dailyBlocksHidden) : update),
+    );
   // Картка на комп'ютері має фіксовану висоту (542px): 295px — щоб під графіком вміщались
   // скролбар і шкала кольорів, без бокового скролбара картки
   const defaultChartHeight = isNarrowScreen ? "250px" : "295px";
@@ -2427,7 +2595,9 @@ const WeatherCardComponent = ({
   // Вибір спільний для всіх карток і запам'ятовується
   // Блоки 16 днів — завжди «по 2 дні»: усі дні в ряду (можна гортати скролом),
   // а стрілки ‹ › швидко перескакують на наступну пару
-  const dailyBlocksPaging = 2;
+  // Телефон — по ОДНОМУ дню на всю ширину: у пів ширини (~190px) 12 плиток, день/ніч і опис
+  // погоди переносились і обрізались. На всю ширину плитки стають по 3 в ряд
+  const dailyBlocksPaging = isNarrowScreen ? 1 : 2;
   // Проміжок між картками блоків (години й дні): на телефоні вужчий — більше місця самим карткам
   const blocksGap = isNarrowScreen ? 0 : DAILY_BLOCKS_GAP;
   const [dailyBlocksPage, setDailyBlocksPage] = useState(0);
@@ -2508,6 +2678,26 @@ const WeatherCardComponent = ({
   const shownNowTilesCount = NOW_TILE_OPTIONS.filter((o) => !hiddenNowTiles.has(o.key)).length;
   // Кнопка «Показники» прямо у вкладці «Зараз» (як у «Годинній») — свій стан, окремо від меню ⚙
   const [isNowPickerOpen, setIsNowPickerOpen] = useState(false);
+  // Список лягає поверх плиток і може накрити саму плитку «Показники» — тож закривається
+  // і тапом поза ним, і клавішею Esc
+  const nowPickerRef = useRef(null);
+  const nowPickerTileRef = useRef(null);
+  useEffect(() => {
+    if (!isNowPickerOpen) return undefined;
+    const onDown = (e) => {
+      if (nowPickerRef.current?.contains(e.target) || nowPickerTileRef.current?.contains(e.target)) return;
+      setIsNowPickerOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") setIsNowPickerOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [isNowPickerOpen]);
   // Той самий вибір, що «Показники» в погодинному: 2 колонки, іконка, галочка; «Авто» — усі плитки
   const renderNowTilesPicker = (open) => (
     <MetricPicker
@@ -2639,11 +2829,13 @@ const WeatherCardComponent = ({
     };
   }, [card.isMain]);
 
-  // Android-віджет показує головне місто в одиницях температури з налаштувань
+  // Віджети Android і панелі Windows показують головне місто в одиницях температури з налаштувань
+  const widgetLang = i18n.language;
   useEffect(() => {
     if (!card.isMain) return;
     syncAndroidWidget({ lat: card.lat, lon: card.lon, name: card.locationName, unit });
-  }, [card.isMain, card.lat, card.lon, card.locationName, unit]);
+    syncWindowsWidget({ lat: card.lat, lon: card.lon, name: card.locationName, unit, lang: widgetLang });
+  }, [card.isMain, card.lat, card.lon, card.locationName, unit, widgetLang]);
 
   const [useGlobalLayout, setUseGlobalLayout] = useState(true);
   const [localLayout, setLocalLayout] = useState([
@@ -4887,8 +5079,8 @@ const HOLIDAYS_2027 = {
     val === undefined || val === null || val === "" ? "—" : `${String(val).replace(/%/g, "")}%`;
 
   // Сітка плиток у блоковому режимі — як плитки вкладки «Зараз»
-  const renderBlockStats = (stats) => (
-    <BlockStatGrid>
+  const renderBlockStats = (stats, { three = false } = {}) => (
+    <BlockStatGrid $three={three}>
       {stats.map(({ icon, label, value, sub }) => (
         <BlockStatTile key={label} $halo={!isDarkMode}>
           {icon}
@@ -4981,19 +5173,18 @@ const HOLIDAYS_2027 = {
                   alignSelf: compact ? undefined : "flex-start",
                   // По 2 години на «сторінку»: картка рівно пів ширини ряду (ряд = ширина вкладки).
                   // Без max(200px…) і min-content у ряду — інакше картка роздувалась ширше за екран
-                  flex: compact ? undefined : `0 0 calc((100% - ${blocksGap}px) / 2)`,
+                  flex: compact ? undefined : `0 0 calc((100% - ${blocksGap * (HOURLY_PER_PAGE_PHONE - 1)}px) / ${HOURLY_PER_PAGE_PHONE})`,
                   minWidth: 0,
                   scrollSnapAlign: !compact && idx % HOURLY_PER_PAGE_PHONE === 0 ? "start" : undefined,
                   boxSizing: "border-box",
                   background: isDarkMode ? "rgba(20, 20, 30, 0.92)" : "rgba(255, 255, 255, 0.95)",
                   backdropFilter: "blur(8px)",
                   border: isDarkMode ? "1px solid rgba(0, 238, 255, 0.3)" : "1px solid rgba(0, 140, 255, 0.3)",
-                  // Телефон: картки впритул одна до одної — без заокруглень
-                  borderRadius: compact ? "10px" : 0,
-                  padding: compact ? "6px" : "8px",
+                  borderRadius: "10px",
+                  padding: compact ? "6px" : "7px",
                   display: "flex",
                   flexDirection: "column",
-                  gap: compact ? "2px" : "4px",
+                  gap: compact ? "2px" : "6px",
                   color: isDarkMode ? "#fff" : "#1a1a1a",
                   boxShadow: "0 4px 14px rgba(0,0,0,0.2)",
                   fontSize: "11px",
@@ -5017,61 +5208,81 @@ const HOLIDAYS_2027 = {
                     </span>
                   </div>
                 ) : (
-                  <>
-                    <div style={{ fontSize: "13px", fontWeight: "bold", textAlign: "center", display: "flex", alignItems: "center", justifyContent: "center", gap: "5px" }}>
-                      <FaClock /> {formatTime(item.time || item.label || `${idx}:00`)}
-                    </div>
+                  (() => {
+                    const descr = item.description || getWeatherDescription(item.weather_code) || stripEmoji(item.iconPlaceholder) || i18n.t("newsWeather.Weather.pohoda");
+                    // Півплитка з кольоровою рамкою — як «День / Ніч» у блоках днів
+                    const half = (color) => ({
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      minWidth: 0,
+                      padding: "5px 8px",
+                      borderRadius: "8px",
+                      background: `${color}1f`,
+                      border: `1px solid ${color}55`,
+                    });
+                    return (
+                      <>
+                        {/* Телефон: ліворуч велика година, праворуч значок і опис погоди в один рядок */}
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", padding: "0 2px" }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "16px", fontWeight: 800, whiteSpace: "nowrap" }}>
+                            <FaClock style={{ flexShrink: 0, fontSize: "17px" }} /> {formatTime(item.time || item.label || `${idx}:00`)}
+                          </div>
+                          <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
+                            <span style={{ fontSize: "28px", flexShrink: 0, lineHeight: 1 }}><WeatherIcon isDarkMode={isDarkMode} item={item} /></span>
+                            <span title={descr} style={{ fontSize: "13px", fontWeight: 700, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                              {descr}
+                            </span>
+                          </div>
+                        </div>
 
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
-                      <span style={{ fontSize: "24px" }}><WeatherIcon isDarkMode={isDarkMode} item={item} /></span>
-                      <span style={{ fontSize: "11px", fontWeight: "600", opacity: 0.9 }}>
-                        {item.description || getWeatherDescription(item.weather_code) || stripEmoji(item.iconPlaceholder) || i18n.t("newsWeather.Weather.pohoda")}
-                      </span>
-                    </div>
-
-                    {/* Температура й плитка «Хмари» — в одному ряду (2 колонки, як плитки нижче) */}
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "3px" }}>
-                    <div style={{ background: "rgba(255,255,255,0.08)", borderRadius: 0, padding: "4px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
-                      {!isPolarNight && (
-                        // Телефон: термометр замість слова «Температура:» — значення в один рядок
-                        <div
-                          title={i18n.t("newsWeather.Weather.temperatura4")}
-                          style={{ display: "inline-flex", alignItems: "center", gap: "3px", fontWeight: "800", fontSize: "16px", lineHeight: 1.1, color: "#ff9d3b", whiteSpace: "nowrap" }}
-                        >
-                          <PiThermometerFill aria-hidden="true" />
-                          {/* Слово лише для екранних читалок (візуально приховане) */}
-                          <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>
-                            {i18n.t("newsWeather.Weather.temperatura4")}{" "}
-                          </span>
-                          {formatTemp(item.tempNum ?? item.temp)}
+                        {/* Температура (з «відчувається») і хмари — дві однакові половинки */}
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "6px" }}>
+                          <div style={half("#ff9d3b")} title={i18n.t("newsWeather.Weather.temperatura4")}>
+                            <PiThermometerFill aria-hidden="true" style={{ flexShrink: 0, fontSize: "22px", color: "#ff9d3b" }} />
+                            <div style={{ minWidth: 0, lineHeight: 1.15 }}>
+                              {!isPolarNight && (
+                                <div style={{ fontSize: "20px", fontWeight: 800, color: "#ff9d3b", whiteSpace: "nowrap" }}>
+                                  {/* Слово лише для екранних читалок (візуально приховане) */}
+                                  <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>
+                                    {i18n.t("newsWeather.Weather.temperatura4")}{" "}
+                                  </span>
+                                  {formatTemp(item.tempNum ?? item.temp)}
+                                </div>
+                              )}
+                              {item.feels_like && (
+                                <div style={{ fontSize: "10px", fontWeight: 600, opacity: 0.8 }}>
+                                  {i18n.t("newsWeather.Weather.vidchuvaietsia")} {formatTemp(item.feels_like)}
+                                </div>
+                              )}
+                              {isPolarNight && (
+                                <div style={{ fontSize: "10px", color: "#4da6ff", fontWeight: "bold", display: "flex", alignItems: "center", gap: "4px" }}>
+                                  <BsMoonStarsFill /> {i18n.t("newsWeather.Weather.poliarnaNich")}
+                                </div>
+                              )}
+                              {isPolarDay && (
+                                <div style={{ fontSize: "10px", color: "#ffd700", fontWeight: "bold", display: "flex", alignItems: "center", gap: "4px" }}>
+                                  <FaSun /> {i18n.t("newsWeather.Weather.poliarnyiDen")}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          <div style={half("#9fb3c8")}>
+                            <FaCloud aria-hidden="true" style={{ flexShrink: 0, fontSize: "22px", color: "#9fb3c8", filter: isDarkMode ? "none" : ICON_HALO_FILTER }} />
+                            <div style={{ minWidth: 0, lineHeight: 1.15 }}>
+                              <div style={{ fontSize: "11px", fontWeight: 700, opacity: 0.85 }}>{i18n.t("newsWeather.Weather.khmary")}</div>
+                              <div style={{ fontSize: "20px", fontWeight: 800, whiteSpace: "nowrap" }}>{formatPercent(item.cloud_cover ?? card.current?.cloud_cover)}</div>
+                            </div>
+                          </div>
                         </div>
-                      )}
-                      {item.feels_like && (
-                        <div style={{ fontSize: "10px", opacity: 0.8 }}>
-                          {i18n.t("newsWeather.Weather.vidchuvaietsia")} {formatTemp(item.feels_like)}
-                        </div>
-                      )}
-                      {isPolarNight && (
-                        <div style={{ fontSize: "10px", color: "#4da6ff", fontWeight: "bold", display: "flex", alignItems: "center", gap: "4px" }}>
-                          <BsMoonStarsFill /> {i18n.t("newsWeather.Weather.poliarnaNich")}
-                        </div>
-                      )}
-                      {isPolarDay && (
-                        <div style={{ fontSize: "10px", color: "#ffd700", fontWeight: "bold", display: "flex", alignItems: "center", gap: "4px" }}>
-                          <FaSun /> {i18n.t("newsWeather.Weather.poliarnyiDen")}
-                        </div>
-                      )}
-                    </div>
-                    <BlockStatTile $halo={!isDarkMode}>
-                      <FaCloud style={{ color: "#aaa" }} />
-                      <BlockStatLabel>{i18n.t("newsWeather.Weather.khmary")}</BlockStatLabel>
-                      <BlockStatValue>{formatPercent(item.cloud_cover ?? card.current?.cloud_cover)}</BlockStatValue>
-                    </BlockStatTile>
-                    </div>
-                  </>
+                      </>
+                    );
+                  })()
                 )}
 
-                {(compact ? renderCompactStats : renderBlockStats)(filterBlockStats(buildHourStats(item)))}
+                {compact
+                  ? renderCompactStats(filterBlockStats(buildHourStats(item)))
+                  : renderBlockStats(filterBlockStats(buildHourStats(item)), { three: true })}
               </div>
             );
     };
@@ -5178,7 +5389,16 @@ const HOLIDAYS_2027 = {
           aria-pressed={rowsPickerOpen}
           aria-label={i18n.t("newsWeather.Weather.pokaznyky")}
           title={i18n.t("newsWeather.Weather.pokaznyky")}
-          onClick={() => setRowsPickerOpen((o) => !o)}
+          onClick={(e) => {
+            const opening = !rowsPickerOpen;
+            setRowsPickerOpen((o) => !o);
+            // Список відкривається над картками; якщо вкладку прокручено вниз, він опинявся
+            // за липкою панеллю кнопок і здавалось, що нічого не сталося — показуємо його
+            if (opening) {
+              const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+              e.currentTarget.closest("[data-tab-scroll]")?.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+            }
+          }}
         >
           <span className="ico"><BiSlider size={18} /></span>
           <small>{i18n.t("newsWeather.Weather.pokaznyky")}</small>
@@ -5406,6 +5626,22 @@ const HOLIDAYS_2027 = {
       return `${fmt(a)}${b && b !== a ? ` – ${fmt(b)}` : ""}`;
     });
 
+  // Найближчі дні підписані словами («Сьогодні», «Завтра»…), а не датою. «Сьогодні» — за
+  // місцевим часом міста картки, бо дні прогнозу теж у його часі
+  const cityTodayMs = Date.parse(`${localNowKey(card.utcOffsetSeconds).slice(0, 10)}T00:00:00Z`);
+  const RELATIVE_DAY_KEYS = {
+    "-1": "newsWeather.Weather.vchora",
+    0: "hero.danger.today",
+    1: "hero.danger.tomorrow",
+    2: "hero.danger.dayAfter",
+  };
+  const relativeDayLabel = (fullDate) => {
+    if (!fullDate) return null;
+    const diff = Math.round((Date.parse(`${fullDate}T00:00:00Z`) - cityTodayMs) / 86400000);
+    const key = RELATIVE_DAY_KEYS[diff];
+    return key ? i18n.t(key) : null;
+  };
+
   // Гортання «по 2 дні» — стоїть в одному рядку з перемикачами вигляду (компактніше по висоті)
   const renderDailyPager = () => {
     const list = dailyList;
@@ -5413,17 +5649,27 @@ const HOLIDAYS_2027 = {
     // Усі дні лишаються в ряду (скролбар не зникає), картка — пів ширини,
     // а сторінка — це позиція прокрутки. Підпис — дати поточної пари
     const fmtDay = (x) => `${x.date} ${x.day || ""}`.trim();
-    const options = pairLabels(list, dailyBlocksPaging, fmtDay).map((text, p) =>
-      isPastDay(list[p * dailyBlocksPaging]) ? i18n.t("newsWeather.Weather.uchora", { text: text }) : text
-    );
+    // Телефон (по 1 дню): найближчі дні словом — «Сьогодні, 22.12 вт», далі просто дата
+    const single = dailyBlocksPaging === 1;
+    const options = single
+      ? list.map((x) => {
+          const rel = relativeDayLabel(x.fullDate);
+          return rel ? `${rel}, ${fmtDay(x)}` : fmtDay(x);
+        })
+      : pairLabels(list, dailyBlocksPaging, fmtDay).map((text, p) =>
+          isPastDay(list[p * dailyBlocksPaging]) ? i18n.t("newsWeather.Weather.uchora", { text: text }) : text
+        );
     const start = safeDailyBlocksPage * dailyBlocksPaging;
     const first = list[start];
     const last = list[Math.min(start + dailyBlocksPaging, list.length) - 1];
+    const firstRel = single ? relativeDayLabel(first?.fullDate) : null;
     return renderBlocksPager({
       page: safeDailyBlocksPage,
       pages: dailyBlocksPages,
       onGo: goToDailyBlocksPage,
-      current: `${first?.date}${last && last !== first ? ` – ${last.date}` : ""}`,
+      current: single
+        ? firstRel ? `${firstRel}, ${first?.date}` : fmtDay(first || {})
+        : `${first?.date}${last && last !== first ? ` – ${last.date}` : ""}`,
       options,
       what: i18n.t("newsWeather.Weather.dni2"),
       // На першій сторінці «назад» веде до вчорашнього дня (якщо він є й ще схований)
@@ -5464,11 +5710,88 @@ const HOLIDAYS_2027 = {
       );
     }
 
+    // Плитки дня — одним списком: і для картки, і для вибору «Показники»
+    const buildDayStats = (d, idx) => {
+      const windDeg = d.wind_direction_10m || 0;
+      const windText = getWindDirectionText(windDeg);
+      const { twilight } = dailyAstro[idx] || {};
+      const rainChance = Number(d.precipitation_probability_max ?? d.pop);
+      return [
+        {
+          icon: <AnimWind><BiWind style={{ color: "#00eeff" }} /></AnimWind>,
+          label: i18n.t("newsWeather.Weather.viter"),
+          value: fmt.wind(d.wind_speed ?? 0),
+          // Напрям — скорочено (Пд-Сх), повна назва в підказці
+          sub: (
+            <span title={d.wind_direction_10m != null ? windText : undefined}>
+              {d.wind_direction_10m != null && getWindDirectionShort(windDeg)}
+              {d.wind_gusts_max != null && (
+                <span style={{ display: "block", color: "#ff9900", fontWeight: 600, opacity: 1, whiteSpace: "nowrap" }}>{i18n.t("newsWeather.Weather.por")} {fmt.wind(d.wind_gusts_max)}</span>
+              )}
+            </span>
+          ),
+        },
+        // Градус вітру — точніше за назву напрямку (напрям лишається в плитці «Вітер»)
+        ...(d.wind_direction_10m != null ? [{ icon: <BsCompass style={{ color: "#be90d4" }} />, label: i18n.t("newsWeather.Weather.hradusVitru"), value: `${Math.round(windDeg)}°` }] : []),
+        { icon: <AnimSpin><FaSun style={{ color: "#ffd700" }} /></AnimSpin>, label: i18n.t("newsWeather.Weather.ufIndeks"), value: d.uv_index ?? "—" },
+        {
+          // Чим вища ймовірність опадів, тим насиченіша крапля
+          icon: <FaDroplet style={{ color: "#4da6ff", opacity: isNaN(rainChance) ? 0.4 : 0.2 + 0.8 * Math.min(rainChance, 100) / 100 }} />,
+          label: i18n.t("newsWeather.Weather.imovirnistOpadiv2"),
+          value: formatPercent(d.precipitation_probability_max ?? d.pop),
+        },
+        { icon: <FaCloudRain style={{ color: "#3399ff" }} />, label: i18n.t("newsWeather.Weather.doshch"), value: fmt.precip(d.rain_sum ?? d.rain ?? 0) },
+        { icon: <FaSnowflake style={{ color: "#80d4ff" }} />, label: i18n.t("newsWeather.Weather.snih"), value: d.snowfall_sum != null ? fmt.snow(d.snowfall_sum) : "—" },
+        { icon: <FaCloud style={{ color: "#c3cfdc" }} />, label: i18n.t("newsWeather.Weather.khmarnist"), value: formatPercent(d.cloud_cover_mean) },
+        {
+          // Найгірша видимість за день; менше 1 км або код «туман» — це туман
+          icon: (
+            <span style={{ display: "inline-flex", color: isFoggy(d.visibility_min, d.weather_code) ? "#ff9900" : "#9fb3c8" }}>
+              <VisibilityFog />
+            </span>
+          ),
+          id: i18n.t("newsWeather.Weather.vydymist"),
+          label: isFoggy(d.visibility_min, d.weather_code) ? i18n.t("newsWeather.Weather.tumanVydymist") : i18n.t("newsWeather.Weather.vydymist"),
+          value: d.visibility_min != null ? fmt.visibility(d.visibility_min / 1000) : "—",
+        },
+        { icon: <GiWaterRecycling style={{ color: "#00eeff" }} />, label: i18n.t("newsWeather.Weather.vyparovuvannia"), value: d.evapotranspiration !== undefined ? fmt.precip(d.evapotranspiration, 2) : "—" },
+        { icon: <BsBuildings style={{ color: "#ffb36c" }} />, label: i18n.t("newsWeather.Weather.tsyvilniSutinky"), value: twilight ? `${twilight.civilDawn}–${twilight.civilDusk}` : "—" },
+        { icon: <AnimCompass><BsCompass style={{ color: "#be90d4" }} /></AnimCompass>, label: i18n.t("newsWeather.Weather.navihatsiiniSutinky"), value: twilight ? `${twilight.nauticalDawn}–${twilight.nauticalDusk}` : "—" },
+        { icon: <AnimTwinkle><BsStars style={{ color: "#a855f7" }} /></AnimTwinkle>, label: i18n.t("newsWeather.Weather.astronomichniSutinky"), value: twilight ? `${twilight.astroDawn}–${twilight.astroDusk}` : "—" },
+      ];
+    };
+    // Ключ плитки — її назва; у видимості назва міняється на «Туман» — ключ лишається «Видимість»
+    const dayStatKey = (st) => st.id || st.label;
+    // Сховані в «Показниках» плитки не показуємо (на скріншоті — усі)
+    const filterDayStats = (stats) => (isCapturing ? stats : stats.filter((st) => !dailyBlocksHidden.includes(dayStatKey(st))));
+    const dayStatItems = rowsPicker
+      ? buildDayStats(list[0], 0).map((st) => ({ key: dayStatKey(st), title: dayStatKey(st), icon: st.icon }))
+      : [];
+    const toggleDayStat = (key) =>
+      setDailyBlocksHidden((h) => {
+        if (h.includes(key)) return h.filter((k) => k !== key);
+        // Щонайменше 2 плитки лишаються
+        if (dayStatItems.filter((it) => !h.includes(it.key)).length <= 2) return h;
+        return [...h, key];
+      });
+    const dayStatsPicker = rowsPicker && (
+      <MetricPicker
+        open={rowsPickerOpen}
+        dark={isDarkMode}
+        count={i18n.t("newsWeather.Weather.pokaznykyZ", { shown: dayStatItems.filter((it) => !dailyBlocksHidden.includes(it.key)).length, total: dayStatItems.length })}
+        items={dayStatItems}
+        isOn={(key) => !dailyBlocksHidden.includes(key)}
+        onToggle={toggleDayStat}
+        onApplyAll={() => applyPickToAll(DAILY_BLOCKS_PICK_KEY, JSON.stringify(dailyBlocksHidden))}
+      />
+    );
+
     // Планшет і комп'ютер: ряд блоків займає рівно решту висоти вкладки й прокручується
     // всередині — горизонтальний скролбар завжди внизу видимої частини
     const fit = dailyBlocksFitArea ? { flex: "1 1 auto", minHeight: 0, display: "flex", flexDirection: "column" } : null;
     return (
       <div style={{ width: "100%", ...fit }}>
+      {dayStatsPicker}
       <div
         ref={dailyBlocksScrollRef}
         onScroll={dailyBlocksPaging ? handleDailyBlocksScroll : undefined}
@@ -5483,15 +5806,12 @@ const HOLIDAYS_2027 = {
         <div style={{ display: "flex", gap: `${blocksGap}px`, paddingBottom: "2px" }}>
           {list.map((d, idx) => {
             const dateType = getDateType(d.date, d.day, d.fullDate);
-            const windDeg = d.wind_direction_10m || 0;
-            const windText = getWindDirectionText(windDeg);
             const isPolarNight = d.isPolarNight || card.current?.isPolarNight;
             const isPolarDay = d.isPolarDay || card.current?.isPolarDay;
             const isPolarEndDay = d.isPolarEndDay;
-            const { twilight, moon, dayDiff, polar } = dailyAstro[idx] || {};
+            const { moon, dayDiff, polar } = dailyAstro[idx] || {};
             const sunScale = getScaleProgress(d.sunrise, d.sunset);
             const moonScale = getScaleProgress(moon?.riseDate, moon?.setDate);
-            const rainChance = Number(d.precipitation_probability_max ?? d.pop);
             // Полярна ніч/день: замість прочерків — скільки діб лишилось і коли Сонце повернеться
             const polarKey = polar ? (polar.type === "night" ? "Night" : "Day") : null;
             const polarEnd = polar?.endDate
@@ -5506,7 +5826,7 @@ const HOLIDAYS_2027 = {
                   // у ряду картка роздувалась ширше за екран);
                   // «Усі»: планшет і комп'ютер — блок у 1.6 раза ширший за третину області (~1.9 блока видно)
                   flex: dailyBlocksPaging
-                    ? `0 0 calc((100% - ${blocksGap}px) / 2)`
+                    ? `0 0 calc((100% - ${blocksGap * (dailyBlocksPaging - 1)}px) / ${dailyBlocksPaging})`
                     : isNarrowScreen ? "0 0 210px" : "0 0 calc((100% - 20px) / 3 * 1.6)",
                   minWidth: 0,
                   // Точки притягування — початок кожної пари днів
@@ -5517,46 +5837,119 @@ const HOLIDAYS_2027 = {
                   background: isDarkMode ? "rgba(25, 25, 38, 0.92)" : "rgba(255, 255, 255, 0.95)",
                   backdropFilter: "blur(8px)",
                   border: dateType.color ? `2px solid ${dateType.color}` : isDarkMode ? "1px solid rgba(255, 255, 255, 0.15)" : "1px solid rgba(0,0,0,0.1)",
-                  borderRadius: isNarrowScreen ? 0 : "12px",
-                  padding: "5px",
+                  borderRadius: isNarrowScreen ? "10px" : "12px",
+                  padding: isNarrowScreen ? "7px" : "5px",
                   display: "flex",
                   flexDirection: "column",
-                  gap: "3px",
+                  gap: isNarrowScreen ? "6px" : "3px",
                   color: isDarkMode ? "#fff" : "#1a1a1a",
                   boxShadow: "0 4px 14px rgba(0,0,0,0.15)",
                   fontSize: "11px",
                 }}
               >
-                {/* Дата й опис погоди — в один ряд */}
+                {/* Телефон (день на всю ширину): ліворуч велике «Сьогодні» і дрібно дата під ним,
+                    праворуч значок і опис погоди в один рядок */}
+                {isNarrowScreen ? (() => {
+                  const relLabel = relativeDayLabel(d.fullDate);
+                  const descr = d.description || getWeatherDescription(d.weather_code) || stripEmoji(d.iconPlaceholder) || i18n.t("newsWeather.Weather.pohoda");
+                  return (
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", padding: "0 2px" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0, color: dateType.color || "inherit" }}>
+                        <FaCalendarDays style={{ flexShrink: 0, fontSize: "18px" }} />
+                        <div style={{ minWidth: 0, lineHeight: 1.15 }}>
+                          <div style={{ fontSize: "16px", fontWeight: 800, whiteSpace: "nowrap" }}>{relLabel || d.date}</div>
+                          <div style={{ fontSize: "11px", fontWeight: 600, opacity: 0.75, whiteSpace: "nowrap" }}>
+                            {relLabel ? `${d.date} ${d.day}` : d.day}
+                          </div>
+                        </div>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
+                        <span style={{ fontSize: "28px", flexShrink: 0, lineHeight: 1 }}><WeatherIcon isDarkMode={isDarkMode} item={d} /></span>
+                        <span title={descr} style={{ fontSize: "13px", fontWeight: 700, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                          {descr}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })() : (
+                /* Дата й опис погоди — в один ряд */
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", alignItems: "center", gap: "6px" }}>
-                  <div style={{ fontSize: "13px", fontWeight: "bold", color: dateType.color || "inherit", display: "flex", alignItems: "center", justifyContent: "center", gap: "5px" }}>
-                    <FaCalendarDays /> {d.date} {d.day}
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", minWidth: 0 }}>
-                    <span style={{ fontSize: "22px", flexShrink: 0, lineHeight: 1 }}><WeatherIcon isDarkMode={isDarkMode} item={d} /></span>
-                    <span style={{ fontSize: "11px", fontWeight: "600" }}>
-                      {d.description || getWeatherDescription(d.weather_code) || stripEmoji(d.iconPlaceholder) || i18n.t("newsWeather.Weather.pohoda")}
-                    </span>
-                  </div>
+                  {/* Вчора / Сьогодні / Завтра / Післязавтра — словом (дата в підказці), далі — дата й день тижня */}
+                  {(() => {
+                    const relLabel = relativeDayLabel(d.fullDate);
+                    return (
+                      <div
+                        title={relLabel ? `${d.date} ${d.day}` : undefined}
+                        style={{ fontSize: "13px", fontWeight: "bold", color: dateType.color || "inherit", display: "flex", alignItems: "center", justifyContent: "center", gap: "5px", whiteSpace: "nowrap" }}
+                      >
+                        <FaCalendarDays style={{ flexShrink: 0 }} /> {relLabel || `${d.date} ${d.day}`}
+                      </div>
+                    );
+                  })()}
+                  {(() => {
+                    const descr = d.description || getWeatherDescription(d.weather_code) || stripEmoji(d.iconPlaceholder) || i18n.t("newsWeather.Weather.pohoda");
+                    return (
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", minWidth: 0 }}>
+                        <span style={{ fontSize: "22px", flexShrink: 0, lineHeight: 1 }}><WeatherIcon isDarkMode={isDarkMode} item={d} /></span>
+                        <span style={{ fontSize: "11px", fontWeight: "600" }}>{descr}</span>
+                      </div>
+                    );
+                  })()}
                 </div>
+                )}
 
-                {/* День і ніч — в один ряд; полярні примітки на всю ширину */}
-                <div style={{ background: "rgba(255,255,255,0.08)", borderRadius: "8px", padding: "3px 6px", display: "flex", flexWrap: "wrap", justifyContent: "space-around", alignItems: "center", gap: "2px 8px", fontSize: "13px", lineHeight: 1.3 }}>
+                {/* Телефон: день і ніч — дві однакові половинки з великою температурою й «відчувається»
+                    під нею (полярні дні/ночі — звичайним блоком нижче) */}
+                {isNarrowScreen && !isPolarNight && !isPolarDay && !isPolarEndDay ? (
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "6px" }}>
+                    {[
+                      { key: "day", Icon: FaSun, color: "#ff9d3b", label: i18n.t("newsWeather.Weather.den3"), temp: d.temp_day || d.temp, feels: d.feels_like_max },
+                      { key: "night", Icon: BsMoonStarsFill, color: "#ff3399", label: i18n.t("newsWeather.Weather.nich3"), temp: d.temp_night || d.nightTemp, feels: d.feels_like_min },
+                    ].map(({ key, Icon, color, label, temp, feels }) => (
+                      <div
+                        key={key}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          minWidth: 0,
+                          padding: "5px 8px",
+                          borderRadius: "8px",
+                          background: `${color}1f`,
+                          border: `1px solid ${color}55`,
+                        }}
+                      >
+                        <Icon style={{ flexShrink: 0, fontSize: "22px", color }} />
+                        <div style={{ minWidth: 0, lineHeight: 1.15 }}>
+                          <div style={{ fontSize: "11px", fontWeight: 700, color }}>{label}</div>
+                          <div style={{ fontSize: "20px", fontWeight: 800, color, whiteSpace: "nowrap" }}>{formatTemp(temp)}</div>
+                          {feels != null && (
+                            <div style={{ fontSize: "10px", fontWeight: 600, opacity: 0.8, whiteSpace: "nowrap" }}>
+                              {i18n.t("newsWeather.Weather.vidch")} {formatTemp(Math.round(feels))})
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                /* День і ніч — в один ряд; полярні примітки на всю ширину */
+                <div style={{ background: "rgba(255,255,255,0.08)", borderRadius: "8px", padding: isNarrowScreen ? "4px 6px" : "3px 6px", display: "flex", flexWrap: "wrap", ...(isNarrowScreen && { flexDirection: "column", flexWrap: "nowrap", alignItems: "flex-start", gap: "2px" }), ...(!isNarrowScreen && { justifyContent: "space-around", alignItems: "center", gap: "2px 8px" }), fontSize: isNarrowScreen ? "12px" : "13px", lineHeight: 1.3 }}>
                   {!isPolarNight && (
-                    <div style={{ fontWeight: "800", color: "#ff9d3b", display: "flex", alignItems: "center", gap: "4px" }}>
-                      <FaSun /> {i18n.t("newsWeather.Weather.den3")} {formatTemp(d.temp_day || d.temp)}
+                    <div style={{ fontWeight: "800", color: "#ff9d3b", display: "flex", flexWrap: "wrap", alignItems: "center", gap: isNarrowScreen ? "0 3px" : "0 4px", whiteSpace: "nowrap" }}>
+                      <FaSun style={{ flexShrink: 0 }} /> <span>{i18n.t("newsWeather.Weather.den3")} {formatTemp(d.temp_day || d.temp)}</span>
                       {d.feels_like_max != null && (
-                        <span style={{ fontSize: "10px", fontWeight: 600, opacity: 0.8 }}>
+                        <span style={{ fontSize: isNarrowScreen ? "9px" : "10px", fontWeight: 600, opacity: 0.8 }}>
                           {i18n.t("newsWeather.Weather.vidch")} {formatTemp(Math.round(d.feels_like_max))})
                         </span>
                       )}
                     </div>
                   )}
                   {!isPolarDay && (
-                    <div style={{ fontWeight: "700", color: "#ff3399", display: "flex", alignItems: "center", gap: "4px" }}>
-                      <BsMoonStarsFill /> {i18n.t("newsWeather.Weather.nich3")} {formatTemp(d.temp_night || d.nightTemp)}
+                    <div style={{ fontWeight: "700", color: "#ff3399", display: "flex", flexWrap: "wrap", alignItems: "center", gap: isNarrowScreen ? "0 3px" : "0 4px", whiteSpace: "nowrap" }}>
+                      <BsMoonStarsFill style={{ flexShrink: 0 }} /> <span>{i18n.t("newsWeather.Weather.nich3")} {formatTemp(d.temp_night || d.nightTemp)}</span>
                       {d.feels_like_min != null && (
-                        <span style={{ fontSize: "10px", fontWeight: 600, opacity: 0.8 }}>
+                        <span style={{ fontSize: isNarrowScreen ? "9px" : "10px", fontWeight: 600, opacity: 0.8 }}>
                           {i18n.t("newsWeather.Weather.vidch")} {formatTemp(Math.round(d.feels_like_min))})
                         </span>
                       )}
@@ -5578,49 +5971,9 @@ const HOLIDAYS_2027 = {
                     </div>
                   )}
                 </div>
+                )}
 
-                {renderBlockStats([
-                  {
-                    icon: <AnimWind><BiWind style={{ color: "#00eeff" }} /></AnimWind>,
-                    label: i18n.t("newsWeather.Weather.viter"),
-                    value: fmt.wind(d.wind_speed ?? 0),
-                    // Напрям — скорочено (Пд-Сх), повна назва в підказці
-                    sub: (
-                      <span title={d.wind_direction_10m != null ? windText : undefined}>
-                        {d.wind_direction_10m != null && getWindDirectionShort(windDeg)}
-                        {d.wind_gusts_max != null && (
-                          <span style={{ display: "block", color: "#ff9900", fontWeight: 600, opacity: 1, whiteSpace: "nowrap" }}>{i18n.t("newsWeather.Weather.por")} {fmt.wind(d.wind_gusts_max)}</span>
-                        )}
-                      </span>
-                    ),
-                  },
-                  // Градус вітру — точніше за назву напрямку (напрям лишається в плитці «Вітер»)
-                  ...(d.wind_direction_10m != null ? [{ icon: <BsCompass style={{ color: "#be90d4" }} />, label: i18n.t("newsWeather.Weather.hradusVitru"), value: `${Math.round(windDeg)}°` }] : []),
-                  { icon: <AnimSpin><FaSun style={{ color: "#ffd700" }} /></AnimSpin>, label: i18n.t("newsWeather.Weather.ufIndeks"), value: d.uv_index ?? "—" },
-                  {
-                    // Чим вища ймовірність опадів, тим насиченіша крапля
-                    icon: <FaDroplet style={{ color: "#4da6ff", opacity: isNaN(rainChance) ? 0.4 : 0.2 + 0.8 * Math.min(rainChance, 100) / 100 }} />,
-                    label: i18n.t("newsWeather.Weather.imovirnistOpadiv2"),
-                    value: formatPercent(d.precipitation_probability_max ?? d.pop),
-                  },
-                  { icon: <FaCloudRain style={{ color: "#3399ff" }} />, label: i18n.t("newsWeather.Weather.doshch"), value: fmt.precip(d.rain_sum ?? d.rain ?? 0) },
-                  { icon: <FaSnowflake style={{ color: "#80d4ff" }} />, label: i18n.t("newsWeather.Weather.snih"), value: d.snowfall_sum != null ? fmt.snow(d.snowfall_sum) : "—" },
-                  { icon: <FaCloud style={{ color: "#c3cfdc" }} />, label: i18n.t("newsWeather.Weather.khmarnist"), value: formatPercent(d.cloud_cover_mean) },
-                  {
-                    // Найгірша видимість за день; менше 1 км або код «туман» — це туман
-                    icon: (
-                      <span style={{ display: "inline-flex", color: isFoggy(d.visibility_min, d.weather_code) ? "#ff9900" : "#9fb3c8" }}>
-                        <VisibilityFog />
-                      </span>
-                    ),
-                    label: isFoggy(d.visibility_min, d.weather_code) ? i18n.t("newsWeather.Weather.tumanVydymist") : i18n.t("newsWeather.Weather.vydymist"),
-                    value: d.visibility_min != null ? fmt.visibility(d.visibility_min / 1000) : "—",
-                  },
-                  { icon: <GiWaterRecycling style={{ color: "#00eeff" }} />, label: i18n.t("newsWeather.Weather.vyparovuvannia"), value: d.evapotranspiration !== undefined ? fmt.precip(d.evapotranspiration, 2) : "—" },
-                  { icon: <BsBuildings style={{ color: "#ffb36c" }} />, label: i18n.t("newsWeather.Weather.tsyvilniSutinky"), value: twilight ? `${twilight.civilDawn}–${twilight.civilDusk}` : "—" },
-                  { icon: <AnimCompass><BsCompass style={{ color: "#be90d4" }} /></AnimCompass>, label: i18n.t("newsWeather.Weather.navihatsiiniSutinky"), value: twilight ? `${twilight.nauticalDawn}–${twilight.nauticalDusk}` : "—" },
-                  { icon: <AnimTwinkle><BsStars style={{ color: "#a855f7" }} /></AnimTwinkle>, label: i18n.t("newsWeather.Weather.astronomichniSutinky"), value: twilight ? `${twilight.astroDawn}–${twilight.astroDusk}` : "—" },
-                ])}
+                {renderBlockStats(filterDayStats(buildDayStats(d, idx)), { three: isNarrowScreen })}
                 <AstroScale
                   icon={<AnimHourglass><BsHourglassSplit style={{ color: "#3498db" }} /></AnimHourglass>}
                   title={polar
@@ -6087,6 +6440,15 @@ const HOLIDAYS_2027 = {
                 </Tooltip>
               )}
               {card.current && (
+                <MiniWeatherButton
+                  lat={card.lat}
+                  lon={card.lon}
+                  name={card.locationName}
+                  unit={unit}
+                  isDarkMode={isDarkMode}
+                />
+              )}
+              {card.current && (
                 <button
                   type="button"
                   className="phone-share"
@@ -6475,7 +6837,7 @@ const HOLIDAYS_2027 = {
           ))}
         </MobileTabBar>
 
-        <TabContentArea $arrowsGap={carouselArrowsOn}>
+        <TabContentArea $arrowsGap={carouselArrowsOn} data-tab-scroll="">
 
           {activeTab === "current" && isSimpleView && (
             <CurrentWeatherBanner style={{ borderRadius: 0 }}>
@@ -6498,54 +6860,56 @@ const HOLIDAYS_2027 = {
                   flexWrap: "nowrap",
                 }}
               >
-                {/* «Показники»: які плитки показувати — як у «Годинній»/«Місячному» */}
+                {/* «Показники» — остання плитка сітки (нижче); список лягає поверх плиток зверху,
+                    а не штовхає їх — плитки не сплющуються */}
                 {!isCapturing && (
-                  <div style={{ position: "relative", flexShrink: 0, zIndex: 5 }}>
-                    <div style={{ display: "flex", justifyContent: "flex-end", padding: isNarrowScreen ? "3px 3px 0" : "2px 4px 0" }}>
-                      {/* Низька кнопка в один рядок — щоб не забирати висоту в плиток */}
-                      <button
-                        type="button"
-                        aria-pressed={isNowPickerOpen}
-                        aria-label={i18n.t("newsWeather.Weather.pokaznyky")}
-                        title={i18n.t("newsWeather.Weather.nowTilesTitle", { n: shownNowTilesCount, total: NOW_TILE_OPTIONS.length })}
-                        onClick={() => setIsNowPickerOpen((o) => !o)}
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "5px",
-                          height: "24px",
-                          padding: "0 9px",
-                          border: "1px solid #8a2be2",
-                          borderRadius: "6px",
-                          background: isNowPickerOpen ? "#8a2be2" : "rgba(20, 20, 30, 0.75)",
-                          color: "#ffffff",
-                          font: "inherit",
-                          fontSize: "11px",
-                          fontWeight: 700,
-                          cursor: "pointer",
-                        }}
-                      >
-                        <BiSlider size={14} aria-hidden="true" />
-                        {i18n.t("newsWeather.Weather.pokaznyky")} · {shownNowTilesCount}/{NOW_TILE_OPTIONS.length}
-                      </button>
-                    </div>
-                    {/* Список лягає поверх плиток, а не штовхає їх — плитки не сплющуються */}
-                    <div
-                      style={{
-                        position: "absolute",
-                        top: "100%",
-                        left: isNarrowScreen ? "3px" : "4px",
-                        right: isNarrowScreen ? "3px" : "4px",
-                        marginTop: "3px",
-                        boxShadow: isNowPickerOpen ? "0 10px 28px rgba(0, 0, 0, 0.55)" : "none",
-                        pointerEvents: isNowPickerOpen ? "auto" : "none",
-                      }}
-                    >
-                      {renderNowTilesPicker(isNowPickerOpen)}
-                    </div>
+                  <div
+                    ref={nowPickerRef}
+                    style={{
+                      position: "absolute",
+                      top: isNarrowScreen ? "3px" : "4px",
+                      left: isNarrowScreen ? "3px" : "4px",
+                      right: isNarrowScreen ? "3px" : "4px",
+                      zIndex: 6,
+                      boxShadow: isNowPickerOpen ? "0 10px 28px rgba(0, 0, 0, 0.55)" : "none",
+                      pointerEvents: isNowPickerOpen ? "auto" : "none",
+                    }}
+                  >
+                    {renderNowTilesPicker(isNowPickerOpen)}
                   </div>
                 )}
                 <DesktopTwoRowIndicators style={{ height: "auto", flex: "1 1 auto", minHeight: 0 }}>
+  {/* «Показники» — перша плитка сітки, а не окремий рядок над плитками */}
+  {!isCapturing && (
+  <IndicatorCard
+    as="button"
+    type="button"
+    ref={nowPickerTileRef}
+    aria-pressed={isNowPickerOpen}
+    aria-label={i18n.t("newsWeather.Weather.nowTilesTitle", { n: shownNowTilesCount, total: NOW_TILE_OPTIONS.length })}
+    title={i18n.t("newsWeather.Weather.nowTilesTitle", { n: shownNowTilesCount, total: NOW_TILE_OPTIONS.length })}
+    onClick={(e) => {
+      const opening = !isNowPickerOpen;
+      setIsNowPickerOpen(opening);
+      // Список відкривається вгорі вкладки — прокручуємо до нього, якщо вкладку прокручено вниз
+      if (opening) {
+        const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        e.currentTarget.closest("[data-tab-scroll]")?.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      }
+    }}
+    style={{
+      color: "inherit",
+      font: "inherit",
+      cursor: "pointer",
+      border: `1px solid ${isNowPickerOpen ? "#a970ff" : "rgba(138, 43, 226, 0.55)"}`,
+      background: isNowPickerOpen ? "rgba(138, 43, 226, 0.4)" : "rgba(138, 43, 226, 0.14)",
+    }}
+  >
+    <IconBox $color="#c084fc"><BiSlider /></IconBox>
+    <TextContent $size="10px">{i18n.t("newsWeather.Weather.pokaznyky")}</TextContent>
+    <SubText>{shownNowTilesCount}/{NOW_TILE_OPTIONS.length}</SubText>
+  </IndicatorCard>
+  )}
   {showNowTile("weather") && (
   <IndicatorCard aria-label={stripEmoji(card.current.iconPlaceholder)}>
     <IconBox $size="32px" $lh="1"><WeatherIcon isDarkMode={isDarkMode} item={card.current} /></IconBox>
@@ -6713,7 +7077,7 @@ const HOLIDAYS_2027 = {
           {/* Годинний прогноз */}
           {activeTab === "hourly" && (
             <div style={hourlyBlocksFitArea || rowsFit(effectiveHourlyViewMode) ? { flex: "1 1 auto", minHeight: 0, display: "flex", flexDirection: "column" } : undefined}>
-              <HourlyToolbar className={hourlyHeaderInline ? "with-chart-head" : undefined} $isDarkMode={isDarkMode} $inline={effectiveHourlyViewMode !== "blocks"}>
+              <HourlyToolbar className={hourlyHeaderInline ? "with-chart-head" : undefined} $isDarkMode={isDarkMode} $inline={effectiveHourlyViewMode !== "blocks"} $sticky={effectiveHourlyViewMode === "blocks" && !isCapturing}>
                 {((left) => (hourlyHeaderInline ? <div className="hourly-left" ref={hourlyLeftRef}>{left}</div> : left))(<>
                 {/* Вибір дня зліва, перемикач вигляду справа — в одному рядку */}
                 {hourlyDayGroups.length > 1 && (() => {
@@ -6893,16 +7257,19 @@ const HOLIDAYS_2027 = {
                   alignItems: "center",
                   gap: "8px",
                   flexWrap: "wrap",
-                  marginBottom: "6px",
+                  // Телефон, блоки: картка дня — впритул під перемикачами, без проміжку
+                  marginBottom: isNarrowScreen && effectiveDailyViewMode === "blocks" ? 0 : "6px",
                   flexShrink: 0,
-                  // Таблиця: перемикачі липнуть зверху при прокрутці. Фон темний в обох темах —
-                  // кнопки розраховані на темне фото (світлий текст неактивних)
-                  ...(effectiveDailyViewMode === "table" && !isCapturing && {
+                  // Таблиця (і блоки на телефоні): перемикачі й гортання днів липнуть зверху при
+                  // прокрутці — картка дня вища за вкладку, а гортати треба й з її низу.
+                  // Фон темний в обох темах — кнопки розраховані на темне фото (світлий текст неактивних)
+                  ...((effectiveDailyViewMode === "table" || (isNarrowScreen && effectiveDailyViewMode === "blocks")) && !isCapturing && {
                     position: "sticky",
                     top: 0,
                     zIndex: 5,
-                    padding: "4px 6px",
-                    borderRadius: "10px",
+                    // Телефон, блоки: знизу без поля — картка дня одразу під перемикачами
+                    padding: effectiveDailyViewMode === "blocks" ? "4px 4px 0" : "4px 6px",
+                    borderRadius: effectiveDailyViewMode === "blocks" ? 0 : "10px",
                     background: "rgba(10, 10, 18, 0.72)",
                     backdropFilter: "blur(6px)",
                   }),
@@ -6912,7 +7279,7 @@ const HOLIDAYS_2027 = {
                 {effectiveDailyViewMode === "blocks" && dailyBlocksPaging > 0 && (
                   <div style={{ flex: "1 1 240px", minWidth: 0 }}>{renderDailyPager()}</div>
                 )}
-                <div style={{ display: "flex", alignItems: "center", gap: isNarrowScreen ? "4px" : "8px", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                <DailyViewsStrip>
                   {/* Вчорашній день — маленький перемикач-іконка (замість великого чекбокса) */}
                   {hasPastDay && (
                     <Tooltip content={showPastDay ? i18n.t("newsWeather.Weather.skhovatyVchorashniiDen") : i18n.t("newsWeather.Weather.pokazatyVchorashniiDen")} isDarkMode={isDarkMode}>
@@ -6950,7 +7317,7 @@ const HOLIDAYS_2027 = {
                       </ViewToggleButton>
                     </ViewToggleGroup>
                   </Tooltip>
-                  {effectiveDailyViewMode === "rows" && renderRowsPickerButton()}
+                  {(effectiveDailyViewMode === "rows" || effectiveDailyViewMode === "blocks") && renderRowsPickerButton()}
                   <ViewToggleGroup $isDarkMode={isDarkMode}>
                     <ViewToggleButton
                       $active={effectiveDailyViewMode === "charts"}
@@ -6989,7 +7356,7 @@ const HOLIDAYS_2027 = {
                       <small>{i18n.t("newsWeather.Weather.riadky")}</small>
                     </ViewToggleButton>
                   </ViewToggleGroup>
-                </div>
+                </DailyViewsStrip>
               </div>
 
               {effectiveDailyViewMode === "charts" ? (

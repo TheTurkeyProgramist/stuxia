@@ -24,5 +24,5 @@ export const informerLabels = () =>
         text: "Want the weather on your website?",
         fast: "Quick & easy",
         npm: "npm package",
-        shop: "Tell people about Stykhiia on your site: a free, ad-free weather widget is support too.",
+        shop: "Tell people about Stuxia on your site: a free, ad-free weather widget is support too.",
       };

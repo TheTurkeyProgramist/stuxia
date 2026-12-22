@@ -5,7 +5,7 @@
     <string name="widget_loading">Wetter wird geladen…</string>
     <string name="widget_refresh">Aktualisieren</string>
     <string name="widget_feels">Gefühlt %1$s</string>
-    <string name="widget_wind">💨 %1$s m/s</string>
+    <string name="widget_wind">%1$s m/s</string>
     <string name="wmo_clear">Klar</string>
     <string name="wmo_cloudy">Bewölkt</string>
     <string name="wmo_fog">Nebel</string>

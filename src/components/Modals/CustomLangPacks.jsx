@@ -59,7 +59,7 @@ const TX = {
   },
   en: {
     title: "Your own language packs",
-    intro: "Translate Stykhiia into your language or dialect, or change single words. Pick one of 26 languages as the base: anything you leave untranslated stays in it. A pack lives only in this browser — download the file to keep it safe and share it.",
+    intro: "Translate Stuxia into your language or dialect, or change single words. Pick one of 26 languages as the base: anything you leave untranslated stays in it. A pack lives only in this browser — download the file to keep it safe and share it.",
     create: "Create a pack",
     import: "Upload a file",
     limit: `Up to ${LIMITS.packs} packs. Delete one to add a new one.`,
@@ -93,7 +93,7 @@ const TX = {
     imported: "Packs added: {n}",
     errTokens: "Keep every {{…}} and tag as in the original, or the line won't be applied",
     errLong: `Up to ${LIMITS.textLength} characters`,
-    errFile: { big: "File too big (up to 1 MB)", json: "Not a JSON file", format: "No Stykhiia language pack in this file", limit: `Up to ${LIMITS.packs} packs` },
+    errFile: { big: "File too big (up to 1 MB)", json: "Not a JSON file", format: "No Stuxia language pack in this file", limit: `Up to ${LIMITS.packs} packs` },
     empty: "No packs yet.",
     nothing: "Nothing found",
     baseChange: "Change the base? Your translations stay but are compared with the new language.",

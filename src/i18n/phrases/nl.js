@@ -1,4 +1,4 @@
-// Stykhiia-zinnen in het Nederlands — zelfde volgorde en aantal als utils/funPhrases.js
+// Stuxia-zinnen in het Nederlands — zelfde volgorde en aantal als utils/funPhrases.js
 export const PREFIXES = ["Feit", "Tip"];
 
 export const JOKES = [

@@ -1,0 +1,78 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "TextBlock",
+      "$when": "${!hasData}",
+      "text": "${pick}",
+      "wrap": true,
+      "horizontalAlignment": "Center",
+      "spacing": "Large"
+    },
+    {
+      "type": "Container",
+      "$when": "${hasData}",
+      "items": [
+        {
+          "type": "ColumnSet",
+          "columns": [
+            {
+              "type": "Column",
+              "width": "stretch",
+              "items": [{ "type": "TextBlock", "text": "${city}", "weight": "Bolder", "color": "Accent" }]
+            },
+            {
+              "type": "Column",
+              "width": "auto",
+              "verticalContentAlignment": "Center",
+              "items": [{ "type": "TextBlock", "text": "${updated}", "size": "Small", "isSubtle": true }]
+            }
+          ]
+        },
+        {
+          "type": "ColumnSet",
+          "spacing": "Small",
+          "columns": [
+            {
+              "type": "Column",
+              "width": "auto",
+              "verticalContentAlignment": "Center",
+              "items": [{ "type": "Image", "url": "${icon}", "width": "56px", "height": "56px", "altText": "${desc}" }]
+            },
+            {
+              "type": "Column",
+              "width": "stretch",
+              "verticalContentAlignment": "Center",
+              "items": [
+                { "type": "TextBlock", "text": "${temp}", "size": "ExtraLarge", "weight": "Bolder", "spacing": "None" },
+                { "type": "TextBlock", "text": "${desc}", "spacing": "None", "wrap": true }
+              ]
+            }
+          ]
+        },
+        { "type": "TextBlock", "text": "${facts}", "size": "Small", "isSubtle": true, "wrap": true, "spacing": "Small" },
+        {
+          "type": "ColumnSet",
+          "spacing": "Medium",
+          "separator": true,
+          "columns": [
+            {
+              "type": "Column",
+              "$data": "${hours}",
+              "width": "stretch",
+              "items": [
+                { "type": "TextBlock", "text": "${time}", "size": "Small", "isSubtle": true, "horizontalAlignment": "Center" },
+                { "type": "Image", "url": "${icon}", "width": "24px", "height": "24px", "horizontalAlignment": "Center", "altText": "${desc}" },
+                { "type": "TextBlock", "text": "${temp}", "weight": "Bolder", "horizontalAlignment": "Center", "spacing": "None" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "selectAction": { "type": "Action.Execute", "verb": "open" },
+  "actions": [{ "type": "Action.Execute", "title": "${refreshLabel}", "verb": "refresh" }]
+}

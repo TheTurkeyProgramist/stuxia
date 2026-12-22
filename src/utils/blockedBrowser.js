@@ -21,8 +21,8 @@ const MESSAGES = {
     text: "Стыхія — украінскі сэрвіс, а Яндэкс знаходзіцца пад санкцыямі Украіны, таму сайт не працуе ў Яндэкс Браўзеры і праз сэрвісы Яндэкса. Адкрыйце stuxia.com у Chrome, Firefox, Edge, Safari ці іншым браўзеры.",
   },
   en: {
-    title: "Stykhiia isn't available in this browser",
-    text: "Stykhiia is a Ukrainian service, and Yandex is under Ukrainian sanctions, so the site doesn't work in Yandex Browser or through Yandex services. Open stuxia.com in Chrome, Firefox, Edge, Safari or another browser.",
+    title: "Stuxia isn't available in this browser",
+    text: "Stuxia is a Ukrainian service, and Yandex is under Ukrainian sanctions, so the site doesn't work in Yandex Browser or through Yandex services. Open stuxia.com in Chrome, Firefox, Edge, Safari or another browser.",
   },
 };
 

@@ -1,4 +1,4 @@
-// Frasi di Stykhiia in italiano — stesso ordine e numero di utils/funPhrases.js
+// Frasi di Stuxia in italiano — stesso ordine e numero di utils/funPhrases.js
 export const PREFIXES = ["Curiosità", "Consiglio"];
 
 export const JOKES = [

@@ -1,17 +1,18 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FiChevronLeft, FiChevronRight, FiRotateCcw } from "react-icons/fi";
+import { FiMusic, FiX } from "react-icons/fi";
 import { festiveEventsInMonth, festiveTextKey, isChristmasSeason } from "../../utils/festiveCalendar.js";
-import { GROUND, MONTH_SCENES, SCENE_H, SCENE_W, hillPath, hillTop } from "./monthScenes.js";
+import { GROUND, MONTH_FX, MONTH_SCENES, SCENE_H, SCENE_W, glacierPath, glacierShadowPath, hillPath, hillTop } from "./monthScenes.js";
 import { PixelIcon, PixelSprite } from "./PixelSprite.jsx";
 import { spriteSize } from "./pixelSprites.js";
 import { formatDayMonth, useToday } from "./useToday.js";
-import dominoBase from "../../media/characters/festive-domino-base.webp";
+import dominoBase from "../../media/characters/festive-domino-base-noshadow.webp";
 import dominoBaseXmas from "../../media/characters/festive-domino-base-xmas.webp";
 import dominoFan from "../../media/characters/festive-domino-fan.webp";
 import dominoPaper from "../../media/characters/festive-domino-paper.webp";
-import dominoLegA from "../../media/characters/festive-domino-leg-a.webp";
-import dominoLegB from "../../media/characters/festive-domino-leg-b.webp";
+import dominoLegAFree from "../../media/characters/festive-domino-leg-a-free.webp";
+import dominoLegBFree from "../../media/characters/festive-domino-leg-b-free.webp";
+import dominoShadowFree from "../../media/characters/festive-domino-shadow-free.webp";
 import dominoBlink from "../../media/characters/festive-domino-blink.webp";
 import dominoLook from "../../media/characters/festive-domino-look.webp";
 import dominoBeard from "../../media/characters/festive-domino-beard.webp";
@@ -36,9 +37,11 @@ const PARTICLE_FOR_MONTH = ["pSnow", "pSnow", "pPetal", "pPetal", "pButterfly", 
 // Святковий період (6.12–19.01): біля ялинки з подарунками, Доміно тримає подарунок, Кейт — вертепну зірку.
 // Решту року: Доміно читає газету, Кейт поливає вазон.
 // Шари персонажів (згенеровані з тих самих картинок): кожна частина рухається окремо. Порядок — знизу вгору.
+// Лапи — ті самі чисті, що й без газети (без коричневої палички крила); тулуб опущено (CSS), тінь — окремим шаром
 const DOMINO_LAYERS = [
-  ["leg-a", dominoLegA],
-  ["leg-b", dominoLegB],
+  ["shadow", dominoShadowFree],
+  ["leg-a", dominoLegAFree],
+  ["leg-b", dominoLegBFree],
   ["base", dominoBase],
   ["fan", dominoFan],
   ["paper", dominoPaper],
@@ -47,8 +50,11 @@ const DOMINO_LAYERS = [
 ];
 // Святкові: без газети (тулуб домальовано під подарунок) і без лійки
 // Борода дорослого індика — лише без газети (з газетою її не видно й не треба); гойдається
+// без газети тінь — окремий шар: тулуб опущено (CSS), а тінь лишається під лапами
 const DOMINO_XMAS_LAYERS = DOMINO_LAYERS.filter(([part]) => part !== "paper").flatMap(([part, src]) =>
-  part === "fan" ? [[part, src], ["beard", dominoBeard]] : [[part, part === "base" ? dominoBaseXmas : src]],
+  part === "fan"
+    ? [[part, src], ["beard", dominoBeard]]
+    : [[part, part === "base" ? dominoBaseXmas : src]],
 );
 const KATE_LAYERS = [
   ["shadow", kateShadow], // тінь на підлозі, як у Доміно
@@ -63,27 +69,155 @@ const KATE_XMAS_LAYERS = KATE_LAYERS.map(([part, src]) => [part, part === "base"
 const darken = (hex, k = 0.72) =>
   "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
 
+// Шари героїв вантажимо наперед і показуємо героя, лише коли готові ВСІ його шари —
+// інакше спершу з’являлися борода чи хвіст, а тулуб — пізніше
+const loadedSrc = new Set();
+const pending = new Map();
+const preload = (src) => {
+  if (loadedSrc.has(src)) return Promise.resolve();
+  if (!pending.has(src)) {
+    const img = new Image();
+    img.src = src;
+    const p = (img.decode ? img.decode() : new Promise((res) => (img.onload = res)))
+      .catch(() => {})
+      .then(() => loadedSrc.add(src));
+    pending.set(src, p);
+  }
+  return pending.get(src);
+};
+
 /** Персонаж із шарів: who — "d" | "k" (префікс класів pf-d-*, pf-k-*); children — те, що він тримає. */
-const Layered = ({ who, layers, w, h, children }) => (
-  <div className="pf-layers" style={{ aspectRatio: w + " / " + h }}>
-    {layers.map(([part, src]) => (
-      <img key={part} className={"pf-l pf-" + who + "-" + part} src={src} alt="" width={w} height={h} draggable={false} />
-    ))}
-    {children}
-  </div>
-);
+const Layered = ({ who, layers, w, h, children }) => {
+  const key = layers.map(([, src]) => src).join("|");
+  const [readyKey, setReadyKey] = useState(() => (layers.every(([, src]) => loadedSrc.has(src)) ? key : null));
+  useEffect(() => {
+    let alive = true;
+    Promise.all(layers.map(([, src]) => preload(src))).then(() => alive && setReadyKey(key));
+    return () => {
+      alive = false;
+    };
+  }, [key, layers]);
+  return (
+    <div className={`pf-layers${readyKey === key ? "" : " pf-wait"}`} style={{ aspectRatio: w + " / " + h }}>
+      {layers.map(([part, src]) => (
+        <img key={part} className={"pf-l pf-" + who + "-" + part} src={src} alt="" width={w} height={h} draggable={false} />
+      ))}
+      {children}
+    </div>
+  );
+};
 
 // Фрази залежать від ситуації: газета чи подарунок, замок, сніговик, церква, місяць.
 // click — що кажуть, коли їх клікнули; passive — що кажуть самі, час від часу (без кліку).
 // Діалоги: після цієї репліки відповідає інший герой
-const REPLIES = { janDomino1: ["kate", "janKate1"], janDomino2: ["kate", "janKate2"] };
+const REPLIES = {
+  janDomino1: ["kate", "janKate1"],
+  janDomino2: ["kate", "janKate2"],
+  febDomino1: ["kate", "febKate1"], // північне сяйво
+  febDomino2: ["kate", "febKate2"], // білий ведмідь
+  marDomino1: ["kate", "marKate1"], // березовий сік
+  marKate2: ["domino", "marDomino2"], // танець
+  junDomino1: ["kate", "junKate1"], // рибалка
+  junKate2: ["domino", "junDomino2"], // затемнення
+  julDomino1: ["kate", "julKate1"], // прохолода в замку й кавун
+  augDomino1: ["kate", "augKate1"], // затемнення: не дивись на сонце
+  sepDomino1: ["kate", "sepKate1"], // Колізей
+  octDomino1: ["kate", "octKate1"], // яблучний пиріг
+  novDomino1: ["kate", "novKate1"], // журавлі
+  novKate2: ["domino", "novDomino2"], // туман
+  octKate2: ["domino", "octDomino2"], // листя залітає у вікна
+  sepKate2: ["domino", "sepDomino2"], // усі дороги ведуть до Риму
+  augKate2: ["domino", "augDomino2"], // пташки затихли — «вже вечеря»
+  julKate2: ["domino", "julDomino2"], // соняхи за вікном
+};
 
-const linesFor = (who, { xmas, month, scene }) => {
+// Свята, яких немає в предметах сцени внизу (у календарі й біля лого вони лишаються)
+const SCENE_HIDDEN = new Set([
+  "bohoiavlenniaVodokhreshcheNovyiStyl",
+  "bohoiavlenniaVodokhreshcheStaryiStyl",
+  "vasyliaObrizanniaHospodnieStaryi",
+  "stritenniaHospodnieNovyiStyl",
+  "stritenniaHospodnieStaryiStyl",
+  "blahovishchenniaPresviatoiBohorodytsiNov",
+  "blahovishchenniaPresviatoiBohorodytsiSta",
+  "denSviatohoIuriiaHeorhiia",
+  "denSviatohoIuriiaHeorhiia2",
+]);
+
+// Пісні (колядки): у репліці — ноти
+const SONGS = new Set(["kate5", "mayKateSong1", "mayKateSong2", "mayKateSong3"]);
+
+// Галочка «Розмовляють самі» і місце, до якого дійшли розмови, — у localStorage
+const TALK_KEY = "stuxia.pixelFestive.talk";
+const PASSIVE_KEY = "stuxia.pixelFestive.passive";
+const readStore = (key, fallback) => {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) ?? "null");
+    return v ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+const writeStore = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // приватний режим — просто не запам’ятовуємо
+  }
+};
+
+// Святкові фрази — лише в день свята (дата з календаря; коли гортаєш місяці — увесь місяць): свято → [хто, фраза]
+const HOLIDAY_LINES = {
+  denPratsiZhinkySpechit: ["kate", "mayKateLabour"],
+  zVelykodnem2027Bazhaiu: ["kate", "kateEaster"],
+  denMateriPodiakuiteIm: ["kate", "mayKateMother"],
+  kurbanBairam: ["kate", "kateKurban"],
+  vypuskDragonVillage3: ["kate", "mayKateDragon"],
+  osobysteSviatoUTsei: ["kate", "mayKateSecret"], // секретне свято однієї людини
+  voznesinniaHospodnie: ["kate", "junKateAscension"],
+  triitsiaPiatdesiatnytsia: ["kate", "junKateTrinity"],
+  prostoLitnieSontsestoianniaKupyv: ["domino", "junDominoSolstice"], // найкоротша ніч — і рибалка
+  rizdvoIvanaKhrestyteliaKupala: ["kate", "junKateKupala"],
+  denMaliatkoTvShche: ["domino", "augDominoMaliatko"],
+  mizhnarodnyiCholovichyiDenNash: ["kate", "novKateMen"],
+  vvedenniaVKhramPresviatoi: ["kate", "novKateVvedennia"],
+  denSviatohoAndriiaPervozvannoho: ["domino", "novDominoAndrii"],
+  pokrovaPresviatoiBohorodytsiTa: ["kate", "octKatePokrova"],
+  pokrovaPresviatoiBohorodytsiTa2: ["kate", "octKatePokrova"],
+  pochavsiaRetrohradnyiMerkuriiIakshcho: ["domino", "octDominoMercury"],
+  denUkrainskoiPysemnostiTa: ["kate", "octKateWriting"],
+  denZnanTseiDen: ["domino", "sepDominoSchool"],
+  rizdvoPresviatoiBohorodytsiNovyi: ["kate", "sepKateNativity"],
+  rizdvoPresviatoiBohorodytsiStaryi: ["kate", "sepKateNativity"],
+  vypusk1ISerii: ["domino", "sepDominoDinofroz"],
+  vozdvyzhenniaKhrestaHospodnohoNovyi: ["domino", "sepDominoCross"],
+  vozdvyzhenniaKhrestaHospodnohoStaryi: ["domino", "sepDominoCross"],
+  vsesvitniiDenPrybyrannia: ["kate", "sepKateCleanup"],
+  osinnieRivnodenniaDrevniusDarknis: ["kate", "sepKateEquinox"],
+  preobrazhenniaHospodnieSpasNovyi: ["kate", "augKateSpas"],
+  preobrazhenniaHospodnieSpasStaryi: ["kate", "augKateSpas"],
+  sviatykhApostolivPetraI: ["domino", "junDominoPeter"], // Петро — рибалка
+};
+const holidayLinesOf = (who, holidays) => holidays.map((key) => HOLIDAY_LINES[key]).filter((h) => h?.[0] === who).map((h) => h[1]);
+
+const linesFor = (who, { xmas, month, scene, holidays = [] }) => {
   if (month === 0) {
     // Січень у замку: Новий рік, кутя, «Реальна містика»
     return who === "domino"
       ? { click: ["domino2", "janDomino1", "janDomino2"], passive: ["janDomino1", "janDomino2"] }
       : { click: ["kate2", "janKateMystic"], passive: ["janKateMystic", "kate2"] };
+  }
+  if (month === 1) {
+    // Лютий в Арктиці: діалоги про північне сяйво й білого ведмедя
+    return who === "domino"
+      ? { click: ["domino2", "febDomino1", "febDomino2"], passive: ["febDomino1", "febDomino2"] }
+      : { click: ["kate2"], passive: ["kate2"] };
+  }
+  if (month === 2) {
+    // Березень: березовий сік, танець, 8 Березня, рівнодення
+    return who === "domino"
+      ? { click: ["domino2", "marDomino1", "marDomino8"], passive: ["marDomino1", "marDomino8"] }
+      : { click: ["marKate2", "marKateEquinox", "kate2"], passive: ["marKate2", "marKateEquinox"] };
   }
   const props = scene.castle ? scene.castle.props : scene.props;
   const hasSnowman = props.some(([name]) => name === "snowman");
@@ -92,6 +226,15 @@ const linesFor = (who, { xmas, month, scene }) => {
       ...(xmas && month === 11 ? ["domino3"] : []), // Різдво за новим стилем цього місяця, за старим — наступного
       ...(month === 11 ? ["domino4"] : []), // Миколай — лише в грудні
       ...(month === 11 ? ["domino5"] : []), // найдовша ніч року / полярний день чи ніч
+      ...(month === 3 ? ["aprDomino1"] : []), // 1 квітня — «Дизель Шоу»
+      ...(month === 4 ? ["mayDominoFuji"] : []), // Фудзі й сакура
+      ...(month === 5 ? ["junDomino1"] : []), // рибалка в човні
+      ...(month === 6 ? ["julDomino1"] : []), // літній замок
+      ...(month === 7 ? ["augDomino1", "augDominoHarvest"] : []), // затемнення, жнива
+      ...(month === 8 ? ["sepDomino1"] : []), // Рим
+      ...(month === 9 ? ["octDomino1"] : []), // осінній замок
+      ...(month === 10 ? ["novDomino1"] : []), // журавлі
+      ...holidayLinesOf("domino", holidays),
     ];
     return {
       click: ["domino2", "domino1", ...december], // «Не смикай мене за пір'я» — лише у відповідь на клік
@@ -99,9 +242,18 @@ const linesFor = (who, { xmas, month, scene }) => {
     };
   }
   const situational = [
-    ...(xmas ? [] : ["kate1"]), // газета в Доміно лише поза різдвяним сезоном
+    ...(xmas || scene.dance || scene.boat ? [] : ["kate1"]), // газета в Доміно лише поза святами, танцем і човном
     ...(hasSnowman ? ["kate3"] : []),
     ...(scene.church != null && !scene.castle ? ["kate4"] : []),
+    ...(month === 11 ? ["kate5"] : []), // колядка — лише в грудні
+    ...(month === 5 ? ["junKate2"] : []), // кривавий місяць
+    ...(month === 6 ? ["julKate2", "julKateLemonade"] : []), // соняхи, лимонад
+    ...(month === 9 ? ["octKate2", "octKatePumpkin"] : []),
+    ...(month === 10 ? ["novKate2", "novKatePuddle"] : []), // туман, калюжі // листя, гарбуз
+    ...(month === 8 ? ["sepKate2", "sepKateGelato"] : []), // Рим: дороги, джелато
+    ...(month === 7 ? ["augKate2", "augKateCombine"] : []), // тиша при затемненні, комбайн
+    ...(month === 4 ? ["mayKatePanda", "mayKateSong1", "mayKateSong2", "mayKateSong3"] : []), // панди; наспівує пісні (лише назви)
+    ...holidayLinesOf("kate", holidays),
   ];
   return { click: ["kate2", ...situational], passive: [...situational, "kate2"] };
 };
@@ -116,8 +268,147 @@ const anchorFor = (el, root) => {
   return { left, width, bottom: box.bottom - r.top + 8, arrow: Math.max(14, Math.min(cx - left, width - 14)) };
 };
 
+/** Північне сяйво: стовпчики по 2 пікселі з градієнтом (фіолетовий угорі → зелений унизу), два шари пливуть назустріч. */
+const AURORA_LAYERS = [
+  { id: "a", base: 7, amp: 5, h: 13, ph: 0, cls: "pf-aurora-a" },
+  { id: "b", base: 13, amp: 4, h: 10, ph: 2.1, cls: "pf-aurora-b" },
+];
+const Aurora = () => (
+  <g aria-hidden="true">
+    <defs>
+      <linearGradient id="pf-aur" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#b57cf0" stopOpacity="0" />
+        <stop offset="0.35" stopColor="#9a7cf0" stopOpacity="0.35" />
+        <stop offset="0.75" stopColor="#4ff0a8" stopOpacity="0.55" />
+        <stop offset="1" stopColor="#9dffd0" stopOpacity="0.85" />
+      </linearGradient>
+    </defs>
+    {AURORA_LAYERS.map((l) => (
+      <g key={l.id} className={`pf-aurora ${l.cls}`}>
+        {Array.from({ length: 182 }, (_, i) => {
+          const x = i * 2 - 22;
+          const y = Math.round(l.base + l.amp * Math.sin(x / 37 + l.ph) + 2 * Math.sin(x / 11 + l.ph * 2));
+          const h = Math.round(l.h + 5 * Math.sin(x / 23 + l.ph * 3));
+          return <rect key={i} x={x} y={y} width={2} height={Math.max(3, h)} fill="url(#pf-aur)" />;
+        })}
+      </g>
+    ))}
+  </g>
+);
+
+/** Білий ведмідь удалині: ходить туди-сюди по льоду (два кадри ходи, розвертається). */
+const PolarBear = ({ from, to }) => (
+  <g className="pf-bear" style={{ "--d": `${to - from}px` }} aria-hidden="true">
+    <g className="pf-bear-a">
+      <PixelSprite name="polarBear" x={from} y={37} />
+    </g>
+    <g className="pf-bear-b">
+      <PixelSprite name="polarBearB" x={from} y={37} />
+    </g>
+  </g>
+);
+
 /** Тло місяця: небо, світило, хмари, зорі, пагорби, земля, дерева, предмети. Перемальовується лише раз на місяць. */
-export const SceneBackdrop = memo(function SceneBackdrop({ scene, month }) {
+/** Чарівний предмет: обгортка, яка робить частину сцени кнопкою (клік або Enter — фільтр на 3 с). */
+const FxTarget = ({ fx, children }) => (
+  <g
+    className="pf-fx"
+    role="button"
+    tabIndex={0}
+    aria-label={fx.label}
+    onClick={(ev) => {
+      ev.stopPropagation();
+      fx.run();
+    }}
+    onKeyDown={(ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        fx.run();
+      }
+    }}
+  >
+    {children}
+  </g>
+);
+/** Обгорнути в FxTarget, якщо цей предмет — чарівний у цьому місяці. */
+const fxWrap = (fx, on, node, index) =>
+  fx && fx.on === on && (index == null || fx.index === index) ? <FxTarget fx={fx}>{node}</FxTarget> : node;
+
+// Червень: кривавий місяць і його доріжка на воді
+const MOON_X = 112;
+const MOON_Y = 9;
+/** Море до обрію (y 40): смуги глибини, хвилі, що біжать, червона місячна доріжка. */
+const Sea = () => (
+  <g aria-hidden="true">
+    <rect x={0} y={40} width={SCENE_W} height={SCENE_H - 40} fill="#0c2442" />
+    <rect x={0} y={40} width={SCENE_W} height={1} fill="#2b4f7c" />
+    <rect x={0} y={46} width={SCENE_W} height={SCENE_H - 46} fill="#0a1f3a" />
+    <rect x={0} y={54} width={SCENE_W} height={SCENE_H - 54} fill="#081a31" />
+    {/* місячна доріжка — коротші смужки ближче до обрію */}
+    {Array.from({ length: 11 }, (_, i) => {
+      const y = 41 + i * 2;
+      const w = 2 + Math.round(i * 0.9);
+      return (
+        <rect
+          key={`m${i}`}
+          className="pf-moonpath"
+          x={MOON_X + 5 - Math.floor(w / 2) + (i % 2)}
+          y={y}
+          width={w}
+          height={1}
+          fill="#c0392b"
+          opacity={0.55 - i * 0.03}
+          style={{ animationDelay: `${-i * 0.27}s` }}
+        />
+      );
+    })}
+    {/* гребені хвиль */}
+    {[43, 47, 51, 56, 61].map((y, r) => (
+      <g key={y} className="pf-wave" style={{ animationDuration: `${5 + r}s`, animationDelay: `${-r * 1.3}s` }}>
+        {Array.from({ length: 12 }, (_, i) => (
+          <rect key={i} x={((i * 29 + r * 13) % 340) - 10} y={y} width={3 + (r % 2)} height={1} fill="#3a6aa0" opacity={0.45 + r * 0.08} />
+        ))}
+      </g>
+    ))}
+  </g>
+);
+const STORM_CLOUD = { T: "#2c3245", W: "#1a1e2c" };
+/** Далекий шторм праворуч на обрії: важкі хмари, косий дощ, блискавки. */
+const Storm = () => (
+  <g aria-hidden="true">
+    {/* відсвіт блискавки: м’яка кругла пляма, що згасає до країв */}
+    <defs>
+      <radialGradient id="pf-storm-glow">
+        <stop offset="0%" stopColor="#dfe7ff" stopOpacity={1} />
+        <stop offset="55%" stopColor="#b9c8ff" stopOpacity={0.45} />
+        <stop offset="100%" stopColor="#b9c8ff" stopOpacity={0} />
+      </radialGradient>
+    </defs>
+    <ellipse className="pf-storm-flash" cx={268} cy={30} rx={52} ry={20} fill="url(#pf-storm-glow)" shapeRendering="auto" />
+    {Array.from({ length: 14 }, (_, i) => (
+      <rect key={`r${i}`} x={232 + i * 6} y={33 + (i % 3)} width={1} height={7 - (i % 3)} fill="#6b7896" opacity={0.5} transform={`skewX(-12)`} style={{ transformBox: "fill-box" }} />
+    ))}
+    <PixelSprite name="cloud" x={228} y={24} scale={1.6} colors={STORM_CLOUD} />
+    <PixelSprite name="cloud" x={256} y={20} scale={2} colors={STORM_CLOUD} />
+    <PixelSprite name="cloud" x={290} y={25} scale={1.6} colors={STORM_CLOUD} />
+    <path className="pf-lightning" d="M272 33h2l-2 3h2l-3 4h1l-3 4 1-3h-1l2-4h-2z" fill="#fff6c8" />
+    <path className="pf-lightning pf-lightning-b" d="M244 32h2l-1 3h2l-3 4 0-2h-1z" fill="#fff6c8" />
+  </g>
+);
+
+/** Далека гора зі сніговою шапкою (травень — на кшталт Фудзі) за дальнім пагорбом. */
+const Mountain = ({ x }) => (
+  <g aria-hidden="true">
+    <path d={`M${x - 46} 42L${x - 7} 15H${x + 7}L${x + 46} 42Z`} fill="#6f7aa0" />
+    <path d={`M${x} 15H${x + 7}L${x + 46} 42H${x + 18}Z`} fill="#5d6890" />
+    <path
+      d={`M${x - 7} 15H${x + 7}L${x + 13} 19L${x + 9} 21L${x + 6} 19L${x + 3} 22L${x} 19L${x - 3} 22L${x - 6} 19L${x - 9} 21L${x - 13} 19Z`}
+      fill="#f6e4ec"
+    />
+  </g>
+);
+
+export const SceneBackdrop = memo(function SceneBackdrop({ scene, month, fx }) {
   const bands = scene.sky;
   const bandH = Math.ceil(GROUND / bands.length);
   return (
@@ -138,31 +429,128 @@ export const SceneBackdrop = memo(function SceneBackdrop({ scene, month }) {
             style={{ animationDelay: `${(rand(i, 5) * 3).toFixed(2)}s` }}
           />
         ))}
-      {scene.body === "sun" && (
-        <g className="pf-sun">
-          <PixelSprite name="bigSun" x={250} y={scene.bodyLow ? 22 : 11} colors={scene.bodyColors} />
-        </g>
-      )}
-      {scene.body === "moon" && <PixelSprite name="bigMoon" x={252} y={13} colors={{ y: "#fff3b0" }} />}
+      {scene.aurora && fxWrap(fx, "aurora", <Aurora />)}
+      {scene.body === "sun" &&
+        fxWrap(
+          fx,
+          "sun",
+          <g className="pf-sun">
+            <PixelSprite name="bigSun" x={250} y={scene.bodyLow ? 22 : 11} colors={scene.bodyColors} />
+          </g>,
+        )}
+      {scene.body === "eclipse" &&
+        fxWrap(
+          fx,
+          "sun",
+          <g>
+            {/* повне сонячне затемнення: сонячна корона довкола чорного диска Місяця */}
+            <circle className="pf-corona" cx={256.5} cy={17.5} r={11} fill="url(#pf-corona)" shapeRendering="auto" />
+            <defs>
+              <radialGradient id="pf-corona">
+                <stop offset="40%" stopColor="#fffbe6" stopOpacity={0.95} />
+                <stop offset="60%" stopColor="#fff3b0" stopOpacity={0.35} />
+                <stop offset="100%" stopColor="#fff3b0" stopOpacity={0} />
+              </radialGradient>
+            </defs>
+            <PixelSprite name="bloodMoon" x={251} y={12} colors={{ R: "#05060a", r: "#05060a", O: "#05060a", o: "#05060a" }} />
+          </g>,
+        )}
+      {scene.body === "bloodMoon" &&
+        fxWrap(
+          fx,
+          "moon",
+          <g>
+            <circle className="pf-blood-glow" cx={MOON_X + 5.5} cy={MOON_Y + 5.5} r={10} fill="#ff5a3c" opacity={0.18} />
+            <PixelSprite name="bloodMoon" x={MOON_X} y={MOON_Y} />
+          </g>,
+        )}
+      {scene.body === "moon" && fxWrap(
+          fx,
+          "moon",
+          <g>
+            {/* серп порожній усередині — невидима зона, щоб клік влучав у весь місяць */}
+            {fx?.on === "moon" && <rect x={250} y={11} width={spriteSize("bigMoon").w + 4} height={spriteSize("bigMoon").h + 4} fill="transparent" />}
+            <PixelSprite name="bigMoon" x={252} y={13} colors={{ y: "#fff3b0" }} />
+          </g>,
+        )}
       {scene.clouds.map(([x, y, colors], i) => (
         <g key={`c${i}`} className="pf-cloud" style={{ animationDuration: `${60 + i * 17}s`, animationDelay: `${-i * 13}s` }}>
           <PixelSprite name="cloud" x={x} y={y} colors={colors} />
         </g>
       ))}
-      <path d={hillPath(40, 4, month * 37)} fill={scene.hillFar} />
+      {scene.sea ? (
+        <>
+          {scene.storm && <Storm />}
+          <Sea />
+        </>
+      ) : scene.glacier ? (
+        <>
+          <path d={glacierPath(SCENE_H)} fill={scene.hillFar} />
+          <path d={glacierShadowPath(46)} fill="#56789c" />
+        </>
+      ) : (
+        <>
+          {scene.mountain != null && fxWrap(fx, "mountain", <Mountain x={scene.mountain} />)}
+          <path d={hillPath(40, 4, month * 37)} fill={scene.hillFar} />
+        </>
+      )}
+      {scene.landmarks?.map(([name, x]) => {
+        const { w, h } = spriteSize(name);
+        return (
+          <g key={name + x} opacity={0.92}>
+            <PixelSprite name={name} x={x} y={hillTop(x + Math.round(w / 2), 40, 4, month * 37) - h + 2} />
+          </g>
+        );
+      })}
       {scene.church != null && (
         <g opacity={0.9}>
           <PixelSprite name="church" x={scene.church} y={hillTop(scene.church + 12, 40, 4, month * 37) - 12 + 1} scale={0.6} />
         </g>
       )}
-      <path d={hillPath(47, 3, month * 11 + 90)} fill={scene.hill} />
-      <rect x={0} y={GROUND} width={SCENE_W} height={SCENE_H - GROUND} fill={scene.ground} />
-      <rect x={0} y={GROUND} width={SCENE_W} height={1} fill={scene.groundTop} />
+      {!scene.sea && (
+        <>
+          <path d={hillPath(47, 3, month * 11 + 90)} fill={scene.hill} />
+          {scene.bear && <PolarBear {...scene.bear} />}
+          <rect x={0} y={GROUND} width={SCENE_W} height={SCENE_H - GROUND} fill={scene.ground} />
+          <rect x={0} y={GROUND} width={SCENE_W} height={1} fill={scene.groundTop} />
+        </>
+      )}
+      {/* листопад: пасма туману, калюжі з кругами від крапель, журавлиний ключ */}
+      {scene.fog &&
+        [[30, 0.16, 46], [41, 0.12, 64]].map(([y, op, dur], i) => (
+          <g key={`fog${i}`} className="pf-fog" style={{ animationDuration: `${dur}s` }}>
+            <rect x={-SCENE_W} y={y} width={SCENE_W * 3} height={i ? 6 : 8} rx={3} fill="#e8edf2" opacity={op} />
+          </g>
+        ))}
+      {scene.puddles?.map(([x, w], i) => (
+        <g key={`pd${x}`}>
+          <ellipse cx={x} cy={GROUND + 4} rx={w} ry={1.4} fill="#8ea3b8" opacity={0.75} />
+          <ellipse cx={x - w / 3} cy={GROUND + 3.8} rx={w / 3} ry={0.4} fill="#c7d6e3" opacity={0.7} />
+          <ellipse
+            className="pf-ripple"
+            cx={x + (i % 2 ? -2 : 2)}
+            cy={GROUND + 4}
+            rx={2}
+            ry={0.6}
+            fill="none"
+            stroke="#dfe9f2"
+            strokeWidth={0.3}
+            style={{ animationDelay: `${-i * 0.7}s` }}
+          />
+        </g>
+      ))}
+      {scene.cranes && (
+        <g className="pf-cranes" aria-hidden="true">
+          {[[0, 0], [-4, -2], [-8, -4], [-4, 2], [-8, 4], [-12, 6], [-12, -6]].map(([dx, dy], i) => (
+            <path key={i} d={`M${200 - dx} ${14 + dy}l1.5 -1l1.5 1l1.5 -1l1.5 1`} fill="none" stroke="#3b414b" strokeWidth={0.5} />
+          ))}
+        </g>
+      )}
       {scene.trees.map(([name, x, colors], i) => {
         const { h } = spriteSize(name);
         return (
           <g key={`t${i}`}>
-            <PixelSprite name={name} x={x} y={GROUND + 1 - h} colors={colors} />
+            {fxWrap(fx, "tree", <PixelSprite name={name} x={x} y={GROUND + 1 - h} colors={colors} />, i)}
             {scene.lights && name === "pine" && colors?.X === "#f7d046" && (
               <PixelSprite
                 name="pine"
@@ -179,6 +567,25 @@ export const SceneBackdrop = memo(function SceneBackdrop({ scene, month }) {
       {scene.props.map(([name, x, colors], i) => {
         const { h } = spriteSize(name);
         return <PixelSprite key={`p${i}`} name={name} x={x} y={GROUND + 3 - h} colors={colors} />;
+      })}
+      {scene.farm && (
+        <g aria-hidden="true">
+          <PixelSprite name="barn" x={146} y={GROUND + 3 - 14} />
+          <PixelSprite name="silo" x={166} y={GROUND + 3 - 16} />
+        </g>
+      )}
+      {scene.combine && (
+        <g className="pf-combine" style={{ "--d": `${scene.combine.to - scene.combine.from}px` }} aria-hidden="true">
+          <PixelSprite name="combine" x={scene.combine.from} y={GROUND + 3 - 11} />
+        </g>
+      )}
+      {scene.pandas?.map(([name, x]) => {
+        const { h } = spriteSize(name);
+        return (
+          <g key={name + x} className={name === "panda" ? "pf-panda" : "pf-panda-cub"} aria-hidden="true">
+            <PixelSprite name={name} x={x} y={GROUND + 3 - h} />
+          </g>
+        );
       })}
     </g>
   );
@@ -254,7 +661,130 @@ const archPath = (x0, grow = 0) => {
 const WINDOWS_PATH = WIN_XS.map((x) => archPath(x)).join("");
 
 /** Стіна замку з вікнами, прапори, смолоскипи, підлога, речі місяця. Краєвид за вікнами малює SceneBackdrop. */
-export const CastleBackdrop = memo(function CastleBackdrop({ castle }) {
+// Святкове вбрання замку (січень): мішура фестонами під балкою і гірлянда з лампочками, що блимають
+const SWAG = 32; // ширина одного фестона
+const swagY = (x, top, sag, shift = 0) => {
+  const t = (((x + shift) % SWAG) + SWAG) % SWAG / SWAG; // 0…1 у межах фестона
+  return Math.round(top + sag * 4 * t * (1 - t));
+};
+const BULB_COLORS = ["#d9433b", "#f7d046", "#3f9b4a", "#3a7bd5", "#f29bc0"];
+const CastleGarlands = memo(function CastleGarlands() {
+  const xs = Array.from({ length: SCENE_W }, (_, x) => x);
+  return (
+    <g aria-hidden="true">
+      {/* золота мішура з бахромою */}
+      {xs.map((x) => {
+        const y = swagY(x, 9, 4);
+        return (
+          <g key={`g${x}`}>
+            <rect x={x} y={y} width={1} height={1} fill={x % 3 === 0 ? "#fff3b0" : "#f7d046"} />
+            {x % 2 === 0 && <rect x={x} y={y + 1} width={1} height={x % 4 === 0 ? 2 : 1} fill="#c99a1c" />}
+          </g>
+        );
+      })}
+      {/* червона мішура — зі зсувом на пів фестона */}
+      {xs.map((x) => {
+        const y = swagY(x, 9, 3, SWAG / 2);
+        return (
+          <g key={`r${x}`}>
+            <rect x={x} y={y} width={1} height={1} fill={x % 3 === 0 ? "#f29bc0" : "#d9433b"} />
+            {x % 2 === 1 && <rect x={x} y={y + 1} width={1} height={1} fill="#9e2a24" />}
+          </g>
+        );
+      })}
+      {/* гірлянда: дріт і кольорові лампочки */}
+      {xs.map((x) => (
+        <rect key={`w${x}`} x={x} y={swagY(x, 13, 6, SWAG / 4)} width={1} height={1} fill="#23262d" />
+      ))}
+      {xs
+        .filter((x) => x % 6 === 2)
+        .map((x, i) => (
+          <rect
+            key={`b${x}`}
+            className="pf-bulb"
+            x={x}
+            y={swagY(x, 13, 6, SWAG / 4) + 1}
+            width={1.5}
+            height={2}
+            fill={BULB_COLORS[i % BULB_COLORS.length]}
+            style={{ animationDelay: `${(i % 3) * -0.6}s` }}
+          />
+        ))}
+    </g>
+  );
+});
+
+// Літо в замку (липень): сонячні промені з вікон на підлогу, плющ із квітами під стелею, вазони на підвіконнях
+const IVY_FLOWERS = ["#f29bc0", "#f7d046", "#ffffff", "#8e5cc9"];
+const CastleSummer = memo(function CastleSummer() {
+  const xs = Array.from({ length: SCENE_W }, (_, x) => x);
+  return (
+    <g aria-hidden="true">
+      {WIN_XS.map((x, i) => (
+        <path
+          key={`beam${x}`}
+          className="pf-sunbeam"
+          d={`M${x} ${WIN_TOP + 6}H${x + WIN_W}L${x + WIN_W + 16} ${SCENE_H}H${x + 10}Z`}
+          fill="#fff3b0"
+          opacity={0.13}
+          style={{ animationDelay: `${-i * 0.9}s` }}
+        />
+      ))}
+      {xs.map((x) => {
+        const y = swagY(x, 9, 4);
+        return (
+          <g key={`i${x}`}>
+            <rect x={x} y={y} width={1} height={1} fill={x % 3 === 0 ? "#2e7d32" : "#3f9b4a"} />
+            {x % 2 === 0 && <rect x={x} y={y + 1} width={1} height={x % 4 === 0 ? 2 : 1} fill={x % 4 === 0 ? "#8fd16a" : "#23683a"} />}
+            {x % 7 === 3 && <rect x={x} y={y - 1} width={1.5} height={1.5} fill={IVY_FLOWERS[Math.floor(x / 7) % IVY_FLOWERS.length]} />}
+          </g>
+        );
+      })}
+      {WIN_XS.map((x) => (
+        <PixelSprite key={`pot${x}`} name="flowerPot" x={x + WIN_W / 2 - 2.5} y={WIN_TOP + WIN_H - 5} />
+      ))}
+    </g>
+  );
+});
+
+// Осінь у замку (жовтень): гірлянда з кленового листя, гарбузики на підвіконнях, опале листя на підлозі
+const LEAF_COLORS = ["#f08a24", "#d9433b", "#f7d046", "#c4621a"];
+const FLOOR_LEAVES = [[18, 61], [44, 57], [96, 62], [140, 56], [157, 60], [205, 62], [238, 57], [262, 61], [316, 58]];
+const CastleAutumn = memo(function CastleAutumn() {
+  const xs = Array.from({ length: SCENE_W }, (_, x) => x);
+  return (
+    <g aria-hidden="true">
+      {xs.map((x) => (
+        <rect key={`s${x}`} x={x} y={swagY(x, 9, 4)} width={1} height={1} fill="#5c3d27" />
+      ))}
+      {xs
+        .filter((x) => x % 4 === 1)
+        .map((x, i) => {
+          const y = swagY(x, 9, 4);
+          const c = LEAF_COLORS[i % LEAF_COLORS.length];
+          return (
+            <g key={`l${x}`}>
+              <rect x={x - 1} y={y + 1} width={3} height={1} fill={c} />
+              <rect x={x} y={y} width={1} height={3} fill={c} />
+            </g>
+          );
+        })}
+      {WIN_XS.map((x) => (
+        <g key={`pk${x}`} transform={`translate(${x + WIN_W / 2 - 3} ${WIN_TOP + WIN_H - 5}) scale(0.7)`}>
+          <PixelSprite name="pumpkin" x={0} y={0} />
+        </g>
+      ))}
+      {FLOOR_LEAVES.map(([x, y], i) => (
+        <g key={`f${x}`}>
+          <rect x={x} y={y} width={2} height={1} fill={LEAF_COLORS[i % LEAF_COLORS.length]} />
+          <rect x={x + (i % 2)} y={y - 1} width={1} height={1} fill={LEAF_COLORS[(i + 1) % LEAF_COLORS.length]} />
+        </g>
+      ))}
+    </g>
+  );
+});
+
+export const CastleBackdrop = memo(function CastleBackdrop({ castle, fx }) {
   return (
     <g>
       <defs>
@@ -286,7 +816,7 @@ export const CastleBackdrop = memo(function CastleBackdrop({ castle }) {
         <g key={name + i}>
           <rect x={PAINTING_XS[i] + 7} y={14} width={1} height={5} fill="#3f2a1b" />
           <rect x={PAINTING_XS[i] + 1} y={20} width={15} height={12} fill="#3f2a1b" opacity={0.35} />
-          <PixelSprite name={name} x={PAINTING_XS[i]} y={19} />
+          {fxWrap(fx, "painting", <PixelSprite name={name} x={PAINTING_XS[i]} y={19} />, i === 0 ? undefined : -1)}
         </g>
       ))}
       {!castle.mystic &&
@@ -300,14 +830,21 @@ export const CastleBackdrop = memo(function CastleBackdrop({ castle }) {
       ))}
       {TORCHES.map((x, i) => (
         <g key={x}>
-          <circle className="pf-torch-glow" cx={x + 2} cy={22} r={9} fill="#ffcf6b" opacity={0.12} style={{ animationDelay: `${-i * 0.6}s` }} />
+          {!castle.summer && (
+            <circle className="pf-torch-glow" cx={x + 2} cy={22} r={9} fill="#ffcf6b" opacity={0.12} style={{ animationDelay: `${-i * 0.6}s` }} />
+          )}
           <rect x={x + 1} y={25} width={2} height={5} fill="#3f2a1b" />
           <rect x={x} y={24} width={4} height={1} fill="#5c3d27" />
-          <g className="pf-flame" style={{ animationDelay: `${-i * 0.37}s` }}>
-            <rect x={x} y={21} width={4} height={3} fill="#f08a24" />
-            <rect x={x + 1} y={19} width={2} height={3} fill="#f7d046" />
-            <rect x={x + 1.5} y={18} width={1} height={1} fill="#fff3b0" />
-          </g>
+          {castle.summer ? (
+            // удень смолоскип не горить — лише обгорілий кінчик
+            <rect x={x + 0.5} y={22} width={3} height={2} fill="#2b2420" />
+          ) : (
+            <g className="pf-flame" style={{ animationDelay: `${-i * 0.37}s` }}>
+              <rect x={x} y={21} width={4} height={3} fill="#f08a24" />
+              <rect x={x + 1} y={19} width={2} height={3} fill="#f7d046" />
+              <rect x={x + 1.5} y={18} width={1} height={1} fill="#fff3b0" />
+            </g>
+          )}
         </g>
       ))}
       {/* Дубова підлога */}
@@ -321,6 +858,9 @@ export const CastleBackdrop = memo(function CastleBackdrop({ castle }) {
           ))}
         </g>
       ))}
+      {castle.festive && <CastleGarlands />}
+      {castle.summer && <CastleSummer />}
+      {castle.autumn && <CastleAutumn />}
       {castle.props.map(([name, x], i) => {
         const { h } = spriteSize(name);
         return <PixelSprite key={`cp${i}`} name={name} x={x} y={59 - h} />;
@@ -332,26 +872,35 @@ export const CastleBackdrop = memo(function CastleBackdrop({ castle }) {
 const reduceMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Репліка: виростає, текст друкується по букві, після кінця — зменшується й зникає (onDone). */
-const SpeechBubble = ({ bubble, onDone }) => {
+const SpeechBubble = ({ bubble, onDone, closeLabel }) => {
   const chars = useMemo(() => Array.from(bubble.text), [bubble.text]);
   const [shown, setShown] = useState(() => (reduceMotion() ? chars.length : 0));
   const [closing, setClosing] = useState(false);
   const doneRef = useRef(onDone);
+  const startRef = useRef(null);
   useEffect(() => {
     doneRef.current = onDone;
   });
   useEffect(() => {
     let id;
     if (closing) id = setTimeout(() => doneRef.current(bubble), 240);
-    // друк: 260 мс на появу + не довше ~2,7 с на весь текст (коротка фраза — по 34 мс на букву)
-    else if (shown < chars.length) id = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 260 : Math.min(34, 2700 / chars.length));
+    // друк: на клік — швидко (до ~1,8 с, по 28 мс на букву); сам по собі — до ~3,5 с (по 45 мс на букву), коротка фраза — швидше
+    else if (shown < chars.length) {
+      // букви рахуємо від часу початку, а не від кожного таймера: якщо сторінка зайнята, друк не відстає
+      const step = bubble.passive ? Math.min(45, 3500 / chars.length) : Math.min(28, 1800 / chars.length);
+      if (startRef.current == null) startRef.current = performance.now() + 200;
+      id = setTimeout(() => {
+        const n = Math.floor((performance.now() - startRef.current) / step) + 1;
+        setShown(Math.min(chars.length, Math.max(shown, n)));
+      }, shown === 0 ? 200 : Math.max(16, step));
+    }
     // висить довго: щонайменше 6 с, довга фраза — ~90 мс на букву
     else id = setTimeout(() => setClosing(true), Math.max(6000, chars.length * 90));
     return () => clearTimeout(id);
   }, [shown, closing, chars.length, bubble]);
   return (
     <div
-      className={`pf-pop pf-bubble${closing ? " pf-bubble-out" : " pf-bubble-in"}`}
+      className={`pf-pop pf-bubble${bubble.song ? " pf-song" : ""}${closing ? " pf-bubble-out" : " pf-bubble-in"}`}
       role={bubble.passive ? undefined : "status"}
       onClick={() => setClosing(true)}
       style={{
@@ -361,7 +910,28 @@ const SpeechBubble = ({ bubble, onDone }) => {
         "--arrow": `${bubble.anchor.arrow}px`,
       }}
     >
-      <b>{bubble.title}</b>
+      <button
+        type="button"
+        className="pf-bubble-close"
+        aria-label={closeLabel}
+        onClick={(ev) => {
+          ev.stopPropagation();
+          setClosing(true);
+        }}
+      >
+        <FiX aria-hidden="true" />
+      </button>
+      <b>
+        {bubble.title}
+        {bubble.song && <FiMusic className="pf-note" aria-hidden="true" />}
+      </b>
+      {bubble.song && (
+        <span className="pf-notes" aria-hidden="true">
+          <FiMusic />
+          <FiMusic />
+          <FiMusic />
+        </span>
+      )}
       <span aria-hidden="true">
         {chars.slice(0, shown).join("")}
         <span className="pf-type-rest">{chars.slice(shown).join("")}</span>
@@ -392,17 +962,64 @@ const Bunting = () => {
 const PixelFestiveFooter = () => {
   const { t, i18n } = useTranslation();
   const realToday = useToday();
-  // Перемикач місяців (лише в режимі розробки): переглянути сцену будь-якого місяця
-  const [monthView, setMonthView] = useState(null);
+  // Місяць — завжди поточний (задля інтриги перемикача немає). Лише в режимі розробки можна підглянути інший: ?pfMonth=0…11
+  const [monthView] = useState(() => {
+    if (!import.meta.env.DEV || typeof location === "undefined") return null;
+    const raw = new URLSearchParams(location.search).get("pfMonth");
+    const n = raw == null ? NaN : Number(raw);
+    return Number.isInteger(n) && n >= 0 && n <= 11 ? n : null;
+  });
   const today = monthView == null ? realToday : new Date(realToday.getFullYear(), monthView, 15);
   const month = today.getMonth();
   const year = today.getFullYear();
   const dom = monthView == null ? today.getDate() : 0; // в іншому місяці «сьогодні» не підсвічуємо
+  // свята сьогодні (для фраз Кейт); у місяці з перемикача — усі свята місяця
+  const holidays = useMemo(
+    () => festiveEventsInMonth(year, month).filter((e) => dom === 0 || e.dom === dom).map((e) => e.key),
+    [year, month, dom],
+  );
   const xmas = isChristmasSeason(today);
+  // поки браузер вільний — довантажуємо шари всіх варіантів героїв (подарунок, танець, човен…), щоб при зміні не блимали
+  useEffect(() => {
+    const all = [...DOMINO_LAYERS, ...DOMINO_XMAS_LAYERS, ...KATE_LAYERS, ...KATE_XMAS_LAYERS].map(([, src]) => src);
+    const run = () => all.forEach(preload);
+    if (typeof requestIdleCallback === "function") {
+      const id = requestIdleCallback(run, { timeout: 4000 });
+      return () => cancelIdleCallback(id);
+    }
+    const id = setTimeout(run, 1500);
+    return () => clearTimeout(id);
+  }, []);
+  // Чарівний предмет місяця: фільтр на всю сцену на 3 с
+  const [fxFilter, setFxFilter] = useState(null);
+  const fxTimer = useRef(null);
+  useEffect(() => () => clearTimeout(fxTimer.current), []);
+  const fxConf = MONTH_FX[month];
+  const fx = useMemo(
+    () =>
+      fxConf && {
+        ...fxConf,
+        label: t("ui.PixelFestive.fx"),
+        run: () => {
+          clearTimeout(fxTimer.current);
+          setFxFilter(fxConf.filter);
+          fxTimer.current = setTimeout(() => setFxFilter(null), 3000);
+        },
+      },
+    [fxConf, t],
+  );
   const scene = MONTH_SCENES[month];
   const castle = scene.castle;
-  const noItems = !!castle?.noItems;
-  const events = useMemo(() => (noItems ? [] : festiveEventsInMonth(year, month)), [year, month, noItems]);
+  const valentine = !!scene.valentine; // Кейт тримає валентинку (лютий)
+  const dance = !!scene.dance; // шлюбний танець Доміно, Кейт присідає (лютий, березень)
+  const sceneFilter = fxFilter || scene.dim || null; // серпень: затемнення приглушує всю сцену
+  const boat = !!scene.boat; // червень: обоє в човні з вудками
+  const noPaper = xmas || dance || boat; // без газети: свята, танець, човен (тоді видно бороду)
+  const noItems = !!(castle?.noItems || scene.noItems);
+  const events = useMemo(
+    () => (noItems ? [] : festiveEventsInMonth(year, month).filter((e) => !SCENE_HIDDEN.has(e.key) && !scene.hideEvents?.includes(e.key))),
+    [year, month, noItems, scene],
+  );
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const hasTodayEvent = events.some((e) => e.dom === dom);
 
@@ -412,7 +1029,8 @@ const PixelFestiveFooter = () => {
   // Видима частина «стрічки свят» у координатах сцени: від правого краю Доміно й Кейт до правого краю екрана
   const [lane, setLane] = useState({ from: 14, to: SCENE_W - 14 });
   const lineIndex = useRef({ domino: 0, kate: 0 });
-  const passiveIndex = useRef({ domino: 0, kate: 0, turn: 0 });
+  const passiveIndex = useRef(readStore(PASSIVE_KEY, { domino: 0, kate: 0, turn: 0 }));
+  const [talkSelf, setTalkSelf] = useState(() => readStore(TALK_KEY, true) !== false);
   const dominoRef = useRef(null);
   const kateRef = useRef(null);
   const rootRef = useRef(null);
@@ -469,6 +1087,7 @@ const PixelFestiveFooter = () => {
       text: t(`ui.PixelFestive.${key}`),
       anchor: anchorFor(node, rootRef.current),
       passive,
+      song: SONGS.has(key),
       next: REPLIES[key],
     };
   };
@@ -483,7 +1102,7 @@ const PixelFestiveFooter = () => {
 
 
   const onCharacter = (who, el) => {
-    const lines = linesFor(who, { xmas, month, scene }).click;
+    const lines = linesFor(who, { xmas, month, scene, holidays }).click;
     const i = lineIndex.current[who] % lines.length;
     lineIndex.current[who] += 1;
     setBubble(speech(who, lines[i], { el }));
@@ -491,19 +1110,20 @@ const PixelFestiveFooter = () => {
 
   // Час від часу Доміно або Кейт самі кажуть щось до ситуації (коли сцена на екрані й ніхто не говорить)
   useEffect(() => {
-    if (paused || bubble) return undefined;
+    if (paused || bubble || !talkSelf) return undefined;
     const id = setTimeout(() => {
       const state = passiveIndex.current;
       const who = state.turn % 2 === 0 ? "domino" : "kate";
       state.turn += 1;
-      const lines = linesFor(who, { xmas, month, scene }).passive;
+      const lines = linesFor(who, { xmas, month, scene, holidays }).passive;
       if (!lines.length) return;
       const key = lines[state[who] % lines.length];
       state[who] += 1;
+      writeStore(PASSIVE_KEY, state);
       setBubble(speech(who, key, { passive: true }));
     }, 25000);
     return () => clearTimeout(id);
-  }, [paused, bubble, xmas, month, scene, t]);
+  }, [paused, bubble, talkSelf, xmas, month, scene, holidays, t]);
 
   const onEvent = (e, el) => {
     bubbleId.current += 1;
@@ -563,31 +1183,35 @@ const PixelFestiveFooter = () => {
       aria-label={t("ui.PixelFestive.title")}
     >
       <p className="pf-hint">{t("ui.PixelFestive.hint")}</p>
-      {import.meta.env.DEV && (
-        <div className="pf-month-switch" onClick={(ev) => ev.stopPropagation()}>
-          <button type="button" aria-label="-1" onClick={() => setMonthView((month + 11) % 12)}>
-            <FiChevronLeft />
-          </button>
-          <span>{new Intl.DateTimeFormat(i18n.language, { month: "long" }).format(today)}</span>
-          <button type="button" aria-label="+1" onClick={() => setMonthView((month + 1) % 12)}>
-            <FiChevronRight />
-          </button>
-          {monthView != null && (
-            <button type="button" aria-label="reset" onClick={() => setMonthView(null)}>
-              <FiRotateCcw />
-            </button>
-          )}
-        </div>
+      {fxFilter && fx?.chat && (
+        // жовтень: негатив і повідомлення в стилі ігрового чату
+        <p className="pf-mc-chat" role="status">
+          {fx.chat}
+        </p>
       )}
+      <label className="pf-talk" onClick={(ev) => ev.stopPropagation()}>
+        <input
+          type="checkbox"
+          checked={talkSelf}
+          onChange={(ev) => {
+            setTalkSelf(ev.target.checked);
+            writeStore(TALK_KEY, ev.target.checked);
+            // зняли галочку посеред розмови — недоказана сама репліка зникає
+            if (!ev.target.checked) setBubble((cur) => (cur?.passive ? null : cur));
+          }}
+        />
+        {t("ui.PixelFestive.talkSelf")}
+      </label>
       <svg
         ref={svgRef}
         className="pf-svg"
+        style={sceneFilter ? { filter: sceneFilter } : undefined}
         viewBox={`0 0 ${SCENE_W} ${SCENE_H}`}
         preserveAspectRatio="xMidYMax slice"
         shapeRendering="crispEdges"
         onClick={onSceneClick}
       >
-        <SceneBackdrop scene={scene} month={month} />
+        <SceneBackdrop scene={scene} month={month} fx={fx} />
         {castle ? (
           <>
             {/* У замку сніг і дощ ідуть лише за вікнами */}
@@ -597,7 +1221,7 @@ const PixelFestiveFooter = () => {
             <g clipPath="url(#pf-win)">
               <SceneWeather scene={scene} />
             </g>
-            <CastleBackdrop castle={castle} />
+            <CastleBackdrop castle={castle} fx={fx} />
           </>
         ) : (
           <SceneWeather scene={scene} />
@@ -614,6 +1238,18 @@ const PixelFestiveFooter = () => {
           const cx = lane.from + ((e.dom - 1) / Math.max(1, daysInMonth - 1)) * (lane.to - lane.from);
           const x = Math.round(cx - (w * scale) / 2);
           const y = 58 - h * scale;
+          // silentItems: предмети лише прикрашають сцену — без тексту свята на клік
+          if (scene.silentItems)
+            return (
+              <g key={`${e.key}-${i}`} className={`pf-item pf-item-silent${isToday ? " pf-item-today" : ""}${isPast ? " pf-item-past" : ""}`} aria-hidden="true">
+                <PixelSprite name={name} x={x} y={y} scale={scale} />
+                {isToday &&
+                  e.items.slice(1).map((extra, j) => {
+                    const s = spriteSize(extra);
+                    return <PixelSprite key={extra + j} name={extra} x={x + w * scale + 1 + j * 9} y={58 - s.h} />;
+                  })}
+              </g>
+            );
           return (
             <g
               key={`${e.key}-${i}`}
@@ -648,11 +1284,14 @@ const PixelFestiveFooter = () => {
       </svg>
 
       {/* Доміно й Кейт стоять поруч: біля ялинки (святковий період) або біля вазона */}
-      <div className={`pf-cast${xmas ? " pf-cast-xmas" : ""}${castle ? " pf-cast-castle" : ""}`}>
+      <div
+        className={`pf-cast${xmas ? " pf-cast-xmas" : ""}${castle ? " pf-cast-castle" : ""}${dance ? " pf-cast-valentine" : ""}${boat ? " pf-cast-boat" : ""}${scene.noShadow ? " pf-cast-noshadow" : ""}`}
+        style={sceneFilter ? { filter: sceneFilter } : undefined}
+      >
         <div className="pf-cast-row">
           <div className={`pf-domino${bubble?.who === "domino" || bubble?.who === "kate" ? " pf-look-kate" : ""}`} ref={dominoRef} {...characterProps("domino")}>
             <div className="pf-char-body">
-              <Layered who="d" layers={xmas ? DOMINO_XMAS_LAYERS : DOMINO_LAYERS} w={317} h={276}>
+              <Layered who="d" layers={noPaper ? DOMINO_XMAS_LAYERS : DOMINO_LAYERS} w={317} h={276}>
                 {xmas && (
                   <>
                     {!castle && (
@@ -670,7 +1309,24 @@ const PixelFestiveFooter = () => {
           {castle ? (
             <div className="pf-table" aria-hidden="true">
               {castle.mystic && (
-                <div className="pf-mystic">
+                <div
+                  className={`pf-mystic${fx?.on === "mystic" ? " pf-fx-html" : ""}`}
+                  {...(fx?.on === "mystic" && {
+                    role: "button",
+                    tabIndex: 0,
+                    "aria-label": fx.label,
+                    onClick: (ev) => {
+                      ev.stopPropagation();
+                      fx.run();
+                    },
+                    onKeyDown: (ev) => {
+                      if (ev.key === "Enter" || ev.key === " ") {
+                        ev.preventDefault();
+                        fx.run();
+                      }
+                    },
+                  })}
+                >
                   <img src={mysticImg} alt="" width={72} height={48} draggable={false} />
                 </div>
               )}
@@ -695,6 +1351,15 @@ const PixelFestiveFooter = () => {
                 })}
               </div>
             </div>
+          ) : boat ? (
+            <div className="pf-boat" aria-hidden="true">
+              {/* вудки позаду героїв, корпус — попереду (лапи за бортом) */}
+              <PixelIcon name="boatRods" height={1} className="pf-boat-svg pf-boat-rods" />
+              <PixelIcon name="boatHull" height={1} className="pf-boat-svg pf-boat-hull" />
+              <PixelIcon name="boatWater" height={1} className="pf-boat-water" preserveAspectRatio="none" colors={{ L: "#081a31", M: "#3a6aa0" }} />
+            </div>
+          ) : dance ? (
+            <div className="pf-gap" aria-hidden="true" />
           ) : xmas ? (
             <div className="pf-xmas-tree" aria-hidden="true">
               <PixelIcon name="bigTree" height={1} className="pf-tree-svg" />
@@ -709,9 +1374,11 @@ const PixelFestiveFooter = () => {
           )}
           <div className={`pf-kate${kateTalking ? " pf-stopped" : ""}`} ref={kateRef} {...characterProps("kate")}>
             <div className="pf-char-body">
-              <div className={xmas || castle ? "pf-kate-still" : "pf-kate-tilt"}>
-                <Layered who="k" layers={xmas || castle ? KATE_XMAS_LAYERS : KATE_LAYERS} w={253} h={223}>
-                  {xmas ? (
+              <div className={xmas || castle || boat ? "pf-kate-still" : dance ? "pf-kate-still pf-kate-crouch" : "pf-kate-tilt"}>
+                <Layered who="k" layers={xmas || castle || dance || boat ? KATE_XMAS_LAYERS : KATE_LAYERS} w={253} h={223}>
+                  {valentine ? (
+                    <PixelIcon name="valentine" height={1} className="pf-held pf-valentine" />
+                  ) : xmas ? (
                     <span className="pf-vertep" aria-hidden="true">
                       <span className="pf-pole" />
                       <PixelIcon name="starRibbons" height={1} className="pf-held pf-ribbons" />
@@ -719,7 +1386,8 @@ const PixelFestiveFooter = () => {
                         <PixelIcon name="vertepStar" height={1} className="pf-star-svg" />
                       </span>
                     </span>
-                  ) : castle ? null : (
+                  ) : castle || dance || boat ? null : (
+                    // краплі з лійки — лише коли лійка в руках (у танці лійки немає)
                     <span className="pf-water" aria-hidden="true">
                       <i />
                       <i />
@@ -734,7 +1402,7 @@ const PixelFestiveFooter = () => {
         </div>
       </div>
 
-      {bubble && <SpeechBubble key={bubble.id} bubble={bubble} onDone={onBubbleDone} />}
+      {bubble && <SpeechBubble key={bubble.id} bubble={bubble} onDone={onBubbleDone} closeLabel={t("common.close")} />}
     </section>
   );
 };

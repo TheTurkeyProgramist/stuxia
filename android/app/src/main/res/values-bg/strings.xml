@@ -5,7 +5,7 @@
     <string name="widget_loading">Зареждам времето…</string>
     <string name="widget_refresh">Обнови</string>
     <string name="widget_feels">Усеща се %1$s</string>
-    <string name="widget_wind">💨 %1$s м/с</string>
+    <string name="widget_wind">%1$s м/с</string>
     <string name="wmo_clear">Ясно</string>
     <string name="wmo_cloudy">Облачно</string>
     <string name="wmo_fog">Мъгла</string>

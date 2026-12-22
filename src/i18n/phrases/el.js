@@ -1,4 +1,4 @@
-// Φράσεις της Stykhiia στα ελληνικά — ίδια σειρά και πλήθος με το utils/funPhrases.js
+// Φράσεις της Stuxia στα ελληνικά — ίδια σειρά και πλήθος με το utils/funPhrases.js
 export const PREFIXES = ["Γεγονός", "Συμβουλή"];
 
 export const JOKES = [

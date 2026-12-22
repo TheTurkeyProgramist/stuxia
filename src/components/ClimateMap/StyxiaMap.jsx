@@ -228,7 +228,8 @@ const Root = styled.div`
   inset: 0;
   ${(p) => themeTokens(p.$dark)}
   background: var(--sx-bg);
-  container-type: inline-size;
+  /* size (а не inline-size): меню бургера займає всю карту через cqw/cqh. Root має inset: 0, розмір від батька */
+  container-type: size;
   font-family: var(--font-family);
   transition: bottom 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -277,14 +278,15 @@ const Root = styled.div`
   }
   ${(p) => (p.$dark ? ".maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }" : "")}
 
-  /* Телефон: масштаб менший і ближче до краю — більше місця рядам кнопок угорі */
-  @media (max-width: 480px) {
+  /* Вузька мапа (телефон): масштаб менший і ближче до краю — більше місця рядам кнопок угорі.
+     Контейнерні запити (Root — container), а не ширина вікна: мапа буває вужча за екран */
+  @container (max-width: 600px) {
     .maplibregl-ctrl-top-right .maplibregl-ctrl {
-      margin: 8px 4px 0 0;
+      margin: 6px 4px 0 0;
     }
     .maplibregl-ctrl-group button {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
     }
   }
 
@@ -465,18 +467,20 @@ const Dock = styled.div`
   position: absolute;
   top: 8px;
   left: 8px;
-  z-index: 2;
+  /* Відкрите меню бургера — над панеллю часу й картками */
+  z-index: ${(p) => (p.$menu ? 7 : 2)};
   display: flex;
   align-items: center;
   gap: 6px;
   ${(p) => revealed(p.$show)}
 
-  /* телефон: два ряди — шар і «Місто», під ними решта; праворуч лишаємо місце масштабу */
-  @media (max-width: 480px) {
-    left: 4px;
-    right: 32px;
-    flex-wrap: wrap;
-    gap: 5px;
+  /* Вузька мапа: два компактні ряди — шар, «Місто» й висота; під ними іконки. Праворуч — місце масштабу */
+  @container (max-width: 600px) {
+    top: 6px;
+    left: 6px;
+    right: 36px;
+    flex-wrap: nowrap;
+    gap: 4px;
 
     /* Кнопка шару розтягується, тож «Місто» стоїть впритул до вибору висоти */
     [data-layer] {
@@ -488,14 +492,133 @@ const Dock = styled.div`
   }
 `;
 
+// Бургер: лише на вузькій мапі. Відкриває меню зі швидкими кнопками (DockMenu)
+const Burger = styled.button`
+  display: none;
+
+  @container (max-width: 600px) {
+    position: relative;
+    z-index: 8; /* над меню: ✕ закриває його */
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 32px;
+    padding: 0;
+    border-radius: 4px;
+    border: 1px solid ${(p) => (p.$open ? "#ffd166" : "var(--sx-border)")};
+    background: ${(p) => (p.$open ? "rgba(245, 158, 11, 0.95)" : "var(--sx-surface)")};
+    color: ${(p) => (p.$open ? "#2a1500" : "var(--sx-text)")};
+    font-size: 18px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid #ffd166;
+      outline-offset: 2px;
+    }
+  }
+`;
+
+// Обгортка швидких кнопок. Широка мапа — обгортки ніби немає (display: contents), кнопки в ряду.
+// Вузька — випадне меню під бургером: кнопки в стовпчик, з підписами.
+const DockMenu = styled.div`
+  display: contents;
+
+  /* Вузька мапа: меню на всю карту (Dock стоїть на top/left 6px — зсуваємо назад). Згори — місце під ✕ */
+  @container (max-width: 600px) {
+    position: absolute;
+    top: -6px;
+    left: -6px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 100cqw;
+    height: 100cqh;
+    overflow-y: auto;
+    padding: 46px 10px 10px;
+    box-sizing: border-box;
+    background: var(--sx-popup-bg, rgba(12, 16, 28, 0.96));
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+
+    /* Закрите: прозоре, трохи вгору й неклікабельне; відкривається плавно */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px) scale(0.985);
+    transform-origin: top left;
+    pointer-events: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s linear 0.26s;
+
+    &[data-open="true"] {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      pointer-events: auto;
+      transition:
+        opacity 0.2s ease,
+        transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+        visibility 0s linear 0s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+
+      &[data-open="true"] {
+        transition: none;
+      }
+    }
+
+    /* Кнопки меню: рядок «іконка + підпис» на всю ширину */
+    button {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 10px;
+      width: 100%;
+      min-width: 0;
+      height: 34px;
+      padding: 0 10px;
+    }
+    button small {
+      display: inline;
+      font-size: 12.5px;
+    }
+    /* Підказки-тултіпи в меню не потрібні — підпис уже видно */
+    button::after,
+    button::before {
+      display: none;
+    }
+  }
+`;
+
+// Стан тривог і застереження — у меню на вузькій мапі (з карти їх прибрано, щоб не затуляли)
+const MenuNote = styled.p`
+  display: none;
+
+  @container (max-width: 600px) {
+    display: block;
+    margin: 4px 2px 0;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: pre-line;
+    color: var(--sx-text);
+    opacity: 0.85;
+  }
+`;
+
 // Місце під вибір висоти в першому ряду на телефоні (сам вибір лежить поверх, у StyxiaAltitude)
 const DockAltSpace = styled.span`
   display: none;
 
-  @media (max-width: 480px) {
+  @container (max-width: 600px) {
     display: block;
-    flex: 0 0 72px;
-    height: 38px;
+    flex: 0 0 64px;
+    height: 32px;
     pointer-events: none;
   }
 `;
@@ -505,33 +628,17 @@ const DockAltSpace = styled.span`
 const DockRow = styled.div`
   display: contents;
 
-  @media (max-width: 480px) {
+  /* У меню бургера: кнопки стовпчиком (група тривог — теж) */
+  @container (max-width: 600px) {
     display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 0;
+    flex-direction: column;
+    gap: 3px;
     width: 100%;
     min-width: 0;
 
-    & > * {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    /* група тривог теж без проміжків (div — щоб переважити її власний gap) */
     & > div {
-      gap: 0;
-    }
-
-    button {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-
-    small {
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      flex-direction: column;
+      gap: 3px;
     }
   }
 `;
@@ -558,9 +665,15 @@ const DockButton = styled.button`
     flex-shrink: 0;
   }
 
-  @media (max-width: 480px) {
-    height: 38px;
-    padding: 0 9px;
+  @container (max-width: 600px) {
+    height: 32px;
+    padding: 0 8px;
+    gap: 5px;
+    font-size: 11.5px;
+
+    svg {
+      font-size: 15px;
+    }
   }
 
   &:hover {
@@ -605,13 +718,9 @@ const DockIcon = styled(DockButton)`
     white-space: nowrap;
   }
 
-  @media (max-width: 480px) {
-    min-width: 42px;
+  @container (max-width: 600px) {
+    min-width: 34px;
     padding: 0 3px;
-
-    small {
-      font-size: 9px;
-    }
   }
 
   &:hover {
@@ -685,9 +794,10 @@ const BottomLeft = styled.div`
 
   /* Телефон: панель часу у два рядки — картки стоять вище (над підказкою з часом) й займають менше карти */
   @container (max-width: 520px) {
-    bottom: 148px;
-    gap: 4px;
-    max-width: min(230px, calc(100% - 60px));
+    bottom: 84px;
+    left: 6px;
+    gap: 3px;
+    max-width: min(210px, calc(100% - 60px));
   }
 `;
 
@@ -809,9 +919,25 @@ const LegendCard = styled.div`
   }
 
   @container (max-width: 520px) {
-    width: min(180px, 100%);
-    padding: 3px 8px 5px;
+    gap: 2px;
+    width: min(160px, 100%);
+    padding: 3px 7px 4px;
     font-size: 10px;
+
+    .head {
+      min-height: 18px;
+    }
+    .head strong {
+      font-size: 11.5px;
+      line-height: 18px;
+    }
+    .head button {
+      width: 18px;
+      height: 18px;
+    }
+    .bar {
+      height: 6px;
+    }
   }
 `;
 
@@ -844,9 +970,8 @@ const AlertChip = styled.div`
     }
   }
 
-  @container (max-width: 520px) {
-    padding: 3px 8px;
-    font-size: 10.5px;
+  @container (max-width: 600px) {
+    display: none;
   }
 `;
 
@@ -894,8 +1019,8 @@ const PickBanner = styled.div`
     outline-offset: 1px;
   }
 
-  @media (max-width: 480px) {
-    top: 100px;
+  @container (max-width: 600px) {
+    top: 80px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -992,8 +1117,8 @@ const ScenarioCard = styled.div`
   font-size: 12px;
   line-height: 1.35;
 
-  @media (max-width: 480px) {
-    top: 96px;
+  @container (max-width: 600px) {
+    top: 80px;
   }
 
   header {
@@ -1064,9 +1189,8 @@ const AlertsDisclaimer = styled.p`
   line-height: 1.35;
   white-space: pre-line;
 
-  @container (max-width: 520px) {
-    padding: 5px 7px;
-    font-size: 11px;
+  @container (max-width: 600px) {
+    display: none;
   }
 `;
 
@@ -1090,6 +1214,23 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
   const [altitude, setAltitude] = useState(0);
   const [panelOpen, setPanelOpen] = useState(readPanelOpen);
   // Легенда типово згорнута (менше закриває карту); вибір пам'ятаємо
+  // Бургер-меню швидких кнопок (лише на вузькій мапі)
+  const [menuOpen, setMenuOpen] = useState(false);
+  const dockRef = useRef(null);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    // Закриваємо дотиком поза меню (по карті) або Esc
+    const onDown = (e) => {
+      if (!dockRef.current?.contains(e.target)) setMenuOpen(false);
+    };
+    const onKey = (e) => e.key === "Escape" && setMenuOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
   const [legendOpen, setLegendOpen] = useState(() => {
     try {
       return localStorage.getItem("styxia_map_legend") === "1";
@@ -2473,6 +2614,16 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
   };
 
   const summary = alertsOn && alerts ? alertSummary(alerts.states) : null;
+  // Стан тривог одним рядком: у чипі на карті (широка) і в меню бургера (вузька)
+  const alertsMenuText = !(summary || alertsError || idle)
+    ? null
+    : idle
+      ? t("climateMap.styxia.alertsPaused")
+      : summary
+        ? alerts.source === "alerts.in.ua"
+          ? t(byRaions && raions ? "climateMap.styxia.alertsLevelsRaions" : "climateMap.styxia.alertsLevelsOblasts", byRaions && raions ? raionLevels(raions, alerts.raions, alerts.states) : oblastLevels(alerts.states))
+          : t("climateMap.styxia.alertsSummary", { active: summary.active, total: summary.total })
+        : t("climateMap.styxia.alertsError");
   const switches = [
     { id: "wind", label: t("climateMap.styxia.wind"), checked: showWind, color: "#ffd166", onChange: changeWind },
     ...(layer?.isolines
@@ -2561,24 +2712,39 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
       </Sensor>
 
       {/* Швидкі кнопки: панель, місто, тривоги, вітер, позначки */}
-      <Dock $show={!clean && !panelOpen} inert={clean || panelOpen}>
-        <DockButton data-layer type="button" aria-label={t("climateMap.styxia.openPanel")} title={t("climateMap.styxia.openPanel")} onClick={() => setPanel(true)}>
+      <Dock ref={dockRef} $menu={menuOpen} $show={!clean && !panelOpen} inert={clean || panelOpen}>
+        <Burger
+          type="button"
+          $open={menuOpen}
+          aria-expanded={menuOpen}
+          aria-controls="styxia-dock-menu"
+          aria-label={t("ui.Header.meniu")}
+          title={t("ui.Header.meniu")}
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {menuOpen ? <FiX aria-hidden="true" /> : <FiMenu aria-hidden="true" />}
+        </Burger>
+        <DockButton data-layer type="button" aria-label={t("climateMap.styxia.openPanel")} title={t("climateMap.styxia.openPanel")} onClick={() => { setMenuOpen(false); setPanel(true); }}>
           <FiLayers aria-hidden="true" />
           <LayerIcon aria-hidden="true" />
           {t(`climateMap.styxia.${layerId}`)}
         </DockButton>
+        {levels.length > 0 && (!layer || ALTITUDE_LAYERS.has(layer.id)) && <DockAltSpace aria-hidden="true" />}
+        <DockMenu id="styxia-dock-menu" data-open={menuOpen}>
         <DockIcon
           type="button"
           $on={picking}
           aria-pressed={picking}
           aria-label={t("climateMap.styxia.addCity")}
           data-tip={t("climateMap.styxia.addCity")}
-          onClick={() => setPicking(!picking)}
+          onClick={() => {
+            setPicking(!picking);
+            setMenuOpen(false);
+          }}
         >
           <FiPlus aria-hidden="true" />
           <small>{t("climateMap.styxia.dock.city")}</small>
         </DockIcon>
-        {levels.length > 0 && (!layer || ALTITUDE_LAYERS.has(layer.id)) && <DockAltSpace aria-hidden="true" />}
         <DockRow>
         {isUkrainian && (
           <AlertGroup $framed={alertsOn}>
@@ -2632,11 +2798,22 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
           <FiSun aria-hidden="true" />
           <small>{t("climateMap.styxia.dock.marks")}</small>
         </DockIcon>
-        <DockIcon type="button" aria-label={t("climateMap.styxia.hideAll")} data-tip={t("climateMap.styxia.hideAll")} onClick={() => setClean(true)}>
+        <DockIcon
+          type="button"
+          aria-label={t("climateMap.styxia.hideAll")}
+          data-tip={t("climateMap.styxia.hideAll")}
+          onClick={() => {
+            setClean(true);
+            setMenuOpen(false);
+          }}
+        >
           <FiEyeOff aria-hidden="true" />
           <small>{t("climateMap.styxia.dock.hide")}</small>
         </DockIcon>
         </DockRow>
+        {alertsOn && alertsMenuText && <MenuNote role="status">{alertsMenuText}</MenuNote>}
+        {alertsOn && <MenuNote>{t("climateMap.styxia.alertsDisclaimer")}</MenuNote>}
+        </DockMenu>
         <AnimatePresence>
         {levels.length > 0 && (!layer || ALTITUDE_LAYERS.has(layer.id)) && (
           <StyxiaAltitude
@@ -2714,15 +2891,9 @@ const StyxiaMap = ({ lat, lon, zoom, onReady, weatherCards, gpsEnabled, isDarkMo
 
       <BottomLeft data-bottom-cards $hidden={clean} inert={clean}>
         <AnimatePresence>
-        {alertsOn && (summary || alertsError || idle) && (
+        {alertsOn && alertsMenuText && (
           <AlertChip key="alerts" as={motion.div} {...riseIn} $active={Boolean(summary?.active || (alerts && Object.keys(alerts.raions).length))}>
-            {idle
-              ? t("climateMap.styxia.alertsPaused")
-              : summary
-              ? alerts.source === "alerts.in.ua"
-                ? t(byRaions && raions ? "climateMap.styxia.alertsLevelsRaions" : "climateMap.styxia.alertsLevelsOblasts", byRaions && raions ? raionLevels(raions, alerts.raions, alerts.states) : oblastLevels(alerts.states))
-                : t("climateMap.styxia.alertsSummary", { active: summary.active, total: summary.total })
-              : t("climateMap.styxia.alertsError")}
+            {alertsMenuText}
           </AlertChip>
         )}
         </AnimatePresence>

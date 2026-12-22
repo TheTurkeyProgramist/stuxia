@@ -1,4 +1,4 @@
-// جمله‌های Stykhiia به فارسی — همان ترتیب و تعداد utils/funPhrases.js
+// جمله‌های Stuxia به فارسی — همان ترتیب و تعداد utils/funPhrases.js
 export const PREFIXES = ["دانستنی", "نکته"];
 
 export const JOKES = [

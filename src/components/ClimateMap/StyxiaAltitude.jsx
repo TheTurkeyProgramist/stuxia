@@ -15,7 +15,7 @@ const Box = styled(motion.div)`
   flex-shrink: 0;
   z-index: ${(p) => (p.$open ? 5 : 2)};
 
-  @media (max-width: 480px) {
+  @container (max-width: 600px) {
     position: absolute;
     top: 0;
     right: 0;
@@ -76,12 +76,18 @@ const Toggle = styled.button`
   box-sizing: border-box;
   height: 40px;
 
-  @media (max-width: 480px) {
-    height: 38px;
-    width: 72px;
+  @container (max-width: 600px) {
+    flex-direction: row;
+    gap: 4px;
+    height: 32px;
+    width: 64px;
     padding: 0 4px;
     font-size: 10px;
     overflow: hidden;
+
+    .alt-icon {
+      font-size: 14px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

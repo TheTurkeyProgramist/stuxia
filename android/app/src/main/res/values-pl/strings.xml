@@ -5,7 +5,7 @@
     <string name="widget_loading">Wczytuję pogodę…</string>
     <string name="widget_refresh">Odśwież</string>
     <string name="widget_feels">Odczuwalna %1$s</string>
-    <string name="widget_wind">💨 %1$s m/s</string>
+    <string name="widget_wind">%1$s m/s</string>
     <string name="wmo_clear">Bezchmurnie</string>
     <string name="wmo_cloudy">Pochmurno</string>
     <string name="wmo_fog">Mgła</string>

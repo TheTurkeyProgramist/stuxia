@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import styled from "styled-components";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { OTHER_CITIES_TEXTS } from "./otherCitiesTexts.js";
+import { UA_NAMES, WORLD } from "./otherCitiesList.js";
 import { FaLocationDot, FaEarthEurope } from "react-icons/fa6";
 import { WeatherIcon } from "./WeatherConditionIcon.jsx";
 import { useAnimationsDisabled } from "../../utils/animationsPref.js";
@@ -13,43 +15,10 @@ import { UKRAINE_CITIES_40, getCityPagePath, getCityNameForLang } from "../../ut
 // Спершу міста України, далі світові. Дані вантажимо порціями — лише для відкритої сторінки
 // (один пакетний запит Open-Meteo на сторінку), кеш по містах на 30 хв.
 
-// Українські — як у Синоптика
-const UA_NAMES = [
-  "Київ", "Харків", "Дніпро", "Одеса", "Донецьк", "Запоріжжя", "Львів", "Кривий Ріг",
-  "Миколаїв", "Маріуполь", "Луганськ", "Макіївка", "Севастополь", "Вінниця", "Сімферополь",
-  "Херсон", "Полтава", "Чернігів", "Черкаси", "Суми", "Горлівка", "Житомир", "Кам'янське",
-  "Хмельницький", "Кропивницький", "Рівне", "Чернівці", "Кременчук", "Тернопіль",
-  "Івано-Франківськ", "Луцьк", "Біла Церква", "Краматорськ", "Мелітополь", "Керч", "Нікополь",
-];
-
-// Світові: [назва, English, широта, довгота]
-const WORLD = [
-  ["Варшава", "Warsaw", 52.23, 21.01], ["Берлін", "Berlin", 52.52, 13.4], ["Париж", "Paris", 48.86, 2.35],
-  ["Лондон", "London", 51.51, -0.13], ["Рим", "Rome", 41.9, 12.5], ["Мадрид", "Madrid", 40.42, -3.7],
-  ["Лісабон", "Lisbon", 38.72, -9.14], ["Прага", "Prague", 50.08, 14.44], ["Відень", "Vienna", 48.21, 16.37],
-  ["Будапешт", "Budapest", 47.5, 19.04], ["Бухарест", "Bucharest", 44.43, 26.1], ["Софія", "Sofia", 42.7, 23.32],
-  ["Афіни", "Athens", 37.98, 23.73], ["Стамбул", "Istanbul", 41.01, 28.98], ["Вільнюс", "Vilnius", 54.69, 25.28],
-  ["Рига", "Riga", 56.95, 24.11], ["Таллінн", "Tallinn", 59.44, 24.75], ["Гельсінкі", "Helsinki", 60.17, 24.94],
-  ["Стокгольм", "Stockholm", 59.33, 18.07], ["Осло", "Oslo", 59.91, 10.75], ["Копенгаген", "Copenhagen", 55.68, 12.57],
-  ["Амстердам", "Amsterdam", 52.37, 4.9],
-  ["Дублін", "Dublin", 53.35, -6.26], ["Кишинів", "Chisinau", 47.01, 28.86],
-  ["Мінськ", "Minsk", 53.9, 27.57], ["Ванкувер", "Vancouver", 49.28, -123.12], ["Тбілісі", "Tbilisi", 41.72, 44.79],
-  ["Єреван", "Yerevan", 40.18, 44.51], ["Баку", "Baku", 40.41, 49.87], ["Анкара", "Ankara", 39.93, 32.86],
-  ["Єрусалим", "Jerusalem", 31.77, 35.21], ["Дубай", "Dubai", 25.2, 55.27], ["Тегеран", "Tehran", 35.69, 51.39],
-  ["Каїр", "Cairo", 30.04, 31.24], ["Найробі", "Nairobi", -1.29, 36.82], ["Лагос", "Lagos", 6.52, 3.38],
-  ["Кейптаун", "Cape Town", -33.92, 18.42], ["Алмати", "Almaty", 43.24, 76.89], ["Ташкент", "Tashkent", 41.3, 69.24],
-  ["Делі", "Delhi", 28.61, 77.21], ["Мумбаї", "Mumbai", 19.08, 72.88], ["Бангкок", "Bangkok", 13.76, 100.5],
-  ["Сінгапур", "Singapore", 1.35, 103.82], ["Джакарта", "Jakarta", -6.21, 106.85], ["Пекін", "Beijing", 39.9, 116.41],
-  ["Шанхай", "Shanghai", 31.23, 121.47], ["Сеул", "Seoul", 37.57, 126.98], ["Токіо", "Tokyo", 35.68, 139.69],
-  ["Сідней", "Sydney", -33.87, 151.21], ["Мельбурн", "Melbourne", -37.81, 144.96], ["Окленд", "Auckland", -36.85, 174.76],
-  ["Нью-Йорк", "New York", 40.71, -74.01], ["Вашингтон", "Washington", 38.91, -77.04], ["Чикаго", "Chicago", 41.88, -87.63],
-  ["Лос-Анджелес", "Los Angeles", 34.05, -118.24], ["Торонто", "Toronto", 43.65, -79.38], ["Мехіко", "Mexico City", 19.43, -99.13],
-  ["Лима", "Lima", -12.05, -77.04], ["Сан-Паулу", "Sao Paulo", -23.55, -46.63], ["Буенос-Айрес", "Buenos Aires", -34.6, -58.38],
-];
-
 const CYRILLIC = new Set(["uk", "be", "bg"]);
 const PAGE_SIZE = 24; // 4 колонки × 6 рядів (на вужчих екранах колонок менше, рядів більше)
 const PAGE_SIZE_PHONE = 6; // одна колонка — не робимо сторінку надто довгою
+const PHONE_PAGES = 5; // на телефоні менше міст: 5 сторінок по 6, а не 16
 const PHONE_QUERY = "(max-width: 560px)";
 
 const useIsPhone = () => {
@@ -79,50 +48,7 @@ const openOrAddCard = (city) => {
 const CACHE_KEY = "other_cities_weather_v2";
 const CACHE_TTL_MS = 30 * 60 * 1000;
 
-const TEXTS = {
-  uk: {
-    title: "Погода в інших населених пунктах",
-    weather: "Погода",
-    clear: "Ясно",
-    fewClouds: "Невелика хмарність",
-    variable: "Мінлива хмарність",
-    partly: "Хмарно з проясненнями",
-    overcast: "Суцільна хмарність",
-    fog: "Туман",
-    drizzle: "Мряка",
-    rain: "Дощ",
-    sleet: "Дощ зі снігом",
-    showers: "Злива",
-    snow: "Сніг",
-    thunder: "Гроза",
-    error: "Не вдалося завантажити погоду. Спробуйте пізніше.",
-    retry: "Спробувати ще",
-    next: "Вперед",
-    prev: "Назад",
-    loading: "Завантаження…",
-  },
-  en: {
-    title: "Weather in other places",
-    weather: "Weather",
-    clear: "Clear",
-    fewClouds: "Few clouds",
-    variable: "Variable cloudiness",
-    partly: "Cloudy with clear spells",
-    overcast: "Overcast",
-    fog: "Fog",
-    drizzle: "Drizzle",
-    rain: "Rain",
-    sleet: "Sleet",
-    showers: "Showers",
-    snow: "Snow",
-    thunder: "Thunderstorm",
-    error: "Couldn't load the weather. Try again later.",
-    retry: "Try again",
-    next: "Next",
-    prev: "Back",
-    loading: "Loading…",
-  },
-};
+const TEXTS = OTHER_CITIES_TEXTS;
 
 const fmtTemp = (n) => {
   const r = Math.round(n);
@@ -238,6 +164,18 @@ const Heading = styled.h2`
   font-size: 17px;
   font-weight: 600;
   text-align: center;
+
+  /* Телефон: заголовок в один рядок */
+  @media (max-width: 560px) {
+    font-size: 15px;
+    white-space: nowrap;
+
+    & > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
 `;
 
 const Grid = styled.div`
@@ -404,7 +342,7 @@ const Note = styled.div`
 const OtherCitiesWeather = ({ isDarkMode = true, isStickyBgMode = false }) => {
   const { i18n } = useTranslation();
   const lang = (i18n.language || "uk").split("-")[0];
-  const tx = TEXTS[lang] || (lang === "uk" ? TEXTS.uk : TEXTS.en);
+  const tx = TEXTS[lang] || TEXTS.en;
   const animationsOff = useAnimationsDisabled();
 
   const cities = useMemo(() => {
@@ -428,8 +366,9 @@ const OtherCitiesWeather = ({ isDarkMode = true, isStickyBgMode = false }) => {
     return all.slice(0, all.length - (all.length % PAGE_SIZE));
   }, [lang]);
 
-  const pageSize = useIsPhone() ? PAGE_SIZE_PHONE : PAGE_SIZE;
-  const pageCount = Math.ceil(cities.length / pageSize);
+  const phone = useIsPhone();
+  const pageSize = phone ? PAGE_SIZE_PHONE : PAGE_SIZE;
+  const pageCount = phone ? Math.min(PHONE_PAGES, Math.ceil(cities.length / pageSize)) : Math.ceil(cities.length / pageSize);
   const rootRef = useRef(null);
   const dirRef = useRef(1);
   const [visible, setVisible] = useState(false);
@@ -499,7 +438,7 @@ const OtherCitiesWeather = ({ isDarkMode = true, isStickyBgMode = false }) => {
     <Wrap ref={rootRef} $isDarkMode={isDarkMode} $sticky={isStickyBgMode} role="region" aria-label={tx.title}>
       <Heading>
         <FaEarthEurope aria-hidden="true" />
-        {tx.title}
+        <span>{tx.title}</span>
       </Heading>
       <Viewport>
         <AnimatePresence mode="wait" initial={false} custom={dirRef.current}>

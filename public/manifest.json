@@ -18,6 +18,25 @@
     { "src": "/icons/maskable-192.png", "type": "image/png", "sizes": "192x192", "purpose": "maskable" },
     { "src": "/icons/maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
   ],
+  "widgets": [
+    {
+      "name": "Стихія — погода зараз",
+      "short_name": "Стихія",
+      "description": "Погода зараз і на найближчі години для головного міста зі Стихії",
+      "tag": "stuxia-now",
+      "template": "stuxia-now",
+      "ms_ac_template": "/widgets/now-template.json",
+      "data": "/widgets/now-data.json",
+      "type": "application/json",
+      "screenshots": [
+        { "src": "/widgets/screenshot-now.png", "sizes": "600x400", "label": "Зразок віджета «Погода зараз»" }
+      ],
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }],
+      "auth": false,
+      "update": 1800,
+      "multiple": false
+    }
+  ],
   "shortcuts": [
     {
       "name": "Карта й тривоги",

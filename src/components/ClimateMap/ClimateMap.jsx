@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect, lazy, Suspense } from "react";
+import React, { useState, useMemo, useRef, useEffect, useCallback, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import styled, { keyframes, css, StyleSheetManager } from "styled-components";
@@ -54,52 +54,58 @@ import SourceDock from "./SourceDock.jsx";
 // Ctrl + Alt + O: Закріпити/відкріпити локацію
 // Ctrl + Alt + K: Відкрити/закрити налаштування
 // (Ctrl + Shift + ... не використовуємо: Ctrl+Shift+W закриває вікно браузера, M/P/K зайняті Chrome/Firefox)
-// Шапка карти на телефоні: назва й кнопка налаштувань — дві рівні половини одного ряду
+// Шапка карти на телефоні: одна смуга, прикріплена до верху мапи — назва зліва, налаштування справа.
+// position + z-index: смуга завжди над сусідніми шарами, назва не ховається під ними.
 const MobileHeader = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 6px;
-`;
-
-const AihelpTitle = styled.div`
+  position: relative;
+  z-index: 11;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 5px 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  background: ${(p) => (p.$isDarkMode ? "rgba(15, 16, 22, 0.92)" : "rgba(255, 255, 255, 0.92)")};
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+  /* На вузькому екрані довгі назви обрізаються трикрапкою, а не виходять за край */
+  strong,
+  h2 > span > span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  button > span {
+    min-width: 0;
+  }
+`;
+
+const AihelpTitle = styled.h2`
+  display: flex;
+  align-items: center;
   min-width: 0;
-  min-height: 38px;
-  box-sizing: border-box;
-  padding: 3px 6px;
-  border-radius: 10px;
-  text-align: center;
+  margin: 0;
   line-height: 1.25;
-  font-size: 12px;
+  font-size: 15px;
   font-family: var(--font-family);
   font-weight: 700;
   color: ${(props) => (props.$isDarkMode ? "#ffffff" : "#111111")};
-  border: 1px solid ${(props) => (props.$isDarkMode ? "rgba(255, 255, 255, 0.16)" : "rgba(0, 0, 0, 0.12)")};
-  background: ${(props) =>
-    props.$isStickyBgMode
-      ? props.$isDarkMode ? "rgba(15, 15, 25, 0.75)" : "rgba(255, 255, 255, 0.75)"
-      : props.$isDarkMode ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.05)"};
-  ${(props) => props.$isStickyBgMode && "backdrop-filter: blur(12px);"}
 `;
 /* Іконка над назвою мапи (телефон), від планшета — зліва від тексту */
 const MapTitleContent = styled.span`
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
-  gap: 1px;
+  gap: 7px;
+  min-width: 0;
 
   & > svg {
     flex-shrink: 0;
-    font-size: 15px;
+    font-size: 16px;
     color: #00afce;
-  }
-
-  @media (min-width: 768px) {
-    flex-direction: row;
-    gap: 7px;
   }
 `;
 const OuterContainer = styled.div`
@@ -712,6 +718,10 @@ const SettingsButtonLabel = styled.span`
     font-size: 15px;
   }
 
+  /* В один рядок: іконка ліворуч від назви */
+  flex-direction: row;
+  gap: 6px;
+
   @media (min-width: 768px) {
     flex-direction: row;
     justify-content: center;
@@ -1136,6 +1146,15 @@ const MapLayout = styled.div`
   /* На телефонах бічної панелі немає — порожня колонка стискала карту у вузьку смужку */
   @media (max-width: 767.98px) {
     grid-template-columns: minmax(0, 1fr);
+
+    /* Верх мапи прилягає до шапки-смуги (MobileHeader); висота — 560 × 3/4 − 15% ≈ 357px.
+       Ряд джерел під мапою стиснуто ($tall) — мапа забирає його місце */
+    & > ${MapWrapper} {
+      min-height: ${(p) => (p.$tall ? 437 : 357)}px;
+      transition: min-height 0.3s ease;
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
     /* Одразу під картою стоїть перемикач джерел — великий відступ не потрібен */
     margin-bottom: 0;
   }
@@ -2254,6 +2273,51 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
     height: 220,
   });
   const mapWrapperRef = useRef(null);
+
+  // Телефон: ряд джерел під мапою можна стиснути до рядка з назвою — мапа стає вищою. Пам'ятаємо вибір
+  const [dockCollapsed, setDockCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("climate_dock_collapsed") === "1";
+    } catch {
+      return false;
+    }
+  });
+  const toggleDockCollapsed = useCallback(() => {
+    setDockCollapsed((v) => {
+      try {
+        localStorage.setItem("climate_dock_collapsed", v ? "0" : "1");
+      } catch {
+        /* сховище недоступне — просто не запам'ятаємо */
+      }
+      return !v;
+    });
+  }, []);
+
+  // Windy не підлаштовується під нову ширину iframe: після зміни ширини мапа лишається вузькою,
+  // а збоку просвічує фон. Тому після зміни ширини (з паузою, щоб не смикати під час тягання вікна)
+  // перезавантажуємо iframe Windy — новий key змушує React створити його заново.
+  const [windyReload, setWindyReload] = useState(0);
+  const windyShown = isMapActive && (provider === "windy" || (isSplitActive && secondProvider === "windy"));
+  useEffect(() => {
+    const el = mapWrapperRef.current;
+    if (!windyShown || !el || typeof ResizeObserver === "undefined") return undefined;
+    let loadedWidth = el.clientWidth;
+    let timer = null;
+    const ro = new ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const width = el.clientWidth;
+        if (Math.abs(width - loadedWidth) < 24) return;
+        loadedWidth = width;
+        setWindyReload((n) => n + 1);
+      }, 500);
+    });
+    ro.observe(el);
+    return () => {
+      clearTimeout(timer);
+      ro.disconnect();
+    };
+  }, [windyShown]);
   const miniPlayerRef = useRef(null);
   const dragStateRef = useRef(null);
   const resizeStateRef = useRef(null);
@@ -3177,6 +3241,7 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
     return (
       <>
         <StyledIframe
+          key={id === "windy" ? `windy-${windyReload}` : "frame"}
           aria-label={label}
           src={isMapActive && isOnline ? url : undefined}
           $isLoading={loading}
@@ -3215,11 +3280,12 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
     <OuterContainer>
       {/* На планшетах і ПК заголовок і кнопка налаштувань — у шапці бічної панелі */}
       {!isWideLayout && (
-        <MobileHeader>
+        <MobileHeader $isDarkMode={isDarkMode}>
           <AihelpTitle $isDarkMode={isDarkMode} $isStickyBgMode={isStickyBgMode}>
             <MapTitleContent>
               <FaMapLocationDot aria-hidden="true" />
-              {t("climateMap.title")}
+              {/* Коротка назва: на телефоні повна обрізалась трикрапкою */}
+              <span title={t("climateMap.title")}>{t("climateMap.titleShort")}</span>
             </MapTitleContent>
           </AihelpTitle>
           <MobileSettingsButton
@@ -3227,8 +3293,12 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
             type="button"
             onClick={() => setIsControlsOpen(true)}
             aria-label={settingsTitle}
+            style={{ flex: "0 1 auto", minHeight: 34, padding: "4px 10px" }}
           >
-            {settingsButtonContent}
+            <SettingsButtonLabel>
+              <FiSettings aria-hidden="true" />
+              <strong>{t("climateMap.settingsShort")}</strong>
+            </SettingsButtonLabel>
           </MobileSettingsButton>
         </MobileHeader>
       )}
@@ -3258,7 +3328,7 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
         }}
       />
 
-      <MapLayout>
+      <MapLayout $tall={dockCollapsed}>
       <MapWrapper
         ref={mapWrapperRef}
         $isFullscreen={isFullscreen}
@@ -3708,11 +3778,13 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
           sources={orderedSources}
           activeId={provider}
           isDarkMode={isDarkMode}
-          labels={{ group: t("climateMap.mapSource"), prev: t("climateMap.prevMap"), next: t("climateMap.nextMap"), add: t("climateMap.addOwnFrame") }}
+          labels={{ group: t("climateMap.mapSource"), prev: t("climateMap.prevMap"), next: t("climateMap.nextMap"), add: t("climateMap.addOwnFrame"), collapse: t("climateMap.styxia.legendCollapse"), expand: t("climateMap.styxia.legendExpand") }}
           hint={t("climateMap.dockHint")}
           onSelect={handleSelectSource}
           onReorder={handleReorderSources}
           onAdd={handleAddFrameFromStrip}
+          collapsed={dockCollapsed}
+          onToggleCollapsed={toggleDockCollapsed}
         />
       )}
 

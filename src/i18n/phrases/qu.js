@@ -1,4 +1,4 @@
-// Stykhiiap rimayninkuna runasimipi — utils/funPhrases.js hina kaq ñiqinpi, kaq yupaypi
+// Stuxiap rimayninkuna runasimipi — utils/funPhrases.js hina kaq ñiqinpi, kaq yupaypi
 export const PREFIXES = ["Chiqaq", "Yuyaychay"];
 
 export const JOKES = [

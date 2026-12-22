@@ -46,15 +46,14 @@ const Bar = styled.div`
   ${(p) => revealed(!p.$hidden, 1)}
 
   /* Телефон: повзунок — окремим рядком на всю ширину, інакше між кнопками від нього лишалась крапка */
+  /* Компактно: усе в один рядок 44px — ▶, дата, шкала, ⏭ */
   @container (max-width: 520px) {
-    right: 8px;
-    flex-wrap: wrap;
-    row-gap: 0;
-    column-gap: 8px;
-    height: 104px;
-    padding: 0 10px 6px;
-    border-radius: 20px;
-    justify-content: space-between;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    gap: 6px;
+    height: 44px;
+    padding: 0 6px;
   }
 `;
 
@@ -98,6 +97,12 @@ const RoundButton = styled.button`
   &:focus-visible {
     outline: 2px solid #ffd166;
     outline-offset: 2px;
+  }
+
+  @container (max-width: 520px) {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
   }
 `;
 
@@ -150,7 +155,11 @@ const DateButton = styled.button`
   }
 
   @container (max-width: 520px) {
-    padding: 0 10px;
+    gap: 3px;
+    height: 30px;
+    padding: 0 7px;
+    font-size: 11px;
+    letter-spacing: 0;
 
     .word {
       display: none;
@@ -360,9 +369,7 @@ const TrackBox = styled.div`
   height: 100%;
 
   @container (max-width: 520px) {
-    order: -1;
-    flex: 0 0 100%;
-    height: 54px;
+    height: 100%;
   }
 `;
 
@@ -400,6 +407,14 @@ const Hours = styled.div`
       display: none;
     }
   }
+  /* Компактна панель в один рядок: шкала вузька, лишаємо кожен четвертий підпис */
+  @container (max-width: 520px) {
+    bottom: 2px;
+
+    span:nth-of-type(4n + 3) {
+      display: none;
+    }
+  }
 `;
 
 // Смуга й бігунок — власні елементи, щоб плавно їхати; прозорий input поверх ловить мишу, дотик і клавіші
@@ -409,6 +424,11 @@ const Slider = styled.div`
   right: 0;
   top: 10px;
   height: ${THUMB}px;
+
+  /* Компактна шкала (44px): бігунок вище, щоб не налазив на підписи годин */
+  @container (max-width: 520px) {
+    top: 4px;
+  }
 
   input {
     position: absolute;

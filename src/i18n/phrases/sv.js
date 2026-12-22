@@ -1,4 +1,4 @@
-// Stykhiias fraser på svenska — samma ordning och antal som utils/funPhrases.js
+// Stuxias fraser på svenska — samma ordning och antal som utils/funPhrases.js
 export const PREFIXES = ["Fakta", "Tips"];
 
 export const JOKES = [

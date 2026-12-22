@@ -5,7 +5,7 @@
     <string name="widget_loading">Načítám počasí…</string>
     <string name="widget_refresh">Obnovit</string>
     <string name="widget_feels">Pocitově %1$s</string>
-    <string name="widget_wind">💨 %1$s m/s</string>
+    <string name="widget_wind">%1$s m/s</string>
     <string name="wmo_clear">Jasno</string>
     <string name="wmo_cloudy">Oblačno</string>
     <string name="wmo_fog">Mlha</string>

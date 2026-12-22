@@ -1754,6 +1754,8 @@ const DateButton = styled.button`
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  /* «ШІ-асистент» і дата — завжди в один рядок */
+  white-space: nowrap;
   padding: 3px 8px;
   border: none;
   border-radius: 6px;
@@ -1766,7 +1768,8 @@ const DateButton = styled.button`
   transition: background-color 0.15s ease;
 
   svg {
-    font-size: 14px;
+    flex: 0 0 auto;
+    font-size: 18px;
     opacity: 0.7;
   }
 
@@ -1782,6 +1785,9 @@ const DateButton = styled.button`
 `;
 // ШІ-асистент ліворуч від дати
 const AiButton = styled(DateButton)`
+  /* притиснута до лівого краю панелі, щоб дата праворуч вміщалась і не вилазила */
+  margin-left: -4px;
+  padding: 3px 7px 3px 5px;
   color: ${(props) => (props.$isDarkMode ? "#c4b5fd" : "#6d28d9")};
   /* рамка й тло — щоб читалось як кнопка, а не як заголовок поля пошуку */
   border: 1px solid ${(props) => (props.$isDarkMode ? "rgba(196,181,253,0.55)" : "rgba(109,40,217,0.4)")};

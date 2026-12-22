@@ -1,4 +1,4 @@
-// Stykhiia frazės lietuviškai — ta pati tvarka ir kiekis kaip utils/funPhrases.js
+// Stuxia frazės lietuviškai — ta pati tvarka ir kiekis kaip utils/funPhrases.js
 export const PREFIXES = ["Faktas", "Patarimas"];
 
 export const JOKES = [

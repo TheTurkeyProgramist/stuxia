@@ -1,4 +1,4 @@
-// Frases de Stykhiia en español — mismo orden y cantidad que utils/funPhrases.js
+// Frases de Stuxia en español — mismo orden y cantidad que utils/funPhrases.js
 export const PREFIXES = ["Dato", "Consejo"];
 
 export const JOKES = [

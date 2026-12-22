@@ -1,4 +1,4 @@
-// Frazy Stykhii po polsku — ta sama kolejność i liczba co w utils/funPhrases.js
+// Frazy Stychii po polsku — ta sama kolejność i liczba co w utils/funPhrases.js
 export const PREFIXES = ["Ciekawostka", "Porada"];
 
 export const JOKES = [

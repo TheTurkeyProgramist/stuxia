@@ -14,8 +14,11 @@ const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate(
  */
 export const FESTIVE_DAYS = [
   { date: "01-01", key: "vitaiuZNovymRokom", items: ["tree", "gift", "star"] },
+  { date: "01-06", key: "bohoiavlenniaVodokhreshcheNovyiStyl", items: ["drop", "candle"] },
   { date: "01-07", key: "rizdvoKhrystoveStaryiStyl", items: ["star", "tree", "candle"] },
   { date: "01-12", key: "1SeriiaRealnoiMistyky", items: ["film", "moon"] },
+  { date: "01-14", key: "vasyliaObrizanniaHospodnieStaryi", items: ["wheat", "star"] },
+  { date: "01-19", key: "bohoiavlenniaVodokhreshcheStaryiStyl", items: ["drop", "candle"] },
   { date: "02-02", key: "stritenniaHospodnieNovyiStyl", items: ["candle"] },
   { date: "02-14", key: "zDnemSviatohoValentyna", items: ["heart", "heart", "tulip"] },
   { date: "02-15", key: "stritenniaHospodnieStaryiStyl", items: ["candle", "sun"] },
