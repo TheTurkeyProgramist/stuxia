@@ -2,6 +2,9 @@ import React, { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspens
 import { formatTime, useHour12 } from "../../utils/timeFormat.js";
 import { createPortal } from "react-dom";
 import { lazyWithRetry } from "../../utils/lazyWithRetry.js";
+import { fastDayText, fastsOn, fastText, festiveEventsOn, festiveText } from "../../utils/festiveCalendar.js";
+import { openHolidayPicker, useHolidayPrefs } from "../../utils/holidayPrefs.js";
+import { fastColor, fastsPlugin } from "../../utils/chartFasts.js";
 import { ModalSuspense } from "../Loader/ModalLoading.jsx";
 import { motion } from "framer-motion";
 import { useSelector, useDispatch } from "react-redux";
@@ -9,6 +12,8 @@ import styled, { keyframes, css } from "styled-components";
 import daynight from "../../media/thumbs/day-night-clock.webp";
 import daysthunders from "../../media/thumbs/night-river-burnt-tree.webp?format=webp&quality=45";
 import archiveThumb from "../../media/thumbs/asium-winter-forest.webp?w=480&format=webp&quality=32";
+import astroThumb from "../../media/backgrounds/scenes/black-hole.webp?w=480&format=webp&quality=40";
+import smartThumb from "../../media/backgrounds/asium/sakura-field.webp?w=480&format=webp&quality=40";
 import localforage from "localforage";
 import {
   BiCog,
@@ -30,6 +35,7 @@ import {
   BiChevronLeft,
   BiChevronRight,
   BiHistory,
+  BiParty,
   BiCalendarPlus,
   BiLowVision,
   BiVolumeFull,
@@ -54,6 +60,7 @@ import {
 import TabAutoplayControl from "./TabAutoplayControl";
 import { useArchiveMonths, archiveMonthName } from "./useArchiveMonths.js";
 import SimpleNowView from "./SimpleNowView.jsx";
+import { HolidayStrip, HolidayTile } from "./HolidayStatus.jsx";
 import { WEATHER_VIEW_KEY, NOW_TILES_HIDDEN_KEY } from "../../utils/betaFeatures";
 import { useCardPick, setCardPick, applyPickToAll, legacyLocal } from "../../utils/cardPicks.js";
 
@@ -77,6 +84,7 @@ const NOW_TILE_OPTIONS = [
   { key: "eco", label: "newsWeather.dailyTips.ecoTitle", Icon: FaShieldAlt, color: "#3ddc84" },
   { key: "ice", label: "newsWeather.dailyTips.iceTitle", Icon: FaExclamationTriangle, color: "#ffb300" },
   { key: "car", label: "newsWeather.dailyTips.carTitle", Icon: FaCar, color: "#f59e0b" },
+  { key: "holiday", label: "ui.HolidayPicker.open", Icon: FaGift, color: "#ffb36c" },
   // Плитка тривоги з'являється лише під час тривоги в області міста
   { key: "alert", label: "climateMap.styxia.dock.alerts", Icon: FiAlertTriangle, color: "#ff3b30" },
 ];
@@ -167,7 +175,7 @@ import { FaSnowflake, FaSun, FaExclamationTriangle, FaCar, FaShieldAlt } from "r
 import { GiSnowing, GiWaterRecycling, GiIceCube } from "react-icons/gi";//Сонячна радіація
 import { Tooltip } from "../Tooltip/Tooltip";
 import { createChartWeatherIcon, getChartIconKey, createChartWindArrow, valueLabelsPlugin, reactIconSvg } from "../../utils/chartWeatherIcon";
-import { FaGift, FaCakeCandles, FaBookmark, FaMugHot } from "react-icons/fa6";
+import { FaGift, FaCakeCandles, FaBookmark, FaMugHot, FaSeedling } from "react-icons/fa6";
 
 import i18n from "../../i18n/i18n.js";
 import { displayPlace, useShortPlaceNames } from "../../utils/placeName.js";
@@ -180,6 +188,8 @@ const rememberChartCanvas = (key, canvas) => {
   chartCanvasCache.set(key, canvas);
 };
 
+// Астрокалендар з astronomy-engine — окремий чанк, лише коли відкрили вкладку «Астро»
+const AstroCalendar = lazyWithRetry(() => import("./AstroCalendar.jsx"));
 const LazyLineChart = lazy(() => import("./WeatherLineChart.jsx"));
 const chartSpin = keyframes`to { transform: rotate(360deg); }`;
 /* Поки модуль графіків довантажується (перше відкриття, слабкий інтернет) — не порожнеча, а пояснення */
@@ -499,17 +509,40 @@ const MainBannerArea = styled.div`
   @media (max-width: 767px) {
     height: 380px;
     padding: 2px;
+    transition: height 0.3s ease;
+    /* Номери під карткою (52px, App.jsx) сховано — картка плавно займає їхнє місце */
+    [data-numbers-hidden] & {
+      height: 432px;
+    }
   }
   @media (min-width: 768px) {
     height: 542px;
     padding: 0;
     overflow: hidden;
-    transition: padding-bottom 0.3s ease;
+    transition:
+      padding-bottom 0.3s ease,
+      height 0.3s ease;
     /* Номери карток 1, 2, 3… стоять у низу цієї частини (App.jsx) — лишаємо під них смугу,
        інакше вони лягають на нижній ряд плиток («Повітря», «Сніг на машині»…) */
     [data-card-numbers] & {
       padding-bottom: 40px;
     }
+    /* Номери сховано — вся висота DesktopLayoutWrapper без його полів, смуга внизу не порожня */
+    [data-numbers-hidden] & {
+      height: 550px;
+    }
+  }
+  @media (min-width: 1024px) {
+    /* ПК: номери вміщаються в смугу під основною частиною — всередині місце не потрібне */
+    [data-card-numbers] & {
+      padding-bottom: 0;
+    }
+    [data-numbers-hidden] & {
+      height: 575px;
+    }
+  }
+  [data-no-anim] & {
+    transition: none;
   }
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -550,9 +583,25 @@ const SideCardsColumn = styled.div`
   @media (min-width: 768px) {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 5px;
     justify-content: space-between;
     height: 542px;
+    transition: height 0.3s ease;
+    /* Разом з основною частиною (MainBannerArea) */
+    [data-numbers-hidden] & {
+      height: 550px;
+    }
+  }
+  @media (min-width: 1024px) {
+    [data-numbers-hidden] & {
+      height: 575px;
+    }
+  }
+  [data-no-anim] & {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 `;
 /* Плитка меню праворуч: іконка зверху посередині, під нею заголовок і підпис (колонка вузька) */
@@ -562,11 +611,11 @@ const SIDE_CARD_INNER_STYLE = {
   alignItems: "center",
   textAlign: "center",
   justifyContent: "center",
-  gap: "3px",
+  gap: "1px",
   width: "100%",
   minWidth: 0,
 };
-const SIDE_CARD_ICON_STYLE = { fontSize: "24px", lineHeight: 1, display: "inline-flex" };
+const SIDE_CARD_ICON_STYLE = { fontSize: "20px", lineHeight: 1, display: "inline-flex" };
 const SIDE_CARD_TEXT_STYLE = {
   color: "#fff",
   display: "flex",
@@ -723,11 +772,11 @@ const SideCardItem = styled.div`
     height: auto;
     flex: 1 1 0;
     min-height: 0;
-    /* Менші відступи: іконка + заголовок + підпис мають влізти навіть коли плиток шість */
-    padding: 6px 10px;
+    /* Менші відступи: іконка + заголовок + підпис мають влізти навіть коли плиток вісім */
+    padding: 3px 10px;
   }
   @media (min-width: 768px) and (max-width: 1023px) {
-    padding: 4px 6px;
+    padding: 3px 6px;
   }
 
   &:hover {
@@ -871,7 +920,7 @@ const SubText = styled.div`
 `;
 const MobileTabBar = styled.div`
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   border-bottom: 1px solid rgb(0, 238, 255);
   width: 100%;
   /* Щільне тло під вкладками: чорне в темній темі, біле у світлій — інакше підписи губляться на фото */
@@ -1125,24 +1174,23 @@ const ViewToggleButton = styled.button`
 `;
 
 /* Перемикачі над 16/28 днями («Вчора», «28 днів», Графіки…Рядки).
-   Телефон: зліплені в один суцільний блок — без проміжків і заокруглень, рамки впритул */
+   Один суцільний блок на всіх екранах — без проміжків і заокруглень, рамки впритул.
+   Телефон — на всю ширину; дуже вузький (320) — два повні ряди */
 const DailyViewsStrip = styled.div`
   display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  align-items: stretch;
+  ${ViewToggleGroup},
+  ${ViewToggleButton} {
+    border-radius: 0;
+  }
+  /* Сусідні рамки зливаються в одну лінію, а не подвоюються */
+  & > * + * {
+    margin-left: -1px;
+  }
   @media (max-width: 767px) {
-    gap: 0;
-    flex-wrap: nowrap;
-    align-items: stretch;
     /* На всю ширину, а кнопки стискаються й ділять її: 8 кнопок не вилазять за лівий край */
     width: 100%;
     min-width: 0;
-    ${ViewToggleGroup},
-    ${ViewToggleButton} {
-      border-radius: 0;
-    }
     /* Групи (і обгортки-підказки навколо них) ростуть за кількістю вмісту */
     & > * {
       flex: 1 1 auto;
@@ -1167,9 +1215,22 @@ const DailyViewsStrip = styled.div`
       text-overflow: ellipsis;
       font-size: 8.5px;
     }
-    /* Сусідні рамки зливаються в одну лінію, а не подвоюються */
-    & > * + * {
-      margin-left: -1px;
+  }
+  /* «Вчора · 28 · Свята · Показники» вгорі, «Графіки…Рядки» під ними — обидва ряди на всю ширину */
+  @media (max-width: 359px) {
+    flex-wrap: wrap;
+    & > * {
+      flex: 1 1 0;
+    }
+    & > *:last-child {
+      flex: 1 1 100%;
+      margin: -1px 0 0;
+    }
+    ${ViewToggleGroup} > ${ViewToggleButton} {
+      flex: 1 1 0;
+    }
+    ${ViewToggleButton} small {
+      font-size: 9.5px;
     }
   }
 `;
@@ -1233,6 +1294,14 @@ const HourlyToolbar = styled.div`
   .hourly-pager {
     flex: 1 1 220px;
     min-width: 0;
+  }
+  /* «Показники» й режими — один суцільний блок, як у місячному прогнозі */
+  .hourly-views > div,
+  .hourly-views button {
+    border-radius: 0;
+  }
+  .hourly-views > * + * {
+    margin-left: -1px;
   }
 
   @media (max-width: 767px) {
@@ -2122,6 +2191,13 @@ const DailyPager = styled.div`
         display: none;
       }
     }
+    /* Місячний прогноз: поруч суцільна панель кнопок, тож «1 з 14» — другим рядком і на ПК */
+    ${(p) => p.$stacked && `
+      > span small { display: block; font-size: 10px; }
+      .pager-dot { display: none; }
+    `}
+    /* На телефоні панель темна в обох темах — і дата має бути світла */
+    ${(p) => p.$onDark && "color: #fff;"}
     &:hover {
       background: ${(p) => (p.$isDarkMode ? "rgba(138, 43, 226, 0.3)" : "rgba(138, 43, 226, 0.12)")};
     }
@@ -2212,7 +2288,7 @@ const DailyPager = styled.div`
 `;
 
 // Плагіни Chart.js для основних графіків (стабільний масив — щоб графік не перестворювався)
-const CHART_PLUGINS = [valueLabelsPlugin, hotOutlinePlugin, fadePlugin];
+const CHART_PLUGINS = [fastsPlugin, valueLabelsPlugin, hotOutlinePlugin, fadePlugin];
 
 // Підказка над графіком: як читати стрілки вітру й підписи біля точок
 // Підказка-компас стоїть у рядку легенди між кнопками, тож висоту графіка не забирає
@@ -2653,12 +2729,17 @@ const WeatherCardComponent = ({
     [dailyList, card.lat, card.lon],
   );
 
+  // Місяць сьогодні — для плитки «Астрокалендар» у бічному меню
+  const astroToday = localNowKey(card.utcOffsetSeconds).slice(0, 10);
+  const moonToday = useMemo(() => getMoonDetails(`${astroToday}T12:00:00`, card.lat, card.lon), [astroToday, card.lat, card.lon]);
+
   const [cityImage, setCityImage] = useState(card.cityImage || "");
   const [bgMode, setBgMode] = useState(DEFAULT_CARD_BG);
   const isCitySidebarHidden = usePrefValue(CITY_SIDEBAR_HIDDEN_KEY, "false") === "true";
   const carouselArrowsOn = usePrefValue(CAROUSEL_ARROWS_HIDDEN_KEY, "false") !== "true";
   const carouselNumbersOn = usePrefValue(CAROUSEL_NUMBERS_HIDDEN_KEY, "false") !== "true";
   // Простий вигляд «Зараз»: лише температура, опади й що вдягти (Параметри → вигляд картки погоди)
+  const { isShown: isHolidayShown, isFastShown } = useHolidayPrefs();
   const isSimpleView = usePrefValue(WEATHER_VIEW_KEY, "detailed") === "simple";
   // Свій вибір у кожної картки (порожньо — усі показано); загальний — після «Застосувати до всіх»
   const nowTilesHiddenRaw = useCardPick(NOW_TILES_HIDDEN_KEY, card.id) ?? "";
@@ -3910,6 +3991,8 @@ const formatChartTempLabel = (value, suffix) => {
 
   const hourlyDayGroups = getHourlyForecastDetailGroups(card.hourly || []);
   const visibleHourly = hourlyDayGroups[selectedHourlyDay]?.items || [];
+  const groupIso = (group) => String(group?.items?.[0]?.fullTime || "").slice(0, 10);
+  const hourlyDayIso = groupIso(hourlyDayGroups[selectedHourlyDay]);
 
   // Блоки годин — «по 2», як у 16 днях: усі години в ряду (скрол), стрілки ‹ › і список пар
   const [hourlyBlocksPage, setHourlyBlocksPage] = useState(0);
@@ -4061,90 +4144,39 @@ const formatChartTempLabel = (value, suffix) => {
     if (code >= 95 && code <= 99) return i18n.t("newsWeather.Weather.hroza");
     return i18n.t("newsWeather.Weather.khmarno");
   };
-// Реєстр свят 2027
-const HOLIDAYS_2027 = {
-  // Січень
-  "01.01": i18n.t("newsWeather.Weather.vitaiuZNovymRokom"),
-  "06.01": i18n.t("newsWeather.Weather.bohoiavlenniaVodokhreshcheNovyiStyl"),
-  "07.01": i18n.t("newsWeather.Weather.rizdvoKhrystoveStaryiStyl"),
-  "12.01": i18n.t("newsWeather.Weather.1SeriiaRealnoiMistyky"),
-  "14.01": i18n.t("newsWeather.Weather.vasyliaObrizanniaHospodnieStaryi"),
-  "19.01": i18n.t("newsWeather.Weather.bohoiavlenniaVodokhreshcheStaryiStyl"),
+  // Назви свят дня (спільний календар festiveCalendar.js), лише ті, які людина хоче бачити
+  const holidayNameOn = (fullDate) =>
+    fullDate ? festiveEventsOn(fullDate, isHolidayShown).map((e) => festiveText(i18n.t, e)).join(" · ") : "";
 
-  // Лютий
-  "02.02": i18n.t("newsWeather.Weather.stritenniaHospodnieNovyiStyl"),
-  "14.02": i18n.t("newsWeather.Weather.zDnemSviatohoValentyna"),
-  "15.02": i18n.t("newsWeather.Weather.stritenniaHospodnieStaryiStyl"),
+  // Пости дня: [{ …, dayNo, total }]
+  const fastsOfDay = (fullDate) => (fullDate ? fastsOn(fullDate, isFastShown) : []);
+  // Один піст за обома стилями — одна позначка: [{ name, title, details, color, dayNo }]
+  const fastMarks = (fullDate) => {
+    const fasts = fastsOfDay(fullDate);
+    const lists = [...new Set(fasts.map((f) => f.name))].map((name) => fasts.filter((f) => f.name === name));
+    return lists.map((list) => ({
+      name: list[0].name,
+      title: i18n.t(`ui.HolidayPicker.${list[0].name}`),
+      details: list.map((f) => fastDayText(i18n.t, f)).join("; "),
+      color: fastColor(list[0], isDarkMode),
+      dayNo: list[0].dayNo,
+    }));
+  };
+  // Пости всього прогнозу: по смужці на графіку й по рядку в «Рядках»; новий і старий стиль — окремо:
+  // [{ key, name, title, short, color, days: [піст дня | undefined] }]
+  const fastLanes = (list) => {
+    const byDay = (list || []).map((d) => fastsOfDay(d.fullDate));
+    return [...new Map(byDay.flat().map((f) => [f.key, f])).values()].map((fast) => ({
+      key: fast.key,
+      name: fast.name,
+      title: fastText(i18n.t, fast),
+      // «(новий стиль)» без назви й дужок
+      short: fast.style ? i18n.t(`ui.HolidayPicker.${fast.style}`, { name: "" }).replace(/[()（）]/g, "").trim() : "",
+      color: fastColor(fast, isDarkMode),
+      days: byDay.map((fasts) => fasts.find((f) => f.key === fast.key)),
+    }));
+  };
 
-  // Березень
-  "08.03": i18n.t("newsWeather.Weather.zhinkyVsikhVasVitaiu"),
-  "20.03": i18n.t("newsWeather.Weather.vesnianeRivnodenniaSontseVstalo"),
-  "25.03": i18n.t("newsWeather.Weather.blahovishchenniaPresviatoiBohorodytsiNov"),
-
-  // Квітень
-  "01.04": i18n.t("newsWeather.Weather.sohodniDenDurniaNe"),
-  "07.04": i18n.t("newsWeather.Weather.blahovishchenniaPresviatoiBohorodytsiSta"),
-  "23.04": i18n.t("newsWeather.Weather.denSviatohoIuriiaHeorhiia"),
-
-  // Травень
-  "01.05": i18n.t("newsWeather.Weather.denPratsiZhinkySpechit"),
-  "02.05": i18n.t("newsWeather.Weather.zVelykodnem2027Bazhaiu"),
-  "06.05": i18n.t("newsWeather.Weather.denSviatohoIuriiaHeorhiia2"),
-  "08.05": i18n.t("newsWeather.Weather.denPamiatiTaPeremohy"),
-  "09.05": i18n.t("newsWeather.Weather.denMateriPodiakuiteIm"),
-  "16.05": i18n.t("newsWeather.Weather.kurbanBairam"),
-  "27.05": i18n.t("newsWeather.Weather.vypuskDragonVillage3"),
-  "29.05": i18n.t("newsWeather.Weather.osobysteSviatoUTsei"),
-
-  // Червень
-  "10.06": i18n.t("newsWeather.Weather.voznesinniaHospodnie"),
-  "20.06": i18n.t("newsWeather.Weather.triitsiaPiatdesiatnytsia"),
-  "21.06": i18n.t("newsWeather.Weather.prostoLitnieSontsestoianniaKupyv"),
-  "24.06": i18n.t("newsWeather.Weather.rizdvoIvanaKhrestyteliaKupala"),
-  "28.06": i18n.t("newsWeather.Weather.denKonstytutsiiUkrainy"),
-  "29.06": i18n.t("newsWeather.Weather.sviatykhApostolivPetraI"),
-
-  // Липень
-  "07.07": i18n.t("newsWeather.Weather.rizdvoIvanaKhrestyteliaIvana"),
-  "12.07": i18n.t("newsWeather.Weather.sviatykhApostolivPetraI2"),
-
-  // Серпень
-  "01.08": i18n.t("newsWeather.Weather.denMaliatkoTvShche"),
-  "06.08": i18n.t("newsWeather.Weather.preobrazhenniaHospodnieSpasNovyi"),
-  "15.08": i18n.t("newsWeather.Weather.uspinniaPresviatoiBohorodytsiNovyi"),
-  "19.08": i18n.t("newsWeather.Weather.preobrazhenniaHospodnieSpasStaryi"),
-  "24.08": i18n.t("newsWeather.Weather.denNezalezhnostiUkrainy"),
-  "28.08": i18n.t("newsWeather.Weather.uspinniaPresviatoiBohorodytsiStaryi"),
-
-  // Вересень
-  "01.09": i18n.t("newsWeather.Weather.denZnanTseiDen"),
-  "08.09": i18n.t("newsWeather.Weather.rizdvoPresviatoiBohorodytsiNovyi"),
-  "11.09": i18n.t("newsWeather.Weather.vypusk1ISerii"),
-  "14.09": i18n.t("newsWeather.Weather.vozdvyzhenniaKhrestaHospodnohoNovyi"),
-  "20.09": i18n.t("newsWeather.Weather.vsesvitniiDenPrybyrannia"),
-  "21.09": i18n.t("newsWeather.Weather.rizdvoPresviatoiBohorodytsiStaryi"),
-  "23.09": i18n.t("newsWeather.Weather.osinnieRivnodenniaDrevniusDarknis"),
-  "27.09": i18n.t("newsWeather.Weather.vozdvyzhenniaKhrestaHospodnohoStaryi"),
-
-  // Жовтень
-  "01.10": i18n.t("newsWeather.Weather.pokrovaPresviatoiBohorodytsiTa"),
-  "14.10": i18n.t("newsWeather.Weather.pokrovaPresviatoiBohorodytsiTa2"),
-  "24.10": i18n.t("newsWeather.Weather.pochavsiaRetrohradnyiMerkuriiIakshcho"),
-  "27.10": i18n.t("newsWeather.Weather.denUkrainskoiPysemnostiTa"),
-
-  // Листопад
-  "19.11": i18n.t("newsWeather.Weather.mizhnarodnyiCholovichyiDenNash"),
-  "21.11": i18n.t("newsWeather.Weather.vvedenniaVKhramPresviatoi"),
-  "30.11": i18n.t("newsWeather.Weather.denSviatohoAndriiaPervozvannoho"),
-
-  // Грудень
-  "04.12": i18n.t("newsWeather.Weather.vvedenniaVKhramPresviatoi2"),
-  "06.12": i18n.t("newsWeather.Weather.denSviatohoMykolaiaNovyi"),
-  "13.12": i18n.t("newsWeather.Weather.denSviatohoAndriiaPervozvannoho2"),
-  "19.12": i18n.t("newsWeather.Weather.denSviatohoMykolaiaStaryi"),
-  "22.12": i18n.t("newsWeather.Weather.zymoveSontsestoianniaNaitemnishyiDen"),
-  "25.12": i18n.t("newsWeather.Weather.rizdvoKhrystoveNovyiStyl"),
-};
   const isWeekend = (dayName) => {
     const name = dayName.toLowerCase();
     return name.includes("сб") || name.includes("нд");
@@ -4163,7 +4195,7 @@ const HOLIDAYS_2027 = {
   const getDateType = (dateStr, dayName, fullDate) => {
     // Ключ «DD.MM» і вихідний — з ISO-дати, бо підписи дати/дня залежать від мови
     const ddmm = ddmmFromIso(fullDate) || dateStr;
-    const holidayName = HOLIDAYS_2027[ddmm];
+    const holidayName = holidayNameOn(fullDate);
     const isWknd = fullDate ? isWeekendIso(fullDate) : isWeekend(dayName || "");
     const isBday = isBirthday(ddmm);
     const customDay = customDays.find((d) => d.date === fullDate);
@@ -4461,6 +4493,10 @@ const HOLIDAYS_2027 = {
       legend: {
         display: false, // Вимкнути вбудовану легенду - створимо свою липку
       },
+      fasts: {
+        // Графік темний в обох темах
+        lanes: fastLanes(dailyList).map((lane) => ({ color: fastColor(lane, true), short: lane.short, labels: lane.days.map((m) => (m ? lane.title : "")) })),
+      },
       tooltip: {
         ...chartOptions.plugins.tooltip,
         enabled: false,
@@ -4471,13 +4507,12 @@ const HOLIDAYS_2027 = {
             if (!daily) return items[0].label;
             // Одна структура замість кількох рядків: дата, подія (без повторів) і відлік
             const dateType = getDateType(daily.date, daily.day, daily.fullDate);
-            const ddmm = ddmmFromIso(daily.fullDate) || daily.date;
             const isWknd = daily.fullDate ? isWeekendIso(daily.fullDate) : isWeekend(daily.day || "");
             let kicker = "";
             let text = "";
             if (dateType.type === "holiday") {
               kicker = i18n.t("newsWeather.Weather.vitaiuZiSviatom");
-              text = HOLIDAYS_2027[ddmm] || "";
+              text = holidayNameOn(daily.fullDate);
             } else if (dateType.type === "birthday") {
               kicker = user?.firstName
                 ? i18n.t("newsWeather.Weather.vitaiemoZDnemNarodzhennia", { v0: user.firstName })
@@ -4499,6 +4534,7 @@ const HOLIDAYS_2027 = {
                   text,
                   weekend: isWknd && dateType.type !== "weekend" ? i18n.t("newsWeather.Weather.vykhidnyi2") : "",
                   countdown: isEvent ? calculateCountdown(daily.fullDate) || "" : "",
+                  fasts: fastsOfDay(daily.fullDate).map((f) => ({ text: fastDayText(i18n.t, f), color: fastColor(f, true) })),
                 }),
             ];
           },
@@ -4981,6 +5017,9 @@ const HOLIDAYS_2027 = {
           }
           out += "</div>";
         }
+        (data.fasts || []).forEach((fast) => {
+          out += `<div style="display:flex;align-items:center;gap:6px;margin:0 0 5px;padding:4px 8px;border-radius:7px;background:${fast.color}1a;border-left:3px solid ${fast.color};">${reactIconSvg("seedling", FaSeedling, 12, fast.color)}<div style="font-size:12px;font-weight:600;line-height:1.35;color:#fff;white-space:normal;">${esc(fast.text)}</div></div>`;
+        });
         return out;
       };
 
@@ -5065,7 +5104,7 @@ const HOLIDAYS_2027 = {
       if (Date.now() < touchPausedUntilRef.current) return;
       if (window.innerWidth >= 768) {
         setActiveTab((prev) => {
-          const order = ["current", "hourly", "daily", "ai", "archive"];
+          const order = ["current", "hourly", "daily", "ai", "astro", "archive"];
           const nextIndex = (order.indexOf(prev) + 1) % order.length;
           return order[nextIndex];
         });
@@ -5421,7 +5460,7 @@ const HOLIDAYS_2027 = {
 
   // ПК (шапка в 1 ряд) — графік вищий, щоб не лишалось порожнечі знизу;
   // планшет (2 ряди) — нижчий, щоб номери карток не накривали шкалу кольорів
-  const hourlyChartHeight = !hourlyHeaderInline ? defaultChartHeight : hourlyHeadTall ? "250px" : "335px";
+  const hourlyChartHeight = !hourlyHeaderInline ? defaultChartHeight : hourlyHeadTall ? "214px" : "299px"; // решту місця займає рядок зі святом
 
   const renderHourlyRows = () => {
     const list = visibleHourly;
@@ -5564,6 +5603,11 @@ const HOLIDAYS_2027 = {
         cells: list.map((d) => { const v = rowsNum(d.uv_index); return { text: v === null ? "—" : String(Math.round(v)), ...uvCellStyle(v, dark) }; }),
       },
       { key: "clouds", title: i18n.t("newsWeather.Weather.khmarnist"), icon: <FaCloud style={{ color: "#9fb3c8" }} />, unit: "%", variant: "plain", cells: list.map((d) => ({ text: rowsPercent(d.cloud_cover_mean) })) },
+      // Пости цих днів: по рядку на піст, у клітинці — котрий це день
+      ...fastLanes(list).map((lane) => ({
+        key: `fast-${lane.key}`, title: lane.title, icon: <FaSeedling style={{ color: lane.color }} />, variant: "plain",
+        cells: lane.days.map((m) => ({ text: m ? String(m.dayNo) : "—", fg: m ? lane.color : undefined })),
+      })),
     ];
     return (
       <WeatherRows
@@ -5590,8 +5634,8 @@ const HOLIDAYS_2027 = {
   // Панель гортання блоків (16 днів і години): ‹ [підпис-список ▾] ›.
   // Підпис поточної пари — він же список: натиск відкриває всі пари, вибір — перехід до неї.
   // Невидимий нативний select поверх підпису (зручний і на телефоні)
-  const renderBlocksPager = ({ page, pages, onGo, current, options, prevButton, what }) => (
-    <DailyPager $isDarkMode={isDarkMode}>
+  const renderBlocksPager = ({ page, pages, onGo, current, options, prevButton, what, stacked, onDark }) => (
+    <DailyPager $isDarkMode={isDarkMode} $stacked={stacked} $onDark={onDark}>
       {prevButton || (
         <button type="button" onClick={() => onGo(page - 1)} disabled={page === 0} aria-label={i18n.t("newsWeather.Weather.poperedni", { what: what })}>
           <BiChevronLeft />
@@ -5672,6 +5716,8 @@ const HOLIDAYS_2027 = {
         : `${first?.date}${last && last !== first ? ` – ${last.date}` : ""}`,
       options,
       what: i18n.t("newsWeather.Weather.dni2"),
+      stacked: true,
+      onDark: isNarrowScreen && !isCapturing,
       // На першій сторінці «назад» веде до вчорашнього дня (якщо він є й ще схований)
       prevButton:
         safeDailyBlocksPage === 0 && hasPastDay && !showPastDay ? (
@@ -5897,6 +5943,16 @@ const HOLIDAYS_2027 = {
                   })()}
                 </div>
                 )}
+
+                {/* Піст: назва в один рядок, а стиль і котрий день — у підказці */}
+                {fastMarks(d.fullDate).map((m) => (
+                  <Tooltip key={m.name} content={m.details} isDarkMode={isDarkMode}>
+                    <div tabIndex={0} aria-label={m.details} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "5px", padding: "2px 8px", borderRadius: "6px", background: `${m.color}2e`, color: m.color, fontSize: "11px", fontWeight: 700, cursor: "help" }}>
+                      <FaSeedling aria-hidden="true" style={{ flexShrink: 0 }} />
+                      <span style={{ minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.title}</span>
+                    </div>
+                  </Tooltip>
+                ))}
 
                 {/* Телефон: день і ніч — дві однакові половинки з великою температурою й «відчувається»
                     під нею (полярні дні/ночі — звичайним блоком нижче) */}
@@ -6163,6 +6219,9 @@ const HOLIDAYS_2027 = {
                 }}
               >
                 {badge}
+                {fastMarks(d.fullDate).map((m) => (
+                  <React.Fragment key={m.name}>{dayBadge(i18n.t("ui.HolidayPicker.fast"), m.color, `${m.color}33`, m.details)}</React.Fragment>
+                ))}
 
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                   <span style={{ fontSize: "12px", fontWeight: "bold", color: headerColor }}>
@@ -6802,6 +6861,7 @@ const HOLIDAYS_2027 = {
             { key: "hourly",  label: i18n.t("newsWeather.Weather.hodynna"), icon: <BiLineChart /> },
             { key: "daily",   label: i18n.t("newsWeather.Weather.misiachna"), icon: <FaCalendarPlus /> },
             { key: "ai",      label: i18n.t("newsWeather.Weather.smart"), icon: <BsStars /> },
+            { key: "astro",   label: i18n.t("astro.calendarTab"), icon: <BsMoonStarsFill /> },
             { key: "archive", label: i18n.t("newsWeather.WeatherArchive.tab"), icon: <BiHistory /> },
           ].map((tab) => (
             <button
@@ -6815,7 +6875,7 @@ const HOLIDAYS_2027 = {
                 alignItems: "center",
                 gap: "2px",
                 minWidth: 0,
-                padding: "4px 2px",
+                padding: "4px 1px",
                 border: "none",
                 borderBottom: activeTab === tab.key ? `2px solid ${isDarkMode ? "#00eeff" : "#006d75"}` : "2px solid transparent",
                 background: "transparent",
@@ -7058,6 +7118,9 @@ const HOLIDAYS_2027 = {
     </IndicatorCard>
   </Tooltip>
   )}
+  {showNowTile("holiday") && (
+    <HolidayTile day={astroToday} isDarkMode={isDarkMode} ui={{ IndicatorCard, IconBox, TextContent, SubText }} />
+  )}
   <DailyTips
     hourly={card.hourly}
     current={card.current}
@@ -7090,7 +7153,8 @@ const HOLIDAYS_2027 = {
                       aria-label={i18n.t("newsWeather.Weather.denPohodynnohoProhnozu")}
                     >
                       {hourlyDayGroups.map((group, index) => (
-                        <option key={group.label} value={index}>
+                        // Святкові дні — червоні, як дати в місячному прогнозі
+                        <option key={group.label} value={index} style={holidayNameOn(groupIso(group)) ? { color: "#e5484d" } : undefined}>
                           {(isNarrowScreen && group.short) || group.title || group.label}
                         </option>
                       ))}
@@ -7117,7 +7181,7 @@ const HOLIDAYS_2027 = {
                 {effectiveHourlyViewMode === "blocks" && visibleHourly.length > 0 && (
                   <div className="hourly-pager">{renderHourlyPager()}</div>
                 )}
-                <div className="hourly-views" style={{ display: "flex", alignItems: "center", gap: "8px", marginLeft: "auto" }}>
+                <div className="hourly-views" style={{ display: "flex", alignItems: "stretch", marginLeft: "auto" }}>
                   {(effectiveHourlyViewMode === "rows" || effectiveHourlyViewMode === "blocks") && renderRowsPickerButton()}
                   <ViewToggleGroup $isDarkMode={isDarkMode}>
                     <ViewToggleButton
@@ -7159,6 +7223,8 @@ const HOLIDAYS_2027 = {
                   </ViewToggleGroup>
                 </div>
               </HourlyToolbar>
+              {/* Статус вибраного дня: свято, піст або коли наступне свято */}
+              {hourlyDayIso && <HolidayStrip day={hourlyDayIso} todayIso={astroToday} isDarkMode={isDarkMode} />}
 
               {effectiveHourlyViewMode === "charts" ? (
                 visibleHourly && visibleHourly.length > 0 && wrapFs("hourly", (
@@ -7317,6 +7383,19 @@ const HOLIDAYS_2027 = {
                       </ViewToggleButton>
                     </ViewToggleGroup>
                   </Tooltip>
+                  {/* Які свята показувати: за традицією та видом */}
+                  <ViewToggleGroup $isDarkMode={isDarkMode}>
+                    <ViewToggleButton
+                      type="button"
+                      $isDarkMode={isDarkMode}
+                      aria-haspopup="dialog"
+                      title={i18n.t("ui.HolidayPicker.title")}
+                      onClick={openHolidayPicker}
+                    >
+                      <span className="ico"><BiParty size={18} /></span>
+                      <small>{i18n.t("ui.HolidayPicker.open")}</small>
+                    </ViewToggleButton>
+                  </ViewToggleGroup>
                   {(effectiveDailyViewMode === "rows" || effectiveDailyViewMode === "blocks") && renderRowsPickerButton()}
                   <ViewToggleGroup $isDarkMode={isDarkMode}>
                     <ViewToggleButton
@@ -7462,6 +7541,11 @@ const HOLIDAYS_2027 = {
                 </>
               ) : effectiveDailyViewMode === "table" ? (
                 renderDailyTable()
+              ) : showExtended && (dailyBlocksFitArea || rowsFit(effectiveDailyViewMode)) ? (
+                // Сезонний огляд під 28 днями не стискає «Рядки» й «Блоки»: вони на всю вкладку, огляд — нижче, у прокрутці
+                <div style={{ flex: "0 0 calc(100% - 56px)", minHeight: 0, display: "flex", flexDirection: "column" }}>
+                  {effectiveDailyViewMode === "rows" ? renderDailyRows() : renderDailyBlocks()}
+                </div>
               ) : effectiveDailyViewMode === "rows" ? (
                 renderDailyRows()
               ) : (
@@ -7493,6 +7577,20 @@ const HOLIDAYS_2027 = {
                 openSections={openRuleSections}
                 setOpenSections={setOpenRuleSections}
                 onOpenReport={() => setIsAiModalOpen(true)}
+              />
+            </Suspense>
+          )}
+
+          {/* Астрокалендар: повні, молодики, затемнення, ретроградний Меркурій */}
+          {activeTab === "astro" && (
+            <Suspense fallback={<div style={{ minHeight: "260px" }} aria-busy="true" />}>
+              <AstroCalendar
+                lat={card.lat}
+                lon={card.lon}
+                timeZone={card.timeZone}
+                utcOffsetSeconds={card.utcOffsetSeconds}
+                todayIso={astroToday}
+                isDarkMode={isDarkMode}
               />
             </Suspense>
           )}
@@ -7554,7 +7652,7 @@ const HOLIDAYS_2027 = {
               <div style={SIDE_CARD_INNER_STYLE}>
                 {/* Погодна іконка трохи більша, щоб на око була як інші;
                     від'ємний відступ не дає плитці вирости */}
-                <div style={{ ...SIDE_CARD_ICON_STYLE, fontSize: "30px", margin: "-3px 0" }}>
+                <div style={{ ...SIDE_CARD_ICON_STYLE, fontSize: "26px", margin: "-3px 0" }}>
                   <WeatherIcon isDarkMode={isDarkMode} item={card.current} />
                 </div>
                 <div style={SIDE_CARD_TEXT_STYLE}>
@@ -7593,7 +7691,7 @@ const HOLIDAYS_2027 = {
 
             <SideCardItem
               $active={activeTab === "ai"}
-              $bgImg="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=300&auto=format&fit=crop"
+              $bgImg={smartThumb}
               onClick={() => setActiveTab("ai")}
             >
               {/* Як «Налаштування»: іконка по черзі стає іконкою розділу Смарт-прогнозу,
@@ -7606,6 +7704,16 @@ const HOLIDAYS_2027 = {
                 idleText={i18n.t("newsWeather.Weather.ekspertniPravyla")}
                 steps={smartTileSteps}
               />
+            </SideCardItem>
+
+            <SideCardItem $active={activeTab === "astro"} $bgImg={astroThumb} onClick={() => setActiveTab("astro")}>
+              <div style={SIDE_CARD_INNER_STYLE}>
+                <div style={SIDE_CARD_ICON_STYLE}><MoonPhaseIcon phase={moonToday?.phase} size={20} /></div>
+                <div style={SIDE_CARD_TEXT_STYLE}>
+                  <NameCardItem $active={activeTab === "astro"}>{i18n.t("astro.calendarTitle")}</NameCardItem>
+                  <SubNameCardItem $active={activeTab === "astro"}>{moonToday?.name}</SubNameCardItem>
+                </div>
+              </div>
             </SideCardItem>
 
             <SideCardItem

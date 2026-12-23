@@ -15,8 +15,8 @@ import { TurkeyDot } from "./TurkeyDot.jsx";
 import i18n from "../../i18n/i18n.js";
 const TECH_STACK = [
   { Icon: TbBrandVite, color: "#646CFF", title: "Vite" },
-  { Icon: TbBrandWindy, color: "#00c6ff", title: "Windy API" },
-  { Icon: TiWeatherPartlySunny, color: "#FFB300", title: "WeatherAPI" },
+  { Icon: TbBrandWindy, color: "#00c6ff", title: "Windy" },
+  { Icon: TiWeatherPartlySunny, color: "#FFB300", title: "Open-Meteo" },
   { Icon: RiGeminiFill, color: "#8E75FF", title: "Gemini AI" },
   { Icon: SiWikimediacommons, color: "#339966", title: "Wikimedia Commons" },
   { Icon: SiBun, color: "#FBF0DF", title: "Bun" },

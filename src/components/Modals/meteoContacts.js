@@ -4,6 +4,9 @@
 //  - людина піде з посади або її не стане — ставимо active: false: на її місці одразу показується
 //    deputy (id запису-дублера, зазвичай установа). Без дублера запис ховається;
 //  - фото: лише з вказаним автором (credit); якщо автор чи правовласник просить — видалити поле photo.
+//  - born: лише дата, відкрито опублікована щонайменше у двох джерелах (перевірено 23.12.2026). Немає — не вигадуємо;
+//    людина проти — видалити поле born.
+//  - founded: від якої дати установа сама веде історію; точний день невідомий чи спірний — лише рік "РРРР".
 // Метеорологи не мали жодної ролі у створенні Стихії — це написано в інтерфейсі.
 
 export const RANKS = {
@@ -35,6 +38,7 @@ export const CONTACTS = [
   {
     id: "author",
     kind: "org",
+    born: "05-29", // вказано автором; рік не показуємо
     name: "TheTurkeyStudio",
     role: "Автор і розробник Стихії",
     rank: "author",
@@ -71,6 +75,7 @@ export const CONTACTS = [
   },
   {
     id: "ukrhmc",
+    founded: "1921-11-19", // декрет про метеослужбу; wmo.int, ukrinform.ua
     kind: "org",
     name: "Український гідрометеорологічний центр",
     role: "Державна служба погоди України",
@@ -85,6 +90,7 @@ export const CONTACTS = [
   {
     id: "saulo",
     kind: "person",
+    born: "1964-05-06", // CV на wmo.int, Вікіпедія
     name: "Селесте Сауло (Celeste Saulo)",
     role: "Генеральна секретарка Всесвітньої метеорологічної організації (ВМО)",
     rank: "international",
@@ -105,6 +111,7 @@ export const CONTACTS = [
   },
   {
     id: "wmo",
+    founded: "1950-03-23", // wmo.int, Вікіпедія
     kind: "org",
     name: "Всесвітня метеорологічна організація (WMO)",
     role: "Агенція ООН з погоди, клімату й води",
@@ -133,6 +140,7 @@ export const CONTACTS = [
   },
   {
     id: "by-belsat",
+    founded: "2007-12-10", // початок мовлення; belsat.eu, radiosvoboda.org
     kind: "org",
     name: "Белсат: прагноз надвор'я",
     role: "Щоденні прогнози білоруською від незалежного телеканалу",
@@ -146,6 +154,7 @@ export const CONTACTS = [
   },
   {
     id: "c-gb",
+    founded: "1854", // metoffice.gov.uk
     kind: "org",
     name: "Met Office",
     role: "Національна метеорологічна служба Великої Британії",
@@ -159,6 +168,7 @@ export const CONTACTS = [
   },
   {
     id: "c-pl",
+    founded: "1919-05-28", // imgw.pl/o-nas/historia
     kind: "org",
     name: "IMGW-PIB",
     role: "Інститут метеорології та водного господарства — Національний дослідницький інститут",
@@ -172,6 +182,7 @@ export const CONTACTS = [
   },
   {
     id: "c-de",
+    founded: "1952-11-11", // закон про DWD; bundestag.de
     kind: "org",
     name: "Deutscher Wetterdienst (DWD)",
     role: "Національна метеорологічна служба Німеччини",
@@ -185,6 +196,7 @@ export const CONTACTS = [
   },
   {
     id: "c-fr",
+    founded: "1993-06-18", // декрет № 93-861
     kind: "org",
     name: "Météo-France",
     role: "Національна метеорологічна служба Франції",
@@ -198,6 +210,7 @@ export const CONTACTS = [
   },
   {
     id: "c-es",
+    founded: "1887", // aemet.es; день у джерелах різний (11 чи 12 серпня)
     kind: "org",
     name: "AEMET",
     role: "Державна метеорологічна агенція Іспанії",
@@ -211,6 +224,7 @@ export const CONTACTS = [
   },
   {
     id: "c-it",
+    founded: "1923-12-30", // декрет № 3165; meteoam.it
     kind: "org",
     name: "Servizio Meteorologico (Aeronautica Militare)",
     role: "Національна метеорологічна служба Італії",
@@ -224,6 +238,7 @@ export const CONTACTS = [
   },
   {
     id: "c-pt",
+    founded: "1946-10-03", // попередник SMN, від якого IPMA рахує роки; Вікіпедія, agroportal.pt
     kind: "org",
     name: "IPMA",
     role: "Португальський інститут моря й атмосфери",
@@ -237,6 +252,7 @@ export const CONTACTS = [
   },
   {
     id: "c-nl",
+    founded: "1854-01-31", // knmi.nl
     kind: "org",
     name: "KNMI",
     role: "Королівський метеорологічний інститут Нідерландів",
@@ -250,6 +266,7 @@ export const CONTACTS = [
   },
   {
     id: "c-se",
+    founded: "1873-01-01", // smhi.se
     kind: "org",
     name: "SMHI",
     role: "Шведський метеорологічний і гідрологічний інститут",
@@ -263,6 +280,7 @@ export const CONTACTS = [
   },
   {
     id: "c-fi",
+    founded: "1838", // Вікідані
     kind: "org",
     name: "Finnish Meteorological Institute (FMI)",
     role: "Фінський метеорологічний інститут",
@@ -276,6 +294,7 @@ export const CONTACTS = [
   },
   {
     id: "c-cz",
+    founded: "1919", // chmi.cz (100 років — 2019/2020)
     kind: "org",
     name: "ČHMÚ",
     role: "Чеський гідрометеорологічний інститут",
@@ -289,6 +308,7 @@ export const CONTACTS = [
   },
   {
     id: "c-hu",
+    founded: "1870-04-08", // met.hu, posta.hu
     kind: "org",
     name: "HungaroMet",
     role: "Національна метеорологічна служба Угорщини",
@@ -302,6 +322,7 @@ export const CONTACTS = [
   },
   {
     id: "c-ro",
+    founded: "1884-07-30", // asm.md, бюлетень ВМО
     kind: "org",
     name: "ANM (Meteo România)",
     role: "Національна метеорологічна адміністрація Румунії",
@@ -315,6 +336,7 @@ export const CONTACTS = [
   },
   {
     id: "c-bg",
+    founded: "1890-02-20", // meteo.bg/history
     kind: "org",
     name: "НИМХ (NIMH)",
     role: "Національний інститут метеорології та гідрології Болгарії",
@@ -328,6 +350,7 @@ export const CONTACTS = [
   },
   {
     id: "c-el",
+    founded: "1931", // Вікіпедія
     kind: "org",
     name: "HNMS (ΕΜΥ)",
     role: "Національна метеорологічна служба Греції",
@@ -342,6 +365,7 @@ export const CONTACTS = [
   },
   {
     id: "c-lt",
+    founded: "1921", // wmo.int: 90 років у 2011
     kind: "org",
     name: "LHMT",
     role: "Литовська гідрометеорологічна служба",
@@ -355,6 +379,7 @@ export const CONTACTS = [
   },
   {
     id: "c-tr",
+    founded: "1937-02-10", // закон № 3127; mgm.gov.tr
     kind: "org",
     name: "MGM",
     role: "Генеральна дирекція метеорології Туреччини",
@@ -368,6 +393,7 @@ export const CONTACTS = [
   },
   {
     id: "c-jp",
+    founded: "1875-06-01", // jma.go.jp (150 років — 2025)
     kind: "org",
     name: "JMA",
     role: "Метеорологічне агентство Японії",
@@ -381,6 +407,7 @@ export const CONTACTS = [
   },
   {
     id: "c-kr",
+    founded: "1990", // kma.go.kr; попередник — з 1949
     kind: "org",
     name: "KMA",
     role: "Метеорологічна адміністрація Кореї",
@@ -394,6 +421,7 @@ export const CONTACTS = [
   },
   {
     id: "c-cn",
+    founded: "1949", // грудень; Вікіпедія, preventionweb.net
     kind: "org",
     name: "CMA",
     role: "Метеорологічна адміністрація Китаю",
@@ -407,6 +435,7 @@ export const CONTACTS = [
   },
   {
     id: "c-ir",
+    founded: "1955", // wmo.int
     kind: "org",
     name: "IRIMO",
     role: "Метеорологічна організація Ірану",
@@ -421,6 +450,7 @@ export const CONTACTS = [
   },
   {
     id: "c-sa",
+    founded: "2019-03-26", // saudipedia.com, ncm.gov.sa
     kind: "org",
     name: "NCM",
     role: "Національний центр метеорології Саудівської Аравії",
@@ -435,6 +465,7 @@ export const CONTACTS = [
   },
   {
     id: "c-eg",
+    founded: "1971", // декрет № 2934; wmo.int
     kind: "org",
     name: "EMA",
     role: "Єгипетське метеорологічне управління",
@@ -449,6 +480,7 @@ export const CONTACTS = [
   },
   {
     id: "c-pe",
+    founded: "1969-03-25", // senamhi.gob.pe
     kind: "org",
     name: "SENAMHI",
     role: "Національна служба метеорології та гідрології Перу",
@@ -464,6 +496,7 @@ export const CONTACTS = [
   {
     id: "didenko",
     kind: "person",
+    born: "1961-04-15", // ТСН, Fraza
     name: "Наталка Діденко",
     role: "Синоптикиня, телеведуча, блогерка",
     rank: "forecaster",
@@ -479,6 +512,7 @@ export const CONTACTS = [
   {
     id: "ploeger",
     kind: "person",
+    born: "1967-05-02", // turi2.de, Вікіпедія
     name: "Свен Плегер (Sven Plöger)",
     role: "Метеоролог і телеведучий",
     rank: "forecaster",
@@ -510,6 +544,7 @@ export const CONTACTS = [
   {
     id: "brasero",
     kind: "person",
+    born: "1971-03-31", // hola.com, Вікіпедія
     name: "Роберто Брасеро (Roberto Brasero)",
     role: "Іспанський журналіст, ведучий прогнозу погоди Antena 3",
     rank: "forecaster",
@@ -525,6 +560,7 @@ export const CONTACTS = [
   {
     id: "giuliacci",
     kind: "person",
+    born: "1940-11-29", // meteobook.it, Вікіпедія
     name: "Маріо Джуліаччі (Mario Giuliacci)",
     role: "Італійський метеоролог, автор прогнозів погоди",
     rank: "forecaster",

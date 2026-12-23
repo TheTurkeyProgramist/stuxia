@@ -13,6 +13,7 @@
     "@mlc-ai/web-llm": "^0.2.88",
     "@radix-ui/react-context-menu": "^2.3.7",
     "@reduxjs/toolkit": "^2.12.0",
+    "astronomy-engine": "^2.1.19",
     "axios": "^1.18.1",
     "chart.js": "^4.5.1",
     "dotenv": "^17.4.2",
@@ -57,6 +58,7 @@
     "test:rules": "bun x firebase-tools@13.35.1 emulators:exec --only firestore --project demo-stuxia \"node tests/firestore.rules.test.mjs\"",
     "weather:build": "bun scripts/weather-map/build.mjs",
     "records:build": "bun scripts/build-city-records.mjs",
+    "eclipses:build": "bun scripts/build-eclipse-map.mjs && bun scripts/build-region-names.mjs",
     "star": "node server/index.js",
     "widget:build": "bun run --cwd packages/stuxia-widget build"
   },

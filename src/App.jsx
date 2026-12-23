@@ -14,6 +14,7 @@ import styled, { keyframes, css, createGlobalStyle } from "styled-components";
 import { setHour12 } from "./utils/timeFormat.js";
 import { useHoldReorder } from "./utils/useHoldReorder.js";
 import { swapIds } from "./components/ClimateMap/sourceDockOrder.js";
+import MapPlaceholder from "./components/ClimateMap/MapPlaceholder.jsx";
 import { CARD_ADD_EVENT, CARD_FIND_EVENT, CARD_OPEN_EVENT } from "./components/ClimateMap/styxiaCardEvents.js";
 import localforage from "localforage";
 import CardBgThumb from "./components/Weather/CardBgThumb";
@@ -51,13 +52,13 @@ import { TbCloudOff } from "react-icons/tb";
 import { MdPlace, MdWarning, MdDragIndicator } from "react-icons/md";
 import WeatherViewOffer, { canOfferWeatherView } from "./components/DominoTutorial/WeatherViewOffer.jsx";
 import { buildYesterdayTemps } from "./utils/yesterdayDiff.js";
-import HeroCredits from "./components/Hero/HeroCredits.jsx";
 import { getEagerChunk, loadWeather } from "./utils/eagerChunks.js";
 import { lazyWithRetry } from "./utils/lazyWithRetry.js";
 import { modalLoaders } from "./utils/modalChunks.js";
 import { ModalSuspense } from "./components/Loader/ModalLoading.jsx";
 import { setCommandHost, OPEN_HERO_MODAL_EVENT } from "./components/Commands/commandHost.js";
 import { OPEN_INFORMER_EVENT } from "./utils/informerEvents.js";
+import { OPEN_HOLIDAY_PICKER_EVENT } from "./utils/holidayPrefs.js";
 //import { useSelector } from "react-redux";
 // Картка погоди (~90 КБ) — окремим файлом. Телефон: після першого показу сторінки (поки вантажиться,
 // на її місці WeatherCardSkeleton тієї ж висоти). ПК: уже завантажена до першого малювання (eagerChunks.js)
@@ -249,15 +250,18 @@ const MAX_DAILY_CARD_ADDITIONS = 10;
 const Aihelp = lazyWithRetry(() => import("./components/Aihelp/Aihelp.jsx"));
 // Святкова піксельна сцена внизу сторінки (місяць, свята, Доміно й Кейт) — окремим файлом
 const PixelFestiveFooter = lazyWithRetry(() => import("./components/PixelFestive/PixelFestiveFooter.jsx"));
+const SiteFooter = lazyWithRetry(() => import("./components/Footer/SiteFooter.jsx"));
 const ShopModal = lazyWithRetry(modalLoaders.shop);
 const OtherCitiesWeather = lazyWithRetry(() => import("./components/Weather/OtherCitiesWeather.jsx"));
 const CityRecords = lazyWithRetry(() => import("./components/Weather/CityRecords.jsx"));
 const InformerBanner = lazyWithRetry(() => import("./components/Weather/InformerBanner.jsx"));
 const InformerModal = lazyWithRetry(() => import("./components/Modals/InformerModal.jsx"));
-const ClimateMap = lazyWithRetry(() => import("./components/ClimateMap/ClimateMap.jsx"));
+const loadClimateMap = () => import("./components/ClimateMap/ClimateMap.jsx");
+const ClimateMap = lazyWithRetry(loadClimateMap);
 const Modal = lazyWithRetry(modalLoaders.register);
 const UserSettingsModal = lazyWithRetry(modalLoaders.settings);
 const TermsModal = lazyWithRetry(modalLoaders.help);
+const HolidayPickerModal = lazyWithRetry(() => import("./components/Modals/HolidayPickerModal.jsx"));
 
 const GlobalFilterLock = createGlobalStyle`
   ${(props) =>
@@ -376,6 +380,10 @@ const WeatherCardsContainer = styled.div`
   @media (max-width: 767px) {
     gap: 10px;
     padding: 0 4px;
+    /* Кілька міст: пошук, картка й номери — один суцільний блок, без зазорів і заокруглень */
+    &[data-glued] [data-weather-card] {
+      border-radius: 0;
+    }
   }
   /* Планшет/ПК: картки на всю ширину (під заголовком «Погода»), стрілки лежать на краях картки */
   @media (min-width: 768px) {
@@ -533,6 +541,8 @@ const WeatherCardSkeleton = ({ isDarkMode, onRetry }) => {
 
 /* Плавне зникнення/поява стрілок і номерів, коли їх вимикають у налаштуваннях */
 const CAROUSEL_TOGGLE_TRANSITION = "0.3s ease";
+// Висота основної частини картки на планшеті/ПК, коли номери показано (MainBannerArea, Weather.jsx)
+const CARD_MAIN_HEIGHT = 542;
 
 /* Номери карток: на телефоні — під картками; на планшеті/ПК ($inCard) — у нижній смузі
    картки, під її основною частиною (координати з коду). Проміжки між кнопками кліки не ловлять.
@@ -549,7 +559,17 @@ const CarouselNav = styled.div`
   }
   z-index: 9000;
   margin-top: 8px;
+  /* Телефон: впритул під карткою, тієї ж ширини */
+  @media (max-width: 767px) {
+    gap: 0;
+    margin-top: 0;
+    padding: 0 4px;
+  }
   max-height: 200px;
+  /* Рівно висота ряду: згортається в лад із тим, як росте картка (MainBannerArea, Weather.jsx) */
+  @media (max-width: 767px) {
+    max-height: ${(props) => (props.$hidden ? 0 : "52px")};
+  }
   overflow: hidden;
   transition:
     opacity ${CAROUSEL_TOGGLE_TRANSITION},
@@ -604,6 +624,15 @@ const CarouselNumberTrack = styled.div`
   &::-webkit-scrollbar {
     display: none;
   }
+
+  /* Телефон: плитки зліплені — між ними лише тонка лінія */
+  @media (max-width: 767px) {
+    gap: 1px;
+    padding: 0;
+    background: #000;
+    /* Зупиняється рівно на плитці — половинок по краях немає */
+    scroll-snap-type: x mandatory;
+  }
 `;
 
 const CarouselNumberArrow = styled.button`
@@ -619,6 +648,10 @@ const CarouselNumberArrow = styled.button`
   color: #00ffe5;
   font-size: 22px;
   cursor: pointer;
+
+  @media (max-width: 767px) {
+    border-radius: 0;
+  }
 
   &:active {
     background: rgba(0, 255, 229, 0.25);
@@ -770,6 +803,12 @@ const CarouselPageButton = styled.button`
         height: 52px;
         border-radius: 13px;
         font-size: 19px;
+        /* Зліплений ряд: у ширину завжди вміщається ціле число плиток (--page-w рахує код) */
+        @media (max-width: 767px) {
+          flex: 1 0 var(--page-w, 52px);
+          scroll-snap-align: start;
+          border-radius: 0;
+        }
       }
     `}
   /* «піднятий» номер, який зараз тягнуть */
@@ -806,9 +845,12 @@ const CityJumpWrapper = styled.div`
   width: min(460px, calc(100% - 12px));
   margin: 0 auto 10px;
   z-index: 9500;
-  /* Телефон: «Погода», пошук міста й перемикачі — суцільною смугою, без зазорів і заокруглень */
+  /* Телефон: «Погода», пошук міста й перемикачі — суцільною смугою, без зазорів і заокруглень;
+     впритул над карткою й тієї ж ширини */
   @media (max-width: 767px) {
     gap: 0;
+    width: calc(100% - 8px);
+    margin-bottom: 0;
     & > h2,
     & > button {
       border-radius: 0;
@@ -831,7 +873,7 @@ const ReorderToggle = styled.button`
       ? props.$isDarkMode
         ? /* Темна основа під бірюзовим відтінком — світле тло не просвічує */
           "linear-gradient(rgba(0, 255, 229, 0.16), rgba(0, 255, 229, 0.16)), rgba(6, 18, 22, 0.92)"
-        : "rgba(0, 191, 168, 0.22)"
+        : "linear-gradient(rgba(0, 191, 168, 0.22), rgba(0, 191, 168, 0.22)), rgba(255, 255, 255, 0.95)"
       : props.$isDarkMode
         ? "rgba(6, 18, 22, 0.92)"
         : "rgba(255, 255, 255, 0.95)"};
@@ -862,7 +904,7 @@ const CarouselSwitchButton = styled.button`
       ? props.$isDarkMode
         ? /* Темна основа під бірюзовим відтінком — світле тло не просвічує */
           "linear-gradient(rgba(0, 255, 229, 0.16), rgba(0, 255, 229, 0.16)), rgba(6, 18, 22, 0.92)"
-        : "rgba(0, 191, 168, 0.22)"
+        : "linear-gradient(rgba(0, 191, 168, 0.22), rgba(0, 191, 168, 0.22)), rgba(255, 255, 255, 0.95)"
       : props.$isDarkMode
         ? "rgba(6, 18, 22, 0.92)"
         : "rgba(255, 255, 255, 0.95)"};
@@ -1173,6 +1215,37 @@ const WeatherTitleContent = styled.span`
 
     & > svg {
       font-size: 22px;
+    }
+  }
+`;
+
+/* «◀▶» і «123» на перемикачах: вимкнено — перекреслені */
+const SwitchGlyph = styled.span`
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -2px;
+    right: -2px;
+    height: 2px;
+    margin-top: -1px;
+    background: currentColor;
+    /* Просвіт кольору кнопки обабіч лінії — щоб не зливалась із цифрами */
+    box-shadow: 0 0 0 1.5px #fff;
+    opacity: ${(props) => (props.$off ? 1 : 0)};
+    transform: rotate(-32deg) scaleX(${(props) => (props.$off ? 1 : 0)});
+    transition:
+      transform 0.2s ease,
+      opacity 0.2s ease;
+  }
+  html[data-theme="dark"] &::after {
+    box-shadow: 0 0 0 1.5px #06121a;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      transition: none;
     }
   }
 `;
@@ -2548,6 +2621,22 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
     track.scrollTo({ left, behavior: "smooth" });
   }, [activeIndex, childCount]);
 
+  // Телефон: ширина плитки така, щоб у ряд ставало ціле число номерів (не вужчих за 52px) без обрізаних
+  useLayoutEffect(() => {
+    const track = numberTrackRef.current;
+    if (isWideRow || !track || typeof ResizeObserver === "undefined") return undefined;
+    const fit = () => {
+      const width = track.getBoundingClientRect().width;
+      if (!width) return;
+      const count = Math.max(1, Math.min(childCount, Math.floor((width + 1) / 53)));
+      track.style.setProperty("--page-w", `${(width - (count - 1)) / count}px`);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [isWideRow, childCount]);
+
   // Кнопки з номерами карток (big — великі, для ряду зі стрілками на телефоні)
   const renderPageButtons = (big) =>
     pageDrag.order.map((id) => {
@@ -2637,7 +2726,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
             aria-label={i18n.t("ui.App.strilkyHortanniaKartok")}
             onClick={() => togglePrefFlag(CAROUSEL_ARROWS_HIDDEN_KEY)}
           >
-            ◀▶
+            <SwitchGlyph $off={!showArrows}>◀▶</SwitchGlyph>
             <SwitchCaption>{i18n.t("ui.App.strilkyKorotko")}</SwitchCaption>
           </ArrowsSwitchButton>
           <CarouselSwitchButton
@@ -2650,7 +2739,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
             aria-label={i18n.t("ui.App.nomeryKartok")}
             onClick={() => togglePrefFlag(CAROUSEL_NUMBERS_HIDDEN_KEY)}
           >
-            123
+            <SwitchGlyph $off={!showNumbers}>123</SwitchGlyph>
             <SwitchCaption>{i18n.t("ui.App.nomeryKorotko")}</SwitchCaption>
           </CarouselSwitchButton>
           <AnimatePresence>
@@ -2780,7 +2869,11 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
         height: Math.round(cardRect.height),
         mainLeft: Math.round(paddingLeft + (mainRect ? mainRect.left - cardRect.left : 0)),
         mainWidth: Math.round(mainRect ? mainRect.width : cardRect.width),
-        mainBottom: Math.round((mainRect || cardRect).bottom - containerRect.top),
+        // Без номерів основна частина вища (MainBannerArea) — рахуємо від звичайної висоти,
+        // щоб номери зникали й з'являлися на своєму місці, а не стрибали
+        mainBottom: Math.round(
+          (mainRect ? mainRect.top + Math.min(mainRect.height, CARD_MAIN_HEIGHT) : cardRect.bottom) - containerRect.top,
+        ),
         cardBottom: Math.round(cardRect.bottom - containerRect.top),
       };
       setSidebarBox((prev) =>
@@ -3035,7 +3128,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
           aria-label={i18n.t("ui.App.strilkyHortanniaKartok")}
           onClick={() => togglePrefFlag(CAROUSEL_ARROWS_HIDDEN_KEY)}
         >
-          ◀▶
+          <SwitchGlyph $off={!showArrows}>◀▶</SwitchGlyph>
           <SwitchCaption>{i18n.t("ui.App.strilkyKorotko")}</SwitchCaption>
         </CitySidebarIconButton>
         <CitySidebarIconButton
@@ -3047,7 +3140,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
           aria-label={i18n.t("ui.App.nomeryKartok")}
           onClick={() => togglePrefFlag(CAROUSEL_NUMBERS_HIDDEN_KEY)}
         >
-          123
+          <SwitchGlyph $off={!showNumbers}>123</SwitchGlyph>
           <SwitchCaption>{i18n.t("ui.App.nomeryKorotko")}</SwitchCaption>
         </CitySidebarIconButton>
       </CitySidebarFooter>
@@ -3065,6 +3158,9 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
           щоб кнопки не лягали на плитки (див. MainBannerArea у Weather.jsx) */}
       <WeatherCardsContainer
         ref={scrollRef}
+        data-glued={childCount > 1 ? "" : undefined}
+        data-numbers-hidden={childCount > 1 && !showNumbers ? "" : undefined}
+        data-no-anim={animationsDisabled ? "" : undefined}
         data-card-numbers={isWideRow && showNumbers && childCount > 1 ? "" : undefined}
       >
         {/* Монтуємо лише видиму картку та сусідні; далекі — порожні заглушки тієї ж ширини, щоб не тримати їх у пам'яті */}
@@ -3183,6 +3279,9 @@ const LoadingPhraseWrapper = styled.div`
     `}
 `;
 
+// Назва угоди у faqData.json — за нею довідка знаходить питання
+const AGREEMENT_QUESTION = "Угода користувача";
+
 const SECTION_ORDER_STORAGE_KEY = "siteSectionsOrder";
 
 // Збережений порядок розділів не знає про розділи, додані пізніше, — дописуємо їх у кінець
@@ -3250,24 +3349,6 @@ const mergeFanArtBackgrounds = (backgrounds, fanArtImages) => {
   return merged;
 };
 
-// Заглушка карти: видима рамка замість порожнечі над фоном, поки карта вантажиться
-const ClimateMapSkeleton = styled.div`
-  position: relative;
-  z-index: 1; /* липкий фон головної малюється поверх непозиційованих блоків */
-  box-sizing: border-box;
-  min-height: 560px;
-  margin-bottom: 30px;
-  border-radius: 12px;
-
-  /* Телефон: мапа нижча (357px, як у ClimateMap.jsx) + шапка над нею */
-  @media (max-width: 767.98px) {
-    min-height: 401px;
-  }
-  border: 1.5px solid ${(props) => (props.$isDarkMode ? "rgba(0, 255, 229, 0.35)" : "rgba(0, 0, 0, 0.2)")};
-  background: ${(props) => (props.$isDarkMode ? "rgba(0, 0, 0, 0.55)" : "rgba(255, 255, 255, 0.6)")};
-  animation: ${weatherSkeletonPulse} 1.6s ease-in-out infinite;
-`;
-
 // Монтуємо ClimateMap (відео + iframe) лише коли секція наближається до viewport.
 const LazyClimateMap = (props) => {
   const placeholderRef = useRef(null);
@@ -3295,11 +3376,21 @@ const LazyClimateMap = (props) => {
     return () => observer.disconnect();
   }, [isNearViewport]);
 
-  // Висота й нижній відступ — як у MapLayout у ClimateMap.jsx (карта min-height 560 + margin 30),
-  // щоб поява карти не зсувала вміст нижче
-  const placeholder = (
-    <ClimateMapSkeleton ref={placeholderRef} $isDarkMode={props.isDarkMode} aria-hidden="true" />
-  );
+  // Код карти — з першою ж прокруткою: поки людина догортає до неї, він уже завантажений
+  useEffect(() => {
+    const stop = () => window.removeEventListener("scroll", load, { capture: true });
+    const load = (e) => {
+      // Каруселі всередині сторінки теж шлють scroll — чекаємо саме на прокрутку сторінки
+      // (у дзеркальному режимі скролиться body)
+      if (e.target !== document && e.target !== document.body) return;
+      stop();
+      loadClimateMap().catch(() => {}); // не вийшло — lazyWithRetry спробує ще
+    };
+    window.addEventListener("scroll", load, { capture: true, passive: true });
+    return stop;
+  }, []);
+
+  const placeholder = <MapPlaceholder ref={placeholderRef} isDarkMode={props.isDarkMode} />;
 
   if (!isNearViewport) return placeholder;
 
@@ -3536,7 +3627,16 @@ const App = () => {
   }, []);
   const [isAchivmentsOpen, setIsAchivmentsOpen] = useState(false);
   const [isUserSearchOpen, setIsUserSearchOpen] = useState(false);
+  // Питання, на якому одразу відкрити довідку (угода — з футера)
+  const [helpQuestion, setHelpQuestion] = useState(null);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
+  // «Які свята показувати»: відкривають прогноз на місяць, прикраса лого й Параметри
+  const [isHolidayPickerOpen, setIsHolidayPickerOpen] = useState(false);
+  useEffect(() => {
+    const open = () => setIsHolidayPickerOpen(true);
+    window.addEventListener(OPEN_HOLIDAY_PICKER_EVENT, open);
+    return () => window.removeEventListener(OPEN_HOLIDAY_PICKER_EVENT, open);
+  }, []);
   const [isAuthorsDirectoryOpen, setIsAuthorsDirectoryOpen] = useState(false);
   // Після першого відкриття лишається змонтованим (пам'ятає сторінку книги)
   const [authorsDirectoryMounted, setAuthorsDirectoryMounted] = useState(false);
@@ -5034,6 +5134,8 @@ const App = () => {
             lon: targetLon,
             // Зсув часового поясу міста — щоб знати, яке «вчора» там (див. ефект №2)
             utcOffsetSeconds: Number.isFinite(d.utc_offset_seconds) ? d.utc_offset_seconds : null,
+            // Назва поясу (Europe/Kyiv): астрокалендар дивиться на рік уперед, а зсув міняється влітку й узимку
+            timeZone: d.timezone || null,
             // Скільки моделей звірено і наскільки вони розходяться (null — лише best_match)
             accuracy: forecastAccuracy,
             current: {
@@ -6062,29 +6164,6 @@ const App = () => {
           isStickyBgMode={isStickyBgMode}
           setCustomHolidayName={setCustomHolidayName}
         />
-        <HeroCredits
-          randomPhrase={
-            loadingPhraseText && (
-              <LoadingPhraseWrapper
-                $isNew={phraseData.isNew}
-                data-new-label={i18n.t("newsWeather.News.nove")}
-              >
-                {loadingPhraseText}
-                {phraseParticles.map((p) => (
-                  <ParticleSymbol
-                    key={p.id}
-                    $x={p.x}
-                    $y={p.y}
-                    $delay={p.delay}
-                    $isNew={phraseData.isNew}
-                  >
-                    ✧
-                  </ParticleSymbol>
-                ))}
-              </LoadingPhraseWrapper>
-            )
-          }
-        />
       </div>
       <div className="container">
         {siteSections.map(
@@ -6174,6 +6253,35 @@ const App = () => {
           {isHydrated && (
             <Suspense fallback={null}>
               <PixelFestiveFooter />
+              <SiteFooter
+                isDarkMode={isDarkMode}
+                onOpenAgreement={() => {
+                  setHelpQuestion(AGREEMENT_QUESTION);
+                  setIsUserSearchOpen(true);
+                }}
+                onOpenHelp={() => setIsUserSearchOpen(true)}
+                phrase={
+                  loadingPhraseText && (
+                    <LoadingPhraseWrapper
+                      $isNew={phraseData.isNew}
+                      data-new-label={i18n.t("newsWeather.News.nove")}
+                    >
+                      {loadingPhraseText}
+                      {phraseParticles.map((p) => (
+                        <ParticleSymbol
+                          key={p.id}
+                          $x={p.x}
+                          $y={p.y}
+                          $delay={p.delay}
+                          $isNew={phraseData.isNew}
+                        >
+                          ✧
+                        </ParticleSymbol>
+                      ))}
+                    </LoadingPhraseWrapper>
+                  )
+                }
+              />
             </Suspense>
           )}
           <ModalSuspense active={isAnyModalOpen} onCancel={closeAllModals}>
@@ -6270,7 +6378,11 @@ const App = () => {
               <TermsModal
                 isDarkMode={isDarkMode}
                 isOpen={isUserSearchOpen}
-                onClose={() => setIsUserSearchOpen(false)}
+                initialFaqQuestion={helpQuestion}
+                onClose={() => {
+                  setIsUserSearchOpen(false);
+                  setHelpQuestion(null);
+                }}
               />
             )}
             {isFirstTimeHelpOpen && (
@@ -6280,6 +6392,9 @@ const App = () => {
               />
             )}
             {isInfoOpen && <TermsModal onClose={() => setIsInfoOpen(false)} />}
+            {isHolidayPickerOpen && (
+              <HolidayPickerModal isDarkMode={isDarkMode} onClose={() => setIsHolidayPickerOpen(false)} />
+            )}
             {informerTab !== null && (
               <InformerModal tab={informerTab} onTabChange={setInformerTab} onClose={() => setInformerTab(null)} />
             )}

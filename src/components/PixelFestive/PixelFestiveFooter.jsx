@@ -1,7 +1,8 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FiMusic, FiX } from "react-icons/fi";
-import { festiveEventsInMonth, festiveTextKey, isChristmasSeason } from "../../utils/festiveCalendar.js";
+import { festiveEventsInMonth, festiveText, isChristmasSeason } from "../../utils/festiveCalendar.js";
+import { useHolidayPrefs } from "../../utils/holidayPrefs.js";
 import { GROUND, MONTH_FX, MONTH_SCENES, SCENE_H, SCENE_W, glacierPath, glacierShadowPath, hillPath, hillTop } from "./monthScenes.js";
 import { PixelIcon, PixelSprite } from "./PixelSprite.jsx";
 import { spriteSize } from "./pixelSprites.js";
@@ -142,6 +143,10 @@ const SCENE_HIDDEN = new Set([
   "blahovishchenniaPresviatoiBohorodytsiSta",
   "denSviatohoIuriiaHeorhiia",
   "denSviatohoIuriiaHeorhiia2",
+  "westPentecost",
+  "allSaints",
+  "ramadanStart",
+  "yomKippur",
 ]);
 
 // Пісні (колядки): у репліці — ноти
@@ -258,14 +263,14 @@ const linesFor = (who, { xmas, month, scene, holidays = [] }) => {
   return { click: ["kate2", ...situational], passive: [...situational, "kate2"] };
 };
 
-/** Позиція підказки над елементом el усередині секції root: { left, bottom, arrow } у px. */
+/** Позиція підказки біля елемента el усередині секції root: { left, width, arrow, bottom — над ним, top — під ним } у px. */
 const anchorFor = (el, root) => {
   const r = el.getBoundingClientRect();
   const box = root.getBoundingClientRect();
   const cx = r.left + r.width / 2 - box.left;
   const width = Math.min(320, box.width - 16);
   const left = Math.max(8, Math.min(cx - width / 2, box.width - width - 8));
-  return { left, width, bottom: box.bottom - r.top + 8, arrow: Math.max(14, Math.min(cx - left, width - 14)) };
+  return { left, width, bottom: box.bottom - r.top + 8, top: Math.min(r.bottom - box.top + 10, box.height + 8), arrow: Math.max(14, Math.min(cx - left, width - 14)) };
 };
 
 /** Північне сяйво: стовпчики по 2 пікселі з градієнтом (фіолетовий угорі → зелений унизу), два шари пливуть назустріч. */
@@ -871,6 +876,31 @@ export const CastleBackdrop = memo(function CastleBackdrop({ castle, fx }) {
 
 const reduceMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const HEADER_ROOM = 54; // липка шапка сайту (48px) і трохи повітря
+
+/** Чи показувати репліку під героєм: над ним її накрила б шапка сайту, а знизу місце є. */
+const useBelow = (ref, anchor) => {
+  const [below, setBelow] = useState(false);
+  useLayoutEffect(() => {
+    const update = () => {
+      const el = ref.current;
+      const box = el?.offsetParent?.getBoundingClientRect();
+      if (!box) return;
+      const fitsAbove = box.bottom - anchor.bottom - el.offsetHeight >= HEADER_ROOM;
+      const fitsBelow = box.top + anchor.top + el.offsetHeight <= window.innerHeight - 8;
+      setBelow(!fitsAbove && fitsBelow);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [ref, anchor]);
+  return below;
+};
+
 /** Репліка: виростає, текст друкується по букві, після кінця — зменшується й зникає (onDone). */
 const SpeechBubble = ({ bubble, onDone, closeLabel }) => {
   const chars = useMemo(() => Array.from(bubble.text), [bubble.text]);
@@ -878,6 +908,8 @@ const SpeechBubble = ({ bubble, onDone, closeLabel }) => {
   const [closing, setClosing] = useState(false);
   const doneRef = useRef(onDone);
   const startRef = useRef(null);
+  const boxRef = useRef(null);
+  const below = useBelow(boxRef, bubble.anchor);
   useEffect(() => {
     doneRef.current = onDone;
   });
@@ -900,12 +932,13 @@ const SpeechBubble = ({ bubble, onDone, closeLabel }) => {
   }, [shown, closing, chars.length, bubble]);
   return (
     <div
-      className={`pf-pop pf-bubble${bubble.song ? " pf-song" : ""}${closing ? " pf-bubble-out" : " pf-bubble-in"}`}
+      ref={boxRef}
+      className={`pf-pop pf-bubble${below ? " pf-bubble-below" : ""}${bubble.song ? " pf-song" : ""}${closing ? " pf-bubble-out" : " pf-bubble-in"}`}
       role={bubble.passive ? undefined : "status"}
       onClick={() => setClosing(true)}
       style={{
         left: bubble.anchor.left,
-        bottom: bubble.anchor.bottom,
+        ...(below ? { top: bubble.anchor.top } : { bottom: bubble.anchor.bottom }),
         width: bubble.anchor.width,
         "--arrow": `${bubble.anchor.arrow}px`,
       }}
@@ -962,6 +995,7 @@ const Bunting = () => {
 const PixelFestiveFooter = () => {
   const { t, i18n } = useTranslation();
   const realToday = useToday();
+  const { isShown } = useHolidayPrefs(); // лише свята, які людина хоче бачити
   // Місяць — завжди поточний (задля інтриги перемикача немає). Лише в режимі розробки можна підглянути інший: ?pfMonth=0…11
   const [monthView] = useState(() => {
     if (!import.meta.env.DEV || typeof location === "undefined") return null;
@@ -975,8 +1009,8 @@ const PixelFestiveFooter = () => {
   const dom = monthView == null ? today.getDate() : 0; // в іншому місяці «сьогодні» не підсвічуємо
   // свята сьогодні (для фраз Кейт); у місяці з перемикача — усі свята місяця
   const holidays = useMemo(
-    () => festiveEventsInMonth(year, month).filter((e) => dom === 0 || e.dom === dom).map((e) => e.key),
-    [year, month, dom],
+    () => festiveEventsInMonth(year, month, isShown).filter((e) => dom === 0 || e.dom === dom).map((e) => e.key),
+    [year, month, dom, isShown],
   );
   const xmas = isChristmasSeason(today);
   // поки браузер вільний — довантажуємо шари всіх варіантів героїв (подарунок, танець, човен…), щоб при зміні не блимали
@@ -1017,8 +1051,8 @@ const PixelFestiveFooter = () => {
   const noPaper = xmas || dance || boat; // без газети: свята, танець, човен (тоді видно бороду)
   const noItems = !!(castle?.noItems || scene.noItems);
   const events = useMemo(
-    () => (noItems ? [] : festiveEventsInMonth(year, month).filter((e) => !SCENE_HIDDEN.has(e.key) && !scene.hideEvents?.includes(e.key))),
-    [year, month, noItems, scene],
+    () => (noItems ? [] : festiveEventsInMonth(year, month, isShown).filter((e) => !SCENE_HIDDEN.has(e.key) && !scene.hideEvents?.includes(e.key))),
+    [year, month, noItems, scene, isShown],
   );
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const hasTodayEvent = events.some((e) => e.dom === dom);
@@ -1131,7 +1165,7 @@ const PixelFestiveFooter = () => {
       id: bubbleId.current,
       who: e.key,
       title: e.dom === dom ? t("ui.PixelFestive.today") : formatDayMonth(e.day, i18n.language),
-      text: t(festiveTextKey(e)),
+      text: festiveText(t, e),
       anchor: anchorFor(el, rootRef.current),
     });
   };
@@ -1182,13 +1216,14 @@ const PixelFestiveFooter = () => {
       className={`pf-footer${paused ? " pf-paused" : ""}`}
       aria-label={t("ui.PixelFestive.title")}
     >
-      <p className="pf-hint">{t("ui.PixelFestive.hint")}</p>
       {fxFilter && fx?.chat && (
         // жовтень: негатив і повідомлення в стилі ігрового чату
         <p className="pf-mc-chat" role="status">
           {fx.chat}
         </p>
       )}
+      <div className="pf-bar">
+      <p className="pf-hint">{t("ui.PixelFestive.hint")}</p>
       <label className="pf-talk" onClick={(ev) => ev.stopPropagation()}>
         <input
           type="checkbox"
@@ -1202,6 +1237,7 @@ const PixelFestiveFooter = () => {
         />
         {t("ui.PixelFestive.talkSelf")}
       </label>
+      </div>
       <svg
         ref={svgRef}
         className="pf-svg"
@@ -1255,7 +1291,7 @@ const PixelFestiveFooter = () => {
               key={`${e.key}-${i}`}
               role="button"
               tabIndex={0}
-              aria-label={`${formatDayMonth(e.day, i18n.language)}: ${t(festiveTextKey(e))}`}
+              aria-label={`${formatDayMonth(e.day, i18n.language)}: ${festiveText(t, e)}`}
               className={`pf-item${isToday ? " pf-item-today" : ""}${isPast ? " pf-item-past" : ""}`}
               onClick={(ev) => {
                 ev.stopPropagation();

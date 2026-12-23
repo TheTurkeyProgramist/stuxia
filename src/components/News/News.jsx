@@ -182,10 +182,10 @@ const NewsDiv = styled.div`
 // на ~60px, і через центрування в Hero весь його вміст стрибав угору (зсув макета, CLS)
 const NewsLoadingBox = styled.div`
   box-sizing: border-box;
+  display: grid;
+  place-items: center;
   min-height: 210px;
-  padding: 60px 8px;
-  text-align: center;
-  color: gray;
+  padding: 8px;
 `;
 
 const CarouselWrapper = styled.div`
@@ -1686,26 +1686,53 @@ const RecoItem = styled.button`
   }
 `;
 
-const ProgressBar = styled.div`
-  width: 300px;
-  height: 8px;
-  background: ${(props) => (props.$isDarkMode ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.2)")};
-  border: 1px solid
-    ${(props) => (props.$isDarkMode ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.1)")};
-  border-radius: 10px;
-  overflow: hidden;
-  margin: 0 auto;
+// Завантаження новин: підпис і шкала в одній темній картці — видно на будь-якому фоні й в обох темах
+const ProgressCard = styled.div`
+  box-sizing: border-box;
+  width: min(380px, 100%);
+  padding: 14px 16px 16px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  background: rgba(12, 14, 20, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 14px;
 `;
 
+const progressStripes = keyframes`
+  to { background-position: 16px 0, 0 0; }
+`;
+
+const ProgressBar = styled.div`
+  box-sizing: border-box;
+  height: 18px;
+  margin-top: 10px;
+  padding: 2px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 10px;
+`;
+
+// Смужки біжать, поки чекаємо: відсоток міняється рідко, а так видно, що завантаження триває
 const ProgressBarFill = styled.div`
+  box-sizing: border-box;
+  /* Навіть 0% — помітний початок шкали */
+  width: max(24px, ${(props) => props.$progress}%);
   height: 100%;
-  background: ${(props) => (props.$isError ? "#ff4d4d" : "#ffb36c")};
-  width: ${(props) => props.$progress}%;
-  transition:
-    width 0.3s ease,
-    background-color 0.3s ease;
-  box-shadow: 0 0 10px
-    ${(props) => (props.$isError ? "rgba(255, 77, 77, 0.7)" : "rgba(255, 179, 108, 0.5)")};
+  background:
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.4) 25%, transparent 25% 50%, rgba(255, 255, 255, 0.4) 50% 75%, transparent 75%) 0 0 / 16px 16px,
+    ${(props) => (props.$isError ? "#ff4d4d" : "linear-gradient(90deg, #ff9a3d, #ffd08a)")};
+  border-radius: 7px;
+  transition: width 0.6s ease;
+  animation: ${progressStripes} 0.7s linear infinite;
+  ${(props) => props.$isError && "animation: none;"}
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    transition: none;
+  }
 `;
 
 // Скільки небажаних новин фільтр сховав за сьогодні — дрібно, в дужках після заголовка
@@ -3937,25 +3964,14 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
       <NewsMain>
       {loading ? (
         <NewsLoadingBox>
-          <div
-            style={{
-              marginBottom: "15px",
-              fontSize: "14px",
-              background: "rgba(0, 0, 0, 0.71)",
-              color: "#fff",
-              borderRadius: "5px",
-              padding: "10px 15px",
-              display: "inline-block",
-              fontWeight: "900",
-            }}
-          >
+          <ProgressCard>
             {hasError
               ? i18n.t("newsWeather.News.pomylkaZavantazhennia")
               : i18n.t("newsWeather.News.shukaiemoTsikaviNovyny", { loadProgress: loadProgress })}
-          </div>
-          <ProgressBar $isDarkMode={$isDarkMode}>
-            <ProgressBarFill $progress={loadProgress} $isError={hasError} />
-          </ProgressBar>
+            <ProgressBar role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={loadProgress}>
+              <ProgressBarFill $progress={loadProgress} $isError={hasError} />
+            </ProgressBar>
+          </ProgressCard>
         </NewsLoadingBox>
       ) : filteredItems.length > 0 ? (
         <div

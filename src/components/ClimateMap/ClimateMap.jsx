@@ -47,6 +47,9 @@ import { START_MAP_PICK_EVENT, takePendingMapPick, reportMapPick } from "../Hero
 // «Карта Стихії» — власна карта, окремим чанком (дані оновлює .github/workflows/cloudflare.yml)
 const StyxiaMap = lazy(() => import("./StyxiaMap"));
 import SourceDock from "./SourceDock.jsx";
+import { BIRTHDAY_ON_MAP_KEY } from "../../utils/birthdays.js";
+import { usePrefValue } from "../../utils/betaFeatures";
+import { lazyWithRetry } from "../../utils/lazyWithRetry.js";
 // Ctrl + Alt + M: Активувати/деактивувати мапу
 // Ctrl + Alt + F: Відкрити на весь екран
 // Ctrl + Alt + P: Відкрити/закрити міні-плеєр
@@ -108,6 +111,8 @@ const MapTitleContent = styled.span`
     color: #00afce;
   }
 `;
+// Привітання з днем народження — лише якщо ввімкнули в «Контактах»
+const BirthdayBanner = lazyWithRetry(() => import("./BirthdayBanner.jsx"));
 const OuterContainer = styled.div`
   width: 100%;
   display: flex;
@@ -556,6 +561,12 @@ const TurkeyVideoFrame = styled.div`
   height: 210px;
   margin-bottom: -10px;
   isolation: isolate;
+
+  /* Телефон: менша, щоб усі підказки під нею вміщалися в мапу */
+  @media (max-width: 767.98px) {
+    width: 275px;
+    height: 170px;
+  }
 
   &::before {
     content: "";
@@ -1147,13 +1158,13 @@ const MapLayout = styled.div`
   @media (max-width: 767.98px) {
     grid-template-columns: minmax(0, 1fr);
 
-    /* Верх мапи прилягає до шапки-смуги (MobileHeader); висота — 560 × 3/4 − 15% ≈ 357px.
+    /* Верх мапи прилягає до шапки-смуги (MobileHeader); висота — 560 × 3/4 − 15% ≈ 361px.
+       Знизу впритул — ряд джерел (SourceDock): шапка, мапа й ряд — один блок.
        Ряд джерел під мапою стиснуто ($tall) — мапа забирає його місце */
     & > ${MapWrapper} {
-      min-height: ${(p) => (p.$tall ? 437 : 357)}px;
+      min-height: ${(p) => (p.$tall ? 441 : 361)}px;
       transition: min-height 0.3s ease;
-      border-top-left-radius: 0;
-      border-top-right-radius: 0;
+      border-radius: 0;
     }
     /* Одразу під картою стоїть перемикач джерел — великий відступ не потрібен */
     margin-bottom: 0;
@@ -2275,6 +2286,7 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
   const mapWrapperRef = useRef(null);
 
   // Телефон: ряд джерел під мапою можна стиснути до рядка з назвою — мапа стає вищою. Пам'ятаємо вибір
+  const birthdayOnMap = usePrefValue(BIRTHDAY_ON_MAP_KEY, "false") === "true";
   const [dockCollapsed, setDockCollapsed] = useState(() => {
     try {
       return localStorage.getItem("climate_dock_collapsed") === "1";
@@ -3278,6 +3290,11 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
 
   return (
     <OuterContainer>
+      {birthdayOnMap && (
+        <Suspense fallback={null}>
+          <BirthdayBanner />
+        </Suspense>
+      )}
       {/* На планшетах і ПК заголовок і кнопка налаштувань — у шапці бічної панелі */}
       {!isWideLayout && (
         <MobileHeader $isDarkMode={isDarkMode}>
@@ -3778,7 +3795,7 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
           sources={orderedSources}
           activeId={provider}
           isDarkMode={isDarkMode}
-          labels={{ group: t("climateMap.mapSource"), prev: t("climateMap.prevMap"), next: t("climateMap.nextMap"), add: t("climateMap.addOwnFrame"), collapse: t("climateMap.styxia.legendCollapse"), expand: t("climateMap.styxia.legendExpand") }}
+          labels={{ group: t("climateMap.mapSource"), prev: t("climateMap.prevMap"), next: t("climateMap.nextMap"), add: t("climateMap.addOwnFrame"), collapse: t("climateMap.styxia.legendCollapse"), expand: t("climateMap.styxia.legendExpand"), more: t("climateMap.dockMore") }}
           hint={t("climateMap.dockHint")}
           onSelect={handleSelectSource}
           onReorder={handleReorderSources}

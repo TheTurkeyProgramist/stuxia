@@ -4,6 +4,7 @@ import { MdLanguage } from 'react-icons/md';
 import { useTranslation } from 'react-i18next';
 import styled from 'styled-components';
 import { FiSearch, FiCheck, FiMaximize2, FiX } from 'react-icons/fi';
+import { FaRobot } from 'react-icons/fa6';
 import { LuFlipHorizontal2 } from 'react-icons/lu';
 import LanguageScene from './LanguageScene.jsx';
 import { useSceneDecor } from '../../utils/sceneDecor.js';
@@ -334,10 +335,14 @@ const ActiveCheck = styled.div`
   color: var(--lm-on-accent, #000);
 `;
 
+const FEEDBACK_EMAIL = 'theturkeystudio@gmail.com';
+
+// Дві примітки в одній рамці: іконка | текст
 const InfoNote = styled.div`
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 8px 12px;
   font-size: 13px;
   font-weight: 600;
   color: var(--lm-text, #ffffff);
@@ -345,8 +350,12 @@ const InfoNote = styled.div`
   border: 1px solid rgba(255, 179, 108, 0.4);
   border-radius: 8px;
   padding: 10px 14px;
-  line-height: 1.5;
+  line-height: 1.4;
 
+  a {
+    color: var(--lm-rtl, #ffb36c);
+    text-underline-offset: 3px;
+  }
   svg {
     flex-shrink: 0;
     font-size: 20px;
@@ -418,6 +427,19 @@ const LanguagePicker = () => {
         )}
       </SearchRow>
 
+      {/* Примітки — над мовами, щоб їх було видно одразу */}
+      {!search && (
+        <InfoNote>
+          <MdLanguage aria-hidden="true" />
+          <span>{t('settings.language.rtlNote')}</span>
+          <FaRobot aria-hidden="true" />
+          <span>
+            {t('settings.language.aiNote')}{' '}
+            <a href={`mailto:${FEEDBACK_EMAIL}`}>{t('ui.SiteFooter.feedback')}</a>
+          </span>
+        </InfoNote>
+      )}
+
       <LangGrid>
         {filteredLanguages.map((lang) => {
           const isActive = currentLang === lang.code;
@@ -463,14 +485,6 @@ const LanguagePicker = () => {
           );
         })}
       </LangGrid>
-
-      {/* Info note about RTL */}
-      {!search && (
-        <InfoNote>
-          <MdLanguage aria-hidden="true" />
-          <span>{t('settings.language.rtlNote')}</span>
-        </InfoNote>
-      )}
 
       {!search && <CustomLangPacks />}
 

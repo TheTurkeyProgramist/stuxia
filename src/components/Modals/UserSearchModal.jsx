@@ -6,6 +6,7 @@ import rawFaqData from "./faqData.json";
 import ContactsSection, { ContactsList } from "./ContactsSection.jsx";
 import ThanksSection from "./ThanksSection.jsx";
 import PoweredBySection from "./PoweredBySection.jsx";
+import HelpBottomNav from "./HelpBottomNav.jsx";
 import { DEFAULT_HERO_BG as hills } from "../Hero/defaultBgs";
 import texts from "../../media/backgrounds/scenes/egyptian-hieroglyphs.webp";
 import {
@@ -199,6 +200,11 @@ const Content = styled.div`
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
   animation: ${(props) => (props.$isClosing ? slideOut : slideIn)} 0.4s
     cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+
+  /* телефон: вміст від краю до краю */
+  @media (max-width: 768px) {
+    padding: 0;
+  }
 `;
 
 const Conten = styled.div`
@@ -270,16 +276,36 @@ const HeaderMeta = styled.div`
     opacity: 0.5;
   }
 
-  /* мобілка: дата й посилання — стовпчиком ліворуч, без «висячої» крапки */
+  /* мобілка: дата окремим рядком, під нею посилання поруч; прокрутили вниз — усе згортається */
   @media (max-width: 600px) {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-    margin-top: 6px;
+    justify-content: flex-start;
+    gap: 2px 12px;
+    margin-top: 4px;
+    max-height: 110px;
+    overflow: hidden;
+    transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.25s ease, visibility 0.25s;
 
-    .dot {
+    & > :first-child {
+      flex: 0 0 100%;
+    }
+    & > a,
+    & > button {
+      padding: 4px 0;
+      font-size: 13px;
+    }
+    .dot,
+    .label {
       display: none;
     }
+    [data-compact] > & {
+      max-height: 0;
+      margin-top: 0;
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 `;
 
@@ -329,14 +355,24 @@ const ChipsRow = styled.div`
   gap: 8px;
   margin-bottom: 12px;
 
-  /* мобілка: компактні чипи з переносом — без прокручування */
+  /* мобілка: рівна сітка 3×2 на всю ширину — без прокручування */
   @media (max-width: 600px) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
 
     & > button {
-      padding: 5px 11px;
+      justify-content: center;
+      min-width: 0;
+      min-height: 40px;
+      padding: 5px 6px;
       font-size: 12.5px;
+      line-height: 1.15;
       gap: 5px;
+      overflow-wrap: anywhere;
+    }
+    & > span {
+      grid-column: 1 / -1;
     }
     & > button svg {
       font-size: 14px;
@@ -468,8 +504,20 @@ const EasterEggNote = styled.p`
 
 const ScrollArea = styled.div`
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding-right: 5px;
+
+  /* інакше висота ще не намальованих розділів приблизна й перехід до них хибить */
+  section {
+    content-visibility: visible;
+  }
+
+  @media (max-width: 768px) {
+    padding: 8px 8px 0;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+  }
 
   &::-webkit-scrollbar {
     width: 3px;
@@ -1009,6 +1057,17 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [category, setCategory] = useState("all");
 
+  // Телефон: шапка згортається під час прокручування, нижня панель знає, чи ми на краю
+  const listRef = useRef(null);
+  const [headerCompact, setHeaderCompact] = useState(false);
+  const [listEdge, setListEdge] = useState("top");
+  const handleListScroll = (e) => {
+    const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
+    // різні пороги, щоб шапка не блимала на межі
+    setHeaderCompact((was) => (was ? scrollTop > 8 : scrollTop > 80));
+    setListEdge(scrollTop < 8 ? "top" : scrollTop + clientHeight > scrollHeight - 8 ? "bottom" : null);
+  };
+
   // Колір акценту з шапки; без нього — фірмовий бірюзовий
   const [accentColor] = useAccentColor();
   const accent = accentColor || (isDarkMode ? "#27b5b0" : "#174348");
@@ -1258,7 +1317,7 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
   return (
     <Overlay $isClosing={isClosing} {...backdropProps("main", handleClose)}>
       <Content $isDarkMode={isDarkMode} $isClosing={isClosing} onClick={(e) => e.stopPropagation()}>
-        <Conten $isDarkMode={isDarkMode}>
+        <Conten $isDarkMode={isDarkMode} data-compact={headerCompact ? "" : undefined}>
           <PrimaryButton
             type="button"
             $accent={accent}
@@ -1285,14 +1344,14 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
               {i18n.t("modals.UserSearchModal.chomuTrebaObratyNas")}
             </WhyUsLink>
             <span className="dot" aria-hidden="true">·</span>
-            <span>{i18n.t("modals.UserSearchModal.kontakty")}:</span>
+            <span className="label">{i18n.t("modals.UserSearchModal.kontakty")}:</span>
             <ContactLink $isDarkMode={isDarkMode} href="mailto:theturkeystudio@gmail.com">
               <FiMail aria-hidden="true" />
               theturkeystudio@gmail.com
             </ContactLink>
           </HeaderMeta>
         </Conten>
-        <ScrollArea>
+        <ScrollArea ref={listRef} onScroll={handleListScroll}>
           <>
             <SearchField $isDarkMode={isDarkMode}>
               <SearchIcon $isDarkMode={isDarkMode} aria-hidden="true" />
@@ -1402,6 +1461,7 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
                 );
                 })}
               </AccordionWrapper>
+              <div data-help-section="contacts">
               <ContactsSection
                 lang={i18n.resolvedLanguage || i18n.language}
                 title={i18n.t("modals.UserSearchModal.kontakty")}
@@ -1410,8 +1470,13 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
                   setSelectedFaq({ q: i18n.t("modals.UserSearchModal.kontakty"), a: "", image: null, full: true, content: [{ type: "contacts" }] })
                 }
               />
-              <PoweredBySection />
-              <ThanksSection />
+              </div>
+              <div data-help-section="powered">
+                <PoweredBySection />
+              </div>
+              <div data-help-section="thanks">
+                <ThanksSection />
+              </div>
               {!searchQuery && (
                 <EasterEggNote $isDarkMode={isDarkMode}>
                   <span className="line">{i18n.t("modals.UserSearchModal.dominoNoGambling")}</span>
@@ -1421,6 +1486,7 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
               )}
           </>
         </ScrollArea>
+        <HelpBottomNav areaRef={listRef} edge={listEdge} />
       </Content>
       {isWhyUsOpen && (
         <WhyUsModal

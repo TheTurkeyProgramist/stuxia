@@ -93,10 +93,12 @@ const SourceDock = ({ sources, activeId, isDarkMode, labels, hint, onSelect, onR
           type="button"
           $dark={isDarkMode}
           aria-expanded={!collapsed}
-          aria-label={collapsed ? labels.expand : labels.collapse}
+          aria-label={collapsed ? labels.more : labels.collapse}
           title={collapsed ? labels.expand : labels.collapse}
           onClick={onToggleCollapsed}
         >
+          {/* Згорнуто — підказка, що під рядком сховані інші карти */}
+          {collapsed && <span>{labels.more}</span>}
           <FiChevronDown aria-hidden="true" />
         </CollapseButton>
       </Name>
@@ -121,11 +123,13 @@ const Dock = styled.div`
   flex-direction: column;
   gap: ${(p) => (p.$collapsed ? "0" : "2px")};
   min-width: 0;
-  margin: 4px 0 24px;
+  /* Впритул під мапою — один блок із нею */
+  margin: 0 0 24px;
   padding: ${(p) => (p.$collapsed ? "2px 4px" : "4px")};
   transition: padding 0.3s ease;
-  border-radius: 14px;
+  border-radius: 0 0 10px 10px;
   border: 1px solid ${(p) => (p.$dark ? "rgba(255, 255, 255, 0.14)" : "rgba(0, 0, 0, 0.12)")};
+  border-top: none;
   background: ${(p) => (p.$dark ? "rgba(16, 20, 32, 0.92)" : "rgba(255, 255, 255, 0.95)")};
   color: ${(p) => (p.$dark ? "#fff" : "#15202e")};
   font-family: var(--font-family);
@@ -153,12 +157,14 @@ const Name = styled.div`
 `;
 
 const CollapseButton = styled.button`
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   flex: 0 0 auto;
-  width: 30px;
-  height: 26px;
-  padding: 0;
+  min-width: 30px;
+  height: ${(p) => (p["aria-expanded"] ? 26 : 32)}px;
+  padding: 0 ${(p) => (p["aria-expanded"] ? 0 : 8)}px;
   border: 1px solid ${(p) => (p.$dark ? "rgba(255, 255, 255, 0.16)" : "rgba(0, 0, 0, 0.14)")};
   border-radius: 8px;
   background: transparent;
@@ -166,6 +172,11 @@ const CollapseButton = styled.button`
   font-size: 18px;
   cursor: pointer;
 
+  && span {
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 1;
+  }
   svg {
     transition: transform 0.3s ease;
   }

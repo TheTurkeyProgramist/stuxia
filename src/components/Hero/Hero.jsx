@@ -69,7 +69,6 @@ import localforage from "localforage";
 import herotext from "../../media/brand/wordmark-stykhiia.webp";
 import faded from "../../media/backgrounds/scenes/resort.webp";
 import { DEFAULT_BGS, DEFAULT_HERO_BG, MOBILE_CONTAIN_BGS } from "./defaultBgs";
-import { HeroVersionBadge } from "./HeroCredits";
 import QuickWeather, { ADD_CITY_OPTION } from "./QuickWeather.jsx";
 import { lazyWithRetry } from "../../utils/lazyWithRetry.js";
 import { ModalSuspense } from "../Loader/ModalLoading.jsx";
@@ -2889,7 +2888,6 @@ const Hero = ({
         $lon={quickWeatherCard?.lon}
       />
       </>)}
-      <HeroVersionBadge />
       <DelayedContent $start={startAnimation}>
         <BrowserSearchPanel $isDarkMode={isDarkMode}>
           <HeroDecor>

@@ -23,6 +23,7 @@ import dominoElderYounger from "../../media/turkeys/domino-elder-and-younger.web
 import dominoRedBeard from "../../media/turkeys/domino-red-beard.webp";
 import turkeyseven from "../../media/turkeys/looking-for-a-friend.webp";
 // Asium
+import asiumone from "../../media/backgrounds/asium/harmony.webp";
 import asiumtwo from "../../media/backgrounds/asium/sakura-field.webp";
 import asiumthree from "../../media/backgrounds/asium/cave.webp";
 import lavaRiverVideo from "../../media/videos/lava-river.webm";
@@ -248,6 +249,12 @@ export const DEFAULT_BGS = [
     author: "TheTurkeyStudio",
   },
   // Містичні та Казкові місця
+  {
+    src: asiumone,
+    get name() { return i18n.t("ui.defaultBgs.harmoniia"); },
+    category: "Фентезі та Легенди",
+    author: "TheTurkeyStudio",
+  },
   {
     src: asiumtwo,
     get name() { return i18n.t("ui.defaultBgs.poleISakury"); },

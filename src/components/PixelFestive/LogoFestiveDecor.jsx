@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { festiveTextKey, logoDecorFor, nextFestiveEvent } from "../../utils/festiveCalendar.js";
+import { fastDayText, fastsOn, festiveText, logoDecorFor, nextFestiveEvent } from "../../utils/festiveCalendar.js";
+import { openHolidayPicker, useHolidayPrefs } from "../../utils/holidayPrefs.js";
+import { fastColor } from "../../utils/chartFasts.js";
 import { PixelIcon } from "./PixelSprite.jsx";
 import { formatDayMonth, useToday } from "./useToday.js";
 import "./PixelFestive.css";
@@ -13,7 +15,8 @@ import "./PixelFestive.css";
 const LogoFestiveDecor = ({ edge = "top" }) => {
   const { t, i18n } = useTranslation();
   const today = useToday();
-  const { sprites, event } = logoDecorFor(today);
+  const { isShown, isFastShown } = useHolidayPrefs();
+  const { sprites, event } = logoDecorFor(today, isShown);
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
 
@@ -33,8 +36,9 @@ const LogoFestiveDecor = ({ edge = "top" }) => {
     };
   }, [open]);
 
-  const next = event ? null : nextFestiveEvent(today);
-  const label = event ? t(festiveTextKey(event)) : t("ui.PixelFestive.noHoliday");
+  const next = event ? null : nextFestiveEvent(today, isShown);
+  const fasts = open ? fastsOn(today, isFastShown) : [];
+  const label = event ? festiveText(t, event) : t("ui.PixelFestive.noHoliday");
 
   return (
     <span className="pf-logo-decor" ref={rootRef}>
@@ -57,12 +61,27 @@ const LogoFestiveDecor = ({ edge = "top" }) => {
         <div className={`pf-pop pf-logo-pop${edge === "bottom" ? " pf-pop-up" : ""}`} role="status">
           <b>{event ? t("ui.PixelFestive.today") : formatDayMonth(today, i18n.language)}</b>
           <span>{label}</span>
+          {fasts.map((f) => (
+            <span key={f.key} className="pf-pop-fast" style={{ borderColor: fastColor(f, false), color: fastColor(f, false) }}>
+              {fastDayText(t, f)}
+            </span>
+          ))}
           {next && (
             <>
               <b className="pf-pop-next">{t("ui.PixelFestive.next", { date: formatDayMonth(next.day, i18n.language) })}</b>
-              <span>{t(festiveTextKey(next))}</span>
+              <span>{festiveText(t, next)}</span>
             </>
           )}
+          <button
+            type="button"
+            className="pf-pop-pick"
+            onClick={() => {
+              setOpen(false);
+              openHolidayPicker();
+            }}
+          >
+            {t("ui.HolidayPicker.title")}
+          </button>
         </div>
       )}
     </span>

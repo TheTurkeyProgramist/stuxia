@@ -43,6 +43,7 @@ import {
   FiX,
   FiFilm,
   FiCalendar,
+  FiGift,
   FiEye,
   FiEyeOff,
   FiMusic,
@@ -229,6 +230,7 @@ import { applySiteMirror, getSiteMirror } from "../../utils/siteMirror";
 import { getPref, setPref, removePref } from "../../utils/prefsStore.js";
 import { applySettingsSearch, clearSettingsSearch, getSearchWords } from "./settingsSearch";
 import { OPEN_BG_MODAL_EVENT, OPEN_TIMEZONE_EVENT } from "../Hero/heroEvents.js";
+import { OPEN_HOLIDAY_PICKER_EVENT } from "../../utils/holidayPrefs.js";
 import { prefetchProps } from "../../utils/modalChunks.js";
 import {
   SETTINGS_LEVELS,
@@ -3806,6 +3808,21 @@ const UserSettingsModal = ({
                         <option value="24">{i18n.t("modals.UserSettingsModal.24Hodynnyi")}</option>
                         <option value="12">{i18n.t("modals.UserSettingsModal.12HodynnyiAmPm")}</option>
                       </WinSelect>
+                    </CardControl>
+                  </Card>
+
+                  <Card>
+                    <CardLeft>
+                      <CardIconBox $color="#ffb36c"><FiGift /></CardIconBox>
+                      <CardInfo>
+                        <CardTitle>{i18n.t("ui.HolidayPicker.title")}</CardTitle>
+                        <CardDescription>{i18n.t("ui.HolidayPicker.desc")}</CardDescription>
+                      </CardInfo>
+                    </CardLeft>
+                    <CardControl>
+                      <WinButton type="button" onClick={() => openHeroWindow(OPEN_HOLIDAY_PICKER_EVENT)}>
+                        {i18n.t("ui.HolidayPicker.open")}
+                      </WinButton>
                     </CardControl>
                   </Card>
 

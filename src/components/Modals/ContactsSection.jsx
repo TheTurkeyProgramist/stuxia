@@ -1,9 +1,16 @@
 import React, { useMemo, useState } from "react";
 import styled from "styled-components";
+import { useTranslation } from "react-i18next";
+import { FaCakeCandles, FaLandmark } from "react-icons/fa6";
 import { FiGlobe, FiMail, FiExternalLink } from "react-icons/fi";
 import { FaTelegramPlane, FaFacebookF, FaInstagram, FaYoutube, FaTwitter } from "react-icons/fa";
 import { SiClaude } from "react-icons/si";
 import { RANKS, REGIONS, orderedContacts } from "./meteoContacts";
+import { usePrefValue } from "../../utils/betaFeatures";
+import { setPref } from "../../utils/prefsStore.js";
+import { BIRTHDAY_ON_MAP_KEY, ageOf, birthdaysFirst, bornOf, formatBorn, formatYears, isBirthday } from "../../utils/birthdays.js";
+import { makeAstroFormats } from "../../utils/astroFormats.js";
+import { useToday } from "../PixelFestive/useToday.js";
 import turkeyStudioAvatar from "../../media/brand/turkeystudio-avatar.webp";
 
 const ICONS = { site: FiGlobe, mail: FiMail, telegram: FaTelegramPlane, facebook: FaFacebookF, instagram: FaInstagram, youtube: FaYoutube, twitter: FaTwitter, claude: SiClaude };
@@ -135,6 +142,11 @@ const Card = styled.article`
   color: inherit;
   transition: transform 0.2s ease, border-color 0.2s ease;
 
+  /* Сьогодні день народження — золота рамка */
+  &[data-birthday] {
+    border-color: #ffd84d;
+  }
+
   &::before {
     content: "";
     position: absolute;
@@ -260,6 +272,58 @@ const Small = styled.div`
     color: ${ACCENT};
   }
 `;
+const Born = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.3;
+
+  svg {
+    flex: none;
+    font-size: 13px;
+    color: #ffd84d;
+  }
+`;
+const Greeting = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: linear-gradient(120deg, #5c3d27, #3f2a1b);
+  color: #fff6e6;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+
+  svg {
+    flex: none;
+    font-size: 18px;
+    color: #ffd84d;
+  }
+`;
+const MapToggle = styled.label`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin-top: 8px;
+  font-size: 13px;
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: ${ACCENT};
+    cursor: pointer;
+  }
+  svg {
+    flex: none;
+    color: #ffd84d;
+  }
+`;
 const Disclaimer = styled.p`
   margin: 6px 0 0;
   padding-top: 5px;
@@ -293,8 +357,23 @@ function Photo({ contact, big }) {
 }
 
 export function ContactCard({ contact, big = false }) {
+  const { t, i18n } = useTranslation();
+  const today = useToday();
+  const born = bornOf(contact);
+  const birthday = isBirthday(born, today);
+  const isOrg = Boolean(contact.founded);
+  const age = born && formatYears(ageOf(born, today), i18n.language);
+  const { dateFmt } = useMemo(() => makeAstroFormats((i18n.language || "uk").split("-")[0], "UTC", false), [i18n.language]);
   return (
-    <Card>
+    <Card data-birthday={birthday ? "" : undefined}>
+      {birthday && (
+        <Greeting role="status">
+          <FaCakeCandles aria-hidden="true" />
+          <span>
+            {t(isOrg ? "ui.Contacts.greetOrg" : "ui.Contacts.greet")} {age}
+          </span>
+        </Greeting>
+      )}
       <Top>
         <Photo contact={contact} big={big} />
         <div>
@@ -311,6 +390,15 @@ export function ContactCard({ contact, big = false }) {
         <Tag>{RANKS[contact.rank]}</Tag>
         <Tag $alt>{contact.country}</Tag>
       </Tags>
+      {born && (
+        <Born>
+          {isOrg ? <FaLandmark aria-hidden="true" /> : <FaCakeCandles aria-hidden="true" />}
+          <span>
+            {t(isOrg ? "ui.Contacts.founded" : "ui.Contacts.born")}: <time dateTime={born}>{formatBorn(born, i18n.language, dateFmt)}</time>
+            {age && ` · ${born.length === 4 ? "≈ " : ""}${age}`}
+          </span>
+        </Born>
+      )}
       <Links>
         {contact.links.map((l) => {
           const Icon = ICONS[l.type] || FiExternalLink;
@@ -338,12 +426,26 @@ export function ContactCard({ contact, big = false }) {
 
 const NOTE = "Метеорологи й синоптики не мали жодної ролі у створенні Стихії і не пов'язані з нею. Це лише відкриті офіційні канали. Логотипи — торгові марки їхніх власників, показані тільки для впізнавання, і не означають співпраці. Якщо людина чи правовласник фото проти — напишіть, одразу приберемо.";
 
+/** За бажанням: привітання ще й над картою (BirthdayBanner). */
+function BirthdayMapToggle() {
+  const { t } = useTranslation();
+  const on = usePrefValue(BIRTHDAY_ON_MAP_KEY, "false") === "true";
+  return (
+    <MapToggle>
+      <input type="checkbox" checked={on} onChange={(e) => setPref(BIRTHDAY_ON_MAP_KEY, String(e.target.checked))} />
+      <FaCakeCandles aria-hidden="true" />
+      {t("ui.Contacts.onMap")}
+    </MapToggle>
+  );
+}
+
 /** Усі контакти (модалка): фільтр за регіоном, великі картки. */
 export function ContactsList({ lang }) {
   const { author, rest } = useMemo(() => orderedContacts(lang), [lang]);
   const [region, setRegion] = useState("all");
   const regions = useMemo(() => Object.keys(REGIONS).filter((r) => rest.some((c) => c.region === r)), [rest]);
-  const shown = region === "all" ? rest : rest.filter((c) => c.region === region);
+  const today = useToday();
+  const shown = birthdaysFirst(region === "all" ? rest : rest.filter((c) => c.region === region), today);
   return (
     <div>
       <Chips role="group" aria-label="Фільтр за регіоном">
@@ -362,6 +464,7 @@ export function ContactsList({ lang }) {
         ))}
         {region === "all" && author && <ContactCard contact={author} />}
       </Grid>
+      <BirthdayMapToggle />
       <Disclaimer>{NOTE}</Disclaimer>
     </div>
   );
@@ -370,6 +473,7 @@ export function ContactsList({ lang }) {
 /** Смуга під усім у «Довідці»: автор + перші за мовою + кнопка «Усі». */
 export default function ContactsSection({ lang, title, allLabel, onOpenAll }) {
   const { author, rest } = orderedContacts(lang);
+  const today = useToday();
   return (
     <Wrap aria-label={title}>
       <Head>
@@ -383,10 +487,11 @@ export default function ContactsSection({ lang, title, allLabel, onOpenAll }) {
       </Head>
       <Grid>
         {author && <ContactCard contact={author} />}
-        {rest.slice(0, FEATURED).map((c) => (
+        {birthdaysFirst(rest, today).slice(0, FEATURED).map((c) => (
           <ContactCard key={c.id} contact={c} />
         ))}
       </Grid>
+      <BirthdayMapToggle />
       <Disclaimer>{NOTE}</Disclaimer>
     </Wrap>
   );
