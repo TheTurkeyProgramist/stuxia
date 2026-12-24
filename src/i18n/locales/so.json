@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Maalinta Xusuusta iyo Guusha",
+      "kurbanBairam": "Ciidul Adxa — Ciidda Allabariga",
+      "denUkrainskoiPysemnostiTa": "Maalinta Qoraalka iyo Luqadda Yukreeniyaanka",
+      "denSviatohoMykolaiaNovyi": "Maalinta St. Nicholas (habka cusub)",
+      "denSviatohoMykolaiaStaryi": "Maalinta St. Nicholas (habka hore)",
+      "1SeriiaRealnoiMistyky": "Qaybta 1 ee 'Realna Mistyka'",
+      "vesnianeRivnodenniaSontseVstalo": "Sinnaanta gu'ga",
+      "denPratsiZhinkySpechit": "Maalinta Shaqaalaha",
+      "denMateriPodiakuiteIm": "Maalinta Hooyada",
+      "vypuskDragonVillage3": "Soo saarista Dragon Village 3",
+      "osobysteSviatoUTsei": "Ciid shakhsi ah maalintan",
+      "denMaliatkoTvShche": "Maalinta Maliatko TV",
+      "denZnanTseiDen": "Maalinta Aqoonta",
+      "vypusk1ISerii": "Soo baxa qaybta 1aad ee kartoonka 'Dinofroz'",
+      "vsesvitniiDenPrybyrannia": "Maalinta Nadaafadda Adduunka",
+      "osinnieRivnodenniaDrevniusDarknis": "Sinnaanta dayrta",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Merkury dib u socod",
+      "mizhnarodnyiCholovichyiDenNash": "Maalinta Caalamiga ah ee Ragga",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Xilliga gaaban ee jiilaalka",
+      "prostoLitnieSontsestoianniaKupyv": "Xilliga dheer ee xagaaga",
+      "vitaiuZNovymRokom": "Sanadka Cusub",
+      "zDnemSviatohoValentyna": "Maalinta Jacaylka",
+      "zhinkyVsikhVasVitaiu": "Maalinta Haweenka",
+      "sohodniDenDurniaNe": "Maalinta Beenta",
+      "zVelykodnem2027Bazhaiu": "Iidda Masiixiga ee Kacsiga"
+    },
     "newsPersonal": {
       "bloky": "Blocks",
       "spysok": "Liis",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Laba jeer meel kasta riix si aad u xirto"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Waxaan joogaa Konotop :)",
+      "v100": "v.{{version}} | Waxaan joogaa Konotop :)",
       "pratsiuieNaBazi": "Waxay ku shaqeysaa:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Xuquuqda oo dhan way xifdisan tahay. Qoraa: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Ka tag faallo"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Waxaan joogaa Konotop :)",
+      "v100": "v.{{version}} | Waxaan joogaa Konotop :)",
       "pratsiuieNaBaziNatysnit": "Waxay ku shaqeysaa. Riix si aad u qariso toddobaad",
       "pratsiuieNaBazi": "Waxay ku shaqeysaa:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Xuquuqda oo dhan way xifdisan tahay. Qoraa: TheTurkeyProgramist",

@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Yuyarinapa hinaspa atipaypa p'unchawnin",
+      "kurbanBairam": "Eid al-Adha — sacrificio raymi",
+      "denUkrainskoiPysemnostiTa": "Ucraniano qillqapa simipa p'unchawnin",
+      "denSviatohoMykolaiaNovyi": "San Nicolaspa p'unchawnin (musuq kaq)",
+      "denSviatohoMykolaiaStaryi": "San Nicolaspa p'unchawnin (ñawpa kaq)",
+      "1SeriiaRealnoiMistyky": "'Realna Mistyka' 1 kaq raki",
+      "vesnianeRivnodenniaSontseVstalo": "Pawqar killa equinoccio",
+      "denPratsiZhinkySpechit": "Llamk'aypa p'unchawnin",
+      "denMateriPodiakuiteIm": "Mamakunapa p'unchawnin",
+      "vypuskDragonVillage3": "Dragon Village 3 lluqsin",
+      "osobysteSviatoUTsei": "Sapan raymi kay p'unchawpi",
+      "denMaliatkoTvShche": "Maliatko TV p'unchaw",
+      "denZnanTseiDen": "Yachaypa p'unchawnin",
+      "vypusk1ISerii": "'Dinofroz' dibujopa 1 kaq rakin lluqsin",
+      "vsesvitniiDenPrybyrannia": "Pacha pichaypa p'unchawnin",
+      "osinnieRivnodenniaDrevniusDarknis": "Aymuray equinoccio",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Mercurio retrógrado",
+      "mizhnarodnyiCholovichyiDenNash": "Pacha qharikunapa p'unchawnin",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Chiri mit'apa solsticionnin",
+      "prostoLitnieSontsestoianniaKupyv": "Ruphay mit'apa solsticion",
+      "vitaiuZNovymRokom": "Musuq wata",
+      "zDnemSviatohoValentyna": "San Valentín p'unchaw",
+      "zhinkyVsikhVasVitaiu": "Warmikunapa p'unchawnin",
+      "sohodniDenDurniaNe": "Llulla p'unchaw",
+      "zVelykodnem2027Bazhaiu": "Pascua"
+    },
     "newsPersonal": {
       "bloky": "Bloquekuna",
       "spysok": "Lista",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Wichqanapaq maypipas iskay kutita ñit'iy"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Ñuqa Konotoppi kachkani :)",
+      "v100": "v.{{version}} | Ñuqa Konotoppi kachkani :)",
       "pratsiuieNaBazi": "Kaywan llamk'an:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Llapan derechokuna waqaychasqa. Qillqaq: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Yuyayniykita saqiy"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Ñuqa Konotoppi kachkani :)",
+      "v100": "v.{{version}} | Ñuqa Konotoppi kachkani :)",
       "pratsiuieNaBaziNatysnit": "Kaywan llamk'an. Huk semanapaq pakanapaq ñit'iy",
       "pratsiuieNaBazi": "Kaywan llamk'an:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Llapan derechokuna waqaychasqa. Qillqaq: TheTurkeyProgramist",

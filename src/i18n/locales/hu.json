@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Az emlékezés és győzelem napja",
+      "kurbanBairam": "Kurbán bajrám — az áldozati ünnep",
+      "denUkrainskoiPysemnostiTa": "Az ukrán írásbeliség és nyelv napja",
+      "denSviatohoMykolaiaNovyi": "Szent Miklós napja (új naptár)",
+      "denSviatohoMykolaiaStaryi": "Szent Miklós napja (régi naptár)",
+      "1SeriiaRealnoiMistyky": "A 'Realna Mistyka' 1. része",
+      "vesnianeRivnodenniaSontseVstalo": "Tavaszi napéjegyenlőség",
+      "denPratsiZhinkySpechit": "A munka ünnepe",
+      "denMateriPodiakuiteIm": "Anyák napja",
+      "vypuskDragonVillage3": "Megjelent a Dragon Village 3",
+      "osobysteSviatoUTsei": "Személyes ünnep ezen a napon",
+      "denMaliatkoTvShche": "A Maliatko TV napja",
+      "denZnanTseiDen": "A tudás napja",
+      "vypusk1ISerii": "A 'Dinofroz' rajzfilm 1. része",
+      "vsesvitniiDenPrybyrannia": "Takarítási világnap",
+      "osinnieRivnodenniaDrevniusDarknis": "Őszi napéjegyenlőség",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Retrográd Merkúr",
+      "mizhnarodnyiCholovichyiDenNash": "Nemzetközi férfinap",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Téli napforduló",
+      "prostoLitnieSontsestoianniaKupyv": "Nyári napforduló",
+      "vitaiuZNovymRokom": "Újév",
+      "zDnemSviatohoValentyna": "Valentin-nap",
+      "zhinkyVsikhVasVitaiu": "Nőnap",
+      "sohodniDenDurniaNe": "Bolondok napja",
+      "zVelykodnem2027Bazhaiu": "Húsvét"
+    },
     "newsPersonal": {
       "bloky": "Blokkok",
       "spysok": "Lista",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Koppintson duplán bárhol a bezáráshoz"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Konotopban vagyok :)",
+      "v100": "v.{{version}} | Konotopban vagyok :)",
       "pratsiuieNaBazi": "Működteti:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Minden jog fenntartva. Szerző: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Vélemény írása"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Konotopban vagyok :)",
+      "v100": "v.{{version}} | Konotopban vagyok :)",
       "pratsiuieNaBaziNatysnit": "Működteti. Kattintson az egy hétre elrejtéshez",
       "pratsiuieNaBazi": "Működteti:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Minden jog fenntartva. Szerző: TheTurkeyProgramist",

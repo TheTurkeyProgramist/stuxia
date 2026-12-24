@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Ημέρα Μνήμης και Νίκης",
+      "kurbanBairam": "Κουρμπάν Μπαϊράμ — η Γιορτή της Θυσίας",
+      "denUkrainskoiPysemnostiTa": "Ημέρα της ουκρανικής γραφής και γλώσσας",
+      "denSviatohoMykolaiaNovyi": "Αγίου Νικολάου (νέο ημερολόγιο)",
+      "denSviatohoMykolaiaStaryi": "Αγίου Νικολάου (παλαιό ημερολόγιο)",
+      "1SeriiaRealnoiMistyky": "1ο επεισόδιο του 'Realna Mistyka'",
+      "vesnianeRivnodenniaSontseVstalo": "Εαρινή ισημερία",
+      "denPratsiZhinkySpechit": "Εργατική Πρωτομαγιά",
+      "denMateriPodiakuiteIm": "Γιορτή της Μητέρας",
+      "vypuskDragonVillage3": "Κυκλοφορία του Dragon Village 3",
+      "osobysteSviatoUTsei": "Μια προσωπική γιορτή αυτή τη μέρα",
+      "denMaliatkoTvShche": "Ημέρα του Maliatko TV",
+      "denZnanTseiDen": "Ημέρα της Γνώσης",
+      "vypusk1ISerii": "Κυκλοφορία του 1ου επεισοδίου του κινουμένου σχεδίου 'Dinofroz'",
+      "vsesvitniiDenPrybyrannia": "Παγκόσμια Ημέρα Καθαρισμού",
+      "osinnieRivnodenniaDrevniusDarknis": "Φθινοπωρινή ισημερία",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Ανάδρομος Ερμής",
+      "mizhnarodnyiCholovichyiDenNash": "Διεθνής Ημέρα του Άντρα",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Χειμερινό ηλιοστάσιο",
+      "prostoLitnieSontsestoianniaKupyv": "Θερινό ηλιοστάσιο",
+      "vitaiuZNovymRokom": "Πρωτοχρονιά",
+      "zDnemSviatohoValentyna": "Ημέρα του Αγίου Βαλεντίνου",
+      "zhinkyVsikhVasVitaiu": "Ημέρα της Γυναίκας",
+      "sohodniDenDurniaNe": "Πρωταπριλιά",
+      "zVelykodnem2027Bazhaiu": "Πάσχα"
+    },
     "newsPersonal": {
       "bloky": "Μπλοκ",
       "spysok": "Λίστα",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Πατήστε δύο φορές οπουδήποτε για κλείσιμο"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Είμαι στο Κονοτόπ :)",
+      "v100": "v.{{version}} | Είμαι στο Κονοτόπ :)",
       "pratsiuieNaBazi": "Βασίζεται σε:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Με την επιφύλαξη παντός δικαιώματος. Δημιουργός: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Αφήστε σχόλιο"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Είμαι στο Κονοτόπ :)",
+      "v100": "v.{{version}} | Είμαι στο Κονοτόπ :)",
       "pratsiuieNaBaziNatysnit": "Βασίζεται σε. Πατήστε για απόκρυψη για μία εβδομάδα",
       "pratsiuieNaBazi": "Βασίζεται σε:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Με την επιφύλαξη παντός δικαιώματος. Δημιουργός: TheTurkeyProgramist",

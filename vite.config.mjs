@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -416,9 +417,22 @@ function analyticsPlugin(code) {
   };
 }
 
+// Версія у футері: на сервері її дає воркфлоу (STUXIA_VERSION), локально — останній тег, без git — package.json
+const appVersion = () => {
+  if (process.env.STUXIA_VERSION) return process.env.STUXIA_VERSION;
+  try {
+    const tag = execFileSync('git', ['tag', '--list', 'v*', '--sort=-v:refname'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n')[0].trim();
+    if (tag) return tag.slice(1);
+  } catch {
+    // нема git — не біда
+  }
+  return JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+};
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {
+  define: { 'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion()) },
   // Збірка десктопної Стихії (Tauri) пише тисячі файлів у Stuxia/src-tauri/target —
   // без цього dev-сервер перезавантажував би сторінку на кожен із них
   server: {
@@ -468,14 +482,14 @@ export default defineConfig(({ mode }) => {
         // Обробник натискання на сповіщення про термінові новини
         importScripts: ['sw-notifications.js', 'sw-widgets.js'], // + віджет панелі Windows 11 (лише Edge)
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        // Firebase і ШІ без мережі все одно не працюють — не витрачаємо на них трафік наперед
+        // Firebase (вхід, синхронізація) без мережі все одно не працює — не витрачаємо на нього трафік наперед
         globIgnores: [
           '**/stats.html', '**/pohoda/**', 'og-image.png', 'icons/new/**',
           // Сторінки міст 25 мовами (/en/konotop/index.html …) — ~3900 файлів, ще й із редиректом 308.
           // У precache вони роблять установку нового SW нескінченною — і люди застрягали на старій
           // збірці з ключами замість перекладів. Наперед кешуємо лише кореневий index.html
           '*/**/*.html',
-          '**/vendor-firebase-*.js', '**/vendor-ai-*.js',
+          '**/vendor-firebase-*.js',
           // Офлайн-ШІ (WebLLM ~7 МБ) качаємо лише тим, хто його ввімкне
           '**/vendor-webllm-*.js', '**/offlineLlm.worker-*.js',
           // Мови (26 × переклади + фрази ≈ 4,8 МБ) наперед не качаємо: людині потрібна одна —
@@ -485,6 +499,8 @@ export default defineConfig(({ mode }) => {
           '**/MapPicker-*',
           // Карта Стихії з MapLibre: без мережі вона все одно не працює
           '**/maplibre-gl*', '**/StyxiaMap-*',
+          // Астрокалендар (~230 КБ) — лише тим, хто відкрив вкладку «Астро»: далі він у кеші «astro» (runtimeCaching)
+          '**/AstroCalendar-*',
           // Інформер для чужих сайтів (widget.js ~90 КБ) і його конструктор (~130 КБ) потрібні рідко —
           // не тягнемо їх в офлайн-кеш кожного відвідувача
           'widget.js', 'widget-editor.js', '**/InformerModal-*', '**/InformerMapPicker-*',
@@ -508,6 +524,16 @@ export default defineConfig(({ mode }) => {
               cacheName: 'i18n',
               expiration: { maxEntries: 12, maxAgeSeconds: 60 * 24 * 60 * 60 },
               // Неіснуючий файл Cloudflare віддає як index.html зі статусом 200 — такого не кешуємо
+              cacheableResponse: { statuses: [200], headers: { 'content-type': 'application/javascript' } },
+            },
+          },
+          {
+            // Астрокалендар і дані затемнень: зберігаються після першого відкриття вкладки
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/assets\/AstroCalendar-/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'astro',
+              expiration: { maxEntries: 3, maxAgeSeconds: 60 * 24 * 60 * 60 },
               cacheableResponse: { statuses: [200], headers: { 'content-type': 'application/javascript' } },
             },
           },
@@ -578,7 +604,8 @@ export default defineConfig(({ mode }) => {
     // Самі іконки сюди вже не потрапляють: плагін reactIconsSplit робить кожну окремим модулем
     // (з префіксом «react-icon:», не з node_modules), і вони їдуть разом з кодом, якому потрібні.
     // Тут лишається лише спільне ядро react-icons/lib (GenIcon) та UI-бібліотеки.
-    if (/\/node_modules\/(react-icons|@floating-ui|@radix-ui)\//.test(id)) {
+    // @radix-ui тут немає навмисно: його тягне лише ліниве меню правої кнопки (SiteContextMenuPanel).
+    if (/\/node_modules\/(react-icons|@floating-ui)\//.test(id)) {
       return 'vendor-ui';
     }
     // Markdown окремо не виділяємо: Rolldown затягує в групу й залежності (React),

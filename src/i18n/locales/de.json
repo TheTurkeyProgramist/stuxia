@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Tag der Erinnerung und des Sieges",
+      "kurbanBairam": "Opferfest (Kurban Bayramı)",
+      "denUkrainskoiPysemnostiTa": "Tag der ukrainischen Schrift und Sprache",
+      "denSviatohoMykolaiaNovyi": "Nikolaustag (neuer Stil)",
+      "denSviatohoMykolaiaStaryi": "Nikolaustag (alter Stil)",
+      "1SeriiaRealnoiMistyky": "Folge 1 von 'Realna Mistyka'",
+      "vesnianeRivnodenniaSontseVstalo": "Frühlings-Tagundnachtgleiche",
+      "denPratsiZhinkySpechit": "Tag der Arbeit",
+      "denMateriPodiakuiteIm": "Muttertag",
+      "vypuskDragonVillage3": "Erscheinen von Dragon Village 3",
+      "osobysteSviatoUTsei": "Ein persönlicher Feiertag an diesem Tag",
+      "denMaliatkoTvShche": "Tag von Maliatko TV",
+      "denZnanTseiDen": "Tag des Wissens",
+      "vypusk1ISerii": "Erscheinen der 1. Folge von 'Dinofroz'",
+      "vsesvitniiDenPrybyrannia": "World Cleanup Day",
+      "osinnieRivnodenniaDrevniusDarknis": "Herbst-Tagundnachtgleiche",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Rückläufiger Merkur",
+      "mizhnarodnyiCholovichyiDenNash": "Internationaler Männertag",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Wintersonnenwende",
+      "prostoLitnieSontsestoianniaKupyv": "Sommersonnenwende",
+      "vitaiuZNovymRokom": "Neujahr",
+      "zDnemSviatohoValentyna": "Valentinstag",
+      "zhinkyVsikhVasVitaiu": "Frauentag",
+      "sohodniDenDurniaNe": "Erster April",
+      "zVelykodnem2027Bazhaiu": "Ostern"
+    },
     "newsPersonal": {
       "bloky": "Blöcke",
       "spysok": "Liste",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Zweimal irgendwo tippen zum Schließen"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Ich bin in Konotop :)",
+      "v100": "v.{{version}} | Ich bin in Konotop :)",
       "pratsiuieNaBazi": "Basiert auf:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Alle Rechte vorbehalten. Autor: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Feedback geben"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Ich bin in Konotop :)",
+      "v100": "v.{{version}} | Ich bin in Konotop :)",
       "pratsiuieNaBaziNatysnit": "Basiert auf. Klicken, um für eine Woche auszublenden",
       "pratsiuieNaBazi": "Basiert auf:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Alle Rechte vorbehalten. Autor: TheTurkeyProgramist",

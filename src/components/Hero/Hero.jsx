@@ -10,6 +10,7 @@ import React, {
   Suspense,
 } from "react";
 import { removeBootBg } from "../../utils/bootBg.js";
+import SearchBorderGradient from "./SearchBorderGradient.jsx";
 import { FaSun } from "react-icons/fa";
 import { BsMoonStarsFill, BsLightningChargeFill } from "react-icons/bs";
 import { createPortal } from "react-dom";
@@ -592,6 +593,8 @@ const BgLayer = React.memo((props) => {
           <img
             className="hero-bg-blur"
             src={shownSrc}
+            width="1600"
+            height="900"
             alt=""
             aria-hidden="true"
             loading={$active ? "eager" : "lazy"}
@@ -602,6 +605,9 @@ const BgLayer = React.memo((props) => {
           src={shownSrc}
           alt={i18n.t("ui.Hero.heroiskyiFon")}
           data-fit-mobile={containOnMobile ? "contain" : undefined}
+          // Справжній розмір задає CSS (на весь шар); числа — щоб браузер знав пропорції ще до завантаження
+          width="1600"
+          height="900"
           fetchPriority={$active ? "high" : "low"}
           loading={$active ? "eager" : "lazy"}
           decoding="async"
@@ -2962,26 +2968,7 @@ const Hero = ({
                 />
                 <SearchBorder aria-hidden="true" focusable="false">
                   <defs>
-                    <linearGradient
-                      id="search-border-gradient"
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="0%"
-                      gradientTransform="rotate(0 0.5 0.5)"
-                    >
-                      <animateTransform
-                        attributeName="gradientTransform"
-                        type="rotate"
-                        from="0 0.5 0.5"
-                        to="360 0.5 0.5"
-                        dur="28s"
-                        repeatCount="indefinite"
-                      />
-                      <stop offset="0%" stopColor="#00bfff" />
-                      <stop offset="50%" stopColor="#a855f7" />
-                      <stop offset="100%" stopColor="#ffd400" />
-                    </linearGradient>
+                    <SearchBorderGradient id="search-border-gradient" />
                     <filter
                       id="search-border-glow"
                       x="-50%"

@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Atminimo ir pergalės diena",
+      "kurbanBairam": "Kurban Bairamas — aukojimo šventė",
+      "denUkrainskoiPysemnostiTa": "Ukrainos raštijos ir kalbos diena",
+      "denSviatohoMykolaiaNovyi": "Šv. Mikalojaus diena (naujasis stilius)",
+      "denSviatohoMykolaiaStaryi": "Šv. Mikalojaus diena (senasis stilius)",
+      "1SeriiaRealnoiMistyky": "'Realna Mistyka' 1 serija",
+      "vesnianeRivnodenniaSontseVstalo": "Pavasario lygiadienis",
+      "denPratsiZhinkySpechit": "Darbo diena",
+      "denMateriPodiakuiteIm": "Motinos diena",
+      "vypuskDragonVillage3": "Dragon Village 3 išleidimas",
+      "osobysteSviatoUTsei": "Asmeninė šventė šią dieną",
+      "denMaliatkoTvShche": "Maliatko TV diena",
+      "denZnanTseiDen": "Mokslo ir žinių diena",
+      "vypusk1ISerii": "Animacinio serialo 'Dinofroz' 1 serijos išleidimas",
+      "vsesvitniiDenPrybyrannia": "Pasaulinė švaros diena",
+      "osinnieRivnodenniaDrevniusDarknis": "Rudens lygiadienis",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Retrogradinis Merkurijus",
+      "mizhnarodnyiCholovichyiDenNash": "Tarptautinė vyrų diena",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Žiemos saulėgrįža",
+      "prostoLitnieSontsestoianniaKupyv": "Vasaros saulėgrįža",
+      "vitaiuZNovymRokom": "Naujieji metai",
+      "zDnemSviatohoValentyna": "Šv. Valentino diena",
+      "zhinkyVsikhVasVitaiu": "Moters diena",
+      "sohodniDenDurniaNe": "Melagių diena",
+      "zVelykodnem2027Bazhaiu": "Velykos"
+    },
     "newsPersonal": {
       "bloky": "Blokai",
       "spysok": "Sąrašas",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Dukart bakstelėkite bet kur, kad uždarytumėte"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Aš Konotope :)",
+      "v100": "v.{{version}} | Aš Konotope :)",
       "pratsiuieNaBazi": "Veikia su:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Visos teisės saugomos. Autorius: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Palikti atsiliepimą"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Aš Konotope :)",
+      "v100": "v.{{version}} | Aš Konotope :)",
       "pratsiuieNaBaziNatysnit": "Veikia su. Spustelėkite, kad paslėptumėte savaitei",
       "pratsiuieNaBazi": "Veikia su:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Visos teisės saugomos. Autorius: TheTurkeyProgramist",

@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Ден на паметта и победата",
+      "kurbanBairam": "Курбан байрам — празникът на жертвоприношението",
+      "denUkrainskoiPysemnostiTa": "Ден на украинската писменост и език",
+      "denSviatohoMykolaiaNovyi": "Никулден (нов стил)",
+      "denSviatohoMykolaiaStaryi": "Никулден (стар стил)",
+      "1SeriiaRealnoiMistyky": "1 серия на 'Реална мистика'",
+      "vesnianeRivnodenniaSontseVstalo": "Пролетно равноденствие",
+      "denPratsiZhinkySpechit": "Ден на труда",
+      "denMateriPodiakuiteIm": "Ден на майката",
+      "vypuskDragonVillage3": "Излизане на Dragon Village 3",
+      "osobysteSviatoUTsei": "Личен празник на този ден",
+      "denMaliatkoTvShche": "Ден на Малятко TV",
+      "denZnanTseiDen": "Ден на знанието",
+      "vypusk1ISerii": "Излизане на 1-ва серия на анимацията 'Динофроз'",
+      "vsesvitniiDenPrybyrannia": "Световен ден на почистването",
+      "osinnieRivnodenniaDrevniusDarknis": "Есенно равноденствие",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Ретрограден Меркурий",
+      "mizhnarodnyiCholovichyiDenNash": "Международен ден на мъжа",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Зимно слънцестоене",
+      "prostoLitnieSontsestoianniaKupyv": "Лятно слънцестоене",
+      "vitaiuZNovymRokom": "Нова година",
+      "zDnemSviatohoValentyna": "Свети Валентин",
+      "zhinkyVsikhVasVitaiu": "Ден на жената",
+      "sohodniDenDurniaNe": "Ден на лъжата",
+      "zVelykodnem2027Bazhaiu": "Великден"
+    },
     "newsPersonal": {
       "bloky": "Блокове",
       "spysok": "Списък",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Докоснете два пъти където и да е, за да затворите"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Аз съм в Конотоп :)",
+      "v100": "v.{{version}} | Аз съм в Конотоп :)",
       "pratsiuieNaBazi": "Работи на базата на:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Всички права запазени. Автор: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Оставете отзив"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Аз съм в Конотоп :)",
+      "v100": "v.{{version}} | Аз съм в Конотоп :)",
       "pratsiuieNaBaziNatysnit": "Работи на базата на. Натиснете, за да скриете за седмица",
       "pratsiuieNaBazi": "Работи на базата на:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Всички права запазени. Автор: TheTurkeyProgramist",

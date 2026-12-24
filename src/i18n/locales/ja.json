@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "追悼と勝利の日",
+      "kurbanBairam": "イード・アル＝アドハー（犠牲祭）",
+      "denUkrainskoiPysemnostiTa": "ウクライナ文字と言語の日",
+      "denSviatohoMykolaiaNovyi": "聖ニコライの日（新暦）",
+      "denSviatohoMykolaiaStaryi": "聖ニコライの日（旧暦）",
+      "1SeriiaRealnoiMistyky": "『リアルナ・ミスティカ』第1話",
+      "vesnianeRivnodenniaSontseVstalo": "春分",
+      "denPratsiZhinkySpechit": "労働の日",
+      "denMateriPodiakuiteIm": "母の日",
+      "vypuskDragonVillage3": "Dragon Village 3 リリース",
+      "osobysteSviatoUTsei": "この日は個人的な記念日",
+      "denMaliatkoTvShche": "Maliatko TV の日",
+      "denZnanTseiDen": "知識の日",
+      "vypusk1ISerii": "アニメ『ダイノフローズ』第1話放送",
+      "vsesvitniiDenPrybyrannia": "世界クリーンアップデー",
+      "osinnieRivnodenniaDrevniusDarknis": "秋分",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "水星逆行",
+      "mizhnarodnyiCholovichyiDenNash": "国際男性デー",
+      "zymoveSontsestoianniaNaitemnishyiDen": "冬至",
+      "prostoLitnieSontsestoianniaKupyv": "夏至",
+      "vitaiuZNovymRokom": "新年",
+      "zDnemSviatohoValentyna": "バレンタインデー",
+      "zhinkyVsikhVasVitaiu": "女性の日",
+      "sohodniDenDurniaNe": "エイプリルフール",
+      "zVelykodnem2027Bazhaiu": "復活祭"
+    },
     "newsPersonal": {
       "bloky": "ブロック",
       "spysok": "リスト",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "どこかをダブルタップして閉じる"
     },
     "Loader": {
-      "v100": "v.1.0.0 | コノトプにいるよ :)",
+      "v100": "v.{{version}} | コノトプにいるよ :)",
       "pratsiuieNaBazi": "使用技術：",
       "2026StuxiaVsiPrava": "2026 Stuxia™. All rights reserved. 作者：TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "ご意見を送る"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | コノトプにいるよ :)",
+      "v100": "v.{{version}} | コノトプにいるよ :)",
       "pratsiuieNaBaziNatysnit": "使用技術。クリックで 1 週間非表示",
       "pratsiuieNaBazi": "使用技術：",
       "2026StuxiaVsiPrava": "2026 Stuxia™. All rights reserved. 作者：TheTurkeyProgramist",

@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "День пам'яті та перемоги",
+      "kurbanBairam": "Курбан-байрам — свято жертвопринесення",
+      "denUkrainskoiPysemnostiTa": "День української писемності та мови",
+      "denSviatohoMykolaiaNovyi": "День святого Миколая (новий стиль)",
+      "denSviatohoMykolaiaStaryi": "День святого Миколая (старий стиль)",
+      "1SeriiaRealnoiMistyky": "1 серія 'Реальної містики'",
+      "vesnianeRivnodenniaSontseVstalo": "Весняне рівнодення",
+      "denPratsiZhinkySpechit": "День праці",
+      "denMateriPodiakuiteIm": "День матері",
+      "vypuskDragonVillage3": "Випуск Dragon Village 3",
+      "osobysteSviatoUTsei": "Особисте свято у цей день",
+      "denMaliatkoTvShche": "День Малятко TV",
+      "denZnanTseiDen": "День знань",
+      "vypusk1ISerii": "Випуск 1-ї серії м/с 'Динофроз'",
+      "vsesvitniiDenPrybyrannia": "Всесвітній день прибирання",
+      "osinnieRivnodenniaDrevniusDarknis": "Осіннє рівнодення",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Ретроградний Меркурій",
+      "mizhnarodnyiCholovichyiDenNash": "Міжнародний чоловічий день",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Зимове сонцестояння",
+      "prostoLitnieSontsestoianniaKupyv": "Літнє сонцестояння",
+      "vitaiuZNovymRokom": "Новий рік",
+      "zDnemSviatohoValentyna": "День святого Валентина",
+      "zhinkyVsikhVasVitaiu": "Жіночий день",
+      "sohodniDenDurniaNe": "День дурня",
+      "zVelykodnem2027Bazhaiu": "Великдень"
+    },
     "newsPersonal": {
       "bloky": "Блоки",
       "spysok": "Список",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Двічі натисніть будь-де, щоб закрити"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Я в Конотопі :)",
+      "v100": "v.{{version}} | Я в Конотопі :)",
       "pratsiuieNaBazi": "Працює на базі:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Всі права захищені. Автор: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Залишити відгук"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Я в Конотопі :)",
+      "v100": "v.{{version}} | Я в Конотопі :)",
       "pratsiuieNaBaziNatysnit": "Працює на базі. Натисніть, щоб приховати на тиждень",
       "pratsiuieNaBazi": "Працює на базі:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Всі права захищені. Автор: TheTurkeyProgramist",

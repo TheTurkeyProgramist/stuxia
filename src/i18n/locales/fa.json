@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "روز یادبود و پیروزی",
+      "kurbanBairam": "عید قربان",
+      "denUkrainskoiPysemnostiTa": "روز خط و زبان اوکراینی",
+      "denSviatohoMykolaiaNovyi": "روز سنت نیکلاس (تقویم نو)",
+      "denSviatohoMykolaiaStaryi": "روز سنت نیکلاس (تقویم کهنه)",
+      "1SeriiaRealnoiMistyky": "قسمت ۱ «Realna Mistyka»",
+      "vesnianeRivnodenniaSontseVstalo": "اعتدال بهاری",
+      "denPratsiZhinkySpechit": "روز کارگر",
+      "denMateriPodiakuiteIm": "روز مادر",
+      "vypuskDragonVillage3": "انتشار Dragon Village 3",
+      "osobysteSviatoUTsei": "یک جشن شخصی در این روز",
+      "denMaliatkoTvShche": "روز Maliatko TV",
+      "denZnanTseiDen": "روز دانش",
+      "vypusk1ISerii": "پخش قسمت ۱ کارتون «Dinofroz»",
+      "vsesvitniiDenPrybyrannia": "روز جهانی پاکسازی",
+      "osinnieRivnodenniaDrevniusDarknis": "اعتدال پاییزی",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "عطارد برگشتی",
+      "mizhnarodnyiCholovichyiDenNash": "روز جهانی مرد",
+      "zymoveSontsestoianniaNaitemnishyiDen": "انقلاب زمستانی",
+      "prostoLitnieSontsestoianniaKupyv": "انقلاب تابستانی",
+      "vitaiuZNovymRokom": "سال نو میلادی",
+      "zDnemSviatohoValentyna": "روز ولنتاین",
+      "zhinkyVsikhVasVitaiu": "روز زن",
+      "sohodniDenDurniaNe": "دروغ اول آوریل",
+      "zVelykodnem2027Bazhaiu": "عید پاک"
+    },
     "newsPersonal": {
       "bloky": "بلوک‌ها",
       "spysok": "فهرست",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "برای بستن، هر جا دو بار ضربه بزنید"
     },
     "Loader": {
-      "v100": "v.1.0.0 | من در کونوتوپ هستم :)",
+      "v100": "v.{{version}} | من در کونوتوپ هستم :)",
       "pratsiuieNaBazi": "بر پایه:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. همه حقوق محفوظ است. نویسنده: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "ارسال بازخورد"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | من در کونوتوپ هستم :)",
+      "v100": "v.{{version}} | من در کونوتوپ هستم :)",
       "pratsiuieNaBaziNatysnit": "بر پایه. برای پنهان کردن به مدت یک هفته کلیک کنید",
       "pratsiuieNaBazi": "بر پایه:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. همه حقوق محفوظ است. نویسنده: TheTurkeyProgramist",

@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Дзень памяці і перамогі",
+      "kurbanBairam": "Курбан-байрам — свята ахвярапрынашэння",
+      "denUkrainskoiPysemnostiTa": "Дзень украінскага пісьменства і мовы",
+      "denSviatohoMykolaiaNovyi": "Дзень святога Мікалая (новы стыль)",
+      "denSviatohoMykolaiaStaryi": "Дзень святога Мікалая (стары стыль)",
+      "1SeriiaRealnoiMistyky": "1 серыя 'Рэальнай містыкі'",
+      "vesnianeRivnodenniaSontseVstalo": "Вясновае раўнадзенства",
+      "denPratsiZhinkySpechit": "Дзень працы",
+      "denMateriPodiakuiteIm": "Дзень маці",
+      "vypuskDragonVillage3": "Выпуск Dragon Village 3",
+      "osobysteSviatoUTsei": "Асабістае свята ў гэты дзень",
+      "denMaliatkoTvShche": "Дзень Маляткі TV",
+      "denZnanTseiDen": "Дзень ведаў",
+      "vypusk1ISerii": "Выпуск 1-й серыі м/с 'Дынафроз'",
+      "vsesvitniiDenPrybyrannia": "Сусветны дзень прыборкі",
+      "osinnieRivnodenniaDrevniusDarknis": "Восеньскае раўнадзенства",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Рэтраградны Меркурый",
+      "mizhnarodnyiCholovichyiDenNash": "Міжнародны мужчынскі дзень",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Зімовае сонцастаянне",
+      "prostoLitnieSontsestoianniaKupyv": "Летняе сонцастаянне",
+      "vitaiuZNovymRokom": "Новы год",
+      "zDnemSviatohoValentyna": "Дзень святога Валянціна",
+      "zhinkyVsikhVasVitaiu": "Жаночы дзень",
+      "sohodniDenDurniaNe": "Дзень дурня",
+      "zVelykodnem2027Bazhaiu": "Вялікдзень"
+    },
     "newsPersonal": {
       "bloky": "Блокі",
       "spysok": "Спіс",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Двойчы націсніце дзе заўгодна, каб закрыць"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Я ў Канатопе :)",
+      "v100": "v.{{version}} | Я ў Канатопе :)",
       "pratsiuieNaBazi": "Працуе на базе:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Усе правы абаронены. Аўтар: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Пакінуць водгук"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Я ў Канатопе :)",
+      "v100": "v.{{version}} | Я ў Канатопе :)",
       "pratsiuieNaBaziNatysnit": "Працуе на базе. Націсніце, каб схаваць на тыдзень",
       "pratsiuieNaBazi": "Працуе на базе:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Усе правы абаронены. Аўтар: TheTurkeyProgramist",

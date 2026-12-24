@@ -22,7 +22,7 @@ export const startDynamicFavicon = () => {
   const canvas = document.createElement("canvas");
   canvas.width = SIZE;
   canvas.height = SIZE;
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true }); // у пам'яті: читання з відеокарти — ~200 мс
   // Де canvas не вміє filter (Safari) — лишається звичайна іконка
   if (!ctx || typeof ctx.filter !== "string") return;
 
@@ -52,5 +52,11 @@ export const startDynamicFavicon = () => {
       if (!document.hidden) apply();
     });
   };
-  image.src = "/icon-192.png";
+  // Іконка вкладки почекає: спершу перший показ сторінки
+  const load = () => {
+    image.src = "/icon-192.png";
+  };
+  const whenIdle = () => (window.requestIdleCallback ? window.requestIdleCallback(load, { timeout: 5000 }) : setTimeout(load, 2000));
+  if (document.readyState === "complete") whenIdle();
+  else window.addEventListener("load", whenIdle, { once: true });
 };

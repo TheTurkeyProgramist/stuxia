@@ -5,7 +5,7 @@ import styled from "styled-components";
 import { useTranslation } from "react-i18next";
 import { FaChevronRight, FaGift, FaSeedling } from "react-icons/fa6";
 import { fastColor } from "../../utils/chartFasts.js";
-import { fastDayText, fastsOn, festiveEventsOn, festiveText, nextFestiveEvent } from "../../utils/festiveCalendar.js";
+import { fastDayText, fastsOn, festiveEventsOn, festiveLabel, nextFestiveEvent } from "../../utils/festiveCalendar.js";
 import { openHolidayPicker, useHolidayPrefs } from "../../utils/holidayPrefs.js";
 import { formatDayMonth } from "../PixelFestive/useToday.js";
 import { Tooltip } from "../Tooltip/Tooltip";
@@ -36,7 +36,7 @@ const useHolidayStatus = (day, todayIso, isDark) => {
       color: fastColor(list[0], isDark),
     };
   });
-  const name = (today.length ? today : next ? [next] : []).map((e) => festiveText(t, e)).join(" · ");
+  const name = (today.length ? today : next ? [next] : []).map((e) => festiveLabel(t, e, new Date(`${todayIso}T12:00:00`))).join(" · ");
   return {
     isHoliday: today.length > 0,
     title,

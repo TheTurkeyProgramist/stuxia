@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "추모와 승리의 날",
+      "kurbanBairam": "이드 알아드하(희생제)",
+      "denUkrainskoiPysemnostiTa": "우크라이나 문자와 언어의 날",
+      "denSviatohoMykolaiaNovyi": "성 니콜라오의 날 (신력)",
+      "denSviatohoMykolaiaStaryi": "성 니콜라오의 날 (구력)",
+      "1SeriiaRealnoiMistyky": "'리얼나 미스티카' 1화",
+      "vesnianeRivnodenniaSontseVstalo": "춘분",
+      "denPratsiZhinkySpechit": "노동절",
+      "denMateriPodiakuiteIm": "어머니의 날",
+      "vypuskDragonVillage3": "Dragon Village 3 출시",
+      "osobysteSviatoUTsei": "이날은 개인적인 기념일",
+      "denMaliatkoTvShche": "Maliatko TV의 날",
+      "denZnanTseiDen": "지식의 날",
+      "vypusk1ISerii": "애니메이션 '다이노프로즈' 1화 방영",
+      "vsesvitniiDenPrybyrannia": "세계 청소의 날",
+      "osinnieRivnodenniaDrevniusDarknis": "추분",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "수성 역행",
+      "mizhnarodnyiCholovichyiDenNash": "세계 남성의 날",
+      "zymoveSontsestoianniaNaitemnishyiDen": "동지",
+      "prostoLitnieSontsestoianniaKupyv": "하지",
+      "vitaiuZNovymRokom": "새해",
+      "zDnemSviatohoValentyna": "밸런타인데이",
+      "zhinkyVsikhVasVitaiu": "여성의 날",
+      "sohodniDenDurniaNe": "만우절",
+      "zVelykodnem2027Bazhaiu": "부활절"
+    },
     "newsPersonal": {
       "bloky": "블록",
       "spysok": "목록",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "아무 곳이나 두 번 탭하면 닫혀요"
     },
     "Loader": {
-      "v100": "v.1.0.0 | 코노토프에 있어요 :)",
+      "v100": "v.{{version}} | 코노토프에 있어요 :)",
       "pratsiuieNaBazi": "기반 기술:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. All rights reserved. 제작자: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "의견 보내기"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | 코노토프에 있어요 :)",
+      "v100": "v.{{version}} | 코노토프에 있어요 :)",
       "pratsiuieNaBaziNatysnit": "기반 기술. 클릭하면 일주일 동안 숨겨져요",
       "pratsiuieNaBazi": "기반 기술:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. All rights reserved. 제작자: TheTurkeyProgramist",

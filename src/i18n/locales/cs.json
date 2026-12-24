@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Den památky a vítězství",
+      "kurbanBairam": "Kurban bajram — svátek oběti",
+      "denUkrainskoiPysemnostiTa": "Den ukrajinského písemnictví a jazyka",
+      "denSviatohoMykolaiaNovyi": "Den sv. Mikuláše (nový styl)",
+      "denSviatohoMykolaiaStaryi": "Den sv. Mikuláše (starý styl)",
+      "1SeriiaRealnoiMistyky": "1. díl 'Realna Mistyka'",
+      "vesnianeRivnodenniaSontseVstalo": "Jarní rovnodennost",
+      "denPratsiZhinkySpechit": "Svátek práce",
+      "denMateriPodiakuiteIm": "Den matek",
+      "vypuskDragonVillage3": "Vydání Dragon Village 3",
+      "osobysteSviatoUTsei": "Osobní svátek v tento den",
+      "denMaliatkoTvShche": "Den Maliatko TV",
+      "denZnanTseiDen": "Den vědění",
+      "vypusk1ISerii": "Vydání 1. dílu seriálu 'Dinofroz'",
+      "vsesvitniiDenPrybyrannia": "Světový den úklidu",
+      "osinnieRivnodenniaDrevniusDarknis": "Podzimní rovnodennost",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Retrográdní Merkur",
+      "mizhnarodnyiCholovichyiDenNash": "Mezinárodní den mužů",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Zimní slunovrat",
+      "prostoLitnieSontsestoianniaKupyv": "Letní slunovrat",
+      "vitaiuZNovymRokom": "Nový rok",
+      "zDnemSviatohoValentyna": "Svatý Valentýn",
+      "zhinkyVsikhVasVitaiu": "Den žen",
+      "sohodniDenDurniaNe": "Apríl",
+      "zVelykodnem2027Bazhaiu": "Velikonoce"
+    },
     "newsPersonal": {
       "bloky": "Bloky",
       "spysok": "Seznam",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Dvakrát klepněte kamkoli pro zavření"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Jsem v Konotopu :)",
+      "v100": "v.{{version}} | Jsem v Konotopu :)",
       "pratsiuieNaBazi": "Běží na:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Všechna práva vyhrazena. Autor: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Napsat zpětnou vazbu"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Jsem v Konotopu :)",
+      "v100": "v.{{version}} | Jsem v Konotopu :)",
       "pratsiuieNaBaziNatysnit": "Běží na. Klikněte pro skrytí na týden",
       "pratsiuieNaBazi": "Běží na:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Všechna práva vyhrazena. Autor: TheTurkeyProgramist",

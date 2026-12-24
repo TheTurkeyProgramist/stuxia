@@ -3,6 +3,7 @@ import styled, { keyframes } from "styled-components";
 import { FaArrowUp, FaArrowDown, FaCloudDownloadAlt, FaCloudUploadAlt } from "react-icons/fa";
 
 import i18n from "../../i18n/i18n.js";
+import { pauseOffscreen } from "../../utils/pauseOffscreen.js";
 const svgProps = { width: "1em", height: "1em", viewBox: "0 0 24 24", "aria-hidden": true };
 
 // 5 станів: 0 — порожньо, 1–4 — чверті склянки.
@@ -34,6 +35,22 @@ export const getPressureLevel = (pressure) => {
   return 4;
 };
 
+// CSS, а не SMIL (<animateTransform>): SMIL щокадру перераховує макет, не зважає на
+// «Вимкнути анімації» і крутиться навіть поза екраном
+const waveFront = keyframes`to { transform: translateX(12px); }`;
+const waveBack = keyframes`from { transform: translate(12px, 1.2px); } to { transform: translate(0, 1.2px); }`;
+const fogDrift = keyframes`from { transform: translateX(calc(var(--dx) * -1px)); } to { transform: translateX(calc(var(--dx) * 1px)); }`;
+
+const MovingSvg = styled.svg`
+  .wave { animation: ${waveFront} 2.4s linear infinite; }
+  .wave.back { animation: ${waveBack} 3.6s linear infinite; }
+  .fog { animation: ${fogDrift} linear infinite alternate; }
+  &[data-off] * { animation-play-state: paused !important; }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; }
+  }
+`;
+
 const WAVE_PATH = "M-12 0 q3 -1.6 6 0 t6 0 t6 0 t6 0 t6 0 t6 0 t6 0 V20 H-12 Z";
 
 export const HumidityGlass = ({ humidity, waterColor = "#4da6ff" }) => {
@@ -43,7 +60,7 @@ export const HumidityGlass = ({ humidity, waterColor = "#4da6ff" }) => {
   const bottom = 21;
   const waterY = bottom - ((bottom - top) * level) / 4;
   return (
-    <svg {...svgProps}>
+    <MovingSvg ref={pauseOffscreen} {...svgProps}>
       <defs>
         <clipPath id={clipId}>
           <path d="M6 4h12l-1.6 17H7.6z" />
@@ -52,17 +69,13 @@ export const HumidityGlass = ({ humidity, waterColor = "#4da6ff" }) => {
       {level > 0 && (
         <g clipPath={`url(#${clipId})`}>
           <g transform={`translate(0 ${waterY})`}>
-            <path d={WAVE_PATH} fill={waterColor}>
-              <animateTransform attributeName="transform" type="translate" from="0 0" to="12 0" dur="2.4s" repeatCount="indefinite" />
-            </path>
-            <path d={WAVE_PATH} fill={waterColor} opacity="0.45" transform="translate(0 1.2)">
-              <animateTransform attributeName="transform" type="translate" from="12 1.2" to="0 1.2" dur="3.6s" repeatCount="indefinite" />
-            </path>
+            <path className="wave" d={WAVE_PATH} fill={waterColor} />
+            <path className="wave back" d={WAVE_PATH} fill={waterColor} opacity="0.45" transform="translate(0 1.2)" />
           </g>
         </g>
       )}
       <path d="M5 3h14l-1.8 18.2a1 1 0 0 1-1 .8H7.8a1 1 0 0 1-1-.8z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-    </svg>
+    </MovingSvg>
   );
 };
 
@@ -102,10 +115,11 @@ export const PressureGauge = ({ pressure }) => {
   );
 };
 
+// dur — в один бік (назад так само: alternate)
 const FOG_LINES = [
-  { y: 15.5, x1: 4, x2: 20, dx: 1.6, dur: "3.2s" },
-  { y: 18.5, x1: 6, x2: 22, dx: -1.6, dur: "4s" },
-  { y: 21.5, x1: 3, x2: 17, dx: 1.6, dur: "3.6s" },
+  { y: 15.5, x1: 4, x2: 20, dx: 1.6, dur: "1.6s" },
+  { y: 18.5, x1: 6, x2: 22, dx: -1.6, dur: "2s" },
+  { y: 21.5, x1: 3, x2: 17, dx: 1.6, dur: "1.8s" },
 ];
 
 // Сніг: мало — прозоріше, дуже багато — червоніше.
@@ -217,14 +231,23 @@ export const CloudWithTrend = ({ cloudCover, trend }) => (
 );
 
 export const VisibilityFog = () => (
-  <svg {...svgProps}>
+  <MovingSvg ref={pauseOffscreen} {...svgProps}>
     <path d="M7 12.5a3.6 3.6 0 0 1-.4-7.2A5 5 0 0 1 16 6a3.3 3.3 0 0 1 .8 6.5z" fill="currentColor" />
     {FOG_LINES.map((l) => (
-      <line key={l.y} x1={l.x1} x2={l.x2} y1={l.y} y2={l.y} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-        <animateTransform attributeName="transform" type="translate" values={`${-l.dx} 0;${l.dx} 0;${-l.dx} 0`} dur={l.dur} repeatCount="indefinite" />
-      </line>
+      <line
+        key={l.y}
+        className="fog"
+        x1={l.x1}
+        x2={l.x2}
+        y1={l.y}
+        y2={l.y}
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        style={{ "--dx": l.dx, animationDuration: l.dur }}
+      />
     ))}
-  </svg>
+  </MovingSvg>
 );
 
 // Стрілка вітру (за замовчуванням дивиться вниз, як ⬇): як у старій, але з крупнішим вістрям.

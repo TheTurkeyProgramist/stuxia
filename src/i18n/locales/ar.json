@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "يوم الذكرى والنصر",
+      "kurbanBairam": "عيد الأضحى",
+      "denUkrainskoiPysemnostiTa": "يوم الكتابة واللغة الأوكرانية",
+      "denSviatohoMykolaiaNovyi": "عيد القديس نيقولاوس (التقويم الجديد)",
+      "denSviatohoMykolaiaStaryi": "عيد القديس نيقولاوس (التقويم القديم)",
+      "1SeriiaRealnoiMistyky": "الحلقة الأولى من 'Realna Mistyka'",
+      "vesnianeRivnodenniaSontseVstalo": "الاعتدال الربيعي",
+      "denPratsiZhinkySpechit": "عيد العمال",
+      "denMateriPodiakuiteIm": "عيد الأم",
+      "vypuskDragonVillage3": "صدور Dragon Village 3",
+      "osobysteSviatoUTsei": "مناسبة شخصية في هذا اليوم",
+      "denMaliatkoTvShche": "يوم Maliatko TV",
+      "denZnanTseiDen": "يوم المعرفة",
+      "vypusk1ISerii": "صدور الحلقة الأولى من الرسوم المتحركة 'Dinofroz'",
+      "vsesvitniiDenPrybyrannia": "اليوم العالمي للتنظيف",
+      "osinnieRivnodenniaDrevniusDarknis": "الاعتدال الخريفي",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "تراجع عطارد",
+      "mizhnarodnyiCholovichyiDenNash": "اليوم العالمي للرجل",
+      "zymoveSontsestoianniaNaitemnishyiDen": "الانقلاب الشتوي",
+      "prostoLitnieSontsestoianniaKupyv": "الانقلاب الصيفي",
+      "vitaiuZNovymRokom": "رأس السنة",
+      "zDnemSviatohoValentyna": "عيد الحب",
+      "zhinkyVsikhVasVitaiu": "يوم المرأة",
+      "sohodniDenDurniaNe": "كذبة أبريل",
+      "zVelykodnem2027Bazhaiu": "عيد الفصح"
+    },
     "newsPersonal": {
       "bloky": "كتل",
       "spysok": "قائمة",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "انقر مرتين في أي مكان للإغلاق"
     },
     "Loader": {
-      "v100": "v.1.0.0 | أنا في كونوتوب :)",
+      "v100": "v.{{version}} | أنا في كونوتوب :)",
       "pratsiuieNaBazi": "يعمل بواسطة:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. جميع الحقوق محفوظة. المؤلف: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "اترك رأيك"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | أنا في كونوتوب :)",
+      "v100": "v.{{version}} | أنا في كونوتوب :)",
       "pratsiuieNaBaziNatysnit": "يعمل بواسطة. انقر للإخفاء لمدة أسبوع",
       "pratsiuieNaBazi": "يعمل بواسطة:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. جميع الحقوق محفوظة. المؤلف: TheTurkeyProgramist",

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { fastDayText, fastsOn, festiveText, logoDecorFor, nextFestiveEvent } from "../../utils/festiveCalendar.js";
+import { fastDayText, fastsOn, festiveName, festiveText, logoDecorFor, nextFestiveEvent } from "../../utils/festiveCalendar.js";
 import { openHolidayPicker, useHolidayPrefs } from "../../utils/holidayPrefs.js";
 import { fastColor } from "../../utils/chartFasts.js";
 import { PixelIcon } from "./PixelSprite.jsx";
@@ -69,7 +69,7 @@ const LogoFestiveDecor = ({ edge = "top" }) => {
           {next && (
             <>
               <b className="pf-pop-next">{t("ui.PixelFestive.next", { date: formatDayMonth(next.day, i18n.language) })}</b>
-              <span>{festiveText(t, next)}</span>
+              <span>{festiveName(t, next)}</span>
             </>
           )}
           <button

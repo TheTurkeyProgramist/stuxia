@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Ziua Memoriei și a Victoriei",
+      "kurbanBairam": "Kurban Bayram — Sărbătoarea Sacrificiului",
+      "denUkrainskoiPysemnostiTa": "Ziua scrisului și a limbii ucrainene",
+      "denSviatohoMykolaiaNovyi": "Sf. Nicolae (stil nou)",
+      "denSviatohoMykolaiaStaryi": "Sf. Nicolae (stil vechi)",
+      "1SeriiaRealnoiMistyky": "Episodul 1 din 'Realna Mistyka'",
+      "vesnianeRivnodenniaSontseVstalo": "Echinocțiul de primăvară",
+      "denPratsiZhinkySpechit": "Ziua Muncii",
+      "denMateriPodiakuiteIm": "Ziua Mamei",
+      "vypuskDragonVillage3": "Lansarea Dragon Village 3",
+      "osobysteSviatoUTsei": "O sărbătoare personală în această zi",
+      "denMaliatkoTvShche": "Ziua Maliatko TV",
+      "denZnanTseiDen": "Ziua Cunoașterii",
+      "vypusk1ISerii": "Lansarea episodului 1 din desenul animat 'Dinofroz'",
+      "vsesvitniiDenPrybyrannia": "Ziua Mondială a Curățeniei",
+      "osinnieRivnodenniaDrevniusDarknis": "Echinocțiul de toamnă",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Mercur retrograd",
+      "mizhnarodnyiCholovichyiDenNash": "Ziua Internațională a Bărbatului",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Solstițiul de iarnă",
+      "prostoLitnieSontsestoianniaKupyv": "Solstițiul de vară",
+      "vitaiuZNovymRokom": "Anul Nou",
+      "zDnemSviatohoValentyna": "Ziua Îndrăgostiților",
+      "zhinkyVsikhVasVitaiu": "Ziua Femeii",
+      "sohodniDenDurniaNe": "Ziua Păcălelilor",
+      "zVelykodnem2027Bazhaiu": "Paștele"
+    },
     "newsPersonal": {
       "bloky": "Blocuri",
       "spysok": "Listă",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Atinge de două ori oriunde pentru a închide"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Sunt în Konotop :)",
+      "v100": "v.{{version}} | Sunt în Konotop :)",
       "pratsiuieNaBazi": "Funcționează pe baza:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Toate drepturile rezervate. Autor: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Lăsați o părere"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Sunt în Konotop :)",
+      "v100": "v.{{version}} | Sunt în Konotop :)",
       "pratsiuieNaBaziNatysnit": "Funcționează pe baza. Apasă ca să ascunzi pentru o săptămână",
       "pratsiuieNaBazi": "Funcționează pe baza:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Toate drepturile rezervate. Autor: TheTurkeyProgramist",

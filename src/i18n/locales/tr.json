@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Anma ve Zafer Günü",
+      "kurbanBairam": "Kurban Bayramı",
+      "denUkrainskoiPysemnostiTa": "Ukrayna Yazı ve Dil Günü",
+      "denSviatohoMykolaiaNovyi": "Aziz Nikolaos Günü (yeni stil)",
+      "denSviatohoMykolaiaStaryi": "Aziz Nikolaos Günü (eski stil)",
+      "1SeriiaRealnoiMistyky": "'Realna Mistyka'nın 1. bölümü",
+      "vesnianeRivnodenniaSontseVstalo": "İlkbahar ekinoksu",
+      "denPratsiZhinkySpechit": "Emek Günü",
+      "denMateriPodiakuiteIm": "Anneler Günü",
+      "vypuskDragonVillage3": "Dragon Village 3 çıktı",
+      "osobysteSviatoUTsei": "Bu günde kişisel bir bayram",
+      "denMaliatkoTvShche": "Maliatko TV Günü",
+      "denZnanTseiDen": "Bilgi Günü",
+      "vypusk1ISerii": "'Dinofroz' çizgi filminin 1. bölümü",
+      "vsesvitniiDenPrybyrannia": "Dünya Temizlik Günü",
+      "osinnieRivnodenniaDrevniusDarknis": "Sonbahar ekinoksu",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Merkür retrosu",
+      "mizhnarodnyiCholovichyiDenNash": "Uluslararası Erkekler Günü",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Kış gündönümü",
+      "prostoLitnieSontsestoianniaKupyv": "Yaz gündönümü",
+      "vitaiuZNovymRokom": "Yeni Yıl",
+      "zDnemSviatohoValentyna": "Sevgililer Günü",
+      "zhinkyVsikhVasVitaiu": "Kadınlar Günü",
+      "sohodniDenDurniaNe": "1 Nisan Şaka Günü",
+      "zVelykodnem2027Bazhaiu": "Paskalya"
+    },
     "newsPersonal": {
       "bloky": "Bloklar",
       "spysok": "Liste",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Kapatmak için herhangi bir yere iki kez dokunun"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Konotop'tayım :)",
+      "v100": "v.{{version}} | Konotop'tayım :)",
       "pratsiuieNaBazi": "Altyapı:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Tüm hakları saklıdır. Yazar: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Geri bildirim bırak"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Konotop'tayım :)",
+      "v100": "v.{{version}} | Konotop'tayım :)",
       "pratsiuieNaBaziNatysnit": "Altyapı. Bir haftalığına gizlemek için tıklayın",
       "pratsiuieNaBazi": "Altyapı:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Tüm hakları saklıdır. Yazar: TheTurkeyProgramist",

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef, useMemo, lazy, Suspens
 import { formatTime, useHour12 } from "../../utils/timeFormat.js";
 import { createPortal } from "react-dom";
 import { lazyWithRetry } from "../../utils/lazyWithRetry.js";
-import { fastDayText, fastsOn, fastText, festiveEventsOn, festiveText } from "../../utils/festiveCalendar.js";
+import { fastDayText, fastsOn, fastText, festiveEventsOn, festiveLabel } from "../../utils/festiveCalendar.js";
 import { openHolidayPicker, useHolidayPrefs } from "../../utils/holidayPrefs.js";
 import { fastColor, fastsPlugin } from "../../utils/chartFasts.js";
 import { ModalSuspense } from "../Loader/ModalLoading.jsx";
@@ -4146,7 +4146,7 @@ const formatChartTempLabel = (value, suffix) => {
   };
   // Назви свят дня (спільний календар festiveCalendar.js), лише ті, які людина хоче бачити
   const holidayNameOn = (fullDate) =>
-    fullDate ? festiveEventsOn(fullDate, isHolidayShown).map((e) => festiveText(i18n.t, e)).join(" · ") : "";
+    fullDate ? festiveEventsOn(fullDate, isHolidayShown).map((e) => festiveLabel(i18n.t, e)).join(" · ") : "";
 
   // Пости дня: [{ …, dayNo, total }]
   const fastsOfDay = (fullDate) => (fullDate ? fastsOn(fullDate, isFastShown) : []);

@@ -3250,6 +3250,9 @@ const ParticleSymbol = styled.span`
   position: absolute;
   top: 50%;
   left: 50%;
+  /* Середина іскри — на середині фрази, інакше вона звисає на копірайт */
+  margin: -10px 0 0 -7px;
+  line-height: 20px;
   pointer-events: none;
   color: ${(props) => (props.$isNew ? "#94fffa" : "#ffb36c")};
   font-size: 14px;
@@ -3925,8 +3928,9 @@ const App = () => {
     const count = phraseData.isNew ? 12 : 6;
     return Array.from({ length: count }).map((_, i) => ({
       id: i,
-      x: (Math.random() - 0.5) * 220,
-      y: (Math.random() - 0.5) * 140,
+      // вздовж фрази, а не вгору-вниз: інакше іскри налазять на копірайт і кнопки футера
+      x: (Math.random() - 0.5) * 300,
+      y: (Math.random() - 0.5) * 16,
       delay: Math.random() * 2,
     }));
   }, [phraseData]);

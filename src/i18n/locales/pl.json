@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Dzień Pamięci i Zwycięstwa",
+      "kurbanBairam": "Kurban Bajram — Święto Ofiary",
+      "denUkrainskoiPysemnostiTa": "Dzień Ukraińskiego Piśmiennictwa i Języka",
+      "denSviatohoMykolaiaNovyi": "Dzień św. Mikołaja (nowy styl)",
+      "denSviatohoMykolaiaStaryi": "Dzień św. Mikołaja (stary styl)",
+      "1SeriiaRealnoiMistyky": "1. odcinek 'Realna Mistyka'",
+      "vesnianeRivnodenniaSontseVstalo": "Równonoc wiosenna",
+      "denPratsiZhinkySpechit": "Święto Pracy",
+      "denMateriPodiakuiteIm": "Dzień Matki",
+      "vypuskDragonVillage3": "Premiera Dragon Village 3",
+      "osobysteSviatoUTsei": "Osobiste święto w tym dniu",
+      "denMaliatkoTvShche": "Dzień Maliatko TV",
+      "denZnanTseiDen": "Dzień Wiedzy",
+      "vypusk1ISerii": "Premiera 1. odcinka bajki 'Dinofroz'",
+      "vsesvitniiDenPrybyrannia": "Światowy Dzień Sprzątania",
+      "osinnieRivnodenniaDrevniusDarknis": "Równonoc jesienna",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Retrogradacja Merkurego",
+      "mizhnarodnyiCholovichyiDenNash": "Międzynarodowy Dzień Mężczyzn",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Przesilenie zimowe",
+      "prostoLitnieSontsestoianniaKupyv": "Przesilenie letnie",
+      "vitaiuZNovymRokom": "Nowy Rok",
+      "zDnemSviatohoValentyna": "Walentynki",
+      "zhinkyVsikhVasVitaiu": "Dzień Kobiet",
+      "sohodniDenDurniaNe": "Prima aprilis",
+      "zVelykodnem2027Bazhaiu": "Wielkanoc"
+    },
     "newsPersonal": {
       "bloky": "Bloki",
       "spysok": "Lista",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Stuknij dwa razy gdziekolwiek, by zamknąć"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Jestem w Konotopie :)",
+      "v100": "v.{{version}} | Jestem w Konotopie :)",
       "pratsiuieNaBazi": "Działa w oparciu o:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Wszelkie prawa zastrzeżone. Autor: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Zostaw opinię"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Jestem w Konotopie :)",
+      "v100": "v.{{version}} | Jestem w Konotopie :)",
       "pratsiuieNaBaziNatysnit": "Działa w oparciu o. Kliknij, by ukryć na tydzień",
       "pratsiuieNaBazi": "Działa w oparciu o:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Wszelkie prawa zastrzeżone. Autor: TheTurkeyProgramist",

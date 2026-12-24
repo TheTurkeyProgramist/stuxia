@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "纪念与胜利日",
+      "kurbanBairam": "古尔邦节（宰牲节）",
+      "denUkrainskoiPysemnostiTa": "乌克兰文字与语言日",
+      "denSviatohoMykolaiaNovyi": "圣尼古拉日（新历）",
+      "denSviatohoMykolaiaStaryi": "圣尼古拉日（旧历）",
+      "1SeriiaRealnoiMistyky": "《真实神秘》第 1 集",
+      "vesnianeRivnodenniaSontseVstalo": "春分",
+      "denPratsiZhinkySpechit": "劳动节",
+      "denMateriPodiakuiteIm": "母亲节",
+      "vypuskDragonVillage3": "《Dragon Village 3》发布",
+      "osobysteSviatoUTsei": "这天是个人的节日",
+      "denMaliatkoTvShche": "Maliatko TV 纪念日",
+      "denZnanTseiDen": "知识日",
+      "vypusk1ISerii": "动画片《Dinofroz》第 1 集播出",
+      "vsesvitniiDenPrybyrannia": "世界清洁日",
+      "osinnieRivnodenniaDrevniusDarknis": "秋分",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "水星逆行",
+      "mizhnarodnyiCholovichyiDenNash": "国际男性节",
+      "zymoveSontsestoianniaNaitemnishyiDen": "冬至",
+      "prostoLitnieSontsestoianniaKupyv": "夏至",
+      "vitaiuZNovymRokom": "新年",
+      "zDnemSviatohoValentyna": "情人节",
+      "zhinkyVsikhVasVitaiu": "妇女节",
+      "sohodniDenDurniaNe": "愚人节",
+      "zVelykodnem2027Bazhaiu": "复活节"
+    },
     "newsPersonal": {
       "bloky": "方块",
       "spysok": "列表",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "双击任意处关闭"
     },
     "Loader": {
-      "v100": "v.1.0.0 | 我在科诺托普 :)",
+      "v100": "v.{{version}} | 我在科诺托普 :)",
       "pratsiuieNaBazi": "技术支持：",
       "2026StuxiaVsiPrava": "2026 Stuxia™。保留所有权利。作者：TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "留下反馈"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | 我在科诺托普 :)",
+      "v100": "v.{{version}} | 我在科诺托普 :)",
       "pratsiuieNaBaziNatysnit": "技术支持。点击隐藏一周",
       "pratsiuieNaBazi": "技术支持：",
       "2026StuxiaVsiPrava": "2026 Stuxia™。保留所有权利。作者：TheTurkeyProgramist",

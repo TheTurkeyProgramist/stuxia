@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Muiston ja voiton päivä",
+      "kurbanBairam": "Uhrijuhla (Eid al-Adha)",
+      "denUkrainskoiPysemnostiTa": "Ukrainan kirjakielen ja kielen päivä",
+      "denSviatohoMykolaiaNovyi": "Pyhän Nikolaoksen päivä (uusi luku)",
+      "denSviatohoMykolaiaStaryi": "Pyhän Nikolaoksen päivä (vanha luku)",
+      "1SeriiaRealnoiMistyky": "'Realna Mistyka', 1. jakso",
+      "vesnianeRivnodenniaSontseVstalo": "Kevätpäiväntasaus",
+      "denPratsiZhinkySpechit": "Työn päivä",
+      "denMateriPodiakuiteIm": "Äitienpäivä",
+      "vypuskDragonVillage3": "Dragon Village 3:n julkaisu",
+      "osobysteSviatoUTsei": "Henkilökohtainen juhla tänä päivänä",
+      "denMaliatkoTvShche": "Maliatko TV:n päivä",
+      "denZnanTseiDen": "Tiedon päivä",
+      "vypusk1ISerii": "Piirrossarjan 'Dinofroz' 1. jakso",
+      "vsesvitniiDenPrybyrannia": "Maailman siivouspäivä",
+      "osinnieRivnodenniaDrevniusDarknis": "Syyspäiväntasaus",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Merkuriuksen perääntyminen",
+      "mizhnarodnyiCholovichyiDenNash": "Kansainvälinen miesten päivä",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Talvipäivänseisaus",
+      "prostoLitnieSontsestoianniaKupyv": "Kesäpäivänseisaus",
+      "vitaiuZNovymRokom": "Uusivuosi",
+      "zDnemSviatohoValentyna": "Ystävänpäivä",
+      "zhinkyVsikhVasVitaiu": "Naistenpäivä",
+      "sohodniDenDurniaNe": "Aprillipäivä",
+      "zVelykodnem2027Bazhaiu": "Pääsiäinen"
+    },
     "newsPersonal": {
       "bloky": "Lohkot",
       "spysok": "Lista",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Kaksoisnapauta mihin tahansa sulkeaksesi"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Olen Konotopissa :)",
+      "v100": "v.{{version}} | Olen Konotopissa :)",
       "pratsiuieNaBazi": "Toteutettu käyttäen:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Kaikki oikeudet pidätetään. Tekijä: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Anna palautetta"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Olen Konotopissa :)",
+      "v100": "v.{{version}} | Olen Konotopissa :)",
       "pratsiuieNaBaziNatysnit": "Toteutettu käyttäen. Napsauta piilottaaksesi viikoksi",
       "pratsiuieNaBazi": "Toteutettu käyttäen:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Kaikki oikeudet pidätetään. Tekijä: TheTurkeyProgramist",

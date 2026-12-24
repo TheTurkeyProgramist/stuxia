@@ -3,6 +3,7 @@ import styled, { keyframes } from "styled-components";
 import i18n from "../../i18n/i18n.js";
 import { Tooltip } from "../Tooltip/Tooltip";
 import { useAnimationsDisabled } from "../../utils/animationsPref";
+import { pauseOffscreen } from "../../utils/pauseOffscreen.js";
 import { inferCode, inferIsDay, ICON_HALO_FILTER } from "./WeatherConditionIcon.jsx";
 
 // Доміно — білий індик-талісман сайту. Живе в шапці картки погоди
@@ -159,6 +160,7 @@ const Svg = styled.svg`
   .sweat { animation: ${drip} 2s ease-in infinite; }
 
   &.still * { animation: none !important; }
+  &[data-off] * { animation-play-state: paused !important; }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; }
   }
@@ -217,6 +219,7 @@ const WeatherTurkey = ({ item, isDarkMode = true, size = 46 }) => {
     <Tooltip content={label} isDarkMode={isDarkMode}>
     <Btn type="button" onClick={onHop} aria-label={label} $isDarkMode={isDarkMode}>
       <Svg
+        ref={pauseOffscreen}
         width={size}
         height={size}
         viewBox="0 0 64 64"

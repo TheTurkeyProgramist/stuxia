@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FiMusic, FiX } from "react-icons/fi";
-import { festiveEventsInMonth, festiveText, isChristmasSeason } from "../../utils/festiveCalendar.js";
+import { festiveEventsInMonth, festiveLabel, isChristmasSeason } from "../../utils/festiveCalendar.js";
 import { useHolidayPrefs } from "../../utils/holidayPrefs.js";
 import { GROUND, MONTH_FX, MONTH_SCENES, SCENE_H, SCENE_W, glacierPath, glacierShadowPath, hillPath, hillTop } from "./monthScenes.js";
 import { PixelIcon, PixelSprite } from "./PixelSprite.jsx";
@@ -1165,7 +1165,7 @@ const PixelFestiveFooter = () => {
       id: bubbleId.current,
       who: e.key,
       title: e.dom === dom ? t("ui.PixelFestive.today") : formatDayMonth(e.day, i18n.language),
-      text: festiveText(t, e),
+      text: festiveLabel(t, e, realToday),
       anchor: anchorFor(el, rootRef.current),
     });
   };
@@ -1291,7 +1291,7 @@ const PixelFestiveFooter = () => {
               key={`${e.key}-${i}`}
               role="button"
               tabIndex={0}
-              aria-label={`${formatDayMonth(e.day, i18n.language)}: ${festiveText(t, e)}`}
+              aria-label={`${formatDayMonth(e.day, i18n.language)}: ${festiveLabel(t, e, realToday)}`}
               className={`pf-item${isToday ? " pf-item-today" : ""}${isPast ? " pf-item-past" : ""}`}
               onClick={(ev) => {
                 ev.stopPropagation();

@@ -16,7 +16,7 @@ import { MdCelebration, MdCheck } from "react-icons/md";
 import {
   fastsOn,
   fastText,
-  festiveText,
+  festiveLabel,
   FESTIVE_DAYS,
   FESTIVE_GROUPS,
   upcomingFasts,
@@ -669,7 +669,7 @@ const HolidayPickerModal = ({ onClose, isDarkMode = true }) => {
     const at = (day) => new Date(`${day}T12:00:00Z`);
     return (e) => (e.end && e.end !== e.day ? dateFmt.formatRange(at(e.day), at(e.end)) : dateFmt.format(at(e.day)));
   }, [i18n.language]);
-  const text = (e) => (e.end ? fastText(t, e) : festiveText(t, e));
+  const text = (e) => (e.end ? fastText(t, e) : festiveLabel(t, e, today));
   const fasts = useMemo(() => upcomingFasts(today), [today]);
   const nowFasts = fastsOn(today, (f) => isFastShown(f, hidden));
 

@@ -107,6 +107,43 @@ export const festiveText = (t, event) => {
   return event.day ? text.replace("2027", event.day.slice(0, 4)) : text;
 };
 
+// Свята, чий текст — привітання чи жарт: для списків у них є окрема коротка назва (newsWeather.festiveNames)
+export const NAMED_FESTIVE = new Set([
+  "1SeriiaRealnoiMistyky",
+  "denMaliatkoTvShche",
+  "denMateriPodiakuiteIm",
+  "denPamiatiTaPeremohy",
+  "denPratsiZhinkySpechit",
+  "denSviatohoMykolaiaNovyi",
+  "denSviatohoMykolaiaStaryi",
+  "denUkrainskoiPysemnostiTa",
+  "denZnanTseiDen",
+  "kurbanBairam",
+  "mizhnarodnyiCholovichyiDenNash",
+  "osinnieRivnodenniaDrevniusDarknis",
+  "osobysteSviatoUTsei",
+  "pochavsiaRetrohradnyiMerkuriiIakshcho",
+  "prostoLitnieSontsestoianniaKupyv",
+  "sohodniDenDurniaNe",
+  "vesnianeRivnodenniaSontseVstalo",
+  "vitaiuZNovymRokom",
+  "vsesvitniiDenPrybyrannia",
+  "vypusk1ISerii",
+  "vypuskDragonVillage3",
+  "zDnemSviatohoValentyna",
+  "zVelykodnem2027Bazhaiu",
+  "zhinkyVsikhVasVitaiu",
+  "zymoveSontsestoianniaNaitemnishyiDen",
+]);
+
+/** Коротка назва свята — для списків і «Наступне свято». */
+export const festiveName = (t, event) =>
+  NAMED_FESTIVE.has(event.key) ? t(`newsWeather.festiveNames.${event.key}`) : festiveText(t, event);
+
+/** У сам день свята — привітання, в усі інші дні — коротка назва. */
+export const festiveLabel = (t, event, today = new Date()) =>
+  event.day === ymd(today) ? festiveText(t, event) : festiveName(t, event);
+
 /** Західний (григоріанський) Великдень — алгоритм Міуса — Джонса — Бутчера. */
 export const westernEaster = (year) => {
   const a = year % 19;

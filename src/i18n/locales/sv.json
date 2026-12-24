@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Minnes- och segerdagen",
+      "kurbanBairam": "Offerfesten (Eid al-Adha)",
+      "denUkrainskoiPysemnostiTa": "Det ukrainska skriftspråkets och språkets dag",
+      "denSviatohoMykolaiaNovyi": "S:t Nikolaus dag (ny stil)",
+      "denSviatohoMykolaiaStaryi": "S:t Nikolaus dag (gammal stil)",
+      "1SeriiaRealnoiMistyky": "Avsnitt 1 av 'Realna Mistyka'",
+      "vesnianeRivnodenniaSontseVstalo": "Vårdagjämning",
+      "denPratsiZhinkySpechit": "Arbetets dag",
+      "denMateriPodiakuiteIm": "Mors dag",
+      "vypuskDragonVillage3": "Släpp av Dragon Village 3",
+      "osobysteSviatoUTsei": "En personlig högtid den här dagen",
+      "denMaliatkoTvShche": "Maliatko TV:s dag",
+      "denZnanTseiDen": "Kunskapens dag",
+      "vypusk1ISerii": "Premiär för avsnitt 1 av tecknade 'Dinofroz'",
+      "vsesvitniiDenPrybyrannia": "Världsstädardagen",
+      "osinnieRivnodenniaDrevniusDarknis": "Höstdagjämning",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Retrograd Merkurius",
+      "mizhnarodnyiCholovichyiDenNash": "Internationella mansdagen",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Vintersolståndet",
+      "prostoLitnieSontsestoianniaKupyv": "Sommarsolståndet",
+      "vitaiuZNovymRokom": "Nyår",
+      "zDnemSviatohoValentyna": "Alla hjärtans dag",
+      "zhinkyVsikhVasVitaiu": "Kvinnodagen",
+      "sohodniDenDurniaNe": "Första april",
+      "zVelykodnem2027Bazhaiu": "Påsk"
+    },
     "newsPersonal": {
       "bloky": "Block",
       "spysok": "Lista",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Dubbeltryck var som helst för att stänga"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Jag är i Konotop :)",
+      "v100": "v.{{version}} | Jag är i Konotop :)",
       "pratsiuieNaBazi": "Drivs av:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Alla rättigheter förbehållna. Upphovsperson: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Lämna feedback"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Jag är i Konotop :)",
+      "v100": "v.{{version}} | Jag är i Konotop :)",
       "pratsiuieNaBaziNatysnit": "Drivs av. Klicka för att dölja i en vecka",
       "pratsiuieNaBazi": "Drivs av:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Alla rättigheter förbehållna. Upphovsperson: TheTurkeyProgramist",

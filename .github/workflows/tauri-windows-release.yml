@@ -48,6 +48,7 @@ jobs:
           base=$(node -p "require('./package.json').version.split('.').slice(0,2).join('.')")
           v="$base.${{ github.run_number }}"
           echo "value=$v" >> "$GITHUB_OUTPUT"
+          echo "STUXIA_VERSION=$v" >> "$GITHUB_ENV"
           node -e "require('fs').writeFileSync('Stuxia/ver.json', JSON.stringify({version: process.argv[1]}))" "$v"
 
       - name: Build Windows installers
@@ -103,6 +104,7 @@ jobs:
         run: |
           base=$(node -p "require('./package.json').version.split('.').slice(0,2).join('.')")
           node -e "require('fs').writeFileSync('Stuxia/ver.json', JSON.stringify({version: process.argv[1]}))" "$base.${{ github.run_number }}"
+          echo "STUXIA_VERSION=$base.${{ github.run_number }}" >> "$GITHUB_ENV"
 
       - name: Build Linux packages
         working-directory: Stuxia
@@ -145,7 +147,9 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build frontend
-        run: bun run build
+        run: |
+          base=$(node -p "require('./package.json').version.split('.').slice(0,2).join('.')")
+          STUXIA_VERSION="$base.${{ github.run_number }}" bun run build
 
       # Попередньо стиснені копії (.gz/.br) потрібні лише серверу; Android бачить x.js і x.js.gz
       # як дублікати ресурсів і падає на «Duplicate resources»

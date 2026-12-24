@@ -11,6 +11,7 @@ import { TiWeatherPartlySunny } from "react-icons/ti";
 import { RiGeminiFill } from "react-icons/ri";
 import hostingerLogo from "../../media/_unused/logos/logo-iq.webp";
 import { LOADER_POWERED_BY_KEY, usePrefValue } from "../../utils/betaFeatures";
+import { APP_VERSION } from "../../utils/appVersion.js";
 import { TurkeyDot } from "./TurkeyDot.jsx";
 import i18n from "../../i18n/i18n.js";
 const TECH_STACK = [
@@ -202,7 +203,7 @@ export default function Loader({ isLoading, isFadingOut, randomPhrase }) {
   return (
     <LoaderWrapper $isFadingOut={isFadingOut} role="status" aria-live="polite">
       <TopRightContainer>
-        <span>{i18n.t("ui.Loader.v100")}</span>
+        <span>{i18n.t("ui.Loader.v100", { version: APP_VERSION })}</span>
         <TurkeyDot />
       </TopRightContainer>
 

@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Day of Remembrance and Victory",
+      "kurbanBairam": "Eid al-Adha — the Feast of Sacrifice",
+      "denUkrainskoiPysemnostiTa": "Day of Ukrainian Writing and Language",
+      "denSviatohoMykolaiaNovyi": "St. Nicholas Day (new style)",
+      "denSviatohoMykolaiaStaryi": "St. Nicholas Day (old style)",
+      "1SeriiaRealnoiMistyky": "Episode 1 of 'Realna Mistyka'",
+      "vesnianeRivnodenniaSontseVstalo": "Spring equinox",
+      "denPratsiZhinkySpechit": "Labour Day",
+      "denMateriPodiakuiteIm": "Mother's Day",
+      "vypuskDragonVillage3": "Release of Dragon Village 3",
+      "osobysteSviatoUTsei": "A personal holiday on this day",
+      "denMaliatkoTvShche": "Maliatko TV Day",
+      "denZnanTseiDen": "Knowledge Day",
+      "vypusk1ISerii": "Release of episode 1 of the cartoon 'Dinofroz'",
+      "vsesvitniiDenPrybyrannia": "World Cleanup Day",
+      "osinnieRivnodenniaDrevniusDarknis": "Autumn equinox",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Mercury retrograde",
+      "mizhnarodnyiCholovichyiDenNash": "International Men's Day",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Winter solstice",
+      "prostoLitnieSontsestoianniaKupyv": "Summer solstice",
+      "vitaiuZNovymRokom": "New Year",
+      "zDnemSviatohoValentyna": "Valentine's Day",
+      "zhinkyVsikhVasVitaiu": "Women's Day",
+      "sohodniDenDurniaNe": "April Fools' Day",
+      "zVelykodnem2027Bazhaiu": "Easter"
+    },
     "newsPersonal": {
       "bloky": "Blocks",
       "spysok": "List",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Double-tap anywhere to close"
     },
     "Loader": {
-      "v100": "v.1.0.0 | I'm in Konotop :)",
+      "v100": "v.{{version}} | I'm in Konotop :)",
       "pratsiuieNaBazi": "Powered by:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. All rights reserved. Author: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Leave feedback"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | I'm in Konotop :)",
+      "v100": "v.{{version}} | I'm in Konotop :)",
       "pratsiuieNaBaziNatysnit": "Powered by. Click to hide for a week",
       "pratsiuieNaBazi": "Powered by:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. All rights reserved. Author: TheTurkeyProgramist",

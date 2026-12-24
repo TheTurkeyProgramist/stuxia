@@ -1,17 +1,20 @@
 import { describe, expect, test } from "bun:test";
 import {
   FASTS,
-  fastsOn,
-  upcomingFasts,
   FESTIVE_DAYS,
   FESTIVE_GROUPS,
+  NAMED_FESTIVE,
+  fastsOn,
   festiveDatesIn,
-  festiveText,
-  upcomingFestive,
-  westernEaster,
   festiveEventsOn,
+  festiveLabel,
+  festiveName,
+  festiveText,
   logoDecorFor,
   nextFestiveEvent,
+  upcomingFasts,
+  upcomingFestive,
+  westernEaster,
 } from "./festiveCalendar.js";
 import { readdirSync } from "node:fs";
 import { FAST_COLORS, fastRuns, packRuns } from "./chartFasts.js";
@@ -123,6 +126,15 @@ describe("festiveCalendar", () => {
   test("рік у вітанні з Великоднем — рік самого свята", () => {
     const [e] = festiveEventsOn(new Date(2028, 3, 16));
     expect(festiveText((k) => uk.newsWeather.Weather[k.split(".").pop()], e)).toContain("2028");
+  });
+
+  test("привітання — лише в сам день свята, у списках — коротка назва", () => {
+    const t = (k) => k.split(".").slice(1).reduce((o, p) => o[p], uk.newsWeather);
+    const [e] = festiveEventsOn(new Date(2027, 4, 2));
+    expect(festiveLabel(t, e, new Date(2027, 4, 2))).toContain("З Великоднем 2027!");
+    expect(festiveLabel(t, e, new Date(2027, 4, 1))).toBe("Великдень");
+    expect([...NAMED_FESTIVE].sort()).toEqual(Object.keys(uk.newsWeather.festiveNames).sort());
+    for (const day of FESTIVE_DAYS) expect(festiveName(t, day)).not.toMatch(/[!?]|:\)|:\(|\.\.\./);
   });
 
   test("прикраса лого", () => {

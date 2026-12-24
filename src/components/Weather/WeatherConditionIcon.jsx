@@ -1,5 +1,6 @@
 import React from "react";
 import styled, { keyframes } from "styled-components";
+import { pauseOffscreen } from "../../utils/pauseOffscreen.js";
 
 // Власні анімовані SVG-іконки погоди. Замінюють react-icons/емодзі,
 // які раніше "ламалися" в емодзі після збереження карток у сховище.
@@ -63,6 +64,8 @@ const Svg = styled.svg`
   .flake { animation: ${flake} 2.4s linear infinite; }
   .bolt { animation: ${flash} 2.6s linear infinite; }
   .star { animation: ${twinkle} 2.2s ease-in-out infinite; }
+  /* Поза екраном іконка завмирає — див. pauseOffscreen.js */
+  &[data-off] * { animation-play-state: paused !important; }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; }
   }
@@ -293,7 +296,7 @@ export const WeatherIcon = ({ item, code, isDay, isDarkMode = true }) => {
   const scale = KIND_SCALE[kind] ?? 1;
 
   return (
-    <Svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" $halo={!isDarkMode}>
+    <Svg ref={pauseOffscreen} width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" $halo={!isDarkMode}>
       {scale === 1 ? body : (
         <g transform={`translate(12 12) scale(${scale}) translate(-12 -12)`}>{body}</g>
       )}

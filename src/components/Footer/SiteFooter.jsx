@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { FaCircleQuestion, FaCommentDots, FaFileLines } from "react-icons/fa6";
 import { TurkeyDot } from "../Loader/TurkeyDot.jsx";
 import { MONTH_SCENES } from "../PixelFestive/monthScenes.js";
+import { APP_VERSION } from "../../utils/appVersion.js";
 import { useToday } from "../PixelFestive/useToday.js";
 
 const FEEDBACK_EMAIL = "theturkeystudio@gmail.com";
@@ -175,7 +176,7 @@ export default function SiteFooter({ isDarkMode, phrase, onOpenAgreement, onOpen
       <Bottom>
         <p>{`© ${t("ui.HeroCredits.2026StuxiaVsiPrava")}`}</p>
         <Version $dark={isDarkMode}>
-          {t("ui.HeroCredits.v100")}
+          {t("ui.HeroCredits.v100", { version: APP_VERSION })}
           <TurkeyDot />
         </Version>
       </Bottom>

@@ -1532,6 +1532,33 @@
     }
   },
   "newsWeather": {
+    "festiveNames": {
+      "denPamiatiTaPeremohy": "Dag van Herdenking en Overwinning",
+      "kurbanBairam": "Offerfeest (Eid al-Adha)",
+      "denUkrainskoiPysemnostiTa": "Dag van het Oekraïense schrift en de taal",
+      "denSviatohoMykolaiaNovyi": "Sint-Nicolaas (nieuwe stijl)",
+      "denSviatohoMykolaiaStaryi": "Sint-Nicolaas (oude stijl)",
+      "1SeriiaRealnoiMistyky": "Aflevering 1 van 'Realna Mistyka'",
+      "vesnianeRivnodenniaSontseVstalo": "Lente-equinox",
+      "denPratsiZhinkySpechit": "Dag van de Arbeid",
+      "denMateriPodiakuiteIm": "Moederdag",
+      "vypuskDragonVillage3": "Release van Dragon Village 3",
+      "osobysteSviatoUTsei": "Een persoonlijke feestdag op deze dag",
+      "denMaliatkoTvShche": "Dag van Maliatko TV",
+      "denZnanTseiDen": "Dag van de Kennis",
+      "vypusk1ISerii": "Release van aflevering 1 van de tekenfilm 'Dinofroz'",
+      "vsesvitniiDenPrybyrannia": "Wereldopruimdag",
+      "osinnieRivnodenniaDrevniusDarknis": "Herfst-equinox",
+      "pochavsiaRetrohradnyiMerkuriiIakshcho": "Mercurius retrograde",
+      "mizhnarodnyiCholovichyiDenNash": "Internationale Mannendag",
+      "zymoveSontsestoianniaNaitemnishyiDen": "Winterzonnewende",
+      "prostoLitnieSontsestoianniaKupyv": "Zomerzonnewende",
+      "vitaiuZNovymRokom": "Nieuwjaar",
+      "zDnemSviatohoValentyna": "Valentijnsdag",
+      "zhinkyVsikhVasVitaiu": "Vrouwendag",
+      "sohodniDenDurniaNe": "1 aprildag",
+      "zVelykodnem2027Bazhaiu": "Pasen"
+    },
     "newsPersonal": {
       "bloky": "Blokken",
       "spysok": "Lijst",
@@ -2860,7 +2887,7 @@
       "dvichiNatysnitBudDe": "Dubbeltik ergens om te sluiten"
     },
     "Loader": {
-      "v100": "v.1.0.0 | Ik ben in Konotop :)",
+      "v100": "v.{{version}} | Ik ben in Konotop :)",
       "pratsiuieNaBazi": "Draait op:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Alle rechten voorbehouden. Auteur: TheTurkeyProgramist"
     },
@@ -2940,7 +2967,7 @@
       "feedback": "Feedback geven"
     },
     "HeroCredits": {
-      "v100": "v.1.0.0 | Ik ben in Konotop :)",
+      "v100": "v.{{version}} | Ik ben in Konotop :)",
       "pratsiuieNaBaziNatysnit": "Draait op. Klik om een week te verbergen",
       "pratsiuieNaBazi": "Draait op:",
       "2026StuxiaVsiPrava": "2026 Stuxia™. Alle rechten voorbehouden. Auteur: TheTurkeyProgramist",

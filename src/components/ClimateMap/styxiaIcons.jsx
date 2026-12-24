@@ -1,7 +1,6 @@
 // Іконки Карти Стихії: погода біля точок міст (малюються в картинки для MapLibre) і значки шарів.
 // Лише react-icons — без емодзі.
-import React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { reactIconSvg } from "../../utils/chartWeatherIcon.js";
 import { FiMap } from "react-icons/fi";
 import { MdDirectionsWalk, MdDryCleaning, MdLandscape, MdRadar, MdTerrain, MdThermostat, MdWaterDrop } from "react-icons/md";
 import { GiMonclerJacket } from "react-icons/gi";
@@ -73,8 +72,9 @@ const WEATHER_ICONS = {
 
 const SIZE = 64;
 
-const drawIcon = async (Icon, color) => {
-  const svg = renderToStaticMarkup(<Icon size={52} color="#ffffff" />);
+const drawIcon = async (key, Icon, color) => {
+  // Без react-dom/server: він на 180 КБ роздував спільний файл React, який вантажить кожен відвідувач
+  const svg = reactIconSvg(key, Icon, 52, "#ffffff").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
   const image = new Image();
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   await image.decode();
@@ -114,7 +114,7 @@ export const weatherIconUrl = (key) => RENDERED.get(key)?.url || null;
 export const addWeatherIcons = async (map) => {
   await Promise.all(
     Object.entries(ALL_ICONS).map(async ([key, [Icon, color]]) => {
-      if (!RENDERED.has(key)) RENDERED.set(key, await drawIcon(Icon, color));
+      if (!RENDERED.has(key)) RENDERED.set(key, await drawIcon(key, Icon, color));
       if (!map.hasImage(key)) map.addImage(key, RENDERED.get(key).data, { pixelRatio: 2 });
     }),
   );
