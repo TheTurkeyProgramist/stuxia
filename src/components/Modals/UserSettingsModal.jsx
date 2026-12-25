@@ -990,7 +990,7 @@ const CardLeft = styled.div`
 `;
 
 // Кожна картка має свій колір: тонований фон, рамка й легке світіння в тон іконки
-const CardIconBoxBase = styled.div`
+const CardIconBoxBase = styled.div.attrs({ "data-skin-icon": "" })`
   --icon-color: ${(p) => p.$color || "var(--s-accent)"};
   width: 36px; height: 36px; min-width: 36px;
   border-radius: 8px;
@@ -1817,7 +1817,7 @@ const ResetConfirmDialog = ({ onConfirm, onCancel, loading }) => {
 };
 
 // ── Режим налаштувань: кнопка в бічній панелі, меню та вибір при першому відкритті ──
-const LevelIconBox = styled.span`
+const LevelIconBox = styled.span.attrs((p) => (p.$plain ? {} : { "data-skin-icon": "" }))`
   width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0;
   display: grid; place-items: center; font-size: 16px; color: var(--lvl);
   background: color-mix(in srgb, var(--lvl) 16%, transparent);
@@ -3703,7 +3703,7 @@ const UserSettingsModal = ({
           <WindowBody>
             <Sidebar>
               <SearchRow>
-                <SearchBox>
+                <SearchBox data-skin-field>
                   <FiSearch aria-hidden="true" />
                   <WinInput
                     ref={searchInputRef}
@@ -3762,6 +3762,7 @@ const UserSettingsModal = ({
                       <NavItem
                         key={key}
                         data-nav-key={key}
+                        data-skin-nav={isActive ? "on" : ""}
                         $active={isActive}
                         $locked={!!locked}
                         aria-disabled={locked ? true : undefined}

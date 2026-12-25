@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "生神女福音祭（旧暦）",
       "denSviatohoIuriiaHeorhiia": "聖ゲオルギイの日（新暦）",
       "denPratsiZhinkySpechit": "労働の日。女性はおいしいものを焼いて、男性も女性のために何か作ろう！",
-      "zVelykodnem2027Bazhaiu": "ハッピーイースター2027！皆さんの幸せを祈ります。パスハのパンのレシピをメールで送ってね :)",
+      "zVelykodnem2027Bazhaiu": "ハッピーイースター{{year}}！皆さんの幸せを祈ります。パスハのパンのレシピをメールで送ってね :)",
       "denSviatohoIuriiaHeorhiia2": "聖ゲオルギイの日（旧暦）",
       "denPamiatiTaPeremohy": "追悼と勝利の日。この日、曾祖父たちがファシズムに打ち勝った。私が政治を良く言う数少ない機会のひとつ...",
       "denMateriPodiakuiteIm": "母の日。つらい日には支えてくれ、楽しい日をもっと素敵にしてくれたことに感謝しよう。",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | コノトプにいるよ :)",
       "pratsiuieNaBazi": "使用技術：",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. All rights reserved. 作者：TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. All rights reserved. 作者：TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "/help と入力するとコマンドが表示されます。↑/↓ — 候補を選択、Enter または Tab — 挿入。履歴 — 入力欄の横の ↑/↓ ボタン、または Esc のあと矢印キー。",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | コノトプにいるよ :)",
       "pratsiuieNaBaziNatysnit": "使用技術。クリックで 1 週間非表示",
       "pratsiuieNaBazi": "使用技術：",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. All rights reserved. 作者：TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. All rights reserved. 作者：TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "クリックで 1 週間非表示"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "自動 — 日付に合わせる",
       "vesnaLito": "春 · 夏",
       "klasychnyi": "クラシック",
-      "kosmichnyi": "宇宙",
-      "litoIZyma": "夏と冬",
+      "parchment": "羊皮紙",
+      "dragonSakura": "龍と桜",
+      "classicAbout": "ドミノは新聞を読み、ケイトは植物に水やり。実物そのままの姿です",
+      "parchmentAbout": "ドミノは古い巻物、ケイトはペトリキウカ塗りの花模様です",
+      "dragonSakuraAbout": "ドミノは侍の刀を持つ白い竜、ケイトは桜の花と笠をまとっています",
       "osin": "秋",
       "zyma": "冬",
       "uvimkneno": "オン",
@@ -4357,6 +4360,18 @@
       "downloadLive": "スナップショットをダウンロード(今の聞こえ方)",
       "preparing": "ファイルを準備中… {{p}}%",
       "exportFail": "ファイルを準備できませんでした"
+    },
+    "logoLook": {
+      "garland": "お祝いの季節：1月19日までロゴにイルミネーションを飾っています",
+      "winter": "冬：文字に雪が積もりました",
+      "spring": "春：文字のまわりを花びらと蝶が舞っています",
+      "summer": "夏：文字の後ろで太陽が輝いています",
+      "autumn": "秋：文字に落ち葉が舞い落ちています",
+      "full": "今日は満月：文字の後ろに月が昇りました",
+      "super": "今日はスーパームーン：地球に近いので、ロゴの月も大きめです",
+      "new": "今日は新月：月は見えませんが、星が見えます",
+      "lunar": "今日は月食です。お住まいの場所で見えるかは「{{tab}}」タブで確認できます",
+      "solar": "今日は日食：月が太陽を隠します。お住まいの場所で見えるかは「{{tab}}」タブで確認できます"
     },
     "PixelFestive": {
       "title": "お祝いのピクセルシーン",

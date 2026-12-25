@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { buildStaticCss } from "./skinStaticCss.js";
 import { listenSkinSounds } from "./skinSounds.js";
+import { listenSkinPen } from "./skinPen.js";
 import { setActiveSkin } from "./skinStore.js";
 
 const PETALS = 12;
@@ -20,6 +21,7 @@ const SkinLayer = ({ skin, isDarkMode }) => {
   }, [skin]);
 
   useEffect(() => (skin ? listenSkinSounds(skin) : undefined), [skin]);
+  useEffect(() => (skin ? listenSkinPen(skin) : undefined), [skin]);
 
   // Стилі лінивих частин сайту з'являються згодом — стежимо за <head>
   useEffect(() => {
@@ -71,9 +73,19 @@ const SkinLayer = ({ skin, isDarkMode }) => {
     <>
       {skin === "ink" && (
         <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" data-decorator-ignore="true">
-          <filter id="skin-rough" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="3" result="n" />
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G" />
+          {[["skin-rough", 2.4], ["skin-rough-fine", 1.2]].map(([id, scale]) => (
+            <filter key={id} id={id} x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="3" result="n" />
+              <feDisplacementMap in="SourceGraphic" in2="n" scale={scale} xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          ))}
+        </svg>
+      )}
+      {skin === "sakura" && (
+        <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" data-decorator-ignore="true">
+          <filter id="skin-brush" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="1" seed="8" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G" />
           </filter>
         </svg>
       )}

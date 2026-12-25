@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Marie bebådelse (gammal stil)",
       "denSviatohoIuriiaHeorhiia": "S:t Görans dag (ny stil)",
       "denPratsiZhinkySpechit": "Arbetets dag. Kvinnor — baka något gott, och männen får också snickra något åt damerna!",
-      "zVelykodnem2027Bazhaiu": "Glad påsk 2027! Jag önskar alla det bästa. Skicka ett recept på påskbröd till min mejl :)",
+      "zVelykodnem2027Bazhaiu": "Glad påsk {{year}}! Jag önskar alla det bästa. Skicka ett recept på påskbröd till min mejl :)",
       "denSviatohoIuriiaHeorhiia2": "S:t Görans dag (gammal stil)",
       "denPamiatiTaPeremohy": "Minnes- och segerdagen. Den här dagen besegrade våra farfarsfäder fascismen. Ett av de få tillfällen då jag talar väl om politik...",
       "denMateriPodiakuiteIm": "Mors dag. Tacka dem för att de stöttade dig de svåra dagarna och gjorde de glada ännu bättre.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | Jag är i Konotop :)",
       "pratsiuieNaBazi": "Drivs av:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Alla rättigheter förbehållna. Upphovsperson: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Alla rättigheter förbehållna. Upphovsperson: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Skriv /help för att se kommandona. ↑/↓ — välj förslag, Enter eller Tab — infoga. Historik — knapparna ↑/↓ vid fältet, eller Esc och sedan pilarna.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | Jag är i Konotop :)",
       "pratsiuieNaBaziNatysnit": "Drivs av. Klicka för att dölja i en vecka",
       "pratsiuieNaBazi": "Drivs av:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Alla rättigheter förbehållna. Upphovsperson: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Alla rättigheter förbehållna. Upphovsperson: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Klicka för att dölja i en vecka"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Auto — efter datum",
       "vesnaLito": "Vår · Sommar",
       "klasychnyi": "Klassisk",
-      "kosmichnyi": "Kosmisk",
-      "litoIZyma": "Sommar och vinter",
+      "parchment": "Pergament",
+      "dragonSakura": "Drake och sakura",
+      "classicAbout": "Domino läser tidningen och Kate vattnar en växt, precis som i verkligheten",
+      "parchmentAbout": "Domino är en gammal pergamentrulle och Kate är målad med Petrykivka-blommor",
+      "dragonSakuraAbout": "Domino är en vit drake med samurajsvärd och Kate bär sakurablommor och hatt",
       "osin": "Höst",
       "zyma": "Vinter",
       "uvimkneno": "På",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Ladda ner ögonblicksbild (som det låter nu)",
       "preparing": "Förbereder filen… {{p}} %",
       "exportFail": "Filen kunde inte förberedas"
+    },
+    "logoLook": {
+      "garland": "Helgtid: till och med den 19 januari hänger en ljusslinga på logotypen",
+      "winter": "Vinter: snö ligger på bokstäverna",
+      "spring": "Vår: kronblad och fjärilar virvlar runt bokstäverna",
+      "summer": "Sommar: solen skiner bakom bokstäverna",
+      "autumn": "Höst: löv faller på bokstäverna",
+      "full": "I dag är det fullmåne: den har gått upp bakom bokstäverna",
+      "super": "I dag är det supermåne: den är närmare jorden och därför större även på logotypen",
+      "new": "I dag är det nymåne: månen syns inte, men det gör stjärnorna",
+      "lunar": "I dag är det månförmörkelse. Om den syns hos dig ser du på fliken ”{{tab}}”",
+      "solar": "I dag är det solförmörkelse: månen täcker solen. Om den syns hos dig ser du på fliken ”{{tab}}”"
     },
     "PixelFestive": {
       "title": "Festlig pixelscen",

@@ -13,6 +13,7 @@ import { MODAL_HEADER_HEIGHT, ModalHeaderCloseButton } from "../Modals/modalHead
 import { MdVerified } from "react-icons/md";
 import { FaCircleInfo } from "react-icons/fa6";
 import { Tooltip } from "../Tooltip/Tooltip";
+import { useTurkeyScene } from "../../utils/turkeyScene.js";
 import { fetchFreeWebSearch } from "../../utils/freeWebSearch";
 import { GeminiKeyButton } from "../Modals/GeminiKeyModal";
 import {
@@ -80,6 +81,7 @@ export const AnimatedCursor = ({ interval = 250, className = "" }) => {
   // Safari не вміє прозоре відео — одразу показуємо кадри читання
   const [videoError, setVideoError] = useState(!canPlayAlphaWebm);
   const videoRef = useRef(null);
+  const turkeyScene = useTurkeyScene();
 
   // Явно зупиняємо відео при демонтуванні — браузер не завжди робить це сам
   useEffect(() => {
@@ -134,6 +136,8 @@ export const AnimatedCursor = ({ interval = 250, className = "" }) => {
 
     return () => clearInterval(timer);
   }, [interval, isSlowConnection, videoError]);
+
+  if (turkeyScene) return <CursorVideo as="img" src={turkeyScene.src} alt="" className={className} />;
 
   if (!isSlowConnection && !videoError) {
     return (

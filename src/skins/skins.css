@@ -13,6 +13,12 @@
 @font-face { font-family: "Skin Brush"; src: url("../media/fonts/skins/Kurale-cyrillic.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
 @font-face { font-family: "Skin Brush"; src: url("../media/fonts/skins/Kurale-cyrillic-ext.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
 
+/* Цифри для телефона: рукописні 1, 7 і 4 дрібними не розібрати, тож їх бере чіткіший Kurale */
+@font-face { font-family: "Skin Digits"; src: url("../media/fonts/skins/Kurale-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0025,U+002B,U+0030-0039,U+00B0,U+2212; }
+@media (max-width: 760px) {
+  html[data-skin="ink"]:root { --sk-font: "Skin Digits", "Skin Hand", "Segoe Print", "Bradley Hand", system-ui, cursive; }
+}
+
 /* ───────── Спільне: палітра й полотно ───────── */
 html[data-skin="ink"] {
   --sk-font: "Skin Hand", "Segoe Print", "Bradley Hand", system-ui, cursive;
@@ -123,8 +129,50 @@ html[data-skin] :is(button, [role="button"], [role="tab"], [data-skin-btn]):focu
 }
 /* На кнопці з фото (місто, мапа) фото накриває аркуш, тож напис — кольору сторінки */
 html[data-skin] [data-skin-photo]:not(#sk):not(#sk) { color: var(--sk-ink) !important; }
-/* Значки кнопок — ніби обведені пером від руки */
-html[data-skin="ink"] :is(button, [role="button"], [role="tab"], [data-skin-btn]) svg[stroke="currentColor"] { filter: url(#skin-rough); }
+/* Значки — ніби обведені пером від руки */
+html[data-skin="ink"] body svg[stroke="currentColor"] { filter: url(#skin-rough); }
+/* Суцільні значки з дрібними деталями тремтять менше, інакше стають плямою */
+html[data-skin="ink"] body svg[stroke="currentColor"][fill="currentColor"] { filter: url(#skin-rough-fine); }
+/* Сакура: значок — відбиток із дерев'яної дошки, рожева фарба трохи зсунута */
+html[data-skin="sakura"] { --sk-print: #f2a3bd; }
+html[data-skin="sakura"][data-theme="dark"] { --sk-print: #a8506f; }
+html[data-skin="sakura"] body svg[stroke="currentColor"] { stroke-linecap: round; filter: url(#skin-brush) drop-shadow(1.3px 1.3px 0 var(--sk-print)); }
+/* Кольорова плитка під значком — акварельна пляма тієї ж фарби, у сакури — квітка */
+html[data-skin] [data-skin-icon]:not(#sk) { position: relative; isolation: isolate; background: none !important; border-color: transparent !important; box-shadow: none !important; }
+html[data-skin] [data-skin-icon]:not(#sk)::before {
+  content: ""; position: absolute; inset: -3px; z-index: -1; background: currentColor; opacity: 0.3;
+  mask: url("../media/skins/ink-blot.svg") center / contain no-repeat;
+}
+html[data-skin="sakura"] [data-skin-icon]:not(#sk)::before { inset: -7px; mask-image: url("../media/skins/sakura-blot.svg"); }
+/* Рамка фокуса йде за рваним краєм аркуша, а не прямокутником довкола */
+html[data-skin="ink"] :is(input, textarea, select, button, [role="button"], [role="tab"], [data-skin-btn]):not(#sk, [data-skin-raw], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [role="switch"]:not([data-skin-btn]), :empty:not(input, textarea)):focus-visible {
+  outline-color: transparent !important;
+  filter: drop-shadow(1.2px 0 0 var(--sk-focus)) drop-shadow(-1.2px 0 0 var(--sk-focus)) drop-shadow(0 1.2px 0 var(--sk-focus)) drop-shadow(0 -1.2px 0 var(--sk-focus));
+}
+
+/* Лупа лежить на аркуші поля, тож вона кольору письма на аркуші, а не сторінки */
+html[data-skin] [data-skin-field] > svg:not(#sk) { color: var(--sk-btn-ink) !important; opacity: 0.75; }
+/* Через filter поле малюється поверх лупи, що стоїть перед ним */
+html[data-skin="ink"] :is(svg, span):has(+ input:focus-visible) { z-index: 1; }
+
+/* ───────── Пункти меню (рядки-посилання) ─────────
+   У спокої — просто напис; під мишею під ним з'являється аркуш, вибраний — залитий, як у кнопок */
+html[data-skin] [data-skin-nav]:not(#sk):not(#sk) { --sk-out: 1px; background: none !important; border: 1px solid transparent !important; border-radius: 0; }
+html[data-skin] [data-skin-nav]:not(#sk):not(#sk)::before { display: none; }
+@media (max-width: 768px) {
+  html[data-skin] [data-skin-nav]:not(#sk):not(#sk) { border-image: var(--sk-btn-1) var(--sk-slice) fill / var(--sk-edge) / var(--sk-out) stretch !important; color: var(--sk-btn-ink) !important; }
+}
+@media (hover: hover) {
+  html[data-skin] [data-skin-nav]:not([aria-disabled="true"], #sk):not(#sk):hover { border-image: var(--sk-btn-2) var(--sk-slice) fill / var(--sk-edge) / var(--sk-out) stretch !important; color: var(--sk-btn-ink) !important; }
+  html[data-skin] [data-skin-nav]:not([aria-disabled="true"], #sk):hover :not(#sk) { color: inherit !important; }
+}
+html[data-skin] [data-skin-nav="on"]:not(#sk):not(#sk):not(#sk) { border-image: var(--sk-btn-active) var(--sk-slice) fill / var(--sk-edge) / var(--sk-out) stretch !important; color: var(--sk-btn-on) !important; }
+html[data-skin] [data-skin-nav="on"] :not(#sk) { color: inherit !important; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html[data-skin]:not([data-animations-off]) [data-skin-nav] { transition: rotate 0.18s ease, translate 0.18s ease; }
+  html[data-skin="ink"]:not([data-animations-off]) [data-skin-nav]:not([aria-disabled="true"]):hover { rotate: -0.7deg; translate: 0 -1px; }
+  html[data-skin="sakura"]:not([data-animations-off]) [data-skin-nav]:not([aria-disabled="true"]):hover { translate: 0 -2px; }
+}
 
 /* ───────── Пелюстки ───────── */
 .skin-petals { position: fixed; inset: 0; z-index: 95; overflow: hidden; pointer-events: none; }
@@ -156,3 +204,22 @@ html[data-skin] :is([data-axis-strip], div:has(> [data-axis-strip]):not([data-ch
 
 /* Плитка з кількох частин (значок і список): один аркуш на всю плитку, а не клаптик на кожну частину */
 html[data-skin] [data-skin-btn="group"]:not(#sk):not(#sk) :is(button, select) { border-image-source: none !important; rotate: none !important; translate: none !important; }
+
+/* ───────── Письмо ручкою (skinPen.js) ───────── */
+html[data-skin] [data-skin-writing]:not(#sk):not(#sk) { -webkit-text-fill-color: transparent !important; caret-color: transparent !important; }
+.skin-pen-copy {
+  position: fixed; z-index: 2147483646; box-sizing: border-box; overflow: hidden; pointer-events: none;
+  display: flex; align-items: center; border: 0 solid transparent; white-space: pre;
+}
+.skin-pen-copy[data-multiline] { display: block; white-space: pre-wrap; overflow-wrap: break-word; }
+/* Відступи з від'ємними полями: маска не зрізає хвостиків літер */
+.skin-pen-text { display: block; flex: none; padding: 0.5em; margin: -0.5em; mask-repeat: no-repeat; mask-composite: exclude; }
+.skin-pen { position: fixed; left: 0; top: 0; z-index: 2147483647; width: 0; height: 0; pointer-events: none; }
+.skin-pen::before {
+  content: ""; position: absolute; left: -1px; bottom: -1px; width: 34px; height: 34px;
+  background: 0 100% / contain no-repeat; transform-origin: 0 100%;
+  filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.35)); transition: opacity 0.18s ease 0.22s, translate 0.4s ease;
+}
+.skin-pen-ink::before { background-image: url("../media/skins/pen-ink.svg"); }
+.skin-pen-sakura::before { background-image: url("../media/skins/pen-sakura.svg"); }
+.skin-pen[data-lift]::before { opacity: 0; translate: 5px -7px; }

@@ -410,19 +410,11 @@ const ConfigRow = styled.div`
   input[type="range"] { width: 100%; accent-color: var(--brand-amber); cursor: pointer; min-height: 24px; }
 `;
 
-// Плейлист «Доміно й Кейт»: три стилі й шпалера «Київ» однаковими картками.
-// На ПК — один ряд на всю вільну висоту (max-height, щоб пара індиків не обрізалась
-// з боків), на вузьких екранах — 2 × 2
+// Плейлист «Доміно й Кейт»: три вигляди пари, від планшета — в один ряд
 const TurkeyGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  @media (min-width: 900px) {
-    flex: 1 0 auto;
-    max-height: 27vw;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: minmax(150px, 1fr);
-  }
+  gap: 8px;
+  @media (min-width: 600px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 `;
 
 const StyleItem = styled.div`
@@ -472,13 +464,13 @@ const StyleCard = styled.button`
   border: 2px solid ${(p) => (p.$active ? "#ffb36c" : "rgba(var(--bm-ink, 255, 255, 255), 0.12)")};
   img {
     width: 100%;
-    aspect-ratio: 25 / 14;
+    aspect-ratio: 16 / 9;
     object-fit: cover;
     image-rendering: pixelated;
     border-radius: 4px;
-    /* Висоту на ПК задає сітка, а не сама картинка */
-    @media (min-width: 900px) { flex: 1 1 0; min-height: 0; aspect-ratio: auto; contain: size; }
   }
+  span { font-size: 14px; }
+  small { padding: 0 6px 6px; font-size: 12px; font-weight: 500; line-height: 1.35; text-align: center; opacity: 0.85; }
   &:hover { border-color: var(--brand-amber); }
   &:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 2px; }
 `;
@@ -1092,7 +1084,8 @@ const WallpaperCard = styled.div`
   &:hover { transform: translateY(-3px); border-color: ${(p) => (p.$active ? "#ffb36c" : "rgba(255, 179, 108, 0.6)")}; }
 `;
 
-const WallpaperPick = styled.button`
+// Прозора кнопка на всю картку: тема не малює на ній аркуш, інакше закрила б сцену
+const WallpaperPick = styled.button.attrs({ "data-skin-raw": "" })`
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -1281,8 +1274,7 @@ const TurkeyVideoViewer = ({ look, onClose }) => {
 
 // Картка живої шпалери. 44 анімовані сцени разом підвішували вікно, тому сцена малюється
 // лише поблизу видимої області, а рухається тільки під курсором або з фокусом.
-// labelSpace — скільки px знизу лишити підпису, щоб він не закривав сцену
-const LiveWallpaperCard = ({ wallpaper, settings, now, labelSpace = 0, children, ...props }) => {
+const LiveWallpaperCard = ({ wallpaper, settings, now, children, ...props }) => {
   const ref = useRef(null);
   const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined");
   const [live, setLive] = useState(false);
@@ -1304,7 +1296,7 @@ const LiveWallpaperCard = ({ wallpaper, settings, now, labelSpace = 0, children,
       onBlur={() => setLive(false)}
     >
       {near && (
-        <span style={{ position: "absolute", inset: `0 0 ${labelSpace}px`, overflow: "hidden" }}>
+        <span style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
           <CityScene timezone={wallpaper.scene} now={now} timeOfDay={settings.time} season={settings.season} still={!live || settings.animations === "off"} turkeys={settings.turkeys} />
         </span>
       )}
@@ -1323,7 +1315,7 @@ const livePlaylistItems = (playlist) =>
 // Кожна шпалера має власні час доби, пору року й анімації; налаштовувати
 // можна одну, кілька (галочками) або всі одразу. Прев'ю одразу все показують.
 // playlist — що відкрито: група шпалер ("cities", "countries") або "turkeys" —
-// стилі Доміно й Кейт разом зі шпалерою «Київ», на якій вони живуть
+// вигляди Доміно й Кейт (діють на весь сайт; сама шпалера «Київ» — серед міст)
 const WallpaperSection = ({ playlist, searchTerm, heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) => {
   const settingsMap = useWallpaperSettingsMap();
   const now = useMinuteNow();
@@ -1407,21 +1399,21 @@ const WallpaperSection = ({ playlist, searchTerm, heroBg, heroBg2, heroBg3, hero
     const badge = settingsBadge(settings);
     const selected = selectedSet.has(wallpaper.id);
     return (
-      <LiveWallpaperCard key={wallpaper.id} wallpaper={wallpaper} settings={settings} now={now} $active={layers.includes(src)} labelSpace={isTurkeys ? (slots ? 78 : 42) : 0} style={isTurkeys ? { aspectRatio: "auto", minHeight: "130px" } : selected ? { outline: "2px dashed rgba(255, 179, 108, 0.7)", outlineOffset: "2px" } : undefined}>
+      <LiveWallpaperCard key={wallpaper.id} wallpaper={wallpaper} settings={settings} now={now} $active={layers.includes(src)} style={selected ? { outline: "2px dashed rgba(255, 179, 108, 0.7)", outlineOffset: "2px" } : undefined}>
         <WallpaperPick type="button" $hasSlots={slots > 0} onClick={() => pick(wallpaper)} aria-label={i18n.t("ui.BgModal.vstanovytyShpalery", { label: wallpaper.label })}>
           <span>
             {wallpaper.label}
             {badge && <CardBadge>{badge}</CardBadge>}
           </span>
         </WallpaperPick>
-        {!isTurkeys && <SelectBox title={selected ? i18n.t("ui.BgModal.prybratyZVybranykh") : i18n.t("ui.BgModal.dodatyDoVybranykh")}>
+        <SelectBox title={selected ? i18n.t("ui.BgModal.prybratyZVybranykh") : i18n.t("ui.BgModal.dodatyDoVybranykh")}>
           <input type="checkbox" checked={selected} onChange={() => toggleSelected(wallpaper.id)} aria-label={i18n.t("ui.BgModal.vybratyDliaNalashtuvannia", { label: wallpaper.label })} />
           <span aria-hidden="true">{i18n.t("ui.BgModal.vybratyKorotko")}</span>
-        </SelectBox>}
+        </SelectBox>
         <WallpaperTools>
-          {!isTurkeys && <Tooltip content={i18n.t("ui.BgModal.nalashtuvatyLysheTsiu")}>
+          <Tooltip content={i18n.t("ui.BgModal.nalashtuvatyLysheTsiu")}>
             <HeartIcon type="button" $color="#ffda79" aria-label={i18n.t("ui.BgModal.nalashtuvatyLyshe", { label: wallpaper.label })} onClick={() => setSelectedIds([wallpaper.id])}><FiSliders aria-hidden="true" /><span>{i18n.t("ui.Header.parametry")}</span></HeartIcon>
-          </Tooltip>}
+          </Tooltip>
           <Tooltip content={i18n.t("ui.BgModal.naVesEkran")}>
             <HeartIcon type="button" $color="#aef" aria-label={i18n.t("ui.BgModal.naVesEkran2", { label: wallpaper.label })} onClick={() => setFullscreenId(wallpaper.id)}><FiMaximize2 aria-hidden="true" /><span>{i18n.t("ui.BgModal.naVesEkran")}</span></HeartIcon>
           </Tooltip>
@@ -1444,8 +1436,8 @@ const WallpaperSection = ({ playlist, searchTerm, heroBg, heroBg2, heroBg3, hero
           {i18n.t("ui.BgModal.stsenyMistIKrain")}
         </MutedNote>
       )}
-      <ModalConfigGrid>
-        {!isTurkeys && <ConfigRow>
+      {!isTurkeys && <ModalConfigGrid>
+        <ConfigRow>
           <label><FiSliders /> {i18n.t("ui.BgModal.nalashtuvanniaDlia")}</label>
           {/* Один ряд заввишки як select у сусідніх картках: назва вибору + компактні кнопки */}
           <GroupToolbar>
@@ -1453,15 +1445,13 @@ const WallpaperSection = ({ playlist, searchTerm, heroBg, heroBg2, heroBg3, hero
             <SmallButton type="button" style={compactButtonStyle} disabled={selectedIds.length === WALLPAPERS.length} onClick={() => setSelectedIds(WALLPAPERS.map((wallpaper) => wallpaper.id))}><FiCheckSquare aria-hidden="true" /> {i18n.t("ui.BgModal.usi")}</SmallButton>
             <SmallButton type="button" style={compactButtonStyle} disabled={!selectedIds.length} onClick={() => setSelectedIds([])}><FiSquare aria-hidden="true" /> {i18n.t("ui.BgModal.zniaty")}</SmallButton>
           </GroupToolbar>
-        </ConfigRow>}
+        </ConfigRow>
         {settingSelect("time", WALLPAPER_TIMES, i18n.t("ui.BgModal.chasDoby"), FiClock)}
         {settingSelect("season", WALLPAPER_SEASONS, i18n.t("ui.BgModal.poraRoku"), FiCalendar)}
         {settingSelect("animations", WALLPAPER_ANIMATIONS, i18n.t("ui.BgModal.animatsii"), FiFilm)}
-      </ModalConfigGrid>
+      </ModalConfigGrid>}
       {isTurkeys && (
-        <TurkeyGrid>
-          {/* display: contents — для читача екрана це група, а для сітки картки стоять поруч із «Києвом» */}
-          <div role="radiogroup" aria-label={i18n.t("ui.BgModal.dominoIKeit")} style={{ display: "contents" }}>
+        <TurkeyGrid role="radiogroup" aria-label={i18n.t("ui.BgModal.dominoIKeit")}>
           {WALLPAPER_TURKEYS.map((option) => {
             const active = getWallpaperSettings(settingsMap, TURKEY_WALLPAPER_ID).turkeys === option.value;
             return (
@@ -1469,6 +1459,7 @@ const WallpaperSection = ({ playlist, searchTerm, heroBg, heroBg2, heroBg3, hero
                 <StyleCard type="button" role="radio" aria-checked={active} $active={active} onClick={() => setWallpaperSettings([TURKEY_WALLPAPER_ID], { turkeys: option.value })}>
                   <img src={TURKEY_VIDEOS[option.value].poster} alt="" draggable={false} />
                   <span>{option.label}</span>
+                  <small>{option.about}</small>
                 </StyleCard>
                 <StyleZoom type="button" onClick={() => setVideoLook(option.value)}>
                   <FiMaximize2 aria-hidden="true" />
@@ -1477,8 +1468,6 @@ const WallpaperSection = ({ playlist, searchTerm, heroBg, heroBg2, heroBg3, hero
               </StyleItem>
             );
           })}
-          </div>
-          {items.map(renderCard)}
         </TurkeyGrid>
       )}
       {videoLook && <TurkeyVideoViewer look={videoLook} onClose={() => setVideoLook(null)} />}

@@ -35,11 +35,11 @@ export const WALLPAPER_ANIMATIONS = [
   { value: "off", get label() { return i18n.t("ui.wallpaperPrefs.vymkneno"); } },
 ];
 
-// Вигляд Доміно й Кейт на шпалері «Київ» (на інших шпалерах їх немає)
+// Вигляд Доміно й Кейт: на шпалері «Київ» і всюди, де вони талісмани (див. turkeyScene.js)
 export const WALLPAPER_TURKEYS = [
-  { value: "classic", get label() { return i18n.t("ui.wallpaperPrefs.klasychnyi"); } },
-  { value: "cosmic", get label() { return i18n.t("ui.wallpaperPrefs.kosmichnyi"); } },
-  { value: "season", get label() { return i18n.t("ui.wallpaperPrefs.litoIZyma"); } },
+  { value: "classic", get label() { return i18n.t("ui.wallpaperPrefs.klasychnyi"); }, get about() { return i18n.t("ui.wallpaperPrefs.classicAbout"); } },
+  { value: "parchment", get label() { return i18n.t("ui.wallpaperPrefs.parchment"); }, get about() { return i18n.t("ui.wallpaperPrefs.parchmentAbout"); } },
+  { value: "sakura", get label() { return i18n.t("ui.wallpaperPrefs.dragonSakura"); }, get about() { return i18n.t("ui.wallpaperPrefs.dragonSakuraAbout"); } },
 ];
 
 export const TURKEY_WALLPAPER_ID = "Europe/Kyiv";
@@ -77,6 +77,10 @@ export const getWallpaperSettings = (map, id) => ({
   animations: pick(WALLPAPER_ANIMATIONS, map?.[id]?.animations, "on"),
   turkeys: pick(WALLPAPER_TURKEYS, map?.[id]?.turkeys, "classic"),
 });
+
+/** Вибраний вигляд Доміно й Кейт: classic | parchment | sakura */
+export const getTurkeyLook = () => getWallpaperSettings(readAll(), TURKEY_WALLPAPER_ID).turkeys;
+export const useTurkeyLook = () => useSyncExternalStore(subscribePrefs, getTurkeyLook, () => "classic");
 
 /** Змінює налаштування однієї шпалери або одразу кількох (масив id) */
 export const setWallpaperSettings = (ids, patch) => {

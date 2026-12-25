@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Gyümölcsoltó Boldogasszony (régi naptár)",
       "denSviatohoIuriiaHeorhiia": "Szent György napja (új naptár)",
       "denPratsiZhinkySpechit": "A munka ünnepe. Hölgyek — süssetek valami finomat, az urak pedig barkácsoljanak valamit a hölgyeknek!",
-      "zVelykodnem2027Bazhaiu": "Kellemes húsvétot 2027! Mindenkinek minden jót kívánok. Küldjetek egy húsvéti kalács receptet e-mailben :)",
+      "zVelykodnem2027Bazhaiu": "Kellemes húsvétot {{year}}! Mindenkinek minden jót kívánok. Küldjetek egy húsvéti kalács receptet e-mailben :)",
       "denSviatohoIuriiaHeorhiia2": "Szent György napja (régi naptár)",
       "denPamiatiTaPeremohy": "Az emlékezés és győzelem napja. Ezen a napon dédapáink legyőzték a fasizmust. Egyike azon kevés alkalomnak, amikor jót mondok a politikáról...",
       "denMateriPodiakuiteIm": "Anyák napja. Köszönd meg nekik, hogy támogattak a nehéz napokon, és a boldogokat még szebbé tették.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | Konotopban vagyok :)",
       "pratsiuieNaBazi": "Működteti:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Minden jog fenntartva. Szerző: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Minden jog fenntartva. Szerző: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Írja be a /help parancsot a parancsokért. ↑/↓ — javaslat kiválasztása, Enter vagy Tab — beillesztés. Előzmények — a mező melletti ↑/↓ gombok, vagy Esc, majd a nyilak.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | Konotopban vagyok :)",
       "pratsiuieNaBaziNatysnit": "Működteti. Kattintson az egy hétre elrejtéshez",
       "pratsiuieNaBazi": "Működteti:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Minden jog fenntartva. Szerző: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Minden jog fenntartva. Szerző: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Kattintson az egy hétre elrejtéshez"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Auto — dátum szerint",
       "vesnaLito": "Tavasz · Nyár",
       "klasychnyi": "Klasszikus",
-      "kosmichnyi": "Kozmikus",
-      "litoIZyma": "Nyár és tél",
+      "parchment": "Pergamen",
+      "dragonSakura": "Sárkány és szakura",
+      "classicAbout": "Domino újságot olvas, Kate növényt locsol, akárcsak a valóságban",
+      "parchmentAbout": "Domino egy régi pergamentekercs, Kate-et petrikivkai virágok díszítik",
+      "dragonSakuraAbout": "Domino fehér sárkány szamurájkarddal, Kate szakuravirágot és kalapot visel",
       "osin": "Ősz",
       "zyma": "Tél",
       "uvimkneno": "Be",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Pillanatkép letöltése (ahogy most szól)",
       "preparing": "Fájl előkészítése… {{p}}%",
       "exportFail": "A fájlt nem sikerült előkészíteni"
+    },
+    "logoLook": {
+      "garland": "Ünnepi időszak: január 19-ig fényfüzér lóg a logón",
+      "winter": "Tél: hó borítja a betűket",
+      "spring": "Tavasz: szirmok és pillangók keringenek a betűk körül",
+      "summer": "Nyár: a betűk mögött süt a nap",
+      "autumn": "Ősz: levelek hullanak a betűkre",
+      "full": "Ma telihold van: a Hold a betűk mögött kelt fel",
+      "super": "Ma szuperhold van: közelebb van a Földhöz, ezért a logón is nagyobb",
+      "new": "Ma újhold van: a Hold nem látszik, de a csillagok igen",
+      "lunar": "Ma holdfogyatkozás van. Hogy Önnél látható-e, a „{{tab}}” fülön nézheti meg",
+      "solar": "Ma napfogyatkozás van: a Hold eltakarja a Napot. Hogy Önnél látható-e, a „{{tab}}” fülön nézheti meg"
     },
     "PixelFestive": {
       "title": "Ünnepi pixeles jelenet",

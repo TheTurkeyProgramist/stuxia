@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Buna Vestire (stil vechi)",
       "denSviatohoIuriiaHeorhiia": "Sf. Gheorghe (stil nou)",
       "denPratsiZhinkySpechit": "Ziua Muncii. Femei — coaceți ceva gustos, iar bărbații să meșterească și ei ceva pentru doamne!",
-      "zVelykodnem2027Bazhaiu": "Paște fericit 2027! Vă doresc tuturor numai bine. Trimiteți-mi pe e-mail o rețetă de pască :)",
+      "zVelykodnem2027Bazhaiu": "Paște fericit {{year}}! Vă doresc tuturor numai bine. Trimiteți-mi pe e-mail o rețetă de pască :)",
       "denSviatohoIuriiaHeorhiia2": "Sf. Gheorghe (stil vechi)",
       "denPamiatiTaPeremohy": "Ziua Memoriei și a Victoriei. În această zi străbunicii noștri au învins fascismul. Unul dintre puținele cazuri când vorbesc de bine despre politică...",
       "denMateriPodiakuiteIm": "Ziua Mamei. Mulțumiți-le că v-au sprijinit în zilele grele și au făcut zilele fericite și mai frumoase.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | Sunt în Konotop :)",
       "pratsiuieNaBazi": "Funcționează pe baza:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Toate drepturile rezervate. Autor: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Toate drepturile rezervate. Autor: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Scrie /help ca să vezi comenzile. ↑/↓ — alege o sugestie, Enter sau Tab — inserează. Istoric — butoanele ↑/↓ de lângă câmp sau Esc, apoi săgețile.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | Sunt în Konotop :)",
       "pratsiuieNaBaziNatysnit": "Funcționează pe baza. Apasă ca să ascunzi pentru o săptămână",
       "pratsiuieNaBazi": "Funcționează pe baza:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Toate drepturile rezervate. Autor: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Toate drepturile rezervate. Autor: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Apasă ca să ascunzi pentru o săptămână"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Auto — după dată",
       "vesnaLito": "Primăvară · Vară",
       "klasychnyi": "Clasic",
-      "kosmichnyi": "Cosmic",
-      "litoIZyma": "Vară și iarnă",
+      "parchment": "Pergament",
+      "dragonSakura": "Dragon și sakura",
+      "classicAbout": "Domino citește ziarul, iar Kate udă o plantă, ca în viața reală",
+      "parchmentAbout": "Domino este un pergament vechi, iar Kate e pictată cu flori de Petrîkivka",
+      "dragonSakuraAbout": "Domino este un dragon alb cu sabie de samurai, iar Kate poartă flori de sakura și pălărie",
       "osin": "Toamnă",
       "zyma": "Iarnă",
       "uvimkneno": "Activat",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Descarcă o captură (cum sună acum)",
       "preparing": "Pregătesc fișierul… {{p}}%",
       "exportFail": "Fișierul nu a putut fi pregătit"
+    },
+    "logoLook": {
+      "garland": "Perioada sărbătorilor: până pe 19 ianuarie, pe logo atârnă o ghirlandă",
+      "winter": "Iarnă: literele sunt presărate cu zăpadă",
+      "spring": "Primăvară: petale și fluturi se rotesc în jurul literelor",
+      "summer": "Vară: soarele strălucește în spatele literelor",
+      "autumn": "Toamnă: frunzele cad pe litere",
+      "full": "Azi e lună plină: Luna a răsărit în spatele literelor",
+      "super": "Azi e superlună: e mai aproape de Pământ, așa că e mai mare și pe logo",
+      "new": "Azi e lună nouă: Luna nu se vede, dar se văd stelele",
+      "lunar": "Azi e eclipsă de Lună. Dacă se vede de la dvs., aflați în fila „{{tab}}”",
+      "solar": "Azi e eclipsă de Soare: Luna acoperă Soarele. Dacă se vede de la dvs., aflați în fila „{{tab}}”"
     },
     "PixelFestive": {
       "title": "Scenă pixel festivă",

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { FiMusic, FiX } from "react-icons/fi";
 import { festiveEventsInMonth, festiveLabel, isChristmasSeason } from "../../utils/festiveCalendar.js";
 import { useHolidayPrefs } from "../../utils/holidayPrefs.js";
+import { useTurkeyLook } from "../../utils/wallpaperPrefs.js";
 import { GROUND, MONTH_FX, MONTH_SCENES, SCENE_H, SCENE_W, glacierPath, glacierShadowPath, hillPath, hillTop } from "./monthScenes.js";
 import { PixelIcon, PixelSprite } from "./PixelSprite.jsx";
 import { spriteSize } from "./pixelSprites.js";
@@ -23,6 +24,14 @@ import kateTail from "../../media/characters/festive-kate-tail.webp";
 import kateBlink from "../../media/characters/festive-kate-blink.webp";
 import kateShadow from "../../media/characters/festive-kate-shadow.webp";
 import plantImg from "../../media/characters/festive-plant.webp";
+import parchmentDomino from "../../media/characters/parchment-domino.webp";
+import parchmentDominoBlink from "../../media/characters/parchment-domino-blink.webp";
+import parchmentKate from "../../media/characters/parchment-kate.webp";
+import parchmentKateBlink from "../../media/characters/parchment-kate-blink.webp";
+import sakuraDomino from "../../media/characters/sakura-domino.webp";
+import sakuraDominoBlink from "../../media/characters/sakura-domino-blink.webp";
+import sakuraKate from "../../media/characters/sakura-kate.webp";
+import sakuraKateBlink from "../../media/characters/sakura-kate-blink.webp";
 import mysticImg from "../../media/festive/real-mystic-pixel.webp";
 import "./PixelFestive.css";
 
@@ -65,6 +74,21 @@ const KATE_LAYERS = [
 ];
 
 const KATE_XMAS_LAYERS = KATE_LAYERS.map(([part, src]) => [part, part === "base" ? kateBaseNoCan : src]);
+
+// Інші вигляди (вибір у фонах, «Доміно й Кейт»): герой — один малюнок із полями під роги, хвіст і меч.
+// Руки в нього вже зайняті, тож подарунка й лійки немає
+const LOOK_LAYERS = Object.fromEntries(
+  Object.entries({
+    parchment: [parchmentDomino, parchmentDominoBlink, parchmentKate, parchmentKateBlink],
+    sakura: [sakuraDomino, sakuraDominoBlink, sakuraKate, sakuraKateBlink],
+  }).map(([look, [d, dBlink, k, kBlink]]) => [
+    look,
+    {
+      d: [["shadow", dominoShadowFree], ["whole", d], ["blink pf-d-whole", dBlink]],
+      k: [["shadow", kateShadow], ["whole", k], ["blink pf-k-whole", kBlink]],
+    },
+  ]),
+);
 
 /** Темніший відтінок кольору (#rrggbb) — тінь на подушці. */
 const darken = (hex, k = 0.72) =>
@@ -996,6 +1020,7 @@ const PixelFestiveFooter = () => {
   const { t, i18n } = useTranslation();
   const realToday = useToday();
   const { isShown } = useHolidayPrefs(); // лише свята, які людина хоче бачити
+  const lookLayers = LOOK_LAYERS[useTurkeyLook()]; // undefined — класичні Доміно й Кейт
   // Місяць — завжди поточний (задля інтриги перемикача немає). Лише в режимі розробки можна підглянути інший: ?pfMonth=0…11
   const [monthView] = useState(() => {
     if (!import.meta.env.DEV || typeof location === "undefined") return null;
@@ -1015,7 +1040,7 @@ const PixelFestiveFooter = () => {
   const xmas = isChristmasSeason(today);
   // поки браузер вільний — довантажуємо шари всіх варіантів героїв (подарунок, танець, човен…), щоб при зміні не блимали
   useEffect(() => {
-    const all = [...DOMINO_LAYERS, ...DOMINO_XMAS_LAYERS, ...KATE_LAYERS, ...KATE_XMAS_LAYERS].map(([, src]) => src);
+    const all = (lookLayers ? [...lookLayers.d, ...lookLayers.k] : [...DOMINO_LAYERS, ...DOMINO_XMAS_LAYERS, ...KATE_LAYERS, ...KATE_XMAS_LAYERS]).map(([, src]) => src);
     const run = () => all.forEach(preload);
     if (typeof requestIdleCallback === "function") {
       const id = requestIdleCallback(run, { timeout: 4000 });
@@ -1023,7 +1048,7 @@ const PixelFestiveFooter = () => {
     }
     const id = setTimeout(run, 1500);
     return () => clearTimeout(id);
-  }, []);
+  }, [lookLayers]);
   // Чарівний предмет місяця: фільтр на всю сцену на 3 с
   const [fxFilter, setFxFilter] = useState(null);
   const fxTimer = useRef(null);
@@ -1327,7 +1352,7 @@ const PixelFestiveFooter = () => {
         <div className="pf-cast-row">
           <div className={`pf-domino${bubble?.who === "domino" || bubble?.who === "kate" ? " pf-look-kate" : ""}`} ref={dominoRef} {...characterProps("domino")}>
             <div className="pf-char-body">
-              <Layered who="d" layers={noPaper ? DOMINO_XMAS_LAYERS : DOMINO_LAYERS} w={317} h={276}>
+              <Layered who="d" layers={lookLayers?.d ?? (noPaper ? DOMINO_XMAS_LAYERS : DOMINO_LAYERS)} w={317} h={276}>
                 {xmas && (
                   <>
                     {!castle && (
@@ -1336,7 +1361,7 @@ const PixelFestiveFooter = () => {
                         <PixelIcon name="ski" height={1} className="pf-held pf-ski pf-ski-front" />
                       </>
                     )}
-                    {!castle && <PixelIcon name="bigGift" height={1} className="pf-held pf-gift" />}
+                    {!castle && !lookLayers && <PixelIcon name="bigGift" height={1} className="pf-held pf-gift" />}
                   </>
                 )}
               </Layered>
@@ -1410,8 +1435,8 @@ const PixelFestiveFooter = () => {
           )}
           <div className={`pf-kate${kateTalking ? " pf-stopped" : ""}`} ref={kateRef} {...characterProps("kate")}>
             <div className="pf-char-body">
-              <div className={xmas || castle || boat ? "pf-kate-still" : dance ? "pf-kate-still pf-kate-crouch" : "pf-kate-tilt"}>
-                <Layered who="k" layers={xmas || castle || dance || boat ? KATE_XMAS_LAYERS : KATE_LAYERS} w={253} h={223}>
+              <div className={xmas || castle || boat || lookLayers ? "pf-kate-still" : dance ? "pf-kate-still pf-kate-crouch" : "pf-kate-tilt"}>
+                <Layered who="k" layers={lookLayers?.k ?? (xmas || castle || dance || boat ? KATE_XMAS_LAYERS : KATE_LAYERS)} w={253} h={223}>
                   {valentine ? (
                     <PixelIcon name="valentine" height={1} className="pf-held pf-valentine" />
                   ) : xmas ? (
@@ -1422,7 +1447,7 @@ const PixelFestiveFooter = () => {
                         <PixelIcon name="vertepStar" height={1} className="pf-star-svg" />
                       </span>
                     </span>
-                  ) : castle || dance || boat ? null : (
+                  ) : castle || dance || boat || lookLayers ? null : (
                     // краплі з лійки — лише коли лійка в руках (у танці лійки немає)
                     <span className="pf-water" aria-hidden="true">
                       <i />

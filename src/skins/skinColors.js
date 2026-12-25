@@ -160,6 +160,7 @@ const ROLE_BY_VAR = [
   [/(bg|panel|card|surface|sheet|field|menu|back)/, "bg"],
   [/(text|muted|ink|fg|label|accent)/, "text"],
   [/(border|line|stroke)/, "line"],
+  [/^(icon-color|lvl|[a-z]-(red|green|orange|yellow|blue))$/, "text"], // значки в параметрах, --s-green…
 ];
 
 const TRIPLE_RE = /^\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*$/;

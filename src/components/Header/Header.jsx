@@ -15,10 +15,11 @@ import { FaSun, FaShieldAlt } from "react-icons/fa";
 import { FaPuzzlePiece } from "react-icons/fa6";
 import { openInformer, informerLabels } from "../../utils/informerEvents.js";
 // У шапці логотип 40 px заввишки — копія 120 px (×3 для різких екранів) замість оригіналу 1667×640
-import wordmarkUk from "../../media/brand/wordmark-stykhiia.webp?h=80&format=webp&quality=55";
-import wordmarkBe from "../../media/brand/wordmark-stykhiia-be.webp?h=80&format=webp&quality=55";
-import wordmarkBg from "../../media/brand/wordmark-stykhiia-bg.webp?h=80&format=webp&quality=55";
-import wordmarkEn from "../../media/brand/wordmark-stuxia-en.webp?h=80&format=webp&quality=55";
+// «-front»: літери спереду, Доміно й Кейт за ними
+import wordmarkUk from "../../media/brand/wordmark-stykhiia-front.webp?h=80&format=webp&quality=55";
+import wordmarkBe from "../../media/brand/wordmark-stykhiia-be-front.webp?h=80&format=webp&quality=55";
+import wordmarkBg from "../../media/brand/wordmark-stykhiia-bg-front.webp?h=80&format=webp&quality=55";
+import wordmarkEn from "../../media/brand/wordmark-stuxia-en-front.webp?h=80&format=webp&quality=55";
 import { prefetchProps } from "../../utils/modalChunks.js";
 import { MdSettingsSuggest, MdMenu, MdAccountCircle, MdWallpaper, MdManageAccounts, MdCalendarMonth, MdClose, MdKeyboardArrowDown, MdKeyboardArrowUp, MdForest } from "react-icons/md";
 import { loadFirebase } from "../../firebaseLazy.js";
@@ -44,7 +45,7 @@ import i18n from "../../i18n/i18n.js";
 import { useHeaderPosition, useHeaderAutoHide, headerEdges } from "../../utils/headerPosition.js";
 import { HEADER_POSITION_OPTIONS } from "./headerPositionOptions.jsx";
 import { dateLocale } from "../../utils/weatherText.js";
-import LogoFestiveDecor from "../PixelFestive/LogoFestiveDecor.jsx";
+import LogoFestiveDecor, { useLogoLook } from "../PixelFestive/LogoFestiveDecor.jsx";
 import { InlineRow4 } from "../shared/Layout.jsx";
 // Консоль команд (/open, /soundtrack, /create…) — вантажиться лише при відкритті
 const CommandsModal = lazyWithRetry(() => import("../Commands/CommandsModal.jsx"));
@@ -335,7 +336,6 @@ const LogoButton = styled.button`
   }
 `;
 
-// Лого + піксельна святкова прикраса поруч (окремою кнопкою: кнопку в кнопку не вкладають)
 const LogoWrap = styled.div`
   flex: 0 0 auto;
   display: flex;
@@ -344,6 +344,7 @@ const LogoWrap = styled.div`
 `;
 
 const LogoImg = styled.img`
+  position: relative;
   display: block;
   height: 40px;
   width: auto;
@@ -363,14 +364,38 @@ const WORDMARKS = {
 };
 const wordmarkFor = (lang) => WORDMARKS[String(lang || "").slice(0, 2)] || WORDMARKS.en;
 
-const Wordmark = () => {
+const Wordmark = ({ look }) => {
   const [lang, setLang] = useState(i18n.language);
   useEffect(() => {
     i18n.on("languageChanged", setLang);
     return () => i18n.off("languageChanged", setLang);
   }, []);
   const { src, width } = wordmarkFor(lang);
-  return <LogoImg src={src} alt={i18n.t("ui.Header.stykhiia")} width={width} height="80" decoding="async" />;
+  return (
+    <LogoFestiveDecor look={look} width={width}>
+      <LogoImg src={src} alt={i18n.t("ui.Header.stykhiia")} width={width} height="80" decoding="async" />
+    </LogoFestiveDecor>
+  );
+};
+
+// Лого змінюється за святами, порами року й подіями Місяця; підказка пояснює, чому воно сьогодні таке
+const LOGO_TIP_STYLE = { height: "100%" };
+const HeaderLogo = ({ isDarkMode, placement }) => {
+  const { look, why } = useLogoLook();
+  const tip = why.map((line) => <span key={line} style={{ display: "block" }}>{line}</span>);
+  return (
+    <LogoWrap>
+      <Tooltip content={tip} isDarkMode={isDarkMode} placement={placement} wrapperStyle={LOGO_TIP_STYLE}>
+        <LogoButton
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label={i18n.t("ui.Header.stykhiiaNaPochatokStorinky")}
+        >
+          <Wordmark look={look} />
+        </LogoButton>
+      </Tooltip>
+    </LogoWrap>
+  );
 };
 
 // Кнопка в шапці (які саме вмістились — рахує Header за шириною блоку кнопок)
@@ -2295,18 +2320,7 @@ user ? (
   );
 
   // Логотип — як у погодних сайтах: зліва в шапці, веде на початок сторінки
-  const logoNode = (
-    <LogoWrap>
-      <LogoButton
-        type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        aria-label={i18n.t("ui.Header.stykhiiaNaPochatokStorinky")}
-      >
-        <Wordmark />
-      </LogoButton>
-      <LogoFestiveDecor edge={topPos} />
-    </LogoWrap>
-  );
+  const logoNode = <HeaderLogo isDarkMode={isDarkMode} placement={TIP[topPos]} />;
 
   // Вміст смужки біля краю edge: логотип (з профілем, якщо кнопки на іншій смужці) і/або кнопки
   const barContent = (edge) => (

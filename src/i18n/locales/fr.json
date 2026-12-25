@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Annonciation de la Très Sainte Vierge (ancien style)",
       "denSviatohoIuriiaHeorhiia": "Saint Georges (nouveau style)",
       "denPratsiZhinkySpechit": "Fête du Travail. Mesdames — préparez quelque chose de bon, et messieurs, bricolez aussi quelque chose pour ces dames !",
-      "zVelykodnem2027Bazhaiu": "Joyeuses Pâques 2027 ! Je souhaite le meilleur à tous. Envoyez une recette de brioche de Pâques par e-mail :)",
+      "zVelykodnem2027Bazhaiu": "Joyeuses Pâques {{year}} ! Je souhaite le meilleur à tous. Envoyez une recette de brioche de Pâques par e-mail :)",
       "denSviatohoIuriiaHeorhiia2": "Saint Georges (ancien style)",
       "denPamiatiTaPeremohy": "Journée du souvenir et de la victoire. Ce jour-là, nos arrière-grands-pères ont vaincu le fascisme. L'une des rares fois où je dis du bien de la politique...",
       "denMateriPodiakuiteIm": "Fête des mères. Remerciez-les de vous avoir soutenu dans les jours difficiles et d'avoir rendu les jours heureux encore meilleurs.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | Je suis à Konotop :)",
       "pratsiuieNaBazi": "Propulsé par :",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Tous droits réservés. Auteur : TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Tous droits réservés. Auteur : TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Tapez /help pour voir les commandes. ↑/↓ — choisir une suggestion, Entrée ou Tab — l'insérer. Historique — les boutons ↑/↓ près du champ, ou Échap puis les flèches.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | Je suis à Konotop :)",
       "pratsiuieNaBaziNatysnit": "Propulsé par. Cliquez pour masquer pendant une semaine",
       "pratsiuieNaBazi": "Propulsé par :",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Tous droits réservés. Auteur : TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Tous droits réservés. Auteur : TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Cliquez pour masquer pendant une semaine"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Auto — selon la date",
       "vesnaLito": "Printemps · Été",
       "klasychnyi": "Classique",
-      "kosmichnyi": "Cosmique",
-      "litoIZyma": "Été et hiver",
+      "parchment": "Parchemin",
+      "dragonSakura": "Dragon et sakura",
+      "classicAbout": "Domino lit le journal et Kate arrose une plante, comme dans la vraie vie",
+      "parchmentAbout": "Domino est un vieux parchemin et Kate est peinte de fleurs de Petrykivka",
+      "dragonSakuraAbout": "Domino est un dragon blanc au sabre de samouraï et Kate porte des fleurs de sakura et un chapeau",
       "osin": "Automne",
       "zyma": "Hiver",
       "uvimkneno": "Activé",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Télécharger un instantané (tel qu’il sonne maintenant)",
       "preparing": "Préparation du fichier… {{p}} %",
       "exportFail": "Impossible de préparer le fichier"
+    },
+    "logoLook": {
+      "garland": "Période de fêtes : une guirlande orne le logo jusqu'au 19 janvier",
+      "winter": "Hiver : les lettres sont saupoudrées de neige",
+      "spring": "Printemps : pétales et papillons tournoient autour des lettres",
+      "summer": "Été : le soleil brille derrière les lettres",
+      "autumn": "Automne : des feuilles tombent sur les lettres",
+      "full": "Pleine lune aujourd'hui : elle s'est levée derrière les lettres",
+      "super": "Super Lune aujourd'hui : elle est plus proche de la Terre, donc plus grande aussi sur le logo",
+      "new": "Nouvelle lune aujourd'hui : on ne voit pas la Lune, mais on voit les étoiles",
+      "lunar": "Éclipse lunaire aujourd'hui. Pour savoir si elle est visible chez vous, ouvrez l'onglet « {{tab}} »",
+      "solar": "Éclipse solaire aujourd'hui : la Lune cache le Soleil. Pour savoir si elle est visible chez vous, ouvrez l'onglet « {{tab}} »"
     },
     "PixelFestive": {
       "title": "Scène pixel festive",

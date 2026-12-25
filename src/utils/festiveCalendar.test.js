@@ -10,7 +10,6 @@ import {
   festiveLabel,
   festiveName,
   festiveText,
-  logoDecorFor,
   nextFestiveEvent,
   upcomingFasts,
   upcomingFestive,
@@ -21,6 +20,13 @@ import { FAST_COLORS, fastRuns, packRuns } from "./chartFasts.js";
 import { activePreset, defaultHidden, FAITH_BY_LANG, FAITH_GROUPS, HOLIDAY_PRESETS, isFastShown, isHolidayShown, parseHidden, serializeHidden } from "./holidayPrefs.js";
 import { SPRITES, PALETTE } from "../components/PixelFestive/pixelSprites.js";
 import uk from "../i18n/locales/uk.json";
+import fs from "node:fs";
+import i18next from "i18next";
+
+const LOCALES = new URL("../i18n/locales/", import.meta.url);
+const locales = Object.fromEntries(
+  fs.readdirSync(LOCALES).map((f) => [f.replace(".json", ""), JSON.parse(fs.readFileSync(new URL(f, LOCALES), "utf8")).newsWeather]),
+);
 
 describe("festiveCalendar", () => {
   test("кожне свято має текст і наявні спрайти", () => {
@@ -125,22 +131,22 @@ describe("festiveCalendar", () => {
 
   test("рік у вітанні з Великоднем — рік самого свята", () => {
     const [e] = festiveEventsOn(new Date(2028, 3, 16));
-    expect(festiveText((k) => uk.newsWeather.Weather[k.split(".").pop()], e)).toContain("2028");
+    for (const [lng, newsWeather] of Object.entries(locales)) {
+      const i18n = i18next.createInstance();
+      i18n.init({ lng, resources: { [lng]: { translation: { newsWeather } } }, interpolation: { escapeValue: false }, initImmediate: false, initAsync: false });
+      const text = festiveText(i18n.t, e);
+      expect(text).toContain(lng === "fa" ? "۲۰۲۸" : "2028");
+      expect(text).not.toMatch(/2027|۲۰۲۷|\{\{/);
+    }
   });
 
   test("привітання — лише в сам день свята, у списках — коротка назва", () => {
-    const t = (k) => k.split(".").slice(1).reduce((o, p) => o[p], uk.newsWeather);
+    const t = (k, vars) => k.split(".").slice(1).reduce((o, p) => o[p], uk.newsWeather).replace("{{year}}", vars?.year);
     const [e] = festiveEventsOn(new Date(2027, 4, 2));
     expect(festiveLabel(t, e, new Date(2027, 4, 2))).toContain("З Великоднем 2027!");
     expect(festiveLabel(t, e, new Date(2027, 4, 1))).toBe("Великдень");
     expect([...NAMED_FESTIVE].sort()).toEqual(Object.keys(uk.newsWeather.festiveNames).sort());
     for (const day of FESTIVE_DAYS) expect(festiveName(t, day)).not.toMatch(/[!?]|:\)|:\(|\.\.\./);
-  });
-
-  test("прикраса лого", () => {
-    expect(logoDecorFor(new Date(2026, 11, 25)).event.key).toBe("rizdvoKhrystoveNovyiStyl");
-    expect(logoDecorFor(new Date(2026, 11, 20)).sprites).toEqual(["sledGifts"]);
-    expect(logoDecorFor(new Date(2026, 6, 3)).sprites).toEqual(["sunflower"]);
   });
 
   test("наступне свято переходить через рік", () => {

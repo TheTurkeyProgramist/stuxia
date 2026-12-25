@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Annunciation of the Blessed Virgin Mary (old style)",
       "denSviatohoIuriiaHeorhiia": "St. George's Day (new style)",
       "denPratsiZhinkySpechit": "Labour Day. Ladies — bake something tasty, and gentlemen, make something for the ladies too!",
-      "zVelykodnem2027Bazhaiu": "Happy Easter 2027! Wishing everyone all the best. Send an Easter bread recipe to my email :)",
+      "zVelykodnem2027Bazhaiu": "Happy Easter {{year}}! Wishing everyone all the best. Send an Easter bread recipe to my email :)",
       "denSviatohoIuriiaHeorhiia2": "St. George's Day (old style)",
       "denPamiatiTaPeremohy": "Day of Remembrance and Victory. On this day our great-grandfathers defeated fascism. One of the few times I speak well of politics...",
       "denMateriPodiakuiteIm": "Mother's Day. Thank them for supporting you on hard days and making the happy ones even better.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | I'm in Konotop :)",
       "pratsiuieNaBazi": "Powered by:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. All rights reserved. Author: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. All rights reserved. Author: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Type /help to see commands. ↑/↓ — choose a hint, Enter or Tab — insert it. History — the ↑/↓ buttons by the field, or Esc and then the arrows.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | I'm in Konotop :)",
       "pratsiuieNaBaziNatysnit": "Powered by. Click to hide for a week",
       "pratsiuieNaBazi": "Powered by:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. All rights reserved. Author: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. All rights reserved. Author: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Click to hide for a week"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Auto — by date",
       "vesnaLito": "Spring · Summer",
       "klasychnyi": "Classic",
-      "kosmichnyi": "Cosmic",
-      "litoIZyma": "Summer & winter",
+      "parchment": "Parchment",
+      "dragonSakura": "Dragon & sakura",
+      "classicAbout": "Domino reads the paper and Kate waters a plant, just as in real life",
+      "parchmentAbout": "Domino is an old scroll, and Kate is painted with Petrykivka flowers",
+      "dragonSakuraAbout": "Domino is a white dragon with a samurai sword, and Kate wears sakura blossom and a hat",
       "osin": "Autumn",
       "zyma": "Winter",
       "uvimkneno": "On",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Download snapshot (as it sounds now)",
       "preparing": "Preparing the file… {{p}}%",
       "exportFail": "Could not prepare the file"
+    },
+    "logoLook": {
+      "garland": "Festive season: a garland hangs on the logo until 19 January",
+      "winter": "Winter: the letters are dusted with snow",
+      "spring": "Spring: petals and butterflies circle the letters",
+      "summer": "Summer: the sun shines behind the letters",
+      "autumn": "Autumn: leaves are falling on the letters",
+      "full": "Full moon today: it has risen behind the letters",
+      "super": "Supermoon today: it is closer to Earth, so it is bigger on the logo too",
+      "new": "New moon today: the Moon is hidden, but the stars are out",
+      "lunar": "Lunar eclipse today. See the “{{tab}}” tab to check if it is visible where you are",
+      "solar": "Solar eclipse today: the Moon covers the Sun. See the “{{tab}}” tab to check if it is visible where you are"
     },
     "PixelFestive": {
       "title": "Festive pixel scene",

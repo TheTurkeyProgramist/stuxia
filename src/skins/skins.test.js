@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import { SKIN_PALETTES, mapColor, mapDeclaration, mapValue, parseColor } from "./skinColors.js";
 import { pickTemplate } from "./skinStore.js";
+import { penStep } from "./skinPen.js";
 
 const palettes = Object.entries(SKIN_PALETTES).flatMap(([skin, modes]) =>
   Object.entries(modes).map(([mode, pal]) => [`${skin}-${mode}`, pal]),
@@ -49,6 +50,7 @@ describe("переклад кольорів у палітру теми", () => {
   test("роль власної змінної визначає її назва", () => {
     expect(mapDeclaration("--s-bg", "#202020", ink)).not.toBeNull();
     expect(mapDeclaration("--s-ink", "255,255,255", ink)).toBe(ink.ink.join(","));
+    expect(mapDeclaration("--icon-color", "#f472b6", ink)).toBe(`rgb(${ink.paints.pink.join(",")})`);
     expect(mapDeclaration("--s-on-accent", "#1c1c1f", ink)).toBe(`rgb(${ink.paper.join(",")})`);
   });
 });
@@ -65,4 +67,12 @@ test("олівець теми: спершу шаблон на ній, далі �
   expect(pickTemplate("ink", { skins: { 0: "ink", 1: "ink" }, counts: [1, 1, 0], active: 1 })).toBe(1);
   expect(pickTemplate("ink", { skins: { 0: "sakura" }, counts: [0, 3, 0], active: 1 })).toBe(2);
   expect(pickTemplate("ink", { skins: {}, counts: [2, 3, 1], active: 1 })).toBe(1);
+});
+
+test("перо: доганяє друк і не перескакує кінець", () => {
+  expect(penStep(0.4, 16)).toBeCloseTo(0.4);
+  let left = 60;
+  let ms = 0;
+  while (left > 0.5) { left -= penStep(left, 16); ms += 16; }
+  expect(ms).toBeLessThan(400);
 });

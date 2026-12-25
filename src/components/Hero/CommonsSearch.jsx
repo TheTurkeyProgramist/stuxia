@@ -384,7 +384,7 @@ const Card = styled.div`
   img, video { display: block; width: 100%; height: 100%; object-fit: cover; }
 `;
 
-const CardPick = styled.button`
+const CardPick = styled.button.attrs({ "data-skin-raw": "" })`
   position: absolute;
   inset: 0;
   z-index: 1;

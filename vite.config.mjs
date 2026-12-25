@@ -504,6 +504,10 @@ export default defineConfig(({ mode }) => {
           // Інформер для чужих сайтів (widget.js ~90 КБ) і його конструктор (~130 КБ) потрібні рідко —
           // не тягнемо їх в офлайн-кеш кожного відвідувача
           'widget.js', 'widget-editor.js', '**/InformerModal-*', '**/InformerMapPicker-*',
+          // Готові теми («Чорнило і папір», «Бамбук і сакура»): шрифти, стилі й малюнки ~480 КБ потрібні лише тим,
+          // хто ввімкнув тему, — далі вони в кеші «skins» та «images» (runtimeCaching)
+          '**/Caveat-*.woff2', '**/CormorantSC-*.woff2', '**/Kurale-*.woff2',
+          '**/assets/skins-*.css', '**/assets/branch-*.svg', '**/assets/grove-*.svg',
           // Шаблон, іконки й зразок віджета панелі Windows бере сама панель з мережі
           'widgets/**',
         ],
@@ -535,6 +539,22 @@ export default defineConfig(({ mode }) => {
               cacheName: 'astro',
               expiration: { maxEntries: 3, maxAgeSeconds: 60 * 24 * 60 * 60 },
               cacheableResponse: { statuses: [200], headers: { 'content-type': 'application/javascript' } },
+            },
+          },
+          {
+            // Шрифти й стилі готових тем: зберігаються, щойно тему ввімкнуть, — і працюють без мережі
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin && /^\/assets\/((Caveat|CormorantSC|Kurale)-.+\.woff2|skins-[^/]+\.css)$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'skins',
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [200] },
+              // Неіснуючий файл приходить як index.html зі статусом 200 — такого не кешуємо
+              plugins: [{
+                cacheWillUpdate: async ({ response }) =>
+                  (response.headers.get('content-type') || '').includes('text/html') ? null : response,
+              }],
             },
           },
           {

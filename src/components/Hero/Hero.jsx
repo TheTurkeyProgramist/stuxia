@@ -67,7 +67,7 @@ import {
   removeCustomDay,
 } from "../../features/counter/Counter.js";
 import localforage from "localforage";
-import herotext from "../../media/brand/wordmark-stykhiia.webp";
+import herotext from "../../media/brand/wordmark-stykhiia-front.webp";
 import faded from "../../media/backgrounds/scenes/resort.webp";
 import { DEFAULT_BGS, DEFAULT_HERO_BG, MOBILE_CONTAIN_BGS } from "./defaultBgs";
 import QuickWeather, { ADD_CITY_OPTION } from "./QuickWeather.jsx";

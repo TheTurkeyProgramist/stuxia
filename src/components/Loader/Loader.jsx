@@ -232,7 +232,7 @@ export default function Loader({ isLoading, isFadingOut, randomPhrase }) {
         )}
 
         <CopyrightText>
-          {i18n.t("ui.Loader.2026StuxiaVsiPrava")}
+          {i18n.t("ui.Loader.2026StuxiaVsiPrava", { year: new Date().getFullYear() })}
         </CopyrightText>
       </UIOverlay>
     </LoaderWrapper>

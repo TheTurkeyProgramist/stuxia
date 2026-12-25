@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "성모 영보 대축일 (구력)",
       "denSviatohoIuriiaHeorhiia": "성 게오르기우스의 날 (신력)",
       "denPratsiZhinkySpechit": "노동절. 여성분들은 맛있는 걸 굽고, 남성분들도 숙녀분들을 위해 뭔가 만들어 보세요!",
-      "zVelykodnem2027Bazhaiu": "2027 부활절 축하해요! 모두에게 행운을 빌어요. 부활절 빵 레시피를 메일로 보내 주세요 :)",
+      "zVelykodnem2027Bazhaiu": "{{year}} 부활절 축하해요! 모두에게 행운을 빌어요. 부활절 빵 레시피를 메일로 보내 주세요 :)",
       "denSviatohoIuriiaHeorhiia2": "성 게오르기우스의 날 (구력)",
       "denPamiatiTaPeremohy": "추모와 승리의 날. 이날 우리 증조할아버지들이 파시즘을 물리쳤어요. 제가 정치를 좋게 말하는 몇 안 되는 경우예요...",
       "denMateriPodiakuiteIm": "어머니의 날. 힘든 날엔 힘이 되어 주고 기쁜 날은 더 기쁘게 해 준 것에 감사하세요.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | 코노토프에 있어요 :)",
       "pratsiuieNaBazi": "기반 기술:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. All rights reserved. 제작자: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. All rights reserved. 제작자: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "/help를 입력하면 명령어를 볼 수 있어요. ↑/↓ — 제안 선택, Enter 또는 Tab — 입력. 기록 — 입력란 옆 ↑/↓ 버튼, 또는 Esc 후 화살표.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | 코노토프에 있어요 :)",
       "pratsiuieNaBaziNatysnit": "기반 기술. 클릭하면 일주일 동안 숨겨져요",
       "pratsiuieNaBazi": "기반 기술:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. All rights reserved. 제작자: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. All rights reserved. 제작자: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "클릭하면 일주일 동안 숨겨져요"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "자동 — 날짜에 따라",
       "vesnaLito": "봄 · 여름",
       "klasychnyi": "클래식",
-      "kosmichnyi": "우주",
-      "litoIZyma": "여름과 겨울",
+      "parchment": "양피지",
+      "dragonSakura": "용과 벚꽃",
+      "classicAbout": "도미노는 신문을 읽고 케이트는 화분에 물을 줘요. 실제 모습 그대로예요",
+      "parchmentAbout": "도미노는 오래된 두루마리, 케이트는 페트리키우카 꽃무늬예요",
+      "dragonSakuraAbout": "도미노는 사무라이 검을 든 백룡, 케이트는 벚꽃과 모자 차림이에요",
       "osin": "가을",
       "zyma": "겨울",
       "uvimkneno": "켜짐",
@@ -4357,6 +4360,18 @@
       "downloadLive": "스냅숏 다운로드(지금 들리는 대로)",
       "preparing": "파일 준비 중… {{p}}%",
       "exportFail": "파일을 준비하지 못했습니다"
+    },
+    "logoLook": {
+      "garland": "축제 기간: 1월 19일까지 로고에 전구 장식이 걸려 있어요",
+      "winter": "겨울: 글자 위에 눈이 쌓였어요",
+      "spring": "봄: 글자 주위로 꽃잎과 나비가 날아다녀요",
+      "summer": "여름: 글자 뒤에서 해가 빛나요",
+      "autumn": "가을: 글자 위로 낙엽이 떨어져요",
+      "full": "오늘은 보름달: 글자 뒤로 달이 떴어요",
+      "super": "오늘은 슈퍼문: 지구에 더 가까워서 로고에서도 더 커요",
+      "new": "오늘은 삭: 달은 안 보이지만 별이 보여요",
+      "lunar": "오늘은 월식이 있어요. 계신 곳에서 보이는지는 ‘{{tab}}’ 탭에서 확인하세요",
+      "solar": "오늘은 일식: 달이 해를 가려요. 계신 곳에서 보이는지는 ‘{{tab}}’ 탭에서 확인하세요"
     },
     "PixelFestive": {
       "title": "축제 픽셀 장면",

@@ -1795,24 +1795,45 @@ const CitySidebar = styled.aside`
   }
 `;
 
-/* «Погода» — заголовок угорі лівої панелі */
-const CitySidebarTitle = styled.h2`
+/* Верх лівої панелі: «Погода» й «Міста (7)» в один ряд. Де не вміщаються (вузька панель
+   планшета, довгі слова інших мов) — «Міста» самі переходять на другий рядок */
+const CitySidebarTop = styled.div`
   flex-shrink: 0;
   display: flex;
-  justify-content: center;
-  margin: 0;
-  padding: 4px 0 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 2px 0 6px;
   border-bottom: 1px solid rgba(0, 255, 229, 0.4);
+`;
+
+const CitySidebarTitle = styled.h2`
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+
+  /* Довга назва («Hava durumu») на вузькій панелі ділиться на два рядки, а не вилазить за рамку */
+  & > span {
+    min-width: 0;
+    white-space: normal;
+  }
+
   font-family: var(--font-family);
   font-size: 15px;
   font-weight: 700;
 
   ${CITY_SIDEBAR_DESKTOP_MEDIA} {
-    font-size: 18px;
+    justify-content: flex-start;
+    font-size: 16px;
   }
 `;
 
 const CitySidebarHeader = styled.div`
+  flex: 0 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2970,6 +2991,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
       aria-label={i18n.t("ui.App.moiMista")}
       style={sidebarBox ? { height: "100%", maxHeight: "none" } : undefined}
     >
+      <CitySidebarTop>
       {title && (
         <CitySidebarTitle>
           <WeatherTitleContent>
@@ -2993,6 +3015,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
           </CitySidebarIconButton>
         )}
       </CitySidebarHeader>
+      </CitySidebarTop>
       {isSidebarReorder && onReorder ? (
         <>
           <ReorderHint $isDarkMode={isDarkMode}>{i18n.t("ui.App.tiahnitZaBeta")}</ReorderHint>

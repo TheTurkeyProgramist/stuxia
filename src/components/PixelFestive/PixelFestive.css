@@ -148,52 +148,124 @@
 }
 
 /* ——— Прикраса біля лого ——— */
-.pf-logo-decor {
+/* Лого, що змінюється (LogoFestiveDecor): небо — малюнок — прикраси */
+.pf-logo {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  margin-left: 6px;
+  display: block;
+  --pf-season: brightness(1);
+  --pf-moon: brightness(1);
 }
-
-.pf-logo-btn {
-  display: inline-flex;
-  align-items: flex-end;
-  padding: 2px;
-  border: none;
-  background: none;
-  cursor: pointer;
-  border-radius: 6px;
+.pf-logo > img {
+  filter: var(--pf-season) var(--pf-moon);
 }
-.pf-logo-btn:focus-visible {
-  outline: 2px solid #00afce;
-  outline-offset: 2px;
+/* Під гірляндою снігу немає: разом вони закривали б верхівки літер */
+.pf-logo[data-season="winter"]:not([data-garland]) {
+  --pf-season: url(#pf-logo-snow);
 }
-.pf-logo-sprites {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 3px;
-  animation: pf-bob 2.6s ease-in-out infinite;
+/* На світлій шапці й на аркушах готових тем білий сніг зник би разом із верхівками літер — там він блакитний і тонший */
+html:is([data-theme="light"], [data-skin]) .pf-logo-snow feFlood {
+  flood-color: #8fbbe6;
 }
-.pf-logo-sprites.pf-hop-once {
-  animation: pf-hop-html 0.5s steps(4) 1, pf-bob 2.6s ease-in-out 0.5s infinite;
+html:is([data-theme="light"], [data-skin]) .pf-logo[data-season="winter"]:not([data-garland]) {
+  --pf-season: url(#pf-logo-snow-thin);
 }
-
-.pf-logo-pop {
+/* На телефоні лого дрібне — товстий сніг з'їв би кольори літер */
+@media (max-width: 600px) {
+  .pf-logo[data-season="winter"]:not([data-garland]) {
+    --pf-season: url(#pf-logo-snow-thin);
+  }
+}
+.pf-logo[data-season="spring"] {
+  --pf-season: saturate(1.15) drop-shadow(0 0 2px rgba(255, 158, 196, 0.8));
+}
+.pf-logo[data-season="summer"] {
+  --pf-season: saturate(1.2) drop-shadow(0 0 2px rgba(255, 200, 61, 0.75));
+}
+.pf-logo[data-season="autumn"] {
+  --pf-season: sepia(0.35) saturate(1.3) drop-shadow(0 0 2px rgba(224, 138, 46, 0.65));
+}
+.pf-logo:is([data-moon="full"], [data-moon="super"], [data-moon="lunarPale"]) {
+  --pf-moon: drop-shadow(0 0 2.5px rgba(207, 224, 255, 0.9));
+}
+.pf-logo:is([data-moon="lunar"], [data-moon="lunarPart"]) {
+  --pf-moon: sepia(0.35) hue-rotate(-18deg) saturate(1.35) drop-shadow(0 0 2.5px rgba(224, 112, 64, 0.8));
+}
+.pf-logo[data-moon="new"] {
+  --pf-moon: brightness(0.86) saturate(0.85);
+}
+.pf-logo[data-moon="solar"] {
+  --pf-moon: brightness(0.82) drop-shadow(0 0 2.5px rgba(255, 181, 46, 0.9));
+}
+.pf-logo-layer {
   position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
-  width: max-content;
-  z-index: 2200;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
 }
-.pf-logo-pop.pf-pop-up {
-  top: auto;
-  bottom: calc(100% + 8px);
+/* Сніжинка, пелюстка чи листок, що зрідка пролітає повз літери */
+.pf-logo-fall {
+  position: absolute;
+  top: 0;
+  left: 24%;
+  pointer-events: none;
+  opacity: 0;
+  animation: pf-logo-fall 9s linear infinite;
+}
+.pf-logo-fall[data-n="1"] {
+  left: 57%;
+  animation-delay: -3s;
+}
+.pf-logo-fall[data-n="2"] {
+  left: 84%;
+  animation-delay: -6s;
+}
+html[data-animations-off] .pf-logo-fall {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-logo-fall {
+    display: none;
+  }
+}
+@keyframes pf-logo-fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  12%,
+  75% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(7px, 17px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-2px, 34px);
+  }
 }
 
-@media (max-width: 420px) {
-  .pf-logo-decor {
-    display: none;
+/* Новорічна гірлянда на лого: лампочки м'яко гаснуть по черзі */
+.pf-garland-light {
+  animation: pf-garland 2.8s steps(6, jump-none) infinite alternate;
+}
+html[data-animations-off] .pf-garland-light {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-garland-light {
+    animation: none;
+  }
+}
+@keyframes pf-garland {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.12;
   }
 }
 
@@ -396,7 +468,8 @@
   .pf-plant,
   .pf-butterfly,
   .pf-cloud,
-  .pf-logo-sprites {
+  .pf-logo-fall,
+  .pf-garland-light {
     animation-play-state: paused;
   }
 }
@@ -496,8 +569,21 @@
 }
 /* Тулуб (і з газетою, і без) сідає нижче (18 px малюнка з 276): верх лап ховається в пір'ї, як у справжнього індика.
    translate, а не transform, — щоб не збити анімації шарів (хвіст, борода, подарунок). */
-.pf-domino .pf-l:not(.pf-d-leg-a):not(.pf-d-leg-b):not(.pf-d-shadow) {
+.pf-domino .pf-l:not(.pf-d-leg-a):not(.pf-d-leg-b):not(.pf-d-shadow):not(.pf-d-whole) {
   translate: 0 6.5%;
+}
+/* Герой одним малюнком (пергамент, дракон, сакура): поля довкола — під роги, хвіст, меч і капелюх */
+.pf-cast .pf-l.pf-d-whole {
+  inset: -23.3% auto auto -24%;
+  width: 148.1%;
+  max-width: none; /* загальне img { max-width: 100% } стискало б */
+  height: 123.4%;
+}
+.pf-cast .pf-l.pf-k-whole {
+  inset: -28.9% auto auto -30.1%;
+  width: 160.5%;
+  max-width: none; /* загальне img { max-width: 100% } стискало б */
+  height: 128.9%;
 }
 .pf-cast-xmas .pf-domino .pf-gift {
   top: 47.5%;

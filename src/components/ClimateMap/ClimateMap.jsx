@@ -20,6 +20,7 @@ import { GiLockedChest } from "react-icons/gi";
 import turkey from "../../media/characters/kate-and-domino-medium.webm";
 import turkeyStill from "../../media/characters/kate-and-domino-still.webp";
 import { canPlayAlphaWebm } from "../../utils/alphaVideo.js";
+import { useTurkeyScene } from "../../utils/turkeyScene.js";
 import toast, { Toaster } from "react-hot-toast";
 // Обкладинки карток показуються ~170–240 px — збираємо копії шириною 360 px (оригінали ~1400 px)
 import coverVentusky from "../../media/third-party/services/ventusky.webp?w=180;360&format=webp&quality=62&as=srcset";
@@ -596,7 +597,7 @@ const TurkeyVideo = styled.video`
   width: 100%;
   height: 100%;
   object-fit: contain;
-  mix-blend-mode: screen;
+  mix-blend-mode: ${(p) => (p.$look ? "normal" : "screen")};
   opacity: 0.96;
   transition: opacity 300ms ease, filter 300ms ease;
   filter: brightness(1.04);
@@ -2488,6 +2489,7 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
   }, [orderedSources, sourceQuery]);
 
   const [videoError, setVideoError] = useState(false);
+  const turkeyScene = useTurkeyScene(); // вибраний вигляд Доміно й Кейт
   const turkeyVideoRef = useRef(null);
   const isGameShown =
     GAME_SOURCES.has(provider) || (isSplitActive && GAME_SOURCES.has(secondProvider));
@@ -3687,7 +3689,11 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
               aria-hidden={!shouldShowLoader}
               style={{ visibility: shouldShowLoader ? "visible" : "hidden" }}
             >
-                {!canPlayAlphaWebm ? (
+                {turkeyScene ? (
+                  <TurkeyVideoFrame>
+                    <TurkeyVideo as="img" $look src={shouldShowLoader ? turkeyScene.src : turkeyScene.still} alt="" />
+                  </TurkeyVideoFrame>
+                ) : !canPlayAlphaWebm ? (
                   <TurkeyVideoFrame>
                     <TurkeyVideo as="img" src={turkeyStill} alt="" />
                   </TurkeyVideoFrame>

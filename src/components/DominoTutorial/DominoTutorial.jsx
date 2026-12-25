@@ -3,6 +3,7 @@ import styled, { keyframes } from 'styled-components';
 import { useTutorial } from './TutorialContext.jsx';
 import dominoStill from '../../media/characters/kate-and-domino-still.webp?w=240&format=webp&quality=78';
 import { getPageScroller } from '../../utils/siteMirror';
+import { useTurkeyScene } from '../../utils/turkeyScene.js';
 
 import i18n from "../../i18n/i18n.js";
 const ACCENT = '#ffb36c';
@@ -375,11 +376,14 @@ const DominoQuip = () => {
 };
 
 // Кружечок замалий, щоб заради нього крутити відео — досить картинки (і працює в Safari)
-const DominoMascot = ({ size }) => (
-  <MascotFrame $size={size} aria-hidden="true">
-    <img src={dominoStill} alt="" />
-  </MascotFrame>
-);
+const DominoMascot = ({ size }) => {
+  const scene = useTurkeyScene();
+  return (
+    <MascotFrame $size={size} aria-hidden="true">
+      <img src={scene?.still ?? dominoStill} alt="" />
+    </MascotFrame>
+  );
+};
 
 const DominoTutorial = ({ user }) => {
   const {

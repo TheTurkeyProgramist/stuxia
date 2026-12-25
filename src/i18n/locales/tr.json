@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Meryem'e Müjde (eski stil)",
       "denSviatohoIuriiaHeorhiia": "Aziz Yorgi Günü (yeni stil)",
       "denPratsiZhinkySpechit": "Emek Günü. Kadınlar — lezzetli bir şey pişirin, erkekler de hanımlar için bir şeyler yapsın!",
-      "zVelykodnem2027Bazhaiu": "Paskalyanız kutlu olsun 2027! Herkese en iyisini dilerim. Paskalya çöreği tarifini e-postama gönderin :)",
+      "zVelykodnem2027Bazhaiu": "Paskalyanız kutlu olsun {{year}}! Herkese en iyisini dilerim. Paskalya çöreği tarifini e-postama gönderin :)",
       "denSviatohoIuriiaHeorhiia2": "Aziz Yorgi Günü (eski stil)",
       "denPamiatiTaPeremohy": "Anma ve Zafer Günü. Bu gün büyük dedelerimiz faşizmi yendi. Politika hakkında iyi konuştuğum nadir durumlardan biri...",
       "denMateriPodiakuiteIm": "Anneler Günü. Zor günlerde size destek oldukları ve mutlu günleri daha da güzelleştirdikleri için onlara teşekkür edin.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | Konotop'tayım :)",
       "pratsiuieNaBazi": "Altyapı:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Tüm hakları saklıdır. Yazar: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Tüm hakları saklıdır. Yazar: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Komutları görmek için /help yazın. ↑/↓ — öneri seç, Enter veya Tab — ekle. Geçmiş — alanın yanındaki ↑/↓ düğmeleri ya da Esc, ardından oklar.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | Konotop'tayım :)",
       "pratsiuieNaBaziNatysnit": "Altyapı. Bir haftalığına gizlemek için tıklayın",
       "pratsiuieNaBazi": "Altyapı:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Tüm hakları saklıdır. Yazar: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Tüm hakları saklıdır. Yazar: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Bir haftalığına gizlemek için tıklayın"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Otomatik — tarihe göre",
       "vesnaLito": "İlkbahar · Yaz",
       "klasychnyi": "Klasik",
-      "kosmichnyi": "Kozmik",
-      "litoIZyma": "Yaz ve kış",
+      "parchment": "Parşömen",
+      "dragonSakura": "Ejderha ve sakura",
+      "classicAbout": "Domino gazete okuyor, Kate bitki suluyor; tıpkı gerçek hayattaki gibi",
+      "parchmentAbout": "Domino eski bir parşömen, Kate ise Petrykivka çiçekleriyle bezeli",
+      "dragonSakuraAbout": "Domino samuray kılıçlı beyaz bir ejderha, Kate ise sakura çiçekli ve şapkalı",
       "osin": "Sonbahar",
       "zyma": "Kış",
       "uvimkneno": "Açık",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Anlık görüntüyü indir (şu an nasıl duyuluyorsa)",
       "preparing": "Dosya hazırlanıyor… %{{p}}",
       "exportFail": "Dosya hazırlanamadı"
+    },
+    "logoLook": {
+      "garland": "Bayram zamanı: 19 Ocak'a kadar logoda ışık süsü asılı",
+      "winter": "Kış: harflerin üzerine kar yağdı",
+      "spring": "İlkbahar: harflerin çevresinde taç yapraklar ve kelebekler uçuşuyor",
+      "summer": "Yaz: harflerin arkasında güneş parlıyor",
+      "autumn": "Sonbahar: harflerin üzerine yapraklar düşüyor",
+      "full": "Bugün dolunay var: Ay harflerin arkasından doğdu",
+      "super": "Bugün süper ay var: Dünya'ya daha yakın, bu yüzden logoda da daha büyük",
+      "new": "Bugün yeni ay var: Ay görünmüyor ama yıldızlar görünüyor",
+      "lunar": "Bugün Ay tutulması var. Bulunduğunuz yerden görünüp görünmediği “{{tab}}” sekmesinde",
+      "solar": "Bugün Güneş tutulması var: Ay, Güneş'i örtüyor. Bulunduğunuz yerden görünüp görünmediği “{{tab}}” sekmesinde"
     },
     "PixelFestive": {
       "title": "Bayram piksel sahnesi",

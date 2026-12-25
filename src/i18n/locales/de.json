@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Mariä Verkündigung (alter Stil)",
       "denSviatohoIuriiaHeorhiia": "Tag des hl. Georg (neuer Stil)",
       "denPratsiZhinkySpechit": "Tag der Arbeit. Frauen — backt etwas Leckeres, und die Männer sollen für die Damen auch etwas basteln!",
-      "zVelykodnem2027Bazhaiu": "Frohe Ostern 2027! Ich wünsche allen das Beste. Schickt mir ein Osterbrot-Rezept per E-Mail :)",
+      "zVelykodnem2027Bazhaiu": "Frohe Ostern {{year}}! Ich wünsche allen das Beste. Schickt mir ein Osterbrot-Rezept per E-Mail :)",
       "denSviatohoIuriiaHeorhiia2": "Tag des hl. Georg (alter Stil)",
       "denPamiatiTaPeremohy": "Tag der Erinnerung und des Sieges. An diesem Tag besiegten unsere Urgroßväter den Faschismus. Einer der wenigen Fälle, in denen ich gut über Politik spreche...",
       "denMateriPodiakuiteIm": "Muttertag. Danke ihnen, dass sie dich an schweren Tagen unterstützt und frohe noch schöner gemacht haben.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | Ich bin in Konotop :)",
       "pratsiuieNaBazi": "Basiert auf:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Alle Rechte vorbehalten. Autor: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Alle Rechte vorbehalten. Autor: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Gib /help ein, um die Befehle zu sehen. ↑/↓ — Hinweis wählen, Enter oder Tab — einsetzen. Verlauf — die Tasten ↑/↓ neben dem Feld oder Esc, dann die Pfeile.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | Ich bin in Konotop :)",
       "pratsiuieNaBaziNatysnit": "Basiert auf. Klicken, um für eine Woche auszublenden",
       "pratsiuieNaBazi": "Basiert auf:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Alle Rechte vorbehalten. Autor: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Alle Rechte vorbehalten. Autor: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Klicken, um für eine Woche auszublenden"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Auto — nach Datum",
       "vesnaLito": "Frühling · Sommer",
       "klasychnyi": "Klassisch",
-      "kosmichnyi": "Kosmisch",
-      "litoIZyma": "Sommer & Winter",
+      "parchment": "Pergament",
+      "dragonSakura": "Drache und Sakura",
+      "classicAbout": "Domino liest Zeitung und Kate gießt eine Pflanze, ganz wie im echten Leben",
+      "parchmentAbout": "Domino ist eine alte Schriftrolle, Kate trägt Petrykiwka-Blumenmalerei",
+      "dragonSakuraAbout": "Domino ist ein weißer Drache mit Samuraischwert, Kate trägt Sakurablüten und einen Hut",
       "osin": "Herbst",
       "zyma": "Winter",
       "uvimkneno": "An",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Momentaufnahme herunterladen (wie es jetzt klingt)",
       "preparing": "Datei wird vorbereitet… {{p}} %",
       "exportFail": "Die Datei konnte nicht vorbereitet werden"
+    },
+    "logoLook": {
+      "garland": "Festzeit: Bis zum 19. Januar hängt eine Lichterkette am Logo",
+      "winter": "Winter: Schnee liegt auf den Buchstaben",
+      "spring": "Frühling: Blütenblätter und Schmetterlinge umkreisen die Buchstaben",
+      "summer": "Sommer: Hinter den Buchstaben scheint die Sonne",
+      "autumn": "Herbst: Laub fällt auf die Buchstaben",
+      "full": "Heute ist Vollmond: Er ist hinter den Buchstaben aufgegangen",
+      "super": "Heute ist Supermond: Er ist näher an der Erde und deshalb auch im Logo größer",
+      "new": "Heute ist Neumond: Der Mond ist nicht zu sehen, dafür die Sterne",
+      "lunar": "Heute ist Mondfinsternis. Ob sie bei Ihnen sichtbar ist, steht im Tab „{{tab}}“",
+      "solar": "Heute ist Sonnenfinsternis: Der Mond verdeckt die Sonne. Ob sie bei Ihnen sichtbar ist, steht im Tab „{{tab}}“"
     },
     "PixelFestive": {
       "title": "Festliche Pixelszene",

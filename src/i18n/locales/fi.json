@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Marian ilmestyspäivä (vanha luku)",
       "denSviatohoIuriiaHeorhiia": "Pyhän Yrjön päivä (uusi luku)",
       "denPratsiZhinkySpechit": "Työn päivä. Naiset — leipokaa jotain herkullista, ja miehet nikkaroikoot myös jotain naisille!",
-      "zVelykodnem2027Bazhaiu": "Hyvää pääsiäistä 2027! Toivotan kaikille kaikkea hyvää. Lähettäkää pääsiäisleivän resepti sähköpostiini :)",
+      "zVelykodnem2027Bazhaiu": "Hyvää pääsiäistä {{year}}! Toivotan kaikille kaikkea hyvää. Lähettäkää pääsiäisleivän resepti sähköpostiini :)",
       "denSviatohoIuriiaHeorhiia2": "Pyhän Yrjön päivä (vanha luku)",
       "denPamiatiTaPeremohy": "Muiston ja voiton päivä. Tänä päivänä isoisoisämme voittivat fasismin. Yksi harvoista kerroista, kun puhun politiikasta hyvää...",
       "denMateriPodiakuiteIm": "Äitienpäivä. Kiitä heitä siitä, että he tukivat sinua vaikeina päivinä ja tekivät iloisista vielä parempia.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | Olen Konotopissa :)",
       "pratsiuieNaBazi": "Toteutettu käyttäen:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Kaikki oikeudet pidätetään. Tekijä: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Kaikki oikeudet pidätetään. Tekijä: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Kirjoita /help nähdäksesi komennot. ↑/↓ — valitse vihje, Enter tai Tab — lisää. Historia — kentän vieressä olevat ↑/↓-painikkeet tai Esc ja sitten nuolet.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | Olen Konotopissa :)",
       "pratsiuieNaBaziNatysnit": "Toteutettu käyttäen. Napsauta piilottaaksesi viikoksi",
       "pratsiuieNaBazi": "Toteutettu käyttäen:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Kaikki oikeudet pidätetään. Tekijä: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Kaikki oikeudet pidätetään. Tekijä: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Napsauta piilottaaksesi viikoksi"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Auto — päivämäärän mukaan",
       "vesnaLito": "Kevät · Kesä",
       "klasychnyi": "Klassinen",
-      "kosmichnyi": "Kosminen",
-      "litoIZyma": "Kesä ja talvi",
+      "parchment": "Pergamentti",
+      "dragonSakura": "Lohikäärme ja sakura",
+      "classicAbout": "Domino lukee lehteä ja Kate kastelee kasvia, aivan kuten oikeasti",
+      "parchmentAbout": "Domino on vanha pergamenttikäärö, ja Katea koristavat Petrykivka-kukat",
+      "dragonSakuraAbout": "Domino on valkoinen lohikäärme samuraimiekan kanssa, ja Katella on sakurankukkia ja hattu",
       "osin": "Syksy",
       "zyma": "Talvi",
       "uvimkneno": "Päällä",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Lataa tilannekuva (miltä se nyt kuulostaa)",
       "preparing": "Valmistellaan tiedostoa… {{p}} %",
       "exportFail": "Tiedostoa ei voitu valmistella"
+    },
+    "logoLook": {
+      "garland": "Juhla-aika: logossa roikkuu valoköynnös 19. tammikuuta asti",
+      "winter": "Talvi: kirjainten päällä on lunta",
+      "spring": "Kevät: terälehdet ja perhoset leijuvat kirjainten ympärillä",
+      "summer": "Kesä: aurinko paistaa kirjainten takaa",
+      "autumn": "Syksy: lehtiä putoaa kirjainten päälle",
+      "full": "Tänään on täysikuu: se nousi kirjainten takaa",
+      "super": "Tänään on superkuu: se on lähempänä Maata, joten se on logossakin suurempi",
+      "new": "Tänään on uusikuu: Kuuta ei näy, mutta tähdet näkyvät",
+      "lunar": "Tänään on kuunpimennys. Katso ”{{tab}}”-välilehdeltä, näkyykö se sinulle",
+      "solar": "Tänään on auringonpimennys: Kuu peittää Auringon. Katso ”{{tab}}”-välilehdeltä, näkyykö se sinulle"
     },
     "PixelFestive": {
       "title": "Juhlava pikselikohtaus",

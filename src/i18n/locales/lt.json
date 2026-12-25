@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Švč. Mergelės Marijos apreiškimas (senasis stilius)",
       "denSviatohoIuriiaHeorhiia": "Šv. Jurgio diena (naujasis stilius)",
       "denPratsiZhinkySpechit": "Darbo diena. Moterys — iškepkite ką nors skanaus, o vyrai tegul irgi ką nors pameistrauja damoms!",
-      "zVelykodnem2027Bazhaiu": "Su Velykomis 2027! Linkiu visiems visa ko geriausio. Atsiųskite velykinio pyrago receptą paštu :)",
+      "zVelykodnem2027Bazhaiu": "Su Velykomis {{year}}! Linkiu visiems visa ko geriausio. Atsiųskite velykinio pyrago receptą paštu :)",
       "denSviatohoIuriiaHeorhiia2": "Šv. Jurgio diena (senasis stilius)",
       "denPamiatiTaPeremohy": "Atminimo ir pergalės diena. Šią dieną mūsų proseneliai nugalėjo fašizmą. Vienas iš nedaugelio kartų, kai apie politiką kalbu gerai...",
       "denMateriPodiakuiteIm": "Motinos diena. Padėkokite joms, kad palaikė jus sunkiomis dienomis, o džiugias padarė dar geresnes.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | Aš Konotope :)",
       "pratsiuieNaBazi": "Veikia su:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Visos teisės saugomos. Autorius: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Visos teisės saugomos. Autorius: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Įveskite /help, kad pamatytumėte komandas. ↑/↓ — pasirinkti užuominą, Enter arba Tab — įterpti. Istorija — mygtukai ↑/↓ prie lauko arba Esc, tada rodyklės.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | Aš Konotope :)",
       "pratsiuieNaBaziNatysnit": "Veikia su. Spustelėkite, kad paslėptumėte savaitei",
       "pratsiuieNaBazi": "Veikia su:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Visos teisės saugomos. Autorius: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Visos teisės saugomos. Autorius: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Spustelėkite, kad paslėptumėte savaitei"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Auto — pagal datą",
       "vesnaLito": "Pavasaris · Vasara",
       "klasychnyi": "Klasikinis",
-      "kosmichnyi": "Kosminis",
-      "litoIZyma": "Vasara ir žiema",
+      "parchment": "Pergamentas",
+      "dragonSakura": "Drakonas ir sakura",
+      "classicAbout": "Domino skaito laikraštį, o Kate laisto augalą — visai kaip gyvenime",
+      "parchmentAbout": "Domino — senovinis ritinys, o Kate išmarginta Petrykivkos gėlėmis",
+      "dragonSakuraAbout": "Domino — baltas drakonas su samurajaus kardu, o Kate puošia sakuros žiedai ir skrybėlė",
       "osin": "Ruduo",
       "zyma": "Žiema",
       "uvimkneno": "Įjungta",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Atsisiųsti momentinę kopiją (kaip skamba dabar)",
       "preparing": "Ruošiamas failas… {{p}} %",
       "exportFail": "Nepavyko paruošti failo"
+    },
+    "logoLook": {
+      "garland": "Šventinis metas: iki sausio 19 d. ant logotipo kabo girlianda",
+      "winter": "Žiema: raides apsnigo",
+      "spring": "Pavasaris: aplink raides sukasi žiedlapiai ir drugeliai",
+      "summer": "Vasara: už raidžių šviečia saulė",
+      "autumn": "Ruduo: ant raidžių krinta lapai",
+      "full": "Šiandien pilnatis: Mėnulis patekėjo už raidžių",
+      "super": "Šiandien supermėnulis: jis arčiau Žemės, todėl ir logotipe didesnis",
+      "new": "Šiandien jaunatis: Mėnulio nematyti, užtat matyti žvaigždės",
+      "lunar": "Šiandien Mėnulio užtemimas. Ar jis matomas pas jus, žr. skirtuke „{{tab}}“",
+      "solar": "Šiandien Saulės užtemimas: Mėnulis uždengia Saulę. Ar jis matomas pas jus, žr. skirtuke „{{tab}}“"
     },
     "PixelFestive": {
       "title": "Šventinė pikselių scena",

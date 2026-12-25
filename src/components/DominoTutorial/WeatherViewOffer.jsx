@@ -5,6 +5,7 @@ import dominoStill from "../../media/characters/kate-and-domino-still.webp?w=240
 import i18n from "../../i18n/i18n.js";
 import { getPref, setPref } from "../../utils/prefsStore.js";
 import { WEATHER_VIEW_KEY, NOW_TILES_HIDDEN_KEY, NOW_TILES_SIMPLE_HIDDEN } from "../../utils/betaFeatures.js";
+import { useTurkeyScene } from "../../utils/turkeyScene.js";
 import { applyPickToAll } from "../../utils/cardPicks.js";
 
 // Доміно пропонує простий набір плиток «Зараз» (10 замість 17) — один раз, після першої «своєї» картки.
@@ -136,6 +137,7 @@ const Secondary = styled(Primary)`
 `;
 
 export default function WeatherViewOffer({ open, onClose }) {
+  const turkeyScene = useTurkeyScene();
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => {
@@ -163,7 +165,7 @@ export default function WeatherViewOffer({ open, onClose }) {
       <Panel role="dialog" aria-modal="true" aria-labelledby="weather-view-offer-title">
         <Head>
           <Mascot aria-hidden="true">
-            <img src={dominoStill} alt="" />
+            <img src={turkeyScene?.still ?? dominoStill} alt="" />
           </Mascot>
           <div>
             <Name>{i18n.t("ui.WeatherViewOffer.domino")}</Name>

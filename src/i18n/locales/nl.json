@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Maria-Boodschap (oude stijl)",
       "denSviatohoIuriiaHeorhiia": "Sint-Joris (nieuwe stijl)",
       "denPratsiZhinkySpechit": "Dag van de Arbeid. Dames — bak iets lekkers, en laat de heren ook iets voor de dames knutselen!",
-      "zVelykodnem2027Bazhaiu": "Vrolijk Pasen 2027! Ik wens iedereen het allerbeste. Stuur me een recept voor paasbrood per e-mail :)",
+      "zVelykodnem2027Bazhaiu": "Vrolijk Pasen {{year}}! Ik wens iedereen het allerbeste. Stuur me een recept voor paasbrood per e-mail :)",
       "denSviatohoIuriiaHeorhiia2": "Sint-Joris (oude stijl)",
       "denPamiatiTaPeremohy": "Dag van Herdenking en Overwinning. Op deze dag versloegen onze overgrootvaders het fascisme. Een van de weinige keren dat ik positief over politiek praat...",
       "denMateriPodiakuiteIm": "Moederdag. Bedank ze dat ze je steunden op zware dagen en de mooie dagen nog mooier maakten.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | Ik ben in Konotop :)",
       "pratsiuieNaBazi": "Draait op:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Alle rechten voorbehouden. Auteur: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Alle rechten voorbehouden. Auteur: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Typ /help om de opdrachten te zien. ↑/↓ — kies een suggestie, Enter of Tab — invoegen. Geschiedenis — de knoppen ↑/↓ naast het veld, of Esc en dan de pijlen.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | Ik ben in Konotop :)",
       "pratsiuieNaBaziNatysnit": "Draait op. Klik om een week te verbergen",
       "pratsiuieNaBazi": "Draait op:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Alle rechten voorbehouden. Auteur: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Alle rechten voorbehouden. Auteur: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Klik om een week te verbergen"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Auto — op datum",
       "vesnaLito": "Lente · Zomer",
       "klasychnyi": "Klassiek",
-      "kosmichnyi": "Kosmisch",
-      "litoIZyma": "Zomer en winter",
+      "parchment": "Perkament",
+      "dragonSakura": "Draak en sakura",
+      "classicAbout": "Domino leest de krant en Kate geeft een plant water, net als in het echt",
+      "parchmentAbout": "Domino is een oude perkamentrol en Kate is beschilderd met Petrykivka-bloemen",
+      "dragonSakuraAbout": "Domino is een witte draak met een samoeraizwaard en Kate draagt sakurabloesem en een hoed",
       "osin": "Herfst",
       "zyma": "Winter",
       "uvimkneno": "Aan",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Momentopname downloaden (zoals het nu klinkt)",
       "preparing": "Bestand voorbereiden… {{p}}%",
       "exportFail": "Bestand kon niet worden voorbereid"
+    },
+    "logoLook": {
+      "garland": "Feesttijd: tot 19 januari hangt er een slinger aan het logo",
+      "winter": "Winter: er ligt sneeuw op de letters",
+      "spring": "Lente: bloemblaadjes en vlinders dwarrelen rond de letters",
+      "summer": "Zomer: de zon schijnt achter de letters",
+      "autumn": "Herfst: er vallen bladeren op de letters",
+      "full": "Vandaag is het volle maan: ze is achter de letters opgekomen",
+      "super": "Vandaag is het supermaan: ze staat dichter bij de aarde en is daarom ook op het logo groter",
+      "new": "Vandaag is het nieuwe maan: de maan is niet te zien, de sterren wel",
+      "lunar": "Vandaag is er een maansverduistering. Kijk op het tabblad ‘{{tab}}’ of ze bij jou te zien is",
+      "solar": "Vandaag is er een zonsverduistering: de maan bedekt de zon. Kijk op het tabblad ‘{{tab}}’ of ze bij jou te zien is"
     },
     "PixelFestive": {
       "title": "Feestelijke pixelscène",

@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Anunciação da Santíssima Virgem (estilo antigo)",
       "denSviatohoIuriiaHeorhiia": "Dia de São Jorge (estilo novo)",
       "denPratsiZhinkySpechit": "Dia do Trabalhador. Mulheres — façam algo saboroso, e os homens que também construam algo para as senhoras!",
-      "zVelykodnem2027Bazhaiu": "Feliz Páscoa 2027! Desejo a todos o melhor. Mandem uma receita de pão de Páscoa por e-mail :)",
+      "zVelykodnem2027Bazhaiu": "Feliz Páscoa {{year}}! Desejo a todos o melhor. Mandem uma receita de pão de Páscoa por e-mail :)",
       "denSviatohoIuriiaHeorhiia2": "Dia de São Jorge (estilo antigo)",
       "denPamiatiTaPeremohy": "Dia da Memória e da Vitória. Neste dia os nossos bisavôs venceram o fascismo. Uma das poucas vezes em que falo bem de política...",
       "denMateriPodiakuiteIm": "Dia da Mãe. Agradeça-lhes por o apoiarem nos dias difíceis e tornarem os felizes ainda melhores.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | Estou em Konotop :)",
       "pratsiuieNaBazi": "Funciona com:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Todos os direitos reservados. Autor: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Todos os direitos reservados. Autor: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Escreva /help para ver os comandos. ↑/↓ — escolher sugestão, Enter ou Tab — inserir. Histórico — os botões ↑/↓ junto ao campo, ou Esc e depois as setas.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | Estou em Konotop :)",
       "pratsiuieNaBaziNatysnit": "Funciona com. Clique para ocultar durante uma semana",
       "pratsiuieNaBazi": "Funciona com:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Todos os direitos reservados. Autor: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Todos os direitos reservados. Autor: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Clique para ocultar durante uma semana"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Auto — pela data",
       "vesnaLito": "Primavera · Verão",
       "klasychnyi": "Clássico",
-      "kosmichnyi": "Cósmico",
-      "litoIZyma": "Verão e inverno",
+      "parchment": "Pergaminho",
+      "dragonSakura": "Dragão e sakura",
+      "classicAbout": "Domino lê o jornal e Kate rega uma planta, como na vida real",
+      "parchmentAbout": "Domino é um pergaminho antigo e Kate tem flores pintadas de Petrykivka",
+      "dragonSakuraAbout": "Domino é um dragão branco com espada de samurai e Kate usa flores de sakura e chapéu",
       "osin": "Outono",
       "zyma": "Inverno",
       "uvimkneno": "Ligado",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Transferir instantâneo (como soa agora)",
       "preparing": "A preparar o ficheiro… {{p}}%",
       "exportFail": "Não foi possível preparar o ficheiro"
+    },
+    "logoLook": {
+      "garland": "Época festiva: até 19 de janeiro há uma grinalda no logótipo",
+      "winter": "Inverno: as letras estão polvilhadas de neve",
+      "spring": "Primavera: pétalas e borboletas rodopiam junto às letras",
+      "summer": "Verão: o sol brilha atrás das letras",
+      "autumn": "Outono: caem folhas sobre as letras",
+      "full": "Hoje há lua cheia: nasceu atrás das letras",
+      "super": "Hoje há superlua: está mais perto da Terra, por isso também é maior no logótipo",
+      "new": "Hoje há lua nova: a Lua não se vê, mas veem-se as estrelas",
+      "lunar": "Hoje há eclipse lunar. Veja no separador «{{tab}}» se é visível onde está",
+      "solar": "Hoje há eclipse solar: a Lua tapa o Sol. Veja no separador «{{tab}}» se é visível onde está"
     },
     "PixelFestive": {
       "title": "Cena pixel festiva",

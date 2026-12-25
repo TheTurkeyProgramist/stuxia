@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "圣母领报节（旧历）",
       "denSviatohoIuriiaHeorhiia": "圣乔治日（新历）",
       "denPratsiZhinkySpechit": "劳动节。女士们——烤点好吃的，男士们也为女士们做点什么吧！",
-      "zVelykodnem2027Bazhaiu": "2027 复活节快乐！祝大家一切顺利。把复活节面包的食谱发到我的邮箱吧 :)",
+      "zVelykodnem2027Bazhaiu": "{{year}} 复活节快乐！祝大家一切顺利。把复活节面包的食谱发到我的邮箱吧 :)",
       "denSviatohoIuriiaHeorhiia2": "圣乔治日（旧历）",
       "denPamiatiTaPeremohy": "纪念与胜利日。这一天我们的曾祖父们战胜了法西斯。这是我为数不多说政治好话的时候...",
       "denMateriPodiakuiteIm": "母亲节。感谢她们在艰难的日子里支持你，让快乐的日子更美好。",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | 我在科诺托普 :)",
       "pratsiuieNaBazi": "技术支持：",
-      "2026StuxiaVsiPrava": "2026 Stuxia™。保留所有权利。作者：TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™。保留所有权利。作者：TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "输入 /help 查看命令。↑/↓ — 选择提示，Enter 或 Tab — 填入。历史记录 — 输入框旁的 ↑/↓ 按钮，或按 Esc 后用方向键。",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | 我在科诺托普 :)",
       "pratsiuieNaBaziNatysnit": "技术支持。点击隐藏一周",
       "pratsiuieNaBazi": "技术支持：",
-      "2026StuxiaVsiPrava": "2026 Stuxia™。保留所有权利。作者：TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™。保留所有权利。作者：TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "点击隐藏一周"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "自动 — 按日期",
       "vesnaLito": "春 · 夏",
       "klasychnyi": "经典",
-      "kosmichnyi": "宇宙",
-      "litoIZyma": "夏与冬",
+      "parchment": "羊皮纸",
+      "dragonSakura": "龙与樱花",
+      "classicAbout": "多米诺看报纸，凯特给植物浇水，和现实中一样",
+      "parchmentAbout": "多米诺是古老的卷轴，凯特绘有彼得里基夫卡花卉",
+      "dragonSakuraAbout": "多米诺是手持武士刀的白龙，凯特身披樱花、头戴斗笠",
       "osin": "秋",
       "zyma": "冬",
       "uvimkneno": "开启",
@@ -4357,6 +4360,18 @@
       "downloadLive": "下载快照(此刻的听感)",
       "preparing": "正在准备文件… {{p}}%",
       "exportFail": "无法准备文件"
+    },
+    "logoLook": {
+      "garland": "节日季：彩灯会在徽标上挂到 1 月 19 日",
+      "winter": "冬天：字母上落了雪",
+      "spring": "春天：花瓣和蝴蝶绕着字母飞舞",
+      "summer": "夏天：太阳在字母后面照耀",
+      "autumn": "秋天：树叶飘落在字母上",
+      "full": "今天是满月：月亮从字母后面升起",
+      "super": "今天是超级月亮：它离地球更近，所以徽标上的月亮也更大",
+      "new": "今天是新月：看不见月亮，但能看见星星",
+      "lunar": "今天有月食。您所在的地方能否看到，请查看“{{tab}}”标签页",
+      "solar": "今天有日食：月亮遮住太阳。您所在的地方能否看到，请查看“{{tab}}”标签页"
     },
     "PixelFestive": {
       "title": "节日像素场景",

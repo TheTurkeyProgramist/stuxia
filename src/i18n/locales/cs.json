@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Zvěstování Panny Marie (starý styl)",
       "denSviatohoIuriiaHeorhiia": "Den sv. Jiří (nový styl)",
       "denPratsiZhinkySpechit": "Svátek práce. Ženy — upečte něco dobrého, a muži ať taky pro dámy něco vyrobí!",
-      "zVelykodnem2027Bazhaiu": "Veselé Velikonoce 2027! Přeji všem to nejlepší. Pošlete mi e-mailem recept na velikonoční bábovku :)",
+      "zVelykodnem2027Bazhaiu": "Veselé Velikonoce {{year}}! Přeji všem to nejlepší. Pošlete mi e-mailem recept na velikonoční bábovku :)",
       "denSviatohoIuriiaHeorhiia2": "Den sv. Jiří (starý styl)",
       "denPamiatiTaPeremohy": "Den památky a vítězství. V tento den naši pradědové porazili fašismus. Jeden z mála případů, kdy o politice mluvím dobře...",
       "denMateriPodiakuiteIm": "Den matek. Poděkujte jim, že vás podporovaly v těžkých dnech a ty radostné dělaly ještě lepšími.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | Jsem v Konotopu :)",
       "pratsiuieNaBazi": "Běží na:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Všechna práva vyhrazena. Autor: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Všechna práva vyhrazena. Autor: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Napište /help a uvidíte příkazy. ↑/↓ — vybrat nápovědu, Enter nebo Tab — vložit. Historie — tlačítka ↑/↓ u pole nebo Esc a pak šipky.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | Jsem v Konotopu :)",
       "pratsiuieNaBaziNatysnit": "Běží na. Klikněte pro skrytí na týden",
       "pratsiuieNaBazi": "Běží na:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Všechna práva vyhrazena. Autor: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Všechna práva vyhrazena. Autor: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Klikněte pro skrytí na týden"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Auto — podle data",
       "vesnaLito": "Jaro · Léto",
       "klasychnyi": "Klasický",
-      "kosmichnyi": "Kosmický",
-      "litoIZyma": "Léto a zima",
+      "parchment": "Pergamen",
+      "dragonSakura": "Drak a sakura",
+      "classicAbout": "Domino čte noviny a Kate zalévá květinu — přesně jako ve skutečnosti",
+      "parchmentAbout": "Domino je starý svitek a Kate zdobí petrykivské malované květy",
+      "dragonSakuraAbout": "Domino je bílý drak se samurajským mečem a Kate má květy sakury a klobouk",
       "osin": "Podzim",
       "zyma": "Zima",
       "uvimkneno": "Zapnuto",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Stáhnout snímek (jak zní teď)",
       "preparing": "Připravuji soubor… {{p}} %",
       "exportFail": "Soubor se nepodařilo připravit"
+    },
+    "logoLook": {
+      "garland": "Sváteční čas: do 19. ledna visí na logu girlanda",
+      "winter": "Zima: písmena poprášil sníh",
+      "spring": "Jaro: kolem písmen krouží okvětní lístky a motýli",
+      "summer": "Léto: za písmeny svítí slunce",
+      "autumn": "Podzim: na písmena padá listí",
+      "full": "Dnes je úplněk: Měsíc vyšel za písmeny",
+      "super": "Dnes je superúplněk: Měsíc je blíž k Zemi, proto je větší i na logu",
+      "new": "Dnes je nov: Měsíc není vidět, zato jsou vidět hvězdy",
+      "lunar": "Dnes je zatmění Měsíce. Zda je vidět u vás, zjistíte na kartě „{{tab}}“",
+      "solar": "Dnes je zatmění Slunce: Měsíc zakrývá Slunce. Zda je vidět u vás, zjistíte na kartě „{{tab}}“"
     },
     "PixelFestive": {
       "title": "Sváteční pixelová scéna",

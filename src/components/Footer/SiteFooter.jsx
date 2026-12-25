@@ -176,7 +176,7 @@ export default function SiteFooter({ isDarkMode, phrase, onOpenAgreement, onOpen
       </Links>
       <Phrase $dark={isDarkMode}>{phrase}</Phrase>
       <Bottom>
-        <p>{`© ${t("ui.HeroCredits.2026StuxiaVsiPrava")}`}</p>
+        <p>{`© ${t("ui.HeroCredits.2026StuxiaVsiPrava", { year: new Date().getFullYear() })}`}</p>
         <Version $dark={isDarkMode}>
           {t("ui.HeroCredits.v100", { version: APP_VERSION })}
           <TurkeyDot />

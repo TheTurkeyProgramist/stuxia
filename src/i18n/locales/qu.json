@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Anunciación de la Virgen (ñawpa kaq)",
       "denSviatohoIuriiaHeorhiia": "San Jorgepa p'unchawnin (musuq kaq)",
       "denPratsiZhinkySpechit": "Llamk'aypa p'unchawnin. Warmikuna — misk'ita kankaychik, qharikunapas warmikunapaq imatapas ruraychun!",
-      "zVelykodnem2027Bazhaiu": "Pascua 2027 kusisqa kachun! Lliwniykichikman allinta munani. Pascua t'anta ruraynintam correoyman apachimuwaychik :)",
+      "zVelykodnem2027Bazhaiu": "Pascua {{year}} kusisqa kachun! Lliwniykichikman allinta munani. Pascua t'anta ruraynintam correoyman apachimuwaychik :)",
       "denSviatohoIuriiaHeorhiia2": "San Jorgepa p'unchawnin (ñawpa kaq)",
       "denPamiatiTaPeremohy": "Yuyarinapa hinaspa atipaypa p'unchawnin. Kay p'unchawmi machuykuna fascismota atiparqanku. Políticamanta allinta rimasqay pisi kutikunamanta huknin...",
       "denMateriPodiakuiteIm": "Mamakunapa p'unchawnin. Añaychay sasa p'unchawkunapi yanapasunkikurqanmanta, kusi p'unchawkunatataq aswan sumaqta ruwasqankumanta.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | Ñuqa Konotoppi kachkani :)",
       "pratsiuieNaBazi": "Kaywan llamk'an:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Llapan derechokuna waqaychasqa. Qillqaq: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Llapan derechokuna waqaychasqa. Qillqaq: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Kamachikuykunata rikunaykipaq /help qillqay. ↑/↓ — yanapakuyta akllay, Enter utaq Tab — churay. Ñawpaq kamachikuykuna — campo ladopi ↑/↓ botónkuna, utaq Esc chaymanta flechakuna.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | Ñuqa Konotoppi kachkani :)",
       "pratsiuieNaBaziNatysnit": "Kaywan llamk'an. Huk semanapaq pakanapaq ñit'iy",
       "pratsiuieNaBazi": "Kaywan llamk'an:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Llapan derechokuna waqaychasqa. Qillqaq: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Llapan derechokuna waqaychasqa. Qillqaq: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Huk semanapaq pakanapaq ñit'iy"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Kikinmanta — p'unchawman hina",
       "vesnaLito": "Pawqar · Ruphay",
       "klasychnyi": "Ñawpaq",
-      "kosmichnyi": "Hanaq pacha",
-      "litoIZyma": "Ruphay pacha & chiri pacha",
+      "parchment": "Pergamino",
+      "dragonSakura": "Amaru, sakura",
+      "classicAbout": "Domino willakuy p'anqata ñawinchan, Kate yurata qarpan, cheqaq kawsaypi hina",
+      "parchmentAbout": "Domino ñawpa qillqasqa pergamino, Kate Petrykivka t'ikakunawan llimp'isqa",
+      "dragonSakuraAbout": "Domino yuraq amaru samuray ispadayuq, Kate sakura t'ikayuq, chukuyuq",
       "osin": "Aymuray",
       "zyma": "Chirau",
       "uvimkneno": "Hap'ichisqa",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Kunan uyariyninta uraykachiy (kunan imayna uyarikun)",
       "preparing": "Willañawita wakichichkani… {{p}}%",
       "exportFail": "Willañawita mana wakichiyta atirqanchu"
+    },
+    "logoLook": {
+      "garland": "Raymi pacha: 19 enero p'unchawkama logopi k'anchaykuna warkusqa kachkan",
+      "winter": "Chiri mit'a: qillqakunapa hawanpi rit'i kachkan",
+      "spring": "Pawqar mit'a: t'ikap raphinkuna pillpintukunawan qillqakunata muyuchkanku",
+      "summer": "Ruphay mit'a: qillqakunapa qhipanpi inti k'anchachkan",
+      "autumn": "Raphi urmay mit'a: raphikuna qillqakunaman urmachkanku",
+      "full": "Kunan p'unchaw hunt'a killa: qillqakunapa qhipanmanta lluqsimun",
+      "super": "Kunan p'unchaw hatun killa: Pachamamaman aswan qaylla, chayrayku logopipas aswan hatun",
+      "new": "Kunan p'unchaw musuq killa: Killa mana rikukunchu, quyllurkunam ichaqa rikukunku",
+      "lunar": "Kunan p'unchaw killa wañuy. Maypi kasqaykimanta rikukuchus icha manachu, «{{tab}}» t'aqapi qhaway",
+      "solar": "Kunan p'unchaw inti wañuy: Killa Intita pakan. Maypi kasqaykimanta rikukuchus icha manachu, «{{tab}}» t'aqapi qhaway"
     },
     "PixelFestive": {
       "title": "Raymi pixel rikuchiy",

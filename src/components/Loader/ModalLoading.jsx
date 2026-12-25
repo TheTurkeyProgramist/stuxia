@@ -4,6 +4,7 @@ import styled, { css, keyframes } from "styled-components";
 import toast from "react-hot-toast";
 // Маленька копія (≈10 КБ), щоб плашка сама не чекала на велику картинку
 import kateAndDomino from "../../media/characters/kate-and-domino.webp?w=360&format=webp&quality=70";
+import { getTurkeyScene, useTurkeyScene } from "../../utils/turkeyScene.js";
 import { TurkeyDot } from "./TurkeyDot.jsx";
 import { MdClose, MdRefresh } from "react-icons/md";
 
@@ -38,7 +39,7 @@ export const preloadModalLoading = () => {
   if (preloaded || typeof window === "undefined") return;
   preloaded = true;
   const img = new Image();
-  img.src = kateAndDomino;
+  img.src = getTurkeyScene()?.still ?? kateAndDomino;
 };
 
 const useOnline = () => {
@@ -64,6 +65,7 @@ const useOnline = () => {
 export const ModalLoading = ({ onCancel, error = false, onRetry }) => {
   const [elapsed, setElapsed] = useState(0);
   const online = useOnline();
+  const scene = useTurkeyScene();
 
   const lastTapRef = useRef(0);
 
@@ -125,7 +127,7 @@ export const ModalLoading = ({ onCancel, error = false, onRetry }) => {
     <Backdrop role={error ? "alert" : "status"} aria-live="polite" onClick={handleTap}>
       <Content>
         <Characters>
-          <img src={kateAndDomino} alt={i18n.t("ui.ModalLoading.dominoIKeit")} width="360" height="196" />
+          <img src={scene?.still ?? kateAndDomino} alt={i18n.t("ui.ModalLoading.dominoIKeit")} width="360" height={scene ? 144 : 196} />
           <Shadow aria-hidden="true" />
           {/* Індик з лоадера бігає над Кейт */}
           {!error && (

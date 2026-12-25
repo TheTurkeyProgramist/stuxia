@@ -1,5 +1,5 @@
 // Святковий календар піксельних прикрас: які предмети стоять у сцені внизу сторінки
-// і що прикрашає лого «Стихії» в певний день. Свята — ті самі, що в календарі картки погоди
+// й за яким святом змінюється лого (logoLook.js). Свята — ті самі, що в календарі картки погоди
 // (Weather.jsx бере їх звідси); тексти — ті самі ключі newsWeather.Weather.*.
 // Великдень, Трійця, мусульманські та юдейські свята рахуються для кожного року. Файл без React та i18n — для тестів.
 
@@ -101,11 +101,9 @@ export const FESTIVE_DAYS = [
 /** Повний ключ i18n тексту свята. */
 export const festiveTextKey = (event) => `newsWeather.Weather.${event.key}`;
 
-/** Текст свята: у вітанні з Великоднем стоїть рік — підставляємо рік самого свята. */
-export const festiveText = (t, event) => {
-  const text = t(festiveTextKey(event));
-  return event.day ? text.replace("2027", event.day.slice(0, 4)) : text;
-};
+/** Текст свята: у вітанні з Великоднем є {{year}} — рік самого свята. */
+export const festiveText = (t, event) =>
+  t(festiveTextKey(event), { year: Number(event.day?.slice(0, 4)) || new Date().getFullYear() });
 
 // Свята, чий текст — привітання чи жарт: для списків у них є окрема коротка назва (newsWeather.festiveNames)
 export const NAMED_FESTIVE = new Set([
@@ -318,24 +316,9 @@ export const fastText = (t, fast) => {
 export const fastDayText = (t, fast) =>
   `${fastText(t, fast)}, ${t("ui.HolidayPicker.fastDay", { n: fast.dayNo, total: fast.total })}`;
 
-/** Святковий період: від Миколая (6 грудня) до Водохреща (19 січня) — сани біля лого, зірка й подарунок у героїв. */
+/** Святковий період: від Миколая (6 грудня) до Водохреща (19 січня) — гірлянда на лого, зірка й подарунок у героїв. */
 export const isChristmasSeason = (date) => {
   const m = date.getMonth();
   const d = date.getDate();
   return (m === 11 && d >= 6) || (m === 0 && d <= 19);
-};
-
-// Прикраса лого, коли свята немає: місяць → спрайт
-const MONTH_LOGO = ["snowflake", "snowflake", "tulip", "flower", "flower", "sun", "sunflower", "apple", "leaf", "leaf", "drop", "tree"];
-
-/**
- * Що стоїть біля лого в день date:
- * свято → його головні предмети; від Миколая (6.12) до Водохреща (19.01) — сани з подарунками;
- * інакше — прикраса місяця. { sprites: [...], event | null }
- */
-export const logoDecorFor = (date, isShown = showAll) => {
-  const [event] = festiveEventsOn(date, isShown);
-  if (event) return { sprites: event.items.slice(0, 2), event };
-  if (isChristmasSeason(date)) return { sprites: ["sledGifts"], event: null };
-  return { sprites: [MONTH_LOGO[date.getMonth()]], event: null };
 };

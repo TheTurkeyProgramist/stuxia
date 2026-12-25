@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Zwiastowanie Najświętszej Maryi Panny (stary styl)",
       "denSviatohoIuriiaHeorhiia": "Dzień św. Jerzego (nowy styl)",
       "denPratsiZhinkySpechit": "Święto Pracy. Panie — upieczcie coś pysznego, a panowie niech też coś zmajstrują dla pań!",
-      "zVelykodnem2027Bazhaiu": "Wesołych Świąt Wielkanocnych 2027! Życzę wszystkim wszystkiego najlepszego. Przyślijcie przepis na paskę mailem :)",
+      "zVelykodnem2027Bazhaiu": "Wesołych Świąt Wielkanocnych {{year}}! Życzę wszystkim wszystkiego najlepszego. Przyślijcie przepis na paskę mailem :)",
       "denSviatohoIuriiaHeorhiia2": "Dzień św. Jerzego (stary styl)",
       "denPamiatiTaPeremohy": "Dzień Pamięci i Zwycięstwa. W tym dniu nasi pradziadkowie pokonali faszyzm. Jeden z niewielu przypadków, gdy mówię dobrze o polityce...",
       "denMateriPodiakuiteIm": "Dzień Matki. Podziękujcie im za wsparcie w trudnych dniach i za to, że radosne były jeszcze lepsze.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | Jestem w Konotopie :)",
       "pratsiuieNaBazi": "Działa w oparciu o:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Wszelkie prawa zastrzeżone. Autor: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Wszelkie prawa zastrzeżone. Autor: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Wpisz /help, by zobaczyć polecenia. ↑/↓ — wybierz podpowiedź, Enter lub Tab — wstaw. Historia — przyciski ↑/↓ przy polu albo Esc, potem strzałki.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | Jestem w Konotopie :)",
       "pratsiuieNaBaziNatysnit": "Działa w oparciu o. Kliknij, by ukryć na tydzień",
       "pratsiuieNaBazi": "Działa w oparciu o:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Wszelkie prawa zastrzeżone. Autor: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Wszelkie prawa zastrzeżone. Autor: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Kliknij, by ukryć na tydzień"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Auto — według daty",
       "vesnaLito": "Wiosna · Lato",
       "klasychnyi": "Klasyczny",
-      "kosmichnyi": "Kosmiczny",
-      "litoIZyma": "Lato i zima",
+      "parchment": "Pergamin",
+      "dragonSakura": "Smok i sakura",
+      "classicAbout": "Domino czyta gazetę, a Kate podlewa roślinę — tacy jak w życiu",
+      "parchmentAbout": "Domino to stary zwój, a Kate zdobią malowane kwiaty z Petrykiwki",
+      "dragonSakuraAbout": "Domino to biały smok z mieczem samuraja, a Kate ma kwiaty sakury i kapelusz",
       "osin": "Jesień",
       "zyma": "Zima",
       "uvimkneno": "Włączone",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Pobierz migawkę (jak brzmi teraz)",
       "preparing": "Przygotowuję plik… {{p}}%",
       "exportFail": "Nie udało się przygotować pliku"
+    },
+    "logoLook": {
+      "garland": "Czas świąteczny: do 19 stycznia na logo wisi girlanda",
+      "winter": "Zima: litery przyprószył śnieg",
+      "spring": "Wiosna: wokół liter krążą płatki i motyle",
+      "summer": "Lato: za literami świeci słońce",
+      "autumn": "Jesień: na litery spadają liście",
+      "full": "Dziś pełnia: Księżyc wzeszedł za literami",
+      "super": "Dziś superksiężyc: jest bliżej Ziemi, więc i na logo jest większy",
+      "new": "Dziś nów: Księżyca nie widać, za to widać gwiazdy",
+      "lunar": "Dziś zaćmienie Księżyca. Czy widać je u Ciebie — w zakładce „{{tab}}”",
+      "solar": "Dziś zaćmienie Słońca: Księżyc zasłania Słońce. Czy widać je u Ciebie — w zakładce „{{tab}}”"
     },
     "PixelFestive": {
       "title": "Świąteczna scena pikselowa",

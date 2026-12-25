@@ -1663,7 +1663,7 @@
       "blahovishchenniaPresviatoiBohorodytsiSta": "Bishaaradda Maryan (habka hore)",
       "denSviatohoIuriiaHeorhiia": "Maalinta St. George (habka cusub)",
       "denPratsiZhinkySpechit": "Maalinta Shaqaalaha. Haweenka — dubta wax macaan, raggana ha u sameeyaan wax marwooyinka!",
-      "zVelykodnem2027Bazhaiu": "Ciid Fasax wanaagsan 2027! Dhammaan waxaan idiin rajeynayaa wanaag. Iigu soo dir iimayl cuntada rootiga Easter :)",
+      "zVelykodnem2027Bazhaiu": "Ciid Fasax wanaagsan {{year}}! Dhammaan waxaan idiin rajeynayaa wanaag. Iigu soo dir iimayl cuntada rootiga Easter :)",
       "denSviatohoIuriiaHeorhiia2": "Maalinta St. George (habka hore)",
       "denPamiatiTaPeremohy": "Maalinta Xusuusta iyo Guusha. Maalintaas awowayaashayada awowgood ayaa ka adkaaday faashiistaha. Mid ka mid ah marar yar oo aan siyaasadda si fiican uga hadlo...",
       "denMateriPodiakuiteIm": "Maalinta Hooyada. U mahadceli iyaga inay ku taageereen maalmaha adag, kuwa farxadda lehna ay ka dhigeen kuwo ka sii wanaagsan.",
@@ -2905,7 +2905,7 @@
     "Loader": {
       "v100": "v.{{version}} | Waxaan joogaa Konotop :)",
       "pratsiuieNaBazi": "Waxay ku shaqeysaa:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Xuquuqda oo dhan way xifdisan tahay. Qoraa: TheTurkeyProgramist"
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Xuquuqda oo dhan way xifdisan tahay. Qoraa: TheTurkeyProgramist"
     },
     "CommandsModal": {
       "vveditHelpShchobPobachyty": "Qor /help si aad u aragto amarrada. ↑/↓ — dooro tilmaan, Enter ama Tab — geli. Taariikhda — badhamada ↑/↓ ee goobta agteeda, ama Esc kadibna fallaadhaha.",
@@ -2986,7 +2986,7 @@
       "v100": "v.{{version}} | Waxaan joogaa Konotop :)",
       "pratsiuieNaBaziNatysnit": "Waxay ku shaqeysaa. Riix si aad u qariso toddobaad",
       "pratsiuieNaBazi": "Waxay ku shaqeysaa:",
-      "2026StuxiaVsiPrava": "2026 Stuxia™. Xuquuqda oo dhan way xifdisan tahay. Qoraa: TheTurkeyProgramist",
+      "2026StuxiaVsiPrava": "{{year}} Stuxia™. Xuquuqda oo dhan way xifdisan tahay. Qoraa: TheTurkeyProgramist",
       "natysnitShchobPrykhovatyNa": "Riix si aad u qariso toddobaad"
     },
     "TimezoneModal": {
@@ -3664,8 +3664,11 @@
       "avtoZaDatoiu": "Toos — taariikhda",
       "vesnaLito": "Gu' · Xagaa",
       "klasychnyi": "Caadi",
-      "kosmichnyi": "Cosmic",
-      "litoIZyma": "Xagaaga iyo jiilaalka",
+      "parchment": "Maqaar qoraal",
+      "dragonSakura": "Masduulaa iyo sakura",
+      "classicAbout": "Domino wuxuu akhriyaa wargeys, Kate-na waxay waraabisaa geed, sida dhabta ah",
+      "parchmentAbout": "Domino waa duub qadiimi ah, Kate-na waxaa lagu sawiray ubaxyo Petrykivka",
+      "dragonSakuraAbout": "Domino waa masduulaa cad oo wata seef samurai, Kate-na waxay leedahay ubax sakura iyo koofiyad",
       "osin": "Dayr",
       "zyma": "Jiilaal",
       "uvimkneno": "Shidan",
@@ -4357,6 +4360,18 @@
       "downloadLive": "Soo deji sawir-xilliyeed (sida uu hadda u dhawaaqo)",
       "preparing": "Faylka ayaan diyaarinayaa… {{p}}%",
       "exportFail": "Faylka lama diyaarin karo"
+    },
+    "logoLook": {
+      "garland": "Xilliga ciidda: ilaa 19ka Janaayo calaamadda waxaa ka laalaada nalal qurxin ah",
+      "winter": "Jiilaal: xarfaha baraf baa ku daatay",
+      "spring": "Gu': caleemo ubax iyo balanbaalis ayaa xarfaha ku wareegaya",
+      "summer": "Xagaa: qorraxdu waxay ka ifaysaa xarfaha gadaashooda",
+      "autumn": "Dayr: caleemo ayaa ku soo dhacaya xarfaha",
+      "full": "Maanta waa dayax buuxa: wuxuu ka soo baxay xarfaha gadaashooda",
+      "super": "Maanta waa dayax weyne: Dhulka ayuu u dhow yahay, sidaas darteed calaamaddana wuu ka weyn yahay",
+      "new": "Maanta waa dayax cusub: dayaxa lama arko, laakiin xiddigaha waa la arkaa",
+      "lunar": "Maanta waa dayax madoobaad. Inuu ka muuqdo meeshaada, ka eeg qaybta «{{tab}}»",
+      "solar": "Maanta waa qorrax madoobaad: Dayaxu wuxuu qarinayaa Qorraxda. Inay ka muuqato meeshaada, ka eeg qaybta «{{tab}}»"
     },
     "PixelFestive": {
       "title": "Muuqaal pixel dabaaldeg",
