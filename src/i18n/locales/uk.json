@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Шаблони",
+    "groupThemes": "Готові теми",
+    "groupStyle": "Що змінити",
+    "ink": "Чорнило і папір",
+    "inkHint": "Рваний папір, рукопис, старі мапи",
+    "sakura": "Бамбук і сакура",
+    "sakuraHint": "Бамбук, пелюстки й панда",
+    "locked": "«{{name}}» — готова тема, вона не змінюється. Щоб редагувати, виберіть шаблон.",
+    "edit": "Редагувати в шаблоні",
+    "detach": "Прибрати тему з шаблону",
+    "volume": "Звуки кнопок у темах",
+    "volumeHint": "Шурхіт паперу або бамбук і струни кото. 0% — без звуку."
+  },
   "hero": {
     "language": "Мова",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Без змін",
       "dekoratyvnyiShablon1": "Декоративний шаблон 1",
       "dekoratyvnyiShablon2": "Декоративний шаблон 2",
+      "dekoratyvnyiShablon3": "Декоративний шаблон 3",
       "kursorZobrazhennia": "курсор-зображення",
       "rozmirKursora": "розмір курсора",
       "zvukNatyskanniaBilsheNe": "звук натискання (більше не діє)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Змінюйте їх просто тут або натисніть назву, щоб перейти до її розділу.",
       "nichohoNeZnaideno": "Нічого не знайдено",
       "zaZapytom": "За запитом «",
+      "pokazanoDlia": "Показано для",
       "nemaieNalashtuvanSprobuiteInshe": "» немає налаштувань. Спробуйте інше слово.",
       "bezpekaTaPerepryviazkaAkauntu": "Безпека та переприв'язка акаунту",
       "pryviazkaGoogleAkauntuZmina": "Прив'язка Google-акаунту, зміна пошти та пароля для входу в профіль",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Пікселізація:",
       "noviFonyZWikimedia": "Нові фони з Wikimedia Commons",
       "bibliotekaZobrazhen": "Бібліотека зображень",
+      "pleilystyFoto": "Плейлисти фото",
       "filtrNaiavnykhFonivZa": "Фільтр наявних фонів за назвою",
       "filtrNaiavnykhFonivZa2": "Фільтр наявних фонів за назвою...",
       "katehoriia": "Категорія:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Цей браузер не отримує сповіщень із закритого сайту"
     },
     "DecoratorModal": {
+      "skelet": "Скелет",
+      "nazhyvo": "Наживо",
+      "onovyty": "Оновити",
+      "elementZblyzka": "Елемент зблизька",
+      "oryhinalNeZminiuietsia": "«Оригінал» не змінюється. Щоб редагувати, виберіть шаблон.",
       "kolirTekstu": "Колір тексту",
       "zminiuieKolirShryftuElementa": "Змінює колір шрифту елемента",
       "kolirFonu": "Колір фону",

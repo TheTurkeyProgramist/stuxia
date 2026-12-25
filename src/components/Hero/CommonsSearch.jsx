@@ -212,7 +212,7 @@ const SearchField = styled.label`
   svg {
     position: absolute;
     left: 12px;
-    color: var(--bm-accent-text, #ffb36c);
+    color: var(--bm-accent-text, var(--brand-amber));
     pointer-events: none;
   }
   input {
@@ -228,7 +228,7 @@ const SearchField = styled.label`
     outline: none;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
     &::placeholder { color: var(--bm-muted, #7d8191); }
-    &:focus { border-color: #ffb36c; box-shadow: 0 0 12px rgba(255, 179, 108, 0.25); }
+    &:focus { border-color: var(--brand-amber); box-shadow: 0 0 12px rgba(255, 179, 108, 0.25); }
   }
 `;
 
@@ -303,8 +303,8 @@ const FilterToggle = styled.label`
   cursor: pointer;
   input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   svg { width: 18px; height: 18px; }
-  &:has(input:checked) { color: #17120d; background: linear-gradient(135deg, #ffca91, #ff9d48); border-color: #ffb36c; }
-  &:has(input:focus-visible) { outline: 2px solid #00afce; outline-offset: 2px; }
+  &:has(input:checked) { color: #17120d; background: linear-gradient(135deg, #ffca91, #ff9d48); border-color: var(--brand-amber); }
+  &:has(input:focus-visible) { outline: 2px solid var(--brand-cyan); outline-offset: 2px; }
 `;
 
 const Carousel = styled.div`
@@ -339,11 +339,11 @@ const ArrowButton = styled.button`
   border-radius: 6px;
   border: 1px solid rgba(255, 179, 108, 0.35);
   background: rgba(255, 179, 108, 0.1);
-  color: var(--bm-accent-text, #ffb36c);
+  color: var(--bm-accent-text, var(--brand-amber));
   font-size: 22px;
   cursor: pointer;
   &:hover { background: rgba(255, 179, 108, 0.25); }
-  &:focus-visible { outline: 2px solid #00afce; outline-offset: -3px; }
+  &:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: -3px; }
 `;
 
 const Chip = styled.button`
@@ -361,8 +361,8 @@ const Chip = styled.button`
   color: var(--bm-nav-text, #d8dae0);
   font-size: 10px;
   cursor: pointer;
-  svg { width: 18px; height: 18px; color: var(--bm-accent-text, #ffb36c); }
-  &:hover { border-color: #ffb36c; color: var(--bm-text, #fff); }
+  svg { width: 18px; height: 18px; color: var(--bm-accent-text, var(--brand-amber)); }
+  &:hover { border-color: var(--brand-amber); color: var(--bm-text, #fff); }
 `;
 
 const Grid = styled.div`
@@ -452,7 +452,7 @@ const ZoomButton = styled.button`
   cursor: pointer;
   svg { width: 17px; height: 17px; }
   span { color: #fff; }
-  &:hover { border-color: #ffb36c; }
+  &:hover { border-color: var(--brand-amber); }
 `;
 
 const Spinner = styled(FiLoader)`

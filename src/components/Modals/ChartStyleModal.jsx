@@ -7,6 +7,7 @@ import { MdOutlineFormatColorFill, MdScatterPlot, MdNumbers } from "react-icons/
 import { CURVES, DASHES, WIDTH_MIN, WIDTH_MAX, DIM_MAX, DEFAULT_DIM, WIND_LABELS } from "../../utils/chartLineStyles.js";
 
 import i18n from "../../i18n/i18n.js";
+import { Row12 } from "../shared/Layout.jsx";
 /* ---------- Мінімалістичний вигляд: менше рамок, сегментовані групи, тонкі повзунки ---------- */
 
 const ModalOverlay = styled.div`
@@ -72,7 +73,7 @@ const TitleIcon = styled.span`
   height: 32px;
   border-radius: 9px;
   font-size: 18px;
-  color: #00eeff;
+  color: var(--brand-ice);
   background: rgba(0, 238, 255, 0.1);
   flex-shrink: 0;
 `;
@@ -157,7 +158,7 @@ const AllCardsToggle = styled.label`
     transition: left 0.2s ease;
   }
   &:focus-within .switch {
-    outline: 2px solid #00eeff;
+    outline: 2px solid var(--brand-ice);
     outline-offset: 2px;
   }
 `;
@@ -432,7 +433,7 @@ const DoneButton = styled.button`
   border-radius: 9px;
   cursor: pointer;
   border: none;
-  background: #00eeff;
+  background: var(--brand-ice);
   color: #04212a;
   &:hover {
     background: #5cf4ff;
@@ -528,9 +529,25 @@ const CurveSwatch = ({ curve, color }) => (
 
 const dimLabel = (v) => (v === 0 ? i18n.t("modals.ChartStyleModal.skhovaty") : `${Math.round(v * 100)}%`);
 
+const SliderRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+`;
+const DialogTitle = styled.h3`
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+`;
+const DialogHint = styled.div`
+  font-size: 12px;
+  opacity: 0.55;
+  margin-top: 2px;
+`;
+
 // Прозорість лінії, коли її вимкнено в легенді
 const DimSlider = ({ value, color, label, onChange }) => (
-  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+  <SliderRow>
     <Slider
       min={0}
       max={DIM_MAX * 100}
@@ -543,7 +560,7 @@ const DimSlider = ({ value, color, label, onChange }) => (
     <WidthValue $color={color} style={{ minWidth: "56px", opacity: value === 0 ? 0.7 : 1 }}>
       {dimLabel(value)}
     </WidthValue>
-  </div>
+  </SliderRow>
 );
 
 const DashSwatch = ({ dashKey, color }) => (
@@ -653,7 +670,7 @@ const ChartStyleModal = ({
 
         <Row>
           <span className="name">{i18n.t("modals.ChartStyleModal.tovshchyna")}</span>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <SliderRow>
             <Slider
               min={WIDTH_MIN}
               max={WIDTH_MAX}
@@ -664,7 +681,7 @@ const ChartStyleModal = ({
               onChange={(v) => set({ width: v })}
             />
             <WidthValue $color={l.color}>{s.width} px</WidthValue>
-          </div>
+          </SliderRow>
         </Row>
 
         {s.dimOpacity !== undefined && (
@@ -736,17 +753,17 @@ const ChartStyleModal = ({
         onClick={(e) => e.stopPropagation()}
       >
         <Header $isDarkMode={isDarkMode}>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+          <Row12>
             <TitleIcon>
               <BiPalette />
             </TitleIcon>
             <div>
-              <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 700 }}>{title}</h3>
-              <div style={{ fontSize: "12px", opacity: 0.55, marginTop: "2px" }}>
+              <DialogTitle>{title}</DialogTitle>
+              <DialogHint>
                 {i18n.t("modals.ChartStyleModal.formaTypITovshchyna")}
-              </div>
+              </DialogHint>
             </div>
-          </div>
+          </Row12>
           <CloseButton onClick={onClose} aria-label={i18n.t("modals.ChartStyleModal.zakryty")}>
             <FaTimes />
           </CloseButton>

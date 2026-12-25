@@ -211,7 +211,9 @@ const LimitNote = styled.div`
 const activeRing = (p) =>
   `0 0 0 2px ${p.$isDarkMode ? "#1a1b21" : "#fff"}, 0 0 0 4px ${p.$isDarkMode ? "#fff" : "#111"}`;
 
-const AccentDot = styled.button`
+// data-skin-raw і --skin-raw: зразок кольору готові теми не перефарбовують
+const AccentDot = styled.button.attrs({ "data-skin-raw": "" })`
+  --skin-raw: 1;
   position: relative;
   flex: 0 0 auto;
   width: ${DOT}px;
@@ -235,16 +237,16 @@ const AccentDot = styled.button`
   ${(p) =>
     p.$pop &&
     css`
-      animation: ${popIn} 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: ${popIn} 0.35s var(--ease-out) both;
     `}
   &:hover { transform: scale(1.12); }
   &:active { transform: scale(0.94); }
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 4px;
   }
   & > svg {
-    animation: ${popIn} 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: ${popIn} 0.3s var(--ease-out) both;
   }
   ${noMotion}
 `;
@@ -318,7 +320,7 @@ const Editor = styled.div`
   animation: ${(p) =>
     p.$closing
       ? css`${editorOut} 0.2s ease-in forwards`
-      : css`${editorIn} 0.28s cubic-bezier(0.22, 1, 0.36, 1) both`};
+      : css`${editorIn} 0.28s var(--ease-out) both`};
   ${noMotion}
 `;
 
@@ -336,7 +338,7 @@ const SvArea = styled.div`
     hsl(${(p) => p.$hue}, 100%, 50%);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;
@@ -383,7 +385,7 @@ const HueRange = styled.input`
     ${rangeThumb}
   }
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 3px;
   }
 `;
@@ -419,7 +421,7 @@ const HexInput = styled.input`
   text-transform: uppercase;
   transition: border-color 0.15s ease;
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 1px;
   }
 `;
@@ -457,7 +459,7 @@ const EditorBtn = styled.button`
     transform: translateY(0);
   }
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
   ${noMotion}

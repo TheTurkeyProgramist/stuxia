@@ -197,7 +197,7 @@ const Retry = styled.button`
   align-self: flex-start;
   padding: 5px 12px;
   border-radius: 6px;
-  border: 1px solid #00eeff;
+  border: 1px solid var(--brand-ice);
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -706,7 +706,7 @@ const LoadButton = styled.button`
   align-self: flex-start;
   padding: 8px 14px;
   border-radius: 8px;
-  border: 1px solid #00eeff;
+  border: 1px solid var(--brand-ice);
   background: rgba(0, 238, 255, 0.12);
   color: inherit;
   font: inherit;

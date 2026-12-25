@@ -123,7 +123,7 @@ const Option = styled.button`
 
   &:hover {
     transform: translateY(-1px);
-    border-color: #ffb36c;
+    border-color: var(--brand-amber);
     background: ${(props) =>
       props.$isDarkMode ? "rgba(255,179,108,0.12)" : "rgba(255,179,108,0.16)"};
 

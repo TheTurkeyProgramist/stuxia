@@ -68,7 +68,7 @@ const Title = styled.h3`
   font-size: 18px;
   font-weight: 800;
   line-height: 1.15;
-  color: #00ffe5;
+  color: var(--brand-aqua);
   ${(p) => !p.$isDarkMode && "color: #007a70;"}
 `;
 
@@ -116,7 +116,7 @@ const Btn = styled.button`
   padding: 8px 16px;
   border-radius: 999px;
   cursor: pointer;
-  border: 2px solid #00ffe5;
+  border: 2px solid var(--brand-aqua);
   color: ${(p) => (p.$primary ? "#001014" : "inherit")};
   background: ${(p) => (p.$primary ? "#00ffe5" : "transparent")};
   transition: background 0.15s ease, color 0.15s ease;

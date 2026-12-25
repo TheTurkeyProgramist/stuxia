@@ -129,7 +129,7 @@ const CloseButton = styled.button`
   color: ${(props) => (props.$isDarkMode ? "#f5f5f5" : "#000000")};
   transition: background 0.2s ease, color 0.2s ease;
   &:hover {
-    color: #ffb36c;
+    color: var(--brand-amber);
     background: ${(props) => (props.$isDarkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)")};
   }
 `;
@@ -142,7 +142,7 @@ const Title = styled.h3`
   color: ${(props) => (props.$isDarkMode ? "#fff" : "#1b1b1b")};
   width: 100%;
   font-size: 2rem;
-  background: linear-gradient(135deg, #ffb36c, #ff7a59, #7ac7ff);
+  background: linear-gradient(135deg, var(--brand-amber), #ff7a59, #7ac7ff);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -176,13 +176,13 @@ const Input = styled.input`
   }
   &:focus {
     outline: none;
-    border-color: #ffb36c;
+    border-color: var(--brand-amber);
     box-shadow: 0 0 0 3px rgba(255, 179, 108, 0.2);
   }
 `;
 
 const SubmitButton = styled.button`
-  background: linear-gradient(135deg, #ffb36c 0%, #ff8d6c 100%);
+  background: linear-gradient(135deg, var(--brand-amber) 0%, #ff8d6c 100%);
   color: ${(props) => (props.$isDarkMode ? "#181818" : "#111")};
   font-weight: 800;
   padding: 14px 16px;
@@ -229,7 +229,7 @@ const CheckboxRow = styled.div`
   padding: 4px 2px;
 
   input {
-    accent-color: #ffb36c;
+    accent-color: var(--brand-amber);
     width: 15px;
     height: 15px;
   }
@@ -241,7 +241,7 @@ const TermsBtn = styled.button`
   border: none;
   background: none;
   font: inherit;
-  color: #ffb36c;
+  color: var(--brand-amber);
   text-decoration: underline;
   cursor: pointer;
   font-weight: bold;

@@ -189,7 +189,7 @@ const modeSwapIn = keyframes`
   to { opacity: 1; transform: none; }
 `;
 const modeSwapAnimation = css`
-  animation: ${modeSwapIn} 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: ${modeSwapIn} 260ms var(--ease-out) backwards;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
@@ -377,6 +377,26 @@ const AiModalBody = styled.div`
 // Кеш blob URL для відео-рядків — зберігає між монтуваннями, уникає повторних fetch
 const videoBlobCache = new Map();
 
+// &&& — сильніше за вкладені правила батьків (як раніше інлайн-стиль)
+const CoverImg = styled.img`
+  &&& {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+`;
+const HiddenSvg = styled.svg`
+  position: absolute;
+  pointer-events: none;
+  visibility: hidden;
+`;
+const HeroTopLayer = styled.div`
+  margin-top: 0px;
+  z-index: 90;
+  width: 100%;
+`;
+
 const BgLayer = React.memo((props) => {
   const {
     $image,
@@ -538,7 +558,7 @@ const BgLayer = React.memo((props) => {
         {known ? (
           <WallpaperScene src={$image} />
         ) : (
-          <img src={DEFAULT_HERO_BG} alt={i18n.t("ui.Hero.heroiskyiFon")} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+          <CoverImg src={DEFAULT_HERO_BG} alt={i18n.t("ui.Hero.heroiskyiFon")} />
         )}
       </BgLayerStyled>
     );
@@ -925,7 +945,7 @@ const CoordinateSearchButton = styled.button`
     transform: scale(0.97);
   }
   &:focus-visible {
-    outline: 2px solid #00ffe5;
+    outline: 2px solid var(--brand-aqua);
     outline-offset: 2px;
   }
   &:disabled {
@@ -948,7 +968,7 @@ const CoordinateSearchButton = styled.button`
     backdrop-filter: blur(12px);
 
     &:hover:not(:disabled) {
-      border-color: #00ffe5;
+      border-color: var(--brand-aqua);
       box-shadow: 0 0 0 4px rgba(0, 255, 229, 0.12);
     }
   }
@@ -1784,7 +1804,7 @@ const DateButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;
@@ -2820,14 +2840,9 @@ const Hero = ({
 
   return (
     <HeroDiv>
-      <svg
+      <HiddenSvg
         width="0"
         height="0"
-        style={{
-          position: "absolute",
-          pointerEvents: "none",
-          visibility: "hidden",
-        }}
       >
         <filter id="pixelate-hero" x="0" y="0" width="100%" height="100%">
           <feFlood x="0" y="0" height="1" width="1" />
@@ -2839,7 +2854,7 @@ const Hero = ({
           <feComposite in="SourceGraphic" in2="tiles" operator="in" />
           <feMorphology operator="dilate" radius={heroBgPixelation} />
         </filter>
-      </svg>
+      </HiddenSvg>
       {bgReady && (<>
       <BgLayer
         $isStickyBgMode={isStickyBgMode}
@@ -2966,7 +2981,7 @@ const Hero = ({
                   data-form-type="other"
                   data-lpignore="true"
                 />
-                <SearchBorder aria-hidden="true" focusable="false">
+                <SearchBorder data-skin-hide="" aria-hidden="true" focusable="false">
                   <defs>
                     <SearchBorderGradient id="search-border-gradient" />
                     <filter
@@ -3255,11 +3270,11 @@ const Hero = ({
         </BrowserSearchPanel>
         {/* width: 100% — інакше обгортка стискалась до ширини напису «Шукаємо новини…»,
             а після завантаження розширювалась під карусель (зсув макета) */}
-        <div style={{ marginTop: "0px", zIndex: 90, width: "100%" }}>
+        <HeroTopLayer>
           <React.Suspense fallback={<NewsLazyPlaceholder aria-hidden="true" />}>
             <News user={user} isDarkMode={isDarkMode} isStickyBgMode={isStickyBgMode} />
           </React.Suspense>
-        </div>
+        </HeroTopLayer>
       </DelayedContent>
       {bgModalMounted && (
       <ModalSuspense active={isModalOpen} onCancel={() => setIsModalOpen(false)}>

@@ -140,7 +140,7 @@ const ShopHeader = styled.div`
 const ShopTitle = styled.h2`
   margin: 0;
   min-width: 0;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -241,7 +241,7 @@ const FundsHeader = styled.div`
 
 const FundsTitle = styled.h3`
   margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: 18px;
   letter-spacing: 1px;
   color: #b8f5cf;
@@ -329,7 +329,7 @@ const ExpandPill = styled.span`
 
 const InviteTitle = styled.h3`
   margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: 16px;
   font-weight: normal;
   color: #ffe3ee;
@@ -344,7 +344,7 @@ const InviteTitle = styled.h3`
     cursor: pointer;
   }
   button:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;
@@ -399,7 +399,7 @@ const LinkAction = styled.button`
     background: ${(p) => (p.$primary ? "#ffc9de" : "rgba(255, 179, 209, 0.12)")};
   }
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: -2px;
   }
 `;
@@ -441,7 +441,7 @@ const RefreshButton = styled.button`
     cursor: wait;
   }
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;
@@ -504,7 +504,7 @@ const RulesToggle = styled.button`
     opacity: 1;
   }
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;
@@ -838,7 +838,7 @@ const RowContent = styled.div`
 `;
 
 const FundName = styled.div`
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-weight: bold;
   letter-spacing: 0.5px;
   font-size: 15px;
@@ -929,7 +929,7 @@ const InformerCard = styled.section`
     align-items: center;
     gap: 8px;
     margin: 0;
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: var(--font-serif);
     font-size: 16px;
     font-weight: normal;
     color: #e3fffb;
@@ -978,7 +978,7 @@ const InformerCard = styled.section`
     background: #8ffaee;
   }
   button:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;

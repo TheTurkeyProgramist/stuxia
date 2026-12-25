@@ -152,7 +152,7 @@ const Heading = styled.h2`
 
   & > svg {
     font-size: 16px;
-    color: #00ffe5;
+    color: var(--brand-aqua);
     flex: none;
   }
 `;

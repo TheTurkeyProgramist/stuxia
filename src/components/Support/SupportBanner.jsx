@@ -72,7 +72,7 @@ const DonateLink = styled.a`
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  &:focus-visible { outline: 2px solid #00afce; outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 2px; }
 `;
 
 const GhostBtn = styled.button`
@@ -86,7 +86,7 @@ const GhostBtn = styled.button`
   padding: 4px;
   white-space: nowrap;
   &:hover { opacity: 1; }
-  &:focus-visible { outline: 2px solid #00afce; outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 2px; }
 `;
 
 const CloseBtn = styled.button`
@@ -99,7 +99,7 @@ const CloseBtn = styled.button`
   line-height: 1;
   padding: 4px 6px;
   &:hover { opacity: 1; }
-  &:focus-visible { outline: 2px solid #00afce; outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 2px; }
 `;
 
 const SupportBanner = ({ isDarkMode, user, onOpenDetails }) => {

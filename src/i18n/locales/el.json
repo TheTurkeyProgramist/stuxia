@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Πρότυπα",
+    "groupThemes": "Έτοιμα θέματα",
+    "groupStyle": "Τι να αλλάξετε",
+    "ink": "Μελάνι και χαρτί",
+    "inkHint": "Σκισμένο χαρτί, χειρόγραφο, παλιοί χάρτες",
+    "sakura": "Μπαμπού και σακούρα",
+    "sakuraHint": "Μπαμπού, πέταλα και ένα πάντα",
+    "locked": "Το «{{name}}» είναι έτοιμο θέμα και δεν αλλάζει. Για επεξεργασία, επιλέξτε ένα πρότυπο.",
+    "edit": "Επεξεργασία σε πρότυπο",
+    "detach": "Αφαίρεση θέματος από το πρότυπο",
+    "volume": "Ήχοι κουμπιών στα θέματα",
+    "volumeHint": "Θρόισμα χαρτιού ή μπαμπού και χορδές κότο. 0% σημαίνει σίγαση."
+  },
   "hero": {
     "language": "Γλώσσα",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Χωρίς αλλαγές",
       "dekoratyvnyiShablon1": "Διακοσμητικό πρότυπο 1",
       "dekoratyvnyiShablon2": "Διακοσμητικό πρότυπο 2",
+      "dekoratyvnyiShablon3": "Διακοσμητικό πρότυπο 3",
       "kursorZobrazhennia": "εικόνα δείκτη",
       "rozmirKursora": "μέγεθος δείκτη",
       "zvukNatyskanniaBilsheNe": "ήχος κλικ (δεν λειτουργεί πια)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Άλλαξέ τες εδώ ή κάνε κλικ σε ένα όνομα για να πας στην ενότητά του.",
       "nichohoNeZnaideno": "Δεν βρέθηκε τίποτα",
       "zaZapytom": "Για «",
+      "pokazanoDlia": "Αποτελέσματα για",
       "nemaieNalashtuvanSprobuiteInshe": "» δεν υπάρχουν ρυθμίσεις. Δοκίμασε άλλη λέξη.",
       "bezpekaTaPerepryviazkaAkauntu": "Ασφάλεια και επανασύνδεση λογαριασμού",
       "pryviazkaGoogleAkauntuZmina": "Σύνδεση λογαριασμού Google, αλλαγή email και κωδικού για σύνδεση στο προφίλ",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Εικονοστοιχείωση:",
       "noviFonyZWikimedia": "Νέα φόντα από το Wikimedia Commons",
       "bibliotekaZobrazhen": "Βιβλιοθήκη εικόνων",
+      "pleilystyFoto": "Λίστες φωτογραφιών",
       "filtrNaiavnykhFonivZa": "Φιλτράρισμα φόντων κατά όνομα",
       "filtrNaiavnykhFonivZa2": "Φιλτράρισμα φόντων κατά όνομα...",
       "katehoriia": "Κατηγορία:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Αυτό το πρόγραμμα περιήγησης δεν λαμβάνει ειδοποιήσεις από κλειστό ιστότοπο"
     },
     "DecoratorModal": {
+      "skelet": "Δομή",
+      "nazhyvo": "Ζωντανά",
+      "onovyty": "Ανανέωση",
+      "elementZblyzka": "Το στοιχείο από κοντά",
+      "oryhinalNeZminiuietsia": "Το «Πρωτότυπο» δεν αλλάζει. Για επεξεργασία, επιλέξτε ένα πρότυπο.",
       "kolirTekstu": "Χρώμα κειμένου",
       "zminiuieKolirShryftuElementa": "Αλλάζει το χρώμα γραμματοσειράς του στοιχείου",
       "kolirFonu": "Χρώμα φόντου",

@@ -2,6 +2,7 @@
 // Дані картки зберігаються з кодом погоди та ISO-датою, тож підписи можна перебудувати
 // будь-коли (наприклад, після зміни мови) — див. relocalizeCard.
 import i18n from "../i18n/i18n.js";
+import { formatDate } from "./intlCache.js";
 
 let forcedLng = null;
 const t = (key) => i18n.t(`weatherText.${key}`, forcedLng ? { lng: forcedLng } : undefined);
@@ -61,11 +62,11 @@ export const isRainCode = (code) =>
 const isoNoon = (iso) => new Date(`${String(iso).slice(0, 10)}T12:00:00`);
 
 export const formatShortDate = (iso) =>
-  isoNoon(iso).toLocaleDateString(dateLocale(), { day: "numeric", month: "2-digit" });
+  formatDate(isoNoon(iso), dateLocale(), { day: "numeric", month: "2-digit" });
 export const formatWeekdayShort = (iso) =>
-  isoNoon(iso).toLocaleDateString(dateLocale(), { weekday: "short" });
+  formatDate(isoNoon(iso), dateLocale(), { weekday: "short" });
 export const formatDayMonth = (date) =>
-  date.toLocaleDateString(dateLocale(), { day: "2-digit", month: "2-digit" });
+  formatDate(date, dateLocale(), { day: "2-digit", month: "2-digit" });
 
 // Вихідний за датою (сб/нд), незалежно від мови підпису
 export const isWeekendIso = (iso) => {

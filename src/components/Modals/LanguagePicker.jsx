@@ -13,6 +13,7 @@ import { saveChosenLanguage } from '../../i18n/i18n.js';
 import { getActivePack, activatePack } from '../../i18n/customPacks.js';
 import CustomLangPacks from './CustomLangPacks.jsx';
 import '../../../src/i18n/i18n.css';
+import { BlackStage } from "../shared/Layout.jsx";
 
 // ── Styled Components ──────────────────────────────────────────────────────────
 
@@ -33,7 +34,7 @@ const SearchRow = styled.div`
   transition: border-color 0.15s;
 
   &:focus-within {
-    border-color: var(--lm-accent, #60cdff);
+    border-color: var(--lm-accent, var(--brand-sky));
     box-shadow: 0 0 0 2px rgba(var(--lm-accent-rgb, 96, 205, 255), 0.15);
   }
 `;
@@ -145,7 +146,7 @@ const ZoomButton = styled.button`
   &:hover,
   &:focus-visible {
     background: rgba(0, 0, 0, 0.75);
-    border-color: var(--lm-accent, #60cdff);
+    border-color: var(--lm-accent, var(--brand-sky));
   }
 `;
 
@@ -166,6 +167,45 @@ const viewerBtn = {
   gap: '6px',
 };
 
+const SceneTitle = styled.div`
+  position: absolute;
+  top: 12px;
+  inset-inline-start: 16px;
+  z-index: 5;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.7);
+`;
+const SceneSubtitle = styled.span`
+  margin-inline-start: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0.85;
+`;
+const SceneActions = styled.div`
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+`;
+const ClearSearchBtn = styled.button`
+  background: none;
+  border: none;
+  color: var(--lm-muted, #8a8a90);
+  cursor: pointer;
+  padding: 0;
+  font-size: 14px;
+`;
+const EmptyNote = styled.div`
+  color: var(--lm-muted, #8a8a90);
+  font-size: 13px;
+  text-align: center;
+  padding: 20px;
+`;
+
 // Сцена мови на весь екран (портал у body, як перегляд живих шпалер)
 const SceneFullscreen = ({ lang, active, onSelect, onClose }) => {
   const { t } = useTranslation();
@@ -182,34 +222,23 @@ const SceneFullscreen = ({ lang, active, onSelect, onClose }) => {
   }, [onClose]);
 
   return createPortal(
-    <div
+    <BlackStage
       role="dialog"
       aria-modal="true"
       aria-label={t('ui.BgModal.naVesEkran2', { label: lang.nativeName })}
       onClick={onClose}
-      style={{ position: 'fixed', inset: 0, background: '#000', zIndex: 300000 }}
     >
       <LanguageScene code={lang.code} />
-      <div
-        style={{
-          position: 'absolute',
-          top: '12px',
-          insetInlineStart: '16px',
-          zIndex: 5,
-          color: '#fff',
-          fontSize: '18px',
-          fontWeight: 700,
-          textShadow: '0 1px 6px rgba(0,0,0,0.7)',
-        }}
+      <SceneTitle
       >
         {lang.nativeName}
         {lang.code !== 'en' && (
-          <span style={{ marginInlineStart: '8px', fontSize: '14px', fontWeight: 500, opacity: 0.85 }}>
+          <SceneSubtitle>
             ({lang.name})
-          </span>
+          </SceneSubtitle>
         )}
-      </div>
-      <div style={{ position: 'absolute', top: '12px', insetInlineEnd: '12px', zIndex: 5, display: 'flex', gap: '8px' }}>
+      </SceneTitle>
+      <SceneActions>
         {!active && (
           <button
             type="button"
@@ -227,8 +256,8 @@ const SceneFullscreen = ({ lang, active, onSelect, onClose }) => {
         <button type="button" style={viewerBtn} onClick={onClose} aria-label={t('common.close')}>
           <FiX aria-hidden="true" />
         </button>
-      </div>
-    </div>,
+      </SceneActions>
+    </BlackStage>,
     document.body
   );
 };
@@ -307,7 +336,7 @@ const RtlBadge = styled.span`
   background: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  color: #ffb36c;
+  color: var(--brand-amber);
   text-shadow: none;
   border: 1px solid rgba(255, 179, 108, 0.45);
   border-radius: 6px;
@@ -326,7 +355,7 @@ const ActiveCheck = styled.div`
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--lm-accent, #60cdff);
+  background: var(--lm-accent, var(--brand-sky));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -353,13 +382,13 @@ const InfoNote = styled.div`
   line-height: 1.4;
 
   a {
-    color: var(--lm-rtl, #ffb36c);
+    color: var(--lm-rtl, var(--brand-amber));
     text-underline-offset: 3px;
   }
   svg {
     flex-shrink: 0;
     font-size: 20px;
-    color: var(--lm-rtl, #ffb36c);
+    color: var(--lm-rtl, var(--brand-amber));
   }
 `;
 
@@ -411,19 +440,11 @@ const LanguagePicker = () => {
           spellCheck={false}
         />
         {search && (
-          <button
+          <ClearSearchBtn
             onClick={() => setSearch('')}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--lm-muted, #8a8a90)',
-              cursor: 'pointer',
-              padding: '0',
-              fontSize: '14px',
-            }}
           >
             ×
-          </button>
+          </ClearSearchBtn>
         )}
       </SearchRow>
 
@@ -490,9 +511,9 @@ const LanguagePicker = () => {
 
       {/* No results */}
       {filteredLanguages.length === 0 && (
-        <div style={{ color: 'var(--lm-muted, #8a8a90)', fontSize: '13px', textAlign: 'center', padding: '20px' }}>
+        <EmptyNote>
           {t('settings.language.noResults')}: "{search}"
-        </div>
+        </EmptyNote>
       )}
       {fullscreenLang && (
         <SceneFullscreen

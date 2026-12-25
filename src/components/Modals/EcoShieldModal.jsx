@@ -6,6 +6,7 @@ import { FaShieldAlt, FaSnowflake, FaSun, FaCloudRain, FaTint, FaTimes, FaCheck,
 import i18n from "../../i18n/i18n.js";
 import { isEcoDone, toggleEcoDone, ecoTotal, readRainLog, addRainEntry, fetchEcoQuest, deviceNowKey } from "../../utils/ecoQuests";
 import { fetchEcoStats, syncEco, isEcoSignedIn, getGroup, setGroup, normGroup } from "../../utils/ecoCloud";
+import styled from "styled-components";
 
 const t = (key, opts) => i18n.t(`newsWeather.dailyTips.${key}`, opts);
 const QUESTS = [
@@ -51,6 +52,81 @@ const readSel = () => {
     return null;
   }
 };
+
+const EcoBackdrop = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(4px);
+  z-index: 3000;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+`;
+const EcoHead = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 22px;
+`;
+const EcoIntro = styled.div`
+  opacity: 0.85;
+  font-size: 17px;
+  margin-top: 4px;
+`;
+const EcoStats = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+`;
+const EcoStatLabel = styled.div`
+  font-size: 16px;
+  opacity: 0.9;
+  margin-top: 4px;
+`;
+const EcoStatsNote = styled.div`
+  font-size: 14px;
+  opacity: 0.7;
+  margin-top: 10px;
+`;
+const EcoGroupForm = styled.div`
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+`;
+const EcoLoginNote = styled.div`
+  font-size: 14px;
+  opacity: 0.75;
+  margin-top: 8px;
+`;
+const EcoButtons = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+`;
+const EcoHint = styled.div`
+  font-size: 14px;
+  opacity: 0.7;
+  margin-top: 12px;
+`;
+const EcoCards = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+`;
+const EcoCardHead = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 14px;
+`;
+const EcoCardText = styled.div`
+  font-size: 14px;
+  opacity: 0.65;
+  margin: 10px 0 16px;
+  flex: 1;
+`;
 
 // «Екодії»: за прогнозом обраних міст підказують безпечні дії; виконані рахуються в спільних цифрах.
 export default function EcoShieldModal({ isDarkMode, onClose }) {
@@ -185,7 +261,7 @@ export default function EcoShieldModal({ isDarkMode, onClose }) {
   `;
 
   return createPortal(
-    <div className="eco-modal" style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", backdropFilter: "blur(4px)", zIndex: 3000, display: "flex", justifyContent: "center", alignItems: "stretch" }} onClick={onClose}>
+    <EcoBackdrop className="eco-modal" onClick={onClose}>
       <style>{css}</style>
       <div
         role="dialog"
@@ -194,24 +270,24 @@ export default function EcoShieldModal({ isDarkMode, onClose }) {
         style={{ background: bg, color: fg, padding: "24px clamp(16px, 4vw, 56px) 40px", width: "100%", height: "100%", overflowY: "auto", boxSizing: "border-box", fontSize: 17, lineHeight: 1.55 }}
       >
         <div className="eco-wrap" style={{ maxWidth: 1240, margin: "0 auto" }}>
-          <div style={{ display: "flex", alignItems: "flex-start", gap: 16, marginBottom: 22 }}>
+          <EcoHead>
             <div style={{ width: 64, height: 64, borderRadius: 18, background: `${GREEN}22`, display: "grid", placeItems: "center", flexShrink: 0 }}>
               <FaShieldAlt size={34} color={GREEN} />
             </div>
             <div style={{ flex: 1 }}>
               <div style={{ fontWeight: 800, fontSize: 30, color: GREEN, lineHeight: 1.2 }}>{t("ecoModalTitle")}</div>
-              <div style={{ opacity: 0.85, fontSize: 17, marginTop: 4 }}>{t("ecoModalIntro")}</div>
+              <EcoIntro>{t("ecoModalIntro")}</EcoIntro>
             </div>
             <button type="button" className="eco-btn" onClick={onClose} aria-label={t("ecoClose")} style={{ background: card, border: "none", color: fg, cursor: "pointer", width: 48, height: 48, borderRadius: 14, display: "grid", placeItems: "center" }}>
               <FaTimes size={22} />
             </button>
-          </div>
+          </EcoHead>
 
           <div style={{ ...section, border: `1px solid ${GREEN}55` }}>
             <div style={h}>
               <FaUsers size={24} color={GREEN} /> {t("ecoStatsTitle")}
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14 }}>
+            <EcoStats>
               {[
                 [t("ecoStatMine"), ecoTotal()],
                 group ? [t("ecoStatGroup", { name: cap(group) }), stats?.group ? stats.group.total : "…", stats?.group ? t("ecoStatPeople", { n: stats.group.people }) : ""] : null,
@@ -221,22 +297,22 @@ export default function EcoShieldModal({ isDarkMode, onClose }) {
                 .map(([label, num, sub]) => (
                   <div key={label} style={{ background: bg, borderRadius: 14, padding: "16px 18px" }}>
                     <div style={{ fontSize: 46, fontWeight: 800, color: GREEN, lineHeight: 1.1 }}>{typeof num === "number" ? fmt(num) : num}</div>
-                    <div style={{ fontSize: 16, opacity: 0.9, marginTop: 4 }}>{label}</div>
+                    <EcoStatLabel>{label}</EcoStatLabel>
                     {sub ? <div style={{ fontSize: 14, opacity: 0.6 }}>{sub}</div> : null}
                   </div>
                 ))}
-            </div>
-            {stats === null && <div style={{ fontSize: 14, opacity: 0.7, marginTop: 10 }}>{t("ecoStatsUnavailable")}</div>}
-            <div style={{ display: "flex", gap: 10, marginTop: 16, flexWrap: "wrap" }}>
+            </EcoStats>
+            {stats === null && <EcoStatsNote>{t("ecoStatsUnavailable")}</EcoStatsNote>}
+            <EcoGroupForm>
               <input style={{ ...input, flex: "1 1 220px" }} maxLength={30} placeholder={t("ecoGroupPlaceholder")} value={groupInput} onChange={(e) => setGroupInput(e.target.value)} />
               <button type="button" className="eco-btn" onClick={saveGroup} style={{ background: "transparent", color: fg, border: `1px solid ${line}`, borderRadius: 10, padding: "11px 20px", cursor: "pointer", fontWeight: 700, fontSize: 16 }}>
                 {t("ecoGroupSave")}
               </button>
-            </div>
-            <div style={{ fontSize: 14, opacity: 0.75, marginTop: 8 }}>
+            </EcoGroupForm>
+            <EcoLoginNote>
               {signedIn === false ? t("ecoNeedLogin") : t("ecoGroupHint")}
               {syncMsg ? ` · ${syncMsg}` : ""}
-            </div>
+            </EcoLoginNote>
           </div>
 
           <div style={section}>
@@ -246,7 +322,7 @@ export default function EcoShieldModal({ isDarkMode, onClose }) {
             {cards.length === 0 ? (
               <div style={{ opacity: 0.7 }}>{t("ecoNoCards")}</div>
             ) : (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+              <EcoButtons>
                 {cards.map((c) => {
                   const on = chosen.some((x) => x.id === c.id);
                   return (
@@ -264,15 +340,15 @@ export default function EcoShieldModal({ isDarkMode, onClose }) {
                     </button>
                   );
                 })}
-              </div>
+              </EcoButtons>
             )}
-            <div style={{ fontSize: 14, opacity: 0.7, marginTop: 12 }}>{t("ecoWhereHint")}</div>
+            <EcoHint>{t("ecoWhereHint")}</EcoHint>
           </div>
 
           <div style={h}>
             <FaTasks size={24} color={GREEN} /> {t("ecoTodoTitle")}
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))", gap: 16, marginBottom: 16 }}>
+          <EcoCards>
             {QUESTS.map(({ id, Icon, color }) => {
               const where = citiesFor(id);
               const active = where.length > 0 || forced === id;
@@ -280,17 +356,17 @@ export default function EcoShieldModal({ isDarkMode, onClose }) {
               const value = where.length ? found[where[0].id].value : 5;
               return (
                 <div key={id} className="eco-q" style={{ background: card, borderRadius: 18, padding: 20, opacity: active || done ? 1 : 0.65, border: `1.5px solid ${active ? color : "transparent"}`, display: "flex", flexDirection: "column" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                  <EcoCardHead>
                     <div style={{ width: 56, height: 56, borderRadius: 16, background: `${color}26`, display: "grid", placeItems: "center", flexShrink: 0 }}>
                       <Icon size={30} color={color} />
                     </div>
                     <div style={{ fontWeight: 800, fontSize: 22 }}>{t(`eco_${id}`)}</div>
-                  </div>
+                  </EcoCardHead>
                   <div style={{ fontSize: 15, fontWeight: 600, margin: "12px 0 6px", color: active ? color : undefined, opacity: active ? 1 : 0.75 }}>
                     {active ? t("ecoActiveIn", { cities: where.map((c) => short(c.name)).join(", ") || "—" }) : loading ? t("ecoChecking") : t("ecoNotNow")}
                   </div>
                   <div style={{ fontSize: 17 }}>{t(`eco_${id}_advice`, { v: value })}</div>
-                  <div style={{ fontSize: 14, opacity: 0.65, margin: "10px 0 16px", flex: 1 }}>{t(`ecoWhen_${id}`)}</div>
+                  <EcoCardText>{t(`ecoWhen_${id}`)}</EcoCardText>
                   <button
                     type="button"
                     className="eco-btn"
@@ -304,17 +380,17 @@ export default function EcoShieldModal({ isDarkMode, onClose }) {
                 </div>
               );
             })}
-          </div>
+          </EcoCards>
 
           <Collapse base={section} icon={<FaCloudRain size={24} color="#4da3ff" />} title={t("ecoRainTitle")}>
             <p style={{ margin: "0 0 12px", opacity: 0.9 }}>{t("ecoRainHint")}</p>
-            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <EcoButtons>
               <input style={{ ...input, width: 150 }} type="number" min="0" step="0.1" inputMode="decimal" placeholder={t("ecoRainMm")} value={mm} onChange={(e) => setMm(e.target.value)} />
               <input style={{ ...input, width: 170 }} type="number" step="0.1" inputMode="decimal" placeholder={t("ecoRainTmin")} value={tmin} onChange={(e) => setTmin(e.target.value)} />
               <button type="button" className="eco-btn" onClick={saveRain} style={{ background: GREEN, color: "#06210f", border: "none", borderRadius: 10, padding: "11px 22px", cursor: "pointer", fontWeight: 800, fontSize: 16 }}>
                 {t("ecoRainSave")}
               </button>
-            </div>
+            </EcoButtons>
             <div style={{ marginTop: 12, fontSize: 15 }}>
               {rainLog.length === 0 ? (
                 <span style={{ opacity: 0.6 }}>{t("ecoRainEmpty")}</span>
@@ -335,7 +411,7 @@ export default function EcoShieldModal({ isDarkMode, onClose }) {
           </Collapse>
         </div>
       </div>
-    </div>,
+    </EcoBackdrop>,
     document.body,
   );
 }

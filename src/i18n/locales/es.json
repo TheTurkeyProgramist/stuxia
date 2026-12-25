@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Plantillas",
+    "groupThemes": "Temas listos",
+    "groupStyle": "Qué cambiar",
+    "ink": "Tinta y papel",
+    "inkHint": "Papel rasgado, manuscrito, mapas antiguos",
+    "sakura": "Bambú y sakura",
+    "sakuraHint": "Bambú, pétalos y un panda",
+    "locked": "«{{name}}» es un tema listo y no se modifica. Para editar, elige una plantilla.",
+    "edit": "Editar en una plantilla",
+    "detach": "Quitar el tema de la plantilla",
+    "volume": "Sonidos de los botones en los temas",
+    "volumeHint": "Roce de papel, o bambú y cuerdas de koto. 0% es silencio."
+  },
   "hero": {
     "language": "Idioma",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Sin cambios",
       "dekoratyvnyiShablon1": "Plantilla decorativa 1",
       "dekoratyvnyiShablon2": "Plantilla decorativa 2",
+      "dekoratyvnyiShablon3": "Plantilla decorativa 3",
       "kursorZobrazhennia": "imagen del cursor",
       "rozmirKursora": "tamaño del cursor",
       "zvukNatyskanniaBilsheNe": "sonido al pulsar (ya no funciona)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Cámbialos aquí mismo o pulsa el nombre para ir a su sección.",
       "nichohoNeZnaideno": "No se encontró nada",
       "zaZapytom": "Para «",
+      "pokazanoDlia": "Resultados para",
       "nemaieNalashtuvanSprobuiteInshe": "» no hay ajustes. Prueba otra palabra.",
       "bezpekaTaPerepryviazkaAkauntu": "Seguridad y revinculación de la cuenta",
       "pryviazkaGoogleAkauntuZmina": "Vincular una cuenta de Google, cambiar el correo y la contraseña de acceso al perfil",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pixelado:",
       "noviFonyZWikimedia": "Nuevos fondos de Wikimedia Commons",
       "bibliotekaZobrazhen": "Biblioteca de imágenes",
+      "pleilystyFoto": "Listas de fotos",
       "filtrNaiavnykhFonivZa": "Filtrar fondos existentes por nombre",
       "filtrNaiavnykhFonivZa2": "Filtrar fondos existentes por nombre...",
       "katehoriia": "Categoría:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Este navegador no recibe notificaciones de un sitio cerrado"
     },
     "DecoratorModal": {
+      "skelet": "Estructura",
+      "nazhyvo": "En vivo",
+      "onovyty": "Actualizar",
+      "elementZblyzka": "Elemento de cerca",
+      "oryhinalNeZminiuietsia": "El «Original» no se modifica. Para editar, elige una plantilla.",
       "kolirTekstu": "Color del texto",
       "zminiuieKolirShryftuElementa": "Cambia el color de la fuente del elemento",
       "kolirFonu": "Color de fondo",

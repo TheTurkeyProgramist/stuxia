@@ -72,7 +72,7 @@ const Panel = styled.div`
   --c-field: ${(p) => (p.$dark ? "#1a1d22" : "#eef0f2")};
   --c-ok: ${(p) => (p.$dark ? "#7CFC9A" : "#137333")};
   --c-err: ${(p) => (p.$dark ? "#ff8a80" : "#c5221f")};
-  --c-accent: #00afce;
+  --c-accent: var(--brand-cyan);
   width: 100%;
   /* На весь екран (з відступом 16px): журнал розтягується, поле вводу — внизу */
   height: calc(100vh - 32px);

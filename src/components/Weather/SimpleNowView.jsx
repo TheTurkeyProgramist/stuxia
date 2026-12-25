@@ -126,7 +126,7 @@ const ShowAll = styled.button`
   font-weight: 600;
   cursor: pointer;
   &:hover {
-    border-color: #00eeff;
+    border-color: var(--brand-ice);
     background: rgba(0, 238, 255, 0.18);
   }
 `;

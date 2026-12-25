@@ -8,6 +8,38 @@ import { BsThermometerSun, BsClockHistory } from "react-icons/bs";
 import { REPORT_ICONS, REPORT_COLORS, ReportSection, ReportLine } from "../Weather/ForecastReport.jsx";
 
 import i18n from "../../i18n/i18n.js";
+import styled from "styled-components";
+import { Row6 } from "../shared/Layout.jsx";
+const ReportBackdrop = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(4px);
+  z-index: 3000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+`;
+const ReportHead = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+`;
+const ReportBody = styled.div`
+  white-space: normal;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+`;
+const ReportMeta = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  opacity: 0.85;
+`;
+
 // Повний звіт смарт-прогнозу (експертні правила)
 const ForecastReportModal = ({ ruleForecast, forecastTimeString, isDarkMode, onClose }) => {
   const [copied, setCopied] = useState(false);
@@ -21,17 +53,7 @@ const ForecastReportModal = ({ ruleForecast, forecastTimeString, isDarkMode, onC
   };
 
   return createPortal(
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,0.75)",
-        backdropFilter: "blur(4px)",
-        zIndex: 3000,
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      }}
+    <ReportBackdrop
       onClick={onClose}
     >
       <div
@@ -54,7 +76,7 @@ const ForecastReportModal = ({ ruleForecast, forecastTimeString, isDarkMode, onC
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
+        <ReportHead>
           <span
             style={{
               display: "inline-flex",
@@ -69,7 +91,7 @@ const ForecastReportModal = ({ ruleForecast, forecastTimeString, isDarkMode, onC
             <BiLineChart size={22} />
             {i18n.t("modals.ForecastReportModal.smartProhnozOflainPravyla")}
           </span>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+          <Row6>
             <button
                 onClick={copyText}
                 title={i18n.t("modals.ForecastReportModal.skopiiuvatyTekstProhnozu")}
@@ -104,14 +126,14 @@ const ForecastReportModal = ({ ruleForecast, forecastTimeString, isDarkMode, onC
             >
               <BiX size={30} />
             </button>
-          </div>
-        </div>
+          </Row6>
+        </ReportHead>
         {ruleForecast ? (
-            <div style={{ whiteSpace: "normal", display: "flex", flexDirection: "column", gap: "16px" }}>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 20px", opacity: 0.85 }}>
+            <ReportBody>
+              <ReportMeta>
                 <ReportLine icon={<BiCurrentLocation />} color="#00eeff">{i18n.t("modals.ForecastReportModal.prohnozDlia")} {ruleForecast.locationNameGenitive || ruleForecast.locationName}</ReportLine>
                 <ReportLine icon={<FaClock />} color="#aaa">{i18n.t("modals.ForecastReportModal.chas")} {forecastTimeString || i18n.t("modals.ForecastReportModal.zaraz")}</ReportLine>
-              </div>
+              </ReportMeta>
 
               <ReportSection title={i18n.t("modals.ForecastReportModal.dobovyiBalans")} icon={<FaSun />} color="#ffb36c">
                 <ReportLine icon={<PiThermometerFill />} color="#ffb36c">{ruleForecast.dayNight?.message}</ReportLine>
@@ -147,10 +169,10 @@ const ForecastReportModal = ({ ruleForecast, forecastTimeString, isDarkMode, onC
                   ))}
                 </ReportSection>
               )}
-            </div>
+            </ReportBody>
           ) : i18n.t("modals.ForecastReportModal.daniFormuiutsia")}
       </div>
-    </div>,
+    </ReportBackdrop>,
     document.body
   );
 };

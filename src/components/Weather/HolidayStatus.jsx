@@ -60,7 +60,7 @@ const TileButton = styled.button`
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid #ffb36c;
+    outline: 2px solid var(--brand-amber);
     outline-offset: -2px;
   }
 `;
@@ -149,10 +149,10 @@ const Strip = styled.button`
     opacity: 0.6;
   }
   &:hover {
-    border-color: #ffb36c;
+    border-color: var(--brand-amber);
   }
   &:focus-visible {
-    outline: 2px solid #ffb36c;
+    outline: 2px solid var(--brand-amber);
     outline-offset: 1px;
   }
   /* Телефон: свято й піст — окремими рядками */

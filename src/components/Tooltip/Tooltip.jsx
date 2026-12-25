@@ -20,7 +20,7 @@ import { MirrorFloatingPortal, MirrorText } from "./MirrorSafe";
 export const TooltipBox = styled.div`
   background-color: ${(props) => (props.$isDarkMode ? "#0c0c0ceb" : "#fdff98e7")};
   color: ${(props) => (props.$isDarkMode ? "#ffffff" : "#1a1a1a")};
-  border: 2px solid #00afce;
+  border: 2px solid var(--brand-cyan);
   border-radius: 6px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, ${(props) => (props.$isDarkMode ? "0.5" : "0.15")});
   font-size: 12px;

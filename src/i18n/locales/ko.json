@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "템플릿",
+    "groupThemes": "완성된 테마",
+    "groupStyle": "변경할 항목",
+    "ink": "잉크와 종이",
+    "inkHint": "찢어진 종이, 손글씨, 옛 지도",
+    "sakura": "대나무와 벚꽃",
+    "sakuraHint": "대나무, 꽃잎, 판다",
+    "locked": "‘{{name}}’은(는) 완성된 테마라 수정할 수 없습니다. 편집하려면 템플릿을 선택하세요.",
+    "edit": "템플릿에서 편집",
+    "detach": "템플릿에서 테마 제거",
+    "volume": "테마 버튼 소리",
+    "volumeHint": "종이 바스락거리는 소리 또는 대나무와 고토 소리. 0%는 무음입니다."
+  },
   "hero": {
     "language": "언어",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "변경 없음",
       "dekoratyvnyiShablon1": "장식 템플릿 1",
       "dekoratyvnyiShablon2": "장식 템플릿 2",
+      "dekoratyvnyiShablon3": "장식 템플릿 3",
       "kursorZobrazhennia": "커서 이미지",
       "rozmirKursora": "커서 크기",
       "zvukNatyskanniaBilsheNe": "클릭 소리 (더 이상 작동하지 않음)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". 여기서 바로 바꾸거나 이름을 클릭해 해당 섹션으로 이동하세요.",
       "nichohoNeZnaideno": "찾은 항목 없음",
       "zaZapytom": "«",
+      "pokazanoDlia": "검색 결과:",
       "nemaieNalashtuvanSprobuiteInshe": "»에 해당하는 설정이 없어요. 다른 단어로 시도해 보세요.",
       "bezpekaTaPerepryviazkaAkauntu": "보안과 계정 재연결",
       "pryviazkaGoogleAkauntuZmina": "Google 계정 연결, 프로필 로그인용 이메일과 비밀번호 변경",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "픽셀화:",
       "noviFonyZWikimedia": "Wikimedia Commons의 새 배경",
       "bibliotekaZobrazhen": "이미지 라이브러리",
+      "pleilystyFoto": "사진 재생 목록",
       "filtrNaiavnykhFonivZa": "이름으로 배경 거르기",
       "filtrNaiavnykhFonivZa2": "이름으로 배경 거르기...",
       "katehoriia": "분류:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". 이 브라우저는 닫힌 사이트의 알림을 받지 못해요"
     },
     "DecoratorModal": {
+      "skelet": "구조",
+      "nazhyvo": "라이브",
+      "onovyty": "새로고침",
+      "elementZblyzka": "요소 가까이 보기",
+      "oryhinalNeZminiuietsia": "‘원본’은 수정할 수 없습니다. 편집하려면 템플릿을 선택하세요.",
       "kolirTekstu": "글자 색",
       "zminiuieKolirShryftuElementa": "요소의 글자 색을 바꿔요",
       "kolirFonu": "배경 색",

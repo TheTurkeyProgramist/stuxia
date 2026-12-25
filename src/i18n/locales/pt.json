@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Modelos",
+    "groupThemes": "Temas prontos",
+    "groupStyle": "O que alterar",
+    "ink": "Tinta e papel",
+    "inkHint": "Papel rasgado, manuscrito, mapas antigos",
+    "sakura": "Bambu e sakura",
+    "sakuraHint": "Bambu, pétalas e um panda",
+    "locked": "«{{name}}» é um tema pronto e não é alterado. Para editar, escolha um modelo.",
+    "edit": "Editar num modelo",
+    "detach": "Remover o tema do modelo",
+    "volume": "Sons dos botões nos temas",
+    "volumeHint": "Roçar de papel, ou bambu e cordas de koto. 0% é sem som."
+  },
   "hero": {
     "language": "Idioma",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Sem mudanças",
       "dekoratyvnyiShablon1": "Modelo decorativo 1",
       "dekoratyvnyiShablon2": "Modelo decorativo 2",
+      "dekoratyvnyiShablon3": "Modelo decorativo 3",
       "kursorZobrazhennia": "imagem do cursor",
       "rozmirKursora": "tamanho do cursor",
       "zvukNatyskanniaBilsheNe": "som do clique (não funciona mais)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Mude aqui mesmo ou toque no nome para ir à seção.",
       "nichohoNeZnaideno": "Nada encontrado",
       "zaZapytom": "Para «",
+      "pokazanoDlia": "Resultados para",
       "nemaieNalashtuvanSprobuiteInshe": "» não há configurações. Tente outra palavra.",
       "bezpekaTaPerepryviazkaAkauntu": "Segurança e revinculação da conta",
       "pryviazkaGoogleAkauntuZmina": "Vincular uma conta Google, trocar o e-mail e a senha de acesso ao perfil",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pixelização:",
       "noviFonyZWikimedia": "Novos fundos do Wikimedia Commons",
       "bibliotekaZobrazhen": "Biblioteca de imagens",
+      "pleilystyFoto": "Listas de fotos",
       "filtrNaiavnykhFonivZa": "Filtrar fundos existentes por nome",
       "filtrNaiavnykhFonivZa2": "Filtrar fundos existentes por nome...",
       "katehoriia": "Categoria:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Este navegador não recebe notificações de um site fechado"
     },
     "DecoratorModal": {
+      "skelet": "Estrutura",
+      "nazhyvo": "Ao vivo",
+      "onovyty": "Atualizar",
+      "elementZblyzka": "Elemento de perto",
+      "oryhinalNeZminiuietsia": "O «Original» não é alterado. Para editar, escolha um modelo.",
       "kolirTekstu": "Cor do texto",
       "zminiuieKolirShryftuElementa": "Muda a cor da letra do elemento",
       "kolirFonu": "Cor de fundo",

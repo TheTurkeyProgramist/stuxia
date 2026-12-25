@@ -49,7 +49,7 @@ const ring = keyframes`
 
 // Усі рухи вимикаються, якщо в системі ввімкнено «зменшити анімацію»
 const motion = (open, close, ms, delay = 0) => css`
-  animation: ${(p) => (p.$closing ? close : open)} ${ms}ms cubic-bezier(0.22, 1, 0.36, 1) ${(p) => (p.$closing ? 0 : delay)}ms both;
+  animation: ${(p) => (p.$closing ? close : open)} ${ms}ms var(--ease-out) ${(p) => (p.$closing ? 0 : delay)}ms both;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
@@ -265,7 +265,7 @@ const Toast = styled.div`
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
-  animation: ${slideUp} 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ${slideUp} 0.35s var(--ease-out) both;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
@@ -366,7 +366,7 @@ const PinDrop = styled.div`
   position: absolute;
   left: 0;
   top: 0;
-  animation: ${pinDrop} 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ${pinDrop} 0.55s var(--ease-out) both;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }

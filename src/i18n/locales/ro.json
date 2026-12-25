@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Șabloane",
+    "groupThemes": "Teme gata făcute",
+    "groupStyle": "Ce modificați",
+    "ink": "Cerneală și hârtie",
+    "inkHint": "Hârtie ruptă, scris de mână, hărți vechi",
+    "sakura": "Bambus și sakura",
+    "sakuraHint": "Bambus, petale și un panda",
+    "locked": "„{{name}}” este o temă gata făcută și nu se modifică. Pentru a edita, alegeți un șablon.",
+    "edit": "Editează într-un șablon",
+    "detach": "Elimină tema din șablon",
+    "volume": "Sunetele butoanelor în teme",
+    "volumeHint": "Foșnet de hârtie sau bambus și corzi de koto. 0% este fără sunet."
+  },
   "hero": {
     "language": "Limbă",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Fără modificări",
       "dekoratyvnyiShablon1": "Șablon decorativ 1",
       "dekoratyvnyiShablon2": "Șablon decorativ 2",
+      "dekoratyvnyiShablon3": "Șablon decorativ 3",
       "kursorZobrazhennia": "imagine cursor",
       "rozmirKursora": "mărimea cursorului",
       "zvukNatyskanniaBilsheNe": "sunet la apăsare (nu mai funcționează)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Schimbă-le chiar aici sau apasă pe nume ca să mergi la secțiunea lor.",
       "nichohoNeZnaideno": "Nimic găsit",
       "zaZapytom": "Pentru «",
+      "pokazanoDlia": "Rezultate pentru",
       "nemaieNalashtuvanSprobuiteInshe": "» nu există setări. Încearcă alt cuvânt.",
       "bezpekaTaPerepryviazkaAkauntu": "Securitate și relegarea contului",
       "pryviazkaGoogleAkauntuZmina": "Legarea unui cont Google, schimbarea e-mailului și a parolei de autentificare în profil",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pixelare:",
       "noviFonyZWikimedia": "Fundaluri noi de pe Wikimedia Commons",
       "bibliotekaZobrazhen": "Bibliotecă de imagini",
+      "pleilystyFoto": "Liste de fotografii",
       "filtrNaiavnykhFonivZa": "Filtrează fundalurile existente după nume",
       "filtrNaiavnykhFonivZa2": "Filtrează fundalurile existente după nume...",
       "katehoriia": "Categorie:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Acest browser nu primește notificări de la un site închis"
     },
     "DecoratorModal": {
+      "skelet": "Structură",
+      "nazhyvo": "În direct",
+      "onovyty": "Actualizează",
+      "elementZblyzka": "Elementul de aproape",
+      "oryhinalNeZminiuietsia": "„Originalul” nu se modifică. Pentru a edita, alegeți un șablon.",
       "kolirTekstu": "Culoarea textului",
       "zminiuieKolirShryftuElementa": "Schimbă culoarea fontului elementului",
       "kolirFonu": "Culoarea fundalului",

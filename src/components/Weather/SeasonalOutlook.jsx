@@ -15,6 +15,8 @@ import {
   snowTrend,
   summarizeOutlook,
 } from "../../utils/seasonalOutlook";
+import styled from "styled-components";
+import { InlineRow4 } from "../shared/Layout.jsx";
 
 const T = (k, o) => i18n.t(`newsWeather.Seasonal.${k}`, o);
 const cap = (s) => (s ? s.charAt(0).toLocaleUpperCase(dateLocale()) + s.slice(1) : s);
@@ -43,6 +45,19 @@ const precipPhrase = (p) => {
   if (t === "normal") return T("precipNormal");
   return T(t === "more" ? "precipMore" : "precipLess", { v: Math.abs(p) });
 };
+
+const OutlookList = styled.ul`
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+`;
+const OutlookValues = styled.span`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+`;
 
 export default function SeasonalOutlook({ lat, lon, todayIso, units, isDarkMode }) {
   const [months, setMonths] = useState([]);
@@ -92,7 +107,7 @@ export default function SeasonalOutlook({ lat, lon, todayIso, units, isDarkMode 
       </div>
       {overall && <p style={{ margin: "6px 0 8px" }}>{T("overall", { text: overall })}</p>}
 
-      <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "6px" }}>
+      <OutlookList>
         {list.map((m) => {
           const t = convertTemp(m.tMean, tUnit);
           const p = convertPrecip(m.precip, pUnit);
@@ -100,30 +115,30 @@ export default function SeasonalOutlook({ lat, lon, todayIso, units, isDarkMode 
           return (
             <li key={m.month} style={{ display: "grid", gap: "2px" }}>
               <strong>{monthName(m.month)}</strong>
-              <span style={{ display: "flex", flexWrap: "wrap", gap: "4px 12px" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+              <OutlookValues>
+                <InlineRow4>
                   <FaThermometerHalf color="#f59e0b" />
                   {T("avgTemp", { v: `${Math.round(t)}${tempLabel(tUnit)}` })}
                   {tempPhrase(m.tAnom, tUnit) ? ` — ${tempPhrase(m.tAnom, tUnit)}` : ""}
-                </span>
+                </InlineRow4>
                 {p !== null && (
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                  <InlineRow4>
                     <FaCloudRain color="#3b82f6" />
                     {T("precipAmount", { v: `${pUnit === "in" ? p.toFixed(1) : Math.round(p)} ${precipLabel(pUnit)}` })}
                     {precipPhrase(m.precipPct) ? ` — ${precipPhrase(m.precipPct)}` : ""}
-                  </span>
+                  </InlineRow4>
                 )}
                 {snow && (
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                  <InlineRow4>
                     <FaSnowflake color="#93c5fd" />
                     {T(snow === "cover" ? "snowCover" : "snowUnstable")}
-                  </span>
+                  </InlineRow4>
                 )}
-              </span>
+              </OutlookValues>
             </li>
           );
         })}
-      </ul>
+      </OutlookList>
       <p style={{ margin: "8px 0 0", fontSize: "12px", color: muted }}>{T("note")}</p>
     </section>
   );

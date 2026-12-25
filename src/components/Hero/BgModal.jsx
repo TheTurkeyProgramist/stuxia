@@ -7,6 +7,7 @@ import styled, { keyframes } from "styled-components";
 import localforage from "localforage";
 import toast from "react-hot-toast";
 import {
+  FiArrowLeft,
   FiCalendar,
   FiCheckSquare,
   FiEdit2,
@@ -16,14 +17,12 @@ import {
   FiDownload,
   FiDroplet,
   FiFilm,
-  FiUsers,
   FiGrid,
   FiImage,
   FiMaximize2,
   FiRefreshCw,
   FiPlay,
   FiVideo,
-  FiSearch,
   FiShuffle,
   FiSliders,
   FiSun,
@@ -52,7 +51,6 @@ import {
   WALLPAPER_SEASONS,
   WALLPAPER_TIMES,
   getWallpaperSettings,
-  isWallpaperSrc,
   setWallpaperSettings,
   toWallpaperSrc,
   useWallpaperSettingsMap,
@@ -62,6 +60,7 @@ import { Tooltip } from "../Tooltip/Tooltip";
 import { notifySupportMoment } from "../Support/supportNudge.js";
 
 import i18n from "../../i18n/i18n.js";
+import { BlackStage, WrapRow10 } from "../shared/Layout.jsx";
 const isVideoSource = (src) => {
   if (!src) return false;
   if (src instanceof Blob) return src.type.startsWith("video/");
@@ -347,12 +346,12 @@ const WatchLink = styled.a`
   font-weight: 700;
   text-decoration: none;
   svg { width: 12px; height: 12px; }
-  &:hover { border-color: #ffb36c; background: rgba(18, 22, 38, 0.95); }
-  &:focus-visible { outline: 2px solid #00afce; outline-offset: 2px; }
+  &:hover { border-color: var(--brand-amber); background: rgba(18, 22, 38, 0.95); }
+  &:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 2px; }
 `;
 
 const AuthorLine = styled.div`
-  color: #ffb36c;
+  color: var(--brand-amber);
   font-size: 11px;
   font-weight: 700;
   overflow: hidden;
@@ -408,22 +407,28 @@ const ConfigRow = styled.div`
   label svg { width: 20px; height: 20px; }
   & > div { justify-content: center; text-align: center; }
   select { min-height: 38px; cursor: pointer; }
-  input[type="range"] { width: 100%; accent-color: #ffb36c; cursor: pointer; min-height: 24px; }
+  input[type="range"] { width: 100%; accent-color: var(--brand-amber); cursor: pointer; min-height: 24px; }
 `;
 
-const StyleRow = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+// Плейлист «Доміно й Кейт»: три стилі й шпалера «Київ» однаковими картками.
+// На ПК — один ряд на всю вільну висоту (max-height, щоб пара індиків не обрізалась
+// з боків), на вузьких екранах — 2 × 2
+const TurkeyGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  @media (min-width: 900px) {
+    flex: 1 0 auto;
+    max-height: 27vw;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(150px, 1fr);
+  }
 `;
 
-/* По чотири в ряд (3 проміжки по 4px); на вузьких екранах — по дві */
 const StyleItem = styled.div`
   position: relative;
-  flex: 0 0 calc(25% - 3px);
   min-width: 0;
   display: flex;
-  @media (max-width: 700px) { flex-basis: calc(50% - 2px); }
 `;
 
 const StyleZoom = styled.button`
@@ -447,8 +452,8 @@ const StyleZoom = styled.button`
   line-height: 1.05;
   cursor: pointer;
   svg { width: 16px; height: 16px; }
-  &:hover { border-color: #ffb36c; }
-  &:focus-visible { outline: 2px solid #00afce; outline-offset: 2px; }
+  &:hover { border-color: var(--brand-amber); }
+  &:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 2px; }
 `;
 
 const StyleCard = styled.button`
@@ -471,9 +476,11 @@ const StyleCard = styled.button`
     object-fit: cover;
     image-rendering: pixelated;
     border-radius: 4px;
+    /* Висоту на ПК задає сітка, а не сама картинка */
+    @media (min-width: 900px) { flex: 1 1 0; min-height: 0; aspect-ratio: auto; contain: size; }
   }
-  &:hover { border-color: #ffb36c; }
-  &:focus-visible { outline: 2px solid #00afce; outline-offset: 2px; }
+  &:hover { border-color: var(--brand-amber); }
+  &:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 2px; }
 `;
 
 const ModalConfigGrid = styled.div`
@@ -482,8 +489,16 @@ const ModalConfigGrid = styled.div`
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   align-items: stretch;
+  /* Непарна остання картка — на весь ряд, щоб поруч не лишалась пустота */
+  & > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   @media (max-width: 340px) { grid-template-columns: 1fr; }
-  @media (min-width: 1200px) { grid-template-columns: repeat(4, 1fr); }
+  /* Скільки б карток не було (3 чи 4) — один ряд на всю ширину */
+  @media (min-width: 900px) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    & > :last-child:nth-child(odd) { grid-column: auto; }
+  }
 `;
 
 const BgGrid = styled.div`
@@ -583,7 +598,7 @@ const HeartIcon = styled.button`
   transition: border-color 0.2s ease, background 0.2s ease;
   svg { width: 17px; height: 17px; }
   span { color: #fff; max-width: 100%; overflow: hidden; }
-  &:hover { background: rgba(18, 22, 38, 0.95); border-color: #ffb36c; box-shadow: 0 0 10px rgba(255, 179, 108, 0.3); }
+  &:hover { background: rgba(18, 22, 38, 0.95); border-color: var(--brand-amber); box-shadow: 0 0 10px rgba(255, 179, 108, 0.3); }
 `;
 
 const SlotButtons = styled.div`
@@ -633,7 +648,7 @@ const DropZone = styled.div`
   align-items: center;
   justify-content: center;
   gap: 2px;
-  &:hover { background: linear-gradient(rgba(255, 179, 108, 0.1), rgba(255, 179, 108, 0.1)), var(--bm-drop, #0a0e1a); border-color: #ffb36c; color: var(--bm-text, #fff); }
+  &:hover { background: linear-gradient(rgba(255, 179, 108, 0.1), rgba(255, 179, 108, 0.1)), var(--bm-drop, #0a0e1a); border-color: var(--brand-amber); color: var(--bm-text, #fff); }
 `;
 
 const CloseBtn = styled.button`
@@ -657,7 +672,7 @@ const CloseBtn = styled.button`
   svg { width: ${(p) => (p.$danger ? "28px" : "22px")}; height: ${(p) => (p.$danger ? "28px" : "22px")}; color: ${(p) => (p.$danger ? "var(--bm-danger, #ff6b6b)" : "inherit")}; }
   &:hover { transform: translateY(-1px); filter: brightness(1.1); border-color: ${(p) => (p.$danger ? "#c4161c" : "#ffb36c")}; }
   &:active { transform: translateY(0); }
-  &:focus-visible { outline: 2px solid #00afce; outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 2px; }
 `;
 
 // Навігація між розділами (стоїть над прокрутним вмістом;
@@ -695,8 +710,8 @@ const NavButton = styled.button`
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
   svg { width: 20px; height: 20px; }
-  &:hover { border-color: #ffb36c; }
-  &:focus-visible { outline: 2px solid #00afce; outline-offset: -3px; }
+  &:hover { border-color: var(--brand-amber); }
+  &:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: -3px; }
   small { position: absolute; top: 4px; right: 4px; font-weight: 700; font-size: 9px; padding: 0 5px; border-radius: 6px; background: rgba(var(--bm-ink, 255, 255, 255), 0.14); }
 `;
 
@@ -705,6 +720,8 @@ const ModalSection = styled.section`
   flex-direction: column;
   gap: 4px;
   scroll-margin-top: 4px;
+  /* Список плейлистів займає рівно решту вікна — без скролбару */
+  ${(p) => p.$fill && "flex: 1 0 auto;"}
 `;
 
 const ModalSearchInput = styled.input`
@@ -715,13 +732,15 @@ const ModalSearchInput = styled.input`
   border: 1px solid rgba(255, 179, 108, 0.3);
   background: rgba(var(--bm-ink, 255, 255, 255), 0.04);
   color: var(--bm-text, white);
-  width: 100%;
-  max-width: 320px;
-  font-size: 12px;
+  /* У шапці плейлиста забирає все місце праворуч від назви; на телефоні — окремий ряд */
+  flex: 1 1 240px;
+  min-width: 0;
+  align-self: stretch;
+  font-size: 13px;
   outline: none;
   transition: all 0.2s ease;
   &::placeholder { color: var(--bm-muted, #8a8d9b); }
-  &:focus { background: rgba(var(--bm-ink, 255, 255, 255), 0.08); border-color: #ffb36c; box-shadow: 0 0 12px rgba(255, 179, 108, 0.25); }
+  &:focus { background: rgba(var(--bm-ink, 255, 255, 255), 0.08); border-color: var(--brand-amber); box-shadow: 0 0 12px rgba(255, 179, 108, 0.25); }
 `;
 
 const ModalDivider = styled.hr`
@@ -734,7 +753,7 @@ const ModalDivider = styled.hr`
 
 const ModalSectionTitle = styled.h3`
   font-weight: 700;
-  color: var(--bm-accent-text, #ffb36c);
+  color: var(--bm-accent-text, var(--brand-amber));
   margin: 0;
   font-size: 18px;
   display: flex;
@@ -757,6 +776,179 @@ const LoadMoreButton = styled.button`
   cursor: pointer;
   transition: filter 0.2s ease;
   &:hover { filter: brightness(1.08); }
+`;
+
+// &&& — сильніше за вкладені правила батьків (як раніше інлайн-стиль)
+const FullscreenLayer = styled.div`
+  &&& {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 300000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+`;
+const FullscreenVideo = styled.video`
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+`;
+const FullscreenImg = styled.img`
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+`;
+const FullscreenActions = styled.div`
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+`;
+const WallpaperVideo = styled.video`
+  width: 100%;
+  aspect-ratio: 3/2;
+  object-fit: cover;
+  cursor: pointer;
+  background: #111;
+`;
+const StageTitle = styled.div`
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  z-index: 5;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.7);
+`;
+const StageBadge = styled.span`
+  &&& {
+    margin-left: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #ffd9b0;
+  }
+`;
+const StageActions = styled.div`
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+`;
+const TurkeyVideo = styled.video`
+  width: min(100vw, 178vh);
+  max-height: 100vh;
+  image-rendering: pixelated;
+`;
+const TurkeyCaption = styled.div`
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: rgba(10, 12, 22, 0.78);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+`;
+const ViewerCloseBtn = styled.button`
+  &&& {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    height: 40px;
+    min-width: 40px;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+`;
+const CardBadge = styled.span`
+  &&& {
+    display: block;
+    padding: 0;
+    background: none;
+    font-size: 10px;
+    font-weight: 500;
+    color: #ffd9b0;
+  }
+`;
+const MutedNote = styled.span`
+  &&& {
+    font-size: 11px;
+    color: var(--bm-muted, #8a8d9b);
+  }
+`;
+const GroupToolbar = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-height: 38px;
+`;
+const GroupLabel = styled.span`
+  &&& {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--bm-label, #ffc996);
+  }
+`;
+const GradientTitle = styled.h2`
+  background: var(--bm-title);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+`;
+const ModeRow = styled.div`
+  display: flex;
+  gap: 5px;
+  width: 100%;
+`;
+const ModeSelect = styled.select`
+  &&& {
+    background: var(--bm-input-bg, rgba(10, 14, 26, 0.95));
+    color: var(--bm-input-text, #fff);
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid rgba(255, 179, 108, 0.3);
+    border-radius: 6px;
+    padding: 4px 6px;
+    flex: 1;
+    outline: none;
+  }
+`;
+const ShuffleBtn = styled.button`
+  &&& {
+    background: linear-gradient(135deg, var(--brand-amber) 0%, #ff8c2b 100%);
+    border: none;
+    border-radius: 6px;
+    color: #000;
+    padding: 2px 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+`;
+const QuotaNote = styled.span`
+  &&& {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--bm-label, #ffc996);
+  }
 `;
 
 const FullscreenViewer = ({ bg, onClose, onDownload }) => {
@@ -783,24 +975,23 @@ const FullscreenViewer = ({ bg, onClose, onDownload }) => {
   // Портал у body: вікно модалки має transform (анімація появи) і прокрутку,
   // тож position: fixed усередині нього рахувався б від модалки, а не від екрана
   return createPortal(
-    <div
+    <FullscreenLayer
       role="dialog"
       data-bg-viewer=""
       aria-modal="true"
       aria-label={bg.name ? i18n.t("ui.BgModal.perehliadFonu", { name: bg.name }) : i18n.t("ui.BgModal.perehliadFonu2")}
       onClick={onClose}
-      style={{ position: "fixed", inset: 0, background: "#000", zIndex: 300000, display: "flex", alignItems: "center", justifyContent: "center" }}
     >
       {srcUrl && (isVideoSource(bg.src) ? (
-        <video src={srcUrl} autoPlay muted loop playsInline onClick={(e) => e.stopPropagation()} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+        <FullscreenVideo src={srcUrl} autoPlay muted loop playsInline onClick={(e) => e.stopPropagation()} />
       ) : (
-        <img src={srcUrl} alt={bg.name} onClick={(e) => e.stopPropagation()} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+        <FullscreenImg src={srcUrl} alt={bg.name} onClick={(e) => e.stopPropagation()} />
       ))}
-      <div style={{ position: "absolute", top: "12px", right: "12px", display: "flex", gap: "8px" }}>
+      <FullscreenActions>
         <button onClick={(e) => { e.stopPropagation(); onDownload(bg); }} style={btnStyle} aria-label={i18n.t("ui.BgModal.skachaty")}><FiDownload /></button>
         <button onClick={onClose} style={btnStyle} aria-label={i18n.t("ui.BgModal.zakryty")}><FiX /></button>
-      </div>
-    </div>,
+      </FullscreenActions>
+    </FullscreenLayer>,
     document.body,
   );
 };
@@ -854,20 +1045,13 @@ const VideoThumbnail = React.memo(({ bg, onClick }) => {
   const srcUrl = baseUrl && isNearView ? `${baseUrl}#t=${PREVIEW_TIME}` : undefined;
 
   return (
-    <video
+    <WallpaperVideo
       ref={videoRef}
       src={srcUrl}
       preload={isNearView ? "metadata" : "none"}
       muted
       loop
       playsInline
-      style={{
-        width: "100%",
-        aspectRatio: "3/2",
-        objectFit: "cover",
-        cursor: "pointer",
-        background: "#111",
-      }}
       onMouseEnter={() => {
         if (!isNearView) setIsNearView(true);
         if (videoRef.current && srcUrl) {
@@ -982,8 +1166,8 @@ const SelectBox = styled.label`
   color: #fff;
   background: rgba(10, 12, 22, 0.75);
   border: 1px solid rgba(255, 255, 255, 0.25);
-  input { width: 17px; height: 17px; margin: 0; accent-color: #ffb36c; cursor: pointer; }
-  &:hover { border-color: #ffb36c; }
+  input { width: 17px; height: 17px; margin: 0; accent-color: var(--brand-amber); cursor: pointer; }
+  &:hover { border-color: var(--brand-amber); }
 `;
 
 const SmallButton = styled.button`
@@ -1032,24 +1216,23 @@ const WallpaperFullscreen = ({ wallpaper, settings, onClose, onSelect }) => {
   const btnStyle = { background: "rgba(0,0,0,0.6)", border: "1px solid rgba(255,255,255,0.3)", borderRadius: "8px", height: "40px", minWidth: "40px", padding: "0 12px", color: "#fff", fontSize: "14px", fontWeight: 600, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" };
 
   return createPortal(
-    <div
+    <BlackStage
       role="dialog"
       data-bg-viewer=""
       aria-modal="true"
       aria-label={i18n.t("ui.BgModal.perehliadShpaler", { label: wallpaper.label })}
       onClick={onClose}
-      style={{ position: "fixed", inset: 0, background: "#000", zIndex: 300000 }}
     >
       <CityScene timezone={wallpaper.scene} now={now} timeOfDay={settings.time} season={settings.season} still={settings.animations === "off"} turkeys={settings.turkeys} fit="contain" />
-      <div style={{ position: "absolute", top: "12px", left: "16px", zIndex: 5, color: "#fff", fontSize: "18px", fontWeight: 700, textShadow: "0 1px 6px rgba(0,0,0,0.7)" }}>
+      <StageTitle>
         {wallpaper.label}
-        {settingsBadge(settings) && <span style={{ marginLeft: "10px", fontSize: "13px", fontWeight: 500, color: "#ffd9b0" }}>{settingsBadge(settings)}</span>}
-      </div>
-      <div style={{ position: "absolute", top: "12px", right: "12px", zIndex: 5, display: "flex", gap: "8px" }}>
+        {settingsBadge(settings) && <StageBadge>{settingsBadge(settings)}</StageBadge>}
+      </StageTitle>
+      <StageActions>
         <button type="button" onClick={(e) => { e.stopPropagation(); onSelect(); onClose(); }} style={btnStyle}>{i18n.t("ui.BgModal.vstanovytyFonom")}</button>
         <button type="button" onClick={onClose} style={btnStyle} aria-label={i18n.t("ui.BgModal.zakryty")}><FiX /></button>
-      </div>
-    </div>,
+      </StageActions>
+    </BlackStage>,
     document.body,
   );
 };
@@ -1064,15 +1247,14 @@ const TurkeyVideoViewer = ({ look, onClose }) => {
   const calm = typeof document !== "undefined" && document.documentElement.hasAttribute("data-animations-off");
   const label = optionLabel(WALLPAPER_TURKEYS, look);
   return createPortal(
-    <div
+    <FullscreenLayer
       role="dialog"
       data-bg-viewer=""
       aria-modal="true"
       aria-label={`${i18n.t("ui.BgModal.dominoIKeit")}: ${label}`}
       onClick={onClose}
-      style={{ position: "fixed", inset: 0, background: "#000", zIndex: 300000, display: "flex", alignItems: "center", justifyContent: "center" }}
     >
-      <video
+      <TurkeyVideo
         src={TURKEY_VIDEOS[look].video}
         poster={TURKEY_VIDEOS[look].poster}
         autoPlay={!calm}
@@ -1081,27 +1263,26 @@ const TurkeyVideoViewer = ({ look, onClose }) => {
         muted
         playsInline
         onClick={(e) => e.stopPropagation()}
-        style={{ width: "min(100vw, 178vh)", maxHeight: "100vh", imageRendering: "pixelated" }}
       />
-      <div style={{ position: "absolute", top: "12px", left: "12px", height: "40px", display: "flex", alignItems: "center", padding: "0 14px", borderRadius: "8px", background: "rgba(10, 12, 22, 0.78)", border: "1px solid rgba(255,255,255,0.3)", color: "#fff", fontSize: "15px", fontWeight: 700 }}>
+      <TurkeyCaption>
         {i18n.t("ui.BgModal.dominoIKeit")} · {label}
-      </div>
-      <button
+      </TurkeyCaption>
+      <ViewerCloseBtn
         type="button"
         onClick={onClose}
         aria-label={i18n.t("ui.BgModal.zakryty")}
-        style={{ position: "absolute", top: "12px", right: "12px", background: "rgba(0,0,0,0.6)", border: "1px solid rgba(255,255,255,0.3)", borderRadius: "8px", height: "40px", minWidth: "40px", color: "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}
       >
         <FiX />
-      </button>
-    </div>,
+      </ViewerCloseBtn>
+    </FullscreenLayer>,
     document.body,
   );
 };
 
 // Картка живої шпалери. 44 анімовані сцени разом підвішували вікно, тому сцена малюється
 // лише поблизу видимої області, а рухається тільки під курсором або з фокусом.
-const LiveWallpaperCard = ({ wallpaper, settings, now, children, ...props }) => {
+// labelSpace — скільки px знизу лишити підпису, щоб він не закривав сцену
+const LiveWallpaperCard = ({ wallpaper, settings, now, labelSpace = 0, children, ...props }) => {
   const ref = useRef(null);
   const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined");
   const [live, setLive] = useState(false);
@@ -1123,31 +1304,50 @@ const LiveWallpaperCard = ({ wallpaper, settings, now, children, ...props }) => 
       onBlur={() => setLive(false)}
     >
       {near && (
-        <CityScene timezone={wallpaper.scene} now={now} timeOfDay={settings.time} season={settings.season} still={!live || settings.animations === "off"} turkeys={settings.turkeys} />
+        <span style={{ position: "absolute", inset: `0 0 ${labelSpace}px`, overflow: "hidden" }}>
+          <CityScene timezone={wallpaper.scene} now={now} timeOfDay={settings.time} season={settings.season} still={!live || settings.animations === "off"} turkeys={settings.turkeys} />
+        </span>
       )}
       {children}
     </WallpaperCard>
   );
 };
 
+// Шпалери живого плейлиста: група або (для "turkeys") сама лише «Київ»
+const livePlaylistItems = (playlist) =>
+  WALLPAPERS.filter((wallpaper) =>
+    playlist === "turkeys" ? wallpaper.id === TURKEY_WALLPAPER_ID : wallpaper.group === playlist,
+  );
+
 // Живі шпалери: сцени міст і країн із рухом сонця й порами року.
 // Кожна шпалера має власні час доби, пору року й анімації; налаштовувати
 // можна одну, кілька (галочками) або всі одразу. Прев'ю одразу все показують.
-const WallpaperSection = ({ heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) => {
+// playlist — що відкрито: група шпалер ("cities", "countries") або "turkeys" —
+// стилі Доміно й Кейт разом зі шпалерою «Київ», на якій вони живуть
+const WallpaperSection = ({ playlist, searchTerm, heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) => {
   const settingsMap = useWallpaperSettingsMap();
   const now = useMinuteNow();
   const slots = heroBgMode === "slideshow-2" ? 2 : heroBgMode === "slideshow-3" ? 3 : 0;
   const layers = [heroBg, heroBg2, heroBg3];
 
-  // Які шпалери налаштовуємо: спершу — встановлену зараз (або першу)
-  const activeId = layers.find(isWallpaperSrc)?.slice(toWallpaperSrc("").length);
+  const isTurkeys = playlist === "turkeys";
+  const playlistItems = livePlaylistItems(playlist);
+  const group = WALLPAPER_GROUPS.find(({ value }) => value === playlist);
+  const items = isTurkeys
+    ? playlistItems
+    : playlistItems.filter(({ label }) => (label || "").toLowerCase().includes(searchTerm.toLowerCase()));
+
+  // Які шпалери налаштовуємо: спершу — встановлену зараз, якщо вона в цьому плейлисті (або першу)
   const [selectedIds, setSelectedIds] = useState(() => [
-    WALLPAPERS.some((wallpaper) => wallpaper.id === activeId) ? activeId : WALLPAPERS[0].id,
+    (playlistItems.find((wallpaper) => layers.includes(toWallpaperSrc(wallpaper.id))) ?? playlistItems[0]).id,
   ]);
   const selectedSet = new Set(selectedIds);
   const [fullscreenId, setFullscreenId] = useState(null);
   const [videoLook, setVideoLook] = useState(null);
   const fullscreenWallpaper = WALLPAPERS.find((wallpaper) => wallpaper.id === fullscreenId);
+
+  const groupIds = items.map((wallpaper) => wallpaper.id);
+  const groupSelected = groupIds.length > 0 && groupIds.every((id) => selectedSet.has(id));
 
   const toggleSelected = (id) =>
     setSelectedIds((previous) => (previous.includes(id) ? previous.filter((x) => x !== id) : [...previous, id]));
@@ -1201,30 +1401,67 @@ const WallpaperSection = ({ heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) =>
     );
   };
 
+  const renderCard = (wallpaper) => {
+    const src = toWallpaperSrc(wallpaper.id);
+    const settings = getWallpaperSettings(settingsMap, wallpaper.id);
+    const badge = settingsBadge(settings);
+    const selected = selectedSet.has(wallpaper.id);
+    return (
+      <LiveWallpaperCard key={wallpaper.id} wallpaper={wallpaper} settings={settings} now={now} $active={layers.includes(src)} labelSpace={isTurkeys ? (slots ? 78 : 42) : 0} style={isTurkeys ? { aspectRatio: "auto", minHeight: "130px" } : selected ? { outline: "2px dashed rgba(255, 179, 108, 0.7)", outlineOffset: "2px" } : undefined}>
+        <WallpaperPick type="button" $hasSlots={slots > 0} onClick={() => pick(wallpaper)} aria-label={i18n.t("ui.BgModal.vstanovytyShpalery", { label: wallpaper.label })}>
+          <span>
+            {wallpaper.label}
+            {badge && <CardBadge>{badge}</CardBadge>}
+          </span>
+        </WallpaperPick>
+        {!isTurkeys && <SelectBox title={selected ? i18n.t("ui.BgModal.prybratyZVybranykh") : i18n.t("ui.BgModal.dodatyDoVybranykh")}>
+          <input type="checkbox" checked={selected} onChange={() => toggleSelected(wallpaper.id)} aria-label={i18n.t("ui.BgModal.vybratyDliaNalashtuvannia", { label: wallpaper.label })} />
+          <span aria-hidden="true">{i18n.t("ui.BgModal.vybratyKorotko")}</span>
+        </SelectBox>}
+        <WallpaperTools>
+          {!isTurkeys && <Tooltip content={i18n.t("ui.BgModal.nalashtuvatyLysheTsiu")}>
+            <HeartIcon type="button" $color="#ffda79" aria-label={i18n.t("ui.BgModal.nalashtuvatyLyshe", { label: wallpaper.label })} onClick={() => setSelectedIds([wallpaper.id])}><FiSliders aria-hidden="true" /><span>{i18n.t("ui.Header.parametry")}</span></HeartIcon>
+          </Tooltip>}
+          <Tooltip content={i18n.t("ui.BgModal.naVesEkran")}>
+            <HeartIcon type="button" $color="#aef" aria-label={i18n.t("ui.BgModal.naVesEkran2", { label: wallpaper.label })} onClick={() => setFullscreenId(wallpaper.id)}><FiMaximize2 aria-hidden="true" /><span>{i18n.t("ui.BgModal.naVesEkran")}</span></HeartIcon>
+          </Tooltip>
+        </WallpaperTools>
+        {slots > 0 && (
+          <SlotButtons style={{ zIndex: 3 }}>
+            {Array.from({ length: slots }, (_, i) => (
+              <SlotBtn key={i} $active={layers[i] === src} onClick={() => pick(wallpaper, i + 1)}>{i18n.t("ui.BgModal.slot")} {i + 1}</SlotBtn>
+            ))}
+          </SlotButtons>
+        )}
+      </LiveWallpaperCard>
+    );
+  };
+
   return (
     <>
-      <ModalSectionTitle><FiSun /> {i18n.t("ui.BgModal.zhyviShpalery")}</ModalSectionTitle>
-      <span style={{ fontSize: "11px", color: "var(--bm-muted, #8a8d9b)", marginTop: "-6px" }}>
-        {i18n.t("ui.BgModal.stsenyMistIKrain")}
-      </span>
+      {!isTurkeys && (
+        <MutedNote>
+          {i18n.t("ui.BgModal.stsenyMistIKrain")}
+        </MutedNote>
+      )}
       <ModalConfigGrid>
-        <ConfigRow>
+        {!isTurkeys && <ConfigRow>
           <label><FiSliders /> {i18n.t("ui.BgModal.nalashtuvanniaDlia")}</label>
           {/* Один ряд заввишки як select у сусідніх картках: назва вибору + компактні кнопки */}
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap", minHeight: "38px" }}>
+          <GroupToolbar>
             <span style={{ fontSize: "12px", fontWeight: 600, color: selectedIds.length ? "var(--bm-text, #fff)" : "var(--bm-muted, #8a8d9b)" }}>{selectionLabel}</span>
             <SmallButton type="button" style={compactButtonStyle} disabled={selectedIds.length === WALLPAPERS.length} onClick={() => setSelectedIds(WALLPAPERS.map((wallpaper) => wallpaper.id))}><FiCheckSquare aria-hidden="true" /> {i18n.t("ui.BgModal.usi")}</SmallButton>
             <SmallButton type="button" style={compactButtonStyle} disabled={!selectedIds.length} onClick={() => setSelectedIds([])}><FiSquare aria-hidden="true" /> {i18n.t("ui.BgModal.zniaty")}</SmallButton>
-          </div>
-        </ConfigRow>
+          </GroupToolbar>
+        </ConfigRow>}
         {settingSelect("time", WALLPAPER_TIMES, i18n.t("ui.BgModal.chasDoby"), FiClock)}
         {settingSelect("season", WALLPAPER_SEASONS, i18n.t("ui.BgModal.poraRoku"), FiCalendar)}
         {settingSelect("animations", WALLPAPER_ANIMATIONS, i18n.t("ui.BgModal.animatsii"), FiFilm)}
       </ModalConfigGrid>
-      {/* Ряд стилів Доміно й Кейт (шпалера «Київ») */}
-      <ConfigRow>
-        <label><FiUsers /> {i18n.t("ui.BgModal.dominoIKeit")}:</label>
-        <StyleRow role="radiogroup" aria-label={i18n.t("ui.BgModal.dominoIKeit")}>
+      {isTurkeys && (
+        <TurkeyGrid>
+          {/* display: contents — для читача екрана це група, а для сітки картки стоять поруч із «Києвом» */}
+          <div role="radiogroup" aria-label={i18n.t("ui.BgModal.dominoIKeit")} style={{ display: "contents" }}>
           {WALLPAPER_TURKEYS.map((option) => {
             const active = getWallpaperSettings(settingsMap, TURKEY_WALLPAPER_ID).turkeys === option.value;
             return (
@@ -1240,62 +1477,21 @@ const WallpaperSection = ({ heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) =>
               </StyleItem>
             );
           })}
-        </StyleRow>
-      </ConfigRow>
+          </div>
+          {items.map(renderCard)}
+        </TurkeyGrid>
+      )}
       {videoLook && <TurkeyVideoViewer look={videoLook} onClose={() => setVideoLook(null)} />}
-      {WALLPAPER_GROUPS.map((group) => {
-        const items = WALLPAPERS.filter((wallpaper) => wallpaper.group === group.value);
-        const groupIds = items.map((wallpaper) => wallpaper.id);
-        const groupSelected = groupIds.every((id) => selectedSet.has(id));
-        return (
-          <React.Fragment key={group.value}>
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-              <span style={{ fontSize: "12px", fontWeight: 700, color: "var(--bm-label, #ffc996)" }}>{group.label} · {items.length}</span>
-              <SmallButton type="button" onClick={() => selectGroup(groupIds)}>
-                {groupSelected ? <FiSquare aria-hidden="true" /> : <FiCheckSquare aria-hidden="true" />}
-                {groupSelected ? i18n.t("ui.BgModal.zniatyHrupu") : i18n.t("ui.BgModal.vybratyHrupu")}
-              </SmallButton>
-            </div>
-            <WallpaperGrid>
-              {items.map((wallpaper) => {
-                const src = toWallpaperSrc(wallpaper.id);
-                const settings = getWallpaperSettings(settingsMap, wallpaper.id);
-                const badge = settingsBadge(settings);
-                const selected = selectedSet.has(wallpaper.id);
-                return (
-                  <LiveWallpaperCard key={wallpaper.id} wallpaper={wallpaper} settings={settings} now={now} $active={layers.includes(src)} style={selected ? { outline: "2px dashed rgba(255, 179, 108, 0.7)", outlineOffset: "2px" } : undefined}>
-                    <WallpaperPick type="button" $hasSlots={slots > 0} onClick={() => pick(wallpaper)} aria-label={i18n.t("ui.BgModal.vstanovytyShpalery", { label: wallpaper.label })}>
-                      <span>
-                        {wallpaper.label}
-                        {badge && <span style={{ display: "block", padding: 0, background: "none", fontSize: "10px", fontWeight: 500, color: "#ffd9b0" }}>{badge}</span>}
-                      </span>
-                    </WallpaperPick>
-                    <SelectBox title={selected ? i18n.t("ui.BgModal.prybratyZVybranykh") : i18n.t("ui.BgModal.dodatyDoVybranykh")}>
-                      <input type="checkbox" checked={selected} onChange={() => toggleSelected(wallpaper.id)} aria-label={i18n.t("ui.BgModal.vybratyDliaNalashtuvannia", { label: wallpaper.label })} />
-                      <span aria-hidden="true">{i18n.t("ui.BgModal.vybratyKorotko")}</span>
-                    </SelectBox>
-                    <WallpaperTools>
-                      <Tooltip content={i18n.t("ui.BgModal.nalashtuvatyLysheTsiu")}>
-                        <HeartIcon type="button" $color="#ffda79" aria-label={i18n.t("ui.BgModal.nalashtuvatyLyshe", { label: wallpaper.label })} onClick={() => setSelectedIds([wallpaper.id])}><FiSliders aria-hidden="true" /><span>{i18n.t("ui.Header.parametry")}</span></HeartIcon>
-                      </Tooltip>
-                      <Tooltip content={i18n.t("ui.BgModal.naVesEkran")}>
-                        <HeartIcon type="button" $color="#aef" aria-label={i18n.t("ui.BgModal.naVesEkran2", { label: wallpaper.label })} onClick={() => setFullscreenId(wallpaper.id)}><FiMaximize2 aria-hidden="true" /><span>{i18n.t("ui.BgModal.naVesEkran")}</span></HeartIcon>
-                      </Tooltip>
-                    </WallpaperTools>
-                    {slots > 0 && (
-                      <SlotButtons style={{ zIndex: 3 }}>
-                        {Array.from({ length: slots }, (_, i) => (
-                          <SlotBtn key={i} $active={layers[i] === src} onClick={() => pick(wallpaper, i + 1)}>{i18n.t("ui.BgModal.slot")} {i + 1}</SlotBtn>
-                        ))}
-                      </SlotButtons>
-                    )}
-                  </LiveWallpaperCard>
-                );
-              })}
-            </WallpaperGrid>
-          </React.Fragment>
-        );
-      })}
+      {group && (
+        <WrapRow10>
+          <GroupLabel>{group.label} · {items.length}</GroupLabel>
+          <SmallButton type="button" disabled={!items.length} onClick={() => selectGroup(groupIds)}>
+            {groupSelected ? <FiSquare aria-hidden="true" /> : <FiCheckSquare aria-hidden="true" />}
+            {groupSelected ? i18n.t("ui.BgModal.zniatyHrupu") : i18n.t("ui.BgModal.vybratyHrupu")}
+          </SmallButton>
+        </WrapRow10>
+      )}
+      {!isTurkeys && <WallpaperGrid>{items.map(renderCard)}</WallpaperGrid>}
       {fullscreenWallpaper && (
         <WallpaperFullscreen
           wallpaper={fullscreenWallpaper}
@@ -1305,6 +1501,124 @@ const WallpaperSection = ({ heroBg, heroBg2, heroBg3, heroBgMode, onSelect }) =>
         />
       )}
     </>
+  );
+};
+
+// Плейлисти фото: category — стала назва з defaultBgs.js (не переклад!), інакше
+// в інших мовах плейлист був би порожнім. "all" і "custom" — особливі
+const PLAYLISTS = [
+  { id: "all", labelKey: "ui.BgModal.usiZobrazhennia" },
+  { id: "Природа та Стихії", labelKey: "ui.BgModal.pryrodaTaStykhii" },
+  { id: "Фентезі та Легенди", labelKey: "ui.BgModal.fenteziTaLehendy" },
+  { id: "Темрява та Містика", labelKey: "ui.BgModal.temriavaTaMistyka" },
+  { id: "custom", labelKey: "ui.BgModal.vashiZobrazhenniaTaVideo" }, // тут і завантаження свого фону
+  { id: "commons", label: "Wikimedia Commons" }, // пошук нових фонів
+  // Живі шпалери: live — що показує WallpaperSection
+  { id: "live:cities", live: "cities", labelKey: "ui.WallpaperScene.mistaChasovykhPoiasiv" },
+  { id: "live:countries", live: "countries", labelKey: "ui.WallpaperScene.krainyZVyboruMovy" },
+  { id: "live:turkeys", live: "turkeys", labelKey: "ui.BgModal.dominoIKeit" },
+];
+
+// Ряди ділять вільну висоту порівну; прокрутка з'явиться, лише коли вікно зовсім низьке
+const PlaylistRow = styled.div`
+  flex: 1 0 auto;
+  display: grid;
+  grid-auto-rows: minmax(min-content, 1fr);
+  /* 9 плейлистів — рівно 3 × 3, без порожніх місць */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 2px;
+`;
+
+const PlaylistCard = styled.button`
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 2px solid rgba(var(--bm-ink, 255, 255, 255), 0.14);
+  background: rgba(var(--bm-ink, 255, 255, 255), 0.05);
+  color: var(--bm-text, #fff);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+  &:hover { border-color: var(--brand-amber); }
+  &:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: -2px; }
+  /* Широкі картки: обкладинка ліворуч на всю висоту, назва праворуч */
+  @media (min-width: 900px) { flex-direction: row; align-items: stretch; }
+`;
+
+// Обкладинка: чотири фото плиткою, а якщо їх менше — одне на всю
+const PlaylistCover = styled.span`
+  display: grid;
+  grid-template-columns: repeat(${(p) => (p.$tiles === 4 ? 2 : 1)}, minmax(0, 1fr));
+  grid-template-rows: repeat(${(p) => (p.$tiles === 4 ? 2 : 1)}, minmax(0, 1fr));
+  gap: 1px;
+  width: 100%;
+  /* Висоту дає картка, а не фото: без contain великі фото розпирали б ряди */
+  contain: size;
+  flex: 1 1 var(--cover-min, 56px);
+  min-height: var(--cover-min, 56px);
+  @media (max-width: 767px) { --cover-min: 30px; }
+  @media (min-width: 900px) { flex: 0 0 62%; width: auto; min-height: 84px; }
+  overflow: hidden;
+  place-items: center;
+  background: var(--bm-thumb-bg, #0d0f19);
+  color: var(--bm-muted, #8a8d9b);
+`;
+
+const PlaylistInfo = styled.span`
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  /* Довга назва — щонайбільше два рядки, щоб не забирала висоту в усього ряду */
+  b { font-weight: 700; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+  small { font-size: 11px; font-weight: 600; color: var(--bm-muted, #8a8d9b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* глобальний стиль робить svg блоковим — тоді число падало під іконку */
+  small svg { display: inline-block; vertical-align: -1px; }
+  @media (min-width: 900px) {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 12px;
+    font-size: 14px;
+    b { -webkit-line-clamp: 3; }
+    small { font-size: 12px; white-space: normal; }
+  }
+  @media (max-width: 767px) { padding: 4px 6px; font-size: 11px; gap: 0; }
+`;
+
+const coverTileStyle = { width: "100%", height: "100%", aspectRatio: "auto", cursor: "inherit", minHeight: 0 };
+
+// Обкладинка живого плейлиста: нерухомі сцени з власними налаштуваннями шпалер
+const LiveCover = ({ live }) => {
+  const settingsMap = useWallpaperSettingsMap();
+  const now = useMinuteNow();
+  if (live === "turkeys") {
+    const look = getWallpaperSettings(settingsMap, TURKEY_WALLPAPER_ID).turkeys;
+    return (
+      <PlaylistCover $tiles={1} aria-hidden="true">
+        <BgSquare src={TURKEY_VIDEOS[look].poster} alt="" style={{ ...coverTileStyle, imageRendering: "pixelated" }} />
+      </PlaylistCover>
+    );
+  }
+  return (
+    <PlaylistCover $tiles={4} aria-hidden="true">
+      {livePlaylistItems(live).slice(0, 4).map((wallpaper) => {
+        const settings = getWallpaperSettings(settingsMap, wallpaper.id);
+        return (
+          <span key={wallpaper.id} style={{ ...coverTileStyle, position: "relative", overflow: "hidden" }}>
+            <CityScene timezone={wallpaper.scene} now={now} timeOfDay={settings.time} season={settings.season} still turkeys={settings.turkeys} />
+          </span>
+        );
+      })}
+    </PlaylistCover>
   );
 };
 
@@ -1350,7 +1664,8 @@ const BgModal = ({
   hills,
 }) => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortType, setSortType] = useState("az");
+  // У розділі видно або самі плейлисти, або вміст одного відкритого (який — у filterCategory)
+  const [playlistOpen, setPlaylistOpen] = useState(false);
   const [visibleBgCount, setVisibleBgCount] = useState(300);
   const [fullscreenBg, setFullscreenBg] = useState(null);
   const MAX_DAILY_HERO_CARDS = 60;
@@ -1377,7 +1692,10 @@ const BgModal = ({
 
   // Прокрутка щоразу починається згори — підсвітка теж
   React.useEffect(() => {
-    if (isOpen) setActiveSection("look");
+    if (isOpen) {
+      setActiveSection("look");
+      setPlaylistOpen(false);
+    }
   }, [isOpen]);
 
   // Escape закриває вікно; поки відкрито перегляд на весь екран — лише його (capture: спрацьовує першим)
@@ -1412,6 +1730,17 @@ const BgModal = ({
     contentRef.current
       ?.querySelector(`[data-bg-section="${id}"]`)
       ?.scrollIntoView({ behavior: isAnimationsDisabled() ? "auto" : "smooth", block: "start" });
+  };
+
+  const showPlaylist = (id) => {
+    if (id) setFilterCategory(id);
+    setPlaylistOpen(Boolean(id));
+    setSearchTerm("");
+    setVisibleBgCount(300);
+    // Висота розділу змінилась — повертаємо його початок під навігацію
+    requestAnimationFrame(() =>
+      contentRef.current?.querySelector('[data-bg-section="library"]')?.scrollIntoView({ block: "start" }),
+    );
   };
 
   // Пам'ять браузера: власні фони лежать у localforage, тож попереджаємо, коли її майже немає
@@ -1552,28 +1881,47 @@ const BgModal = ({
     handleFileUpload(e.dataTransfer.files[0]);
   };
 
-  const filteredBgs = (allBgs || []).filter((bg) => {
-    const matchesCategory =
-      filterCategory === "all" ||
-      (filterCategory === "custom" ? isCustom(bg.src) : bg.category === filterCategory);
-    const matchesSearch = (bg.name || "").toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+  // Збережений вибір міг бути назвою іншою мовою (так писала стара версія) — тоді «усі»
+  const activePlaylist = PLAYLISTS.some(({ id }) => id === filterCategory) ? filterCategory : "all";
+  const activeLive = PLAYLISTS.find(({ id }) => id === activePlaylist)?.live;
+  const inPlaylist = (bg, id) =>
+    id === "all" || (id === "custom" ? isCustom(bg.src) : bg.category === id);
 
-  const sortedBgs = [...filteredBgs].sort((a, b) =>
-    sortType === "za"
-      ? (b.name || "").localeCompare(a.name || "")
-      : (a.name || "").localeCompare(b.name || ""),
-  );
+  const sortedBgs = allBgs
+    .filter(
+      (bg) =>
+        inPlaylist(bg, activePlaylist) &&
+        (bg.name || "").toLowerCase().includes(searchTerm.toLowerCase()),
+    )
+    .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
   const pagedBgs = sortedBgs.slice(0, visibleBgCount);
 
   if (!isOpen) return null;
 
+  const playlists = PLAYLISTS.map(({ id, label, labelKey, live }) => {
+    if (id === "commons") {
+      return { id, label, hint: i18n.t("ui.CommonsSearch.fotoKartynyTaVideo"), Icon: SiWikimediacommons, covers: [] };
+    }
+    if (live) {
+      const count = live === "turkeys" ? WALLPAPER_TURKEYS.length : livePlaylistItems(live).length;
+      return { id, live, label: i18n.t(labelKey), count, covers: [] };
+    }
+    const items = allBgs.filter((bg) => inPlaylist(bg, id));
+    // Індиків на обкладинку не беремо: їхні фото показуємо лише з підписом автора
+    const photos = items.filter((bg) => !isVideoSource(bg.src) && !bg.hasTurkeys);
+    return {
+      id,
+      label: i18n.t(labelKey),
+      count: items.length,
+      covers: photos.slice(0, photos.length >= 4 ? 4 : 1),
+    };
+  });
+
+  const openedPlaylist = playlists.find(({ id }) => id === activePlaylist);
+
   const navItems = [
     { id: "look", label: i18n.t("ui.BgModal.vyhliad"), Icon: FiDroplet },
-    { id: "wallpapers", label: i18n.t("ui.BgModal.zhyviShpalery"), count: WALLPAPERS.length, Icon: FiSun },
-    { id: "commons", label: "Wikimedia", Icon: FiSearch },
-    { id: "library", label: i18n.t("ui.BgModal.biblioteka"), count: sortedBgs.length, Icon: FiImage },
+    { id: "library", label: i18n.t("ui.BgModal.biblioteka"), count: allBgs.length + WALLPAPERS.length, Icon: FiImage },
   ];
 
   return (
@@ -1582,9 +1930,9 @@ const BgModal = ({
       <ModalContent $isClosing={isClosing} $light={isDarkMode === false} onClick={(e) => e.stopPropagation()} onDragOver={handleDragOver} onDrop={handleDrop}>
         <ModalHeader>
           <div>
-            <h2 id="bg-modal-title" style={{ background: "var(--bm-title)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
+            <GradientTitle id="bg-modal-title">
               {i18n.t("ui.BgModal.nalashtuvanniaFonuTaVyhliadu")}
-            </h2>
+            </GradientTitle>
             <p>{i18n.t("ui.BgModal.personalizuiteTemySlaidShou")}</p>
           </div>
           <HeaderActions>
@@ -1607,8 +1955,8 @@ const BgModal = ({
         <ModalConfigGrid>
           <ConfigRow>
             <label><FiImage /> {i18n.t("ui.BgModal.rezhymFonu")}</label>
-            <div style={{ display: "flex", gap: "5px", width: "100%" }}>
-              <select
+            <ModeRow>
+              <ModeSelect
                 aria-label={i18n.t("ui.BgModal.rezhymFonu2")}
                 value={heroBgMode}
                 onChange={(e) => {
@@ -1621,16 +1969,15 @@ const BgModal = ({
                   }
                   setActiveLayer(1);
                 }}
-                style={{ background: "var(--bm-input-bg, rgba(10, 14, 26, 0.95))", color: "var(--bm-input-text, #fff)", fontSize: "12px", fontWeight: "500", border: "1px solid rgba(255, 179, 108, 0.3)", borderRadius: "6px", padding: "4px 6px", flex: 1, outline: "none" }}
               >
                 <option value="static">{i18n.t("ui.BgModal.statychnyi1Foto")}</option>
                 <option value="slideshow-2">{i18n.t("ui.BgModal.slaidShou2Foto")}</option>
                 <option value="slideshow-3">{i18n.t("ui.BgModal.slaidShou3Foto")}</option>
                 <option value="random">{i18n.t("ui.BgModal.vypadkovyiUsiFoto")}</option>
-              </select>
+              </ModeSelect>
               {heroBgMode === "random" && (
                 <Tooltip content={i18n.t("ui.BgModal.peremishatyTaSkynutyCherhu")} isDarkMode={isDarkMode}>
-                  <button
+                  <ShuffleBtn
                     onClick={() => {
                       const shuffled = shuffleArray(allBgs);
                       setRandomBgsList(shuffled);
@@ -1638,13 +1985,12 @@ const BgModal = ({
                       if (shuffled[0]) { handleSelectBg(shuffled[0].src); setActiveLayer(1); }
                     }}
                     aria-label={i18n.t("ui.BgModal.peremishatyTaSkynutyCherhu")}
-                    style={{ background: "linear-gradient(135deg, #ffb36c 0%, #ff8c2b 100%)", border: "none", borderRadius: "6px", color: "#000", padding: "2px 8px", cursor: "pointer", fontWeight: "bold", fontSize: "11px", whiteSpace: "nowrap" }}
                   >
                     <FiShuffle />
-                  </button>
+                  </ShuffleBtn>
                 </Tooltip>
               )}
-            </div>
+            </ModeRow>
           </ConfigRow>
           {(heroBgMode === "slideshow-2" || heroBgMode === "slideshow-3" || heroBgMode === "random") && (
             <ConfigRow>
@@ -1664,54 +2010,85 @@ const BgModal = ({
         </ModalSection>
 
         <ModalDivider />
-        <ModalSection data-bg-section="wallpapers">
-          <WallpaperSection
-            heroBg={heroBg}
-            heroBg2={heroBg2}
-            heroBg3={heroBg3}
-            heroBgMode={heroBgMode}
-            onSelect={handleSelectBg}
-          />
-        </ModalSection>
-
-        <ModalDivider />
-        <ModalSection data-bg-section="commons">
-          <ModalSectionTitle><FiSearch /> {i18n.t("ui.BgModal.noviFonyZWikimedia")}</ModalSectionTitle>
+        <ModalSection data-bg-section="library" $fill={!playlistOpen || activeLive === "turkeys"}>
+        {!playlistOpen && (
+          <>
+        <ModalSectionTitle><FiImage /> {i18n.t("ui.BgModal.pleilystyFoto")}</ModalSectionTitle>
+        <PlaylistRow role="group" aria-label={i18n.t("ui.BgModal.pleilystyFoto")}>
+          {playlists.map(({ id, live, label, count, hint, Icon = FiImage, covers }) => (
+            <PlaylistCard
+              key={id}
+              type="button"
+              onClick={() => showPlaylist(id)}
+            >
+              {live ? <LiveCover live={live} /> : (
+                <PlaylistCover $tiles={covers.length} aria-hidden="true">
+                  {covers.length
+                    ? covers.map((bg, idx) => <BlobAwareSquare key={idx} src={bg.src} alt="" style={coverTileStyle} />)
+                    : <Icon size={36} />}
+                </PlaylistCover>
+              )}
+              <PlaylistInfo>
+                <b>{label}</b>
+                <small>{hint ?? <>{live ? <FiSun aria-hidden="true" /> : <FiImage aria-hidden="true" />} {count}</>}</small>
+              </PlaylistInfo>
+            </PlaylistCard>
+          ))}
+        </PlaylistRow>
+          </>
+        )}
+        {playlistOpen && (
+          <>
+        <WrapRow10>
+          <SmallButton type="button" autoFocus onClick={() => showPlaylist(null)}>
+            <FiArrowLeft aria-hidden="true" /> {i18n.t("ui.AuthorsDirectoryModal.nazad")}
+          </SmallButton>
+          <ModalSectionTitle>{openedPlaylist.label}{openedPlaylist.count != null && ` · ${openedPlaylist.count}`}</ModalSectionTitle>
+          {/* Шукати за назвою нема чого: Wikimedia має свій пошук, а решта — порожня чи з однієї картки */}
+          {activePlaylist !== "commons" && activeLive !== "turkeys" && openedPlaylist.count > 0 && (
+            <ModalSearchInput aria-label={i18n.t("ui.BgModal.filtrNaiavnykhFonivZa")} placeholder={i18n.t("ui.BgModal.filtrNaiavnykhFonivZa2")} value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); setVisibleBgCount(300); }} />
+          )}
+        </WrapRow10>
+        {activePlaylist === "commons" && (
           <CommonsSearch
             customHeroBgs={customHeroBgs}
             setCustomHeroBgs={setCustomHeroBgs}
             onSelect={handleSelectBg}
             onPreview={setFullscreenBg}
           />
-        </ModalSection>
+        )}
+        {activePlaylist === "custom" && (
+          <DropZone onClick={() => fileInputRef.current?.click()}>
+            <FiUploadCloud size={24} aria-hidden="true" />
+            <div><span style={{ color: "var(--bm-accent-text, #ffb36c)", fontWeight: "bold" }}>{i18n.t("ui.BgModal.peretiahnitSiudy")}</span> {i18n.t("ui.BgModal.kartynkuAboVideo")}</div>
+            <MutedNote>{i18n.t("ui.BgModal.aboNatysnitDliaVyboru")}</MutedNote>
+            <MutedNote>
+              {i18n.t("ui.BgModal.vashiFony")} {customHeroBgs?.length || 0}/{MAX_CUSTOM_BGS} · {customBgLimitsText()}
+            </MutedNote>
+            <MutedNote>{i18n.t("ui.BgModal.syncHint")}</MutedNote>
+            {storageLow && (
+              <QuotaNote role="alert">
+                {i18n.t("ui.BgModal.quotaLow", { used: Math.round(storage.usage / 1048576), total: Math.round(storage.quota / 1048576) })}
+              </QuotaNote>
+            )}
+          </DropZone>
+        )}
 
-        <ModalDivider />
-        <ModalSection data-bg-section="library">
-        <ModalSectionTitle><FiImage /> {i18n.t("ui.BgModal.bibliotekaZobrazhen")}</ModalSectionTitle>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
-          <ModalSearchInput aria-label={i18n.t("ui.BgModal.filtrNaiavnykhFonivZa")} placeholder={i18n.t("ui.BgModal.filtrNaiavnykhFonivZa2")} value={searchTerm} onChange={(e) => { setSearchTerm(e.target.value); setVisibleBgCount(300); }} />
-          <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
-            <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-              <label style={{ fontSize: "12px", color: "var(--bm-label, #ffc996)", fontWeight: "600" }}>{i18n.t("ui.BgModal.katehoriia")}</label>
-              <select aria-label={i18n.t("ui.BgModal.katehoriiaFoniv")} value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} style={{ background: "var(--bm-input-bg, rgba(10, 14, 26, 0.95))", fontSize: "12px", color: "var(--bm-input-text, #fff)", border: "1px solid rgba(255, 179, 108, 0.3)", borderRadius: "6px", padding: "4px 8px", outline: "none", cursor: "pointer" }}>
-                <option value="all">{i18n.t("ui.BgModal.usiZobrazhennia")}</option>
-                <option value={i18n.t("ui.BgModal.pryrodaTaStykhii")}>{i18n.t("ui.BgModal.pryrodaTaStykhii")}</option>
-                <option value={i18n.t("ui.BgModal.fenteziTaLehendy")}>{i18n.t("ui.BgModal.fenteziTaLehendy")}</option>
-                <option value={i18n.t("ui.BgModal.temriavaTaMistyka")}>{i18n.t("ui.BgModal.temriavaTaMistyka")}</option>
-                <option value="custom">{i18n.t("ui.BgModal.vashiZobrazhenniaTaVideo")}</option>
-              </select>
-            </div>
-            <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
-              <label style={{ fontSize: "12px", color: "var(--bm-label, #ffc996)", fontWeight: "600" }}>{i18n.t("ui.BgModal.sortuvaty")}</label>
-              <select aria-label={i18n.t("ui.BgModal.sortuvanniaFoniv")} value={sortType} onChange={(e) => setSortType(e.target.value)} style={{ background: "var(--bm-input-bg, rgba(10, 14, 26, 0.95))", color: "var(--bm-input-text, #fff)", border: "1px solid rgba(255, 179, 108, 0.3)", borderRadius: "6px", fontSize: "12px", padding: "4px 8px", outline: "none", cursor: "pointer" }}>
-                <option value="az">{i18n.t("ui.BgModal.nazvaAIa")}</option>
-                <option value="za">{i18n.t("ui.BgModal.nazvaIaA")}</option>
-              </select>
-            </div>
-          </div>
-        </div>
+        {/* key: у кожному плейлисті свій набір вибраних для налаштування шпалер */}
+        {activeLive && (
+          <WallpaperSection
+            key={activeLive}
+            playlist={activeLive}
+            searchTerm={searchTerm}
+            heroBg={heroBg}
+            heroBg2={heroBg2}
+            heroBg3={heroBg3}
+            heroBgMode={heroBgMode}
+            onSelect={handleSelectBg}
+          />
+        )}
 
-        <BgGrid>
+        {pagedBgs.length > 0 && <BgGrid>
           {pagedBgs.map((bg, idx) => {
             const rating = bgRatings[bg.src] || 0;
             const badge = authorBadge(bg);
@@ -1776,29 +2153,17 @@ const BgModal = ({
               </BgItem>
             );
           })}
-        </BgGrid>
+        </BgGrid>}
 
         {sortedBgs.length > visibleBgCount && (
           <LoadMoreButton isDarkMode={isDarkMode} onClick={() => setVisibleBgCount((prev) => prev + 300)}>{i18n.t("ui.BgModal.zavantazhytyShche")}</LoadMoreButton>
         )}
+          </>
+        )}
         </ModalSection>
 
-        <ModalDivider />
-        <DropZone onClick={() => fileInputRef.current?.click()}>
-          <FiUploadCloud size={24} aria-hidden="true" />
-          <div><span style={{ color: "var(--bm-accent-text, #ffb36c)", fontWeight: "bold" }}>{i18n.t("ui.BgModal.peretiahnitSiudy")}</span> {i18n.t("ui.BgModal.kartynkuAboVideo")}</div>
-          <span style={{ fontSize: "11px", color: "var(--bm-muted, #8a8d9b)" }}>{i18n.t("ui.BgModal.aboNatysnitDliaVyboru")}</span>
-          <span style={{ fontSize: "11px", color: "var(--bm-muted, #8a8d9b)" }}>
-            {i18n.t("ui.BgModal.vashiFony")} {customHeroBgs?.length || 0}/{MAX_CUSTOM_BGS} · {customBgLimitsText()}
-          </span>
-          <span style={{ fontSize: "11px", color: "var(--bm-muted, #8a8d9b)" }}>{i18n.t("ui.BgModal.syncHint")}</span>
-          {storageLow && (
-            <span role="alert" style={{ fontSize: "11px", fontWeight: 600, color: "var(--bm-label, #ffc996)" }}>
-              {i18n.t("ui.BgModal.quotaLow", { used: Math.round(storage.usage / 1048576), total: Math.round(storage.quota / 1048576) })}
-            </span>
-          )}
-          <input type="file" ref={fileInputRef} hidden accept="image/*,video/*" onChange={(e) => { handleFileUpload(e.target.files[0]); e.target.value = ""; }} />
-        </DropZone>
+        {/* Поза плейлистом: вибір файлу відкриває й кнопка «Завантажити свій» угорі */}
+        <input type="file" ref={fileInputRef} hidden accept="image/*,video/*" onChange={(e) => { handleFileUpload(e.target.files[0]); e.target.value = ""; }} />
         </ModalBody>
 
         {fullscreenBg && (

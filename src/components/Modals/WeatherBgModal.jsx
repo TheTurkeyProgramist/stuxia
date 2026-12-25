@@ -29,14 +29,14 @@ const BgModalContent = styled.div`
   display: flex;
   flex-direction: column;
   gap: 15px;
-  border: 1px solid #ffb36c;
+  border: 1px solid var(--brand-amber);
   color: white;
 
   &::-webkit-scrollbar {
     width: 6px;
   }
   &::-webkit-scrollbar-thumb {
-    background: #ffb36c;
+    background: var(--brand-amber);
     border-radius: 10px;
   }
 `;
@@ -99,6 +99,17 @@ const BgSquare = styled.img`
   display: block;
 `;
 
+const BgCloseBtn = styled.button`
+  padding: 8px;
+  background: var(--brand-amber);
+  color: black;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  margin-top: 10px;
+`;
+
 // Вибір фону картки погоди з набору стандартних фонів
 const WeatherBgModal = ({ locationName, bgMode, onSelect, onClose }) => (
   <BgModalOverlay onClick={onClose}>
@@ -118,21 +129,11 @@ const WeatherBgModal = ({ locationName, bgMode, onSelect, onClose }) => (
           </BgItem>
         ))}
       </BgGrid>
-      <button
+      <BgCloseBtn
         onClick={onClose}
-        style={{
-          padding: "8px",
-          background: "#ffb36c",
-          color: "black",
-          border: "none",
-          borderRadius: "5px",
-          cursor: "pointer",
-          fontWeight: "bold",
-          marginTop: "10px",
-        }}
       >
         {i18n.t("modals.WeatherBgModal.zakryty")}
-      </button>
+      </BgCloseBtn>
     </BgModalContent>
   </BgModalOverlay>
 );

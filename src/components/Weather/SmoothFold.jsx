@@ -66,7 +66,7 @@ export default function SmoothFold({ open, children }) {
 export const FoldArrow = styled(FaChevronDown).attrs({ "aria-hidden": true })`
   flex: none;
   transform: rotate(${(p) => (p.$open ? 180 : 0)}deg);
-  transition: transform ${DURATION}ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform ${DURATION}ms var(--ease-standard);
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;

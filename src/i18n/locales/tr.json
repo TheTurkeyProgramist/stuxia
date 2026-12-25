@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Şablonlar",
+    "groupThemes": "Hazır temalar",
+    "groupStyle": "Neyi değiştirmeli",
+    "ink": "Mürekkep ve kâğıt",
+    "inkHint": "Yırtık kâğıt, el yazısı, eski haritalar",
+    "sakura": "Bambu ve sakura",
+    "sakuraHint": "Bambu, yapraklar ve bir panda",
+    "locked": "“{{name}}” hazır bir temadır ve değiştirilemez. Düzenlemek için bir şablon seçin.",
+    "edit": "Şablonda düzenle",
+    "detach": "Temayı şablondan kaldır",
+    "volume": "Temalarda düğme sesleri",
+    "volumeHint": "Kâğıt hışırtısı ya da bambu ve koto telleri. %0 sessizdir."
+  },
   "hero": {
     "language": "Dil",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Değişiklik yok",
       "dekoratyvnyiShablon1": "Dekoratif şablon 1",
       "dekoratyvnyiShablon2": "Dekoratif şablon 2",
+      "dekoratyvnyiShablon3": "Dekoratif şablon 3",
       "kursorZobrazhennia": "imleç görseli",
       "rozmirKursora": "imleç boyutu",
       "zvukNatyskanniaBilsheNe": "tıklama sesi (artık çalışmıyor)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Onları burada değiştirin veya bölümüne gitmek için adına tıklayın.",
       "nichohoNeZnaideno": "Hiçbir şey bulunamadı",
       "zaZapytom": "«",
+      "pokazanoDlia": "Şunun sonuçları:",
       "nemaieNalashtuvanSprobuiteInshe": "» için ayar yok. Başka bir kelime deneyin.",
       "bezpekaTaPerepryviazkaAkauntu": "Güvenlik ve hesabı yeniden bağlama",
       "pryviazkaGoogleAkauntuZmina": "Google hesabını bağlama, profile giriş için e-posta ve şifreyi değiştirme",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pikselleştirme:",
       "noviFonyZWikimedia": "Wikimedia Commons'tan yeni arka planlar",
       "bibliotekaZobrazhen": "Görsel kütüphanesi",
+      "pleilystyFoto": "Fotoğraf listeleri",
       "filtrNaiavnykhFonivZa": "Mevcut arka planları ada göre filtrele",
       "filtrNaiavnykhFonivZa2": "Mevcut arka planları ada göre filtrele...",
       "katehoriia": "Kategori:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Bu tarayıcı kapalı siteden bildirim almaz"
     },
     "DecoratorModal": {
+      "skelet": "Yapı",
+      "nazhyvo": "Canlı",
+      "onovyty": "Yenile",
+      "elementZblyzka": "Öğe yakından",
+      "oryhinalNeZminiuietsia": "“Orijinal” değiştirilemez. Düzenlemek için bir şablon seçin.",
       "kolirTekstu": "Metin rengi",
       "zminiuieKolirShryftuElementa": "Öğenin yazı rengini değiştirir",
       "kolirFonu": "Arka plan rengi",

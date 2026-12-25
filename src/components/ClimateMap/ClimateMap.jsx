@@ -108,7 +108,7 @@ const MapTitleContent = styled.span`
   & > svg {
     flex-shrink: 0;
     font-size: 16px;
-    color: #00afce;
+    color: var(--brand-cyan);
   }
 `;
 // Привітання з днем народження — лише якщо ввімкнули в «Контактах»
@@ -785,7 +785,7 @@ const FormButton = styled.button`
   padding: 9px 16px;
   border-radius: 8px;
   border: none;
-  background: linear-gradient(135deg, #ffb36c, #e07000);
+  background: linear-gradient(135deg, var(--brand-amber), #e07000);
   color: #0d0800;
   font-weight: 700;
   font-size: 12px;
@@ -939,7 +939,7 @@ const FullscreenSettingsButton = styled.button`
     border-color: ${(p) => p.$isDarkMode ? "rgba(255, 179, 108, 0.9)" : "rgba(200, 100, 0, 0.8)"};
     box-shadow: 0 4px 18px rgba(255, 140, 0, 0.25);
   }
-  &:focus-visible { outline: 2px solid #ffb36c; outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--brand-amber); outline-offset: 2px; }
 `;
 // Плитка «+ Додати фрейм» у кінці рядка — розміром як картки джерел
 const FullscreenAddTile = styled.button`
@@ -963,7 +963,7 @@ const FullscreenAddTile = styled.button`
     border-color: ${(p) => p.$isDarkMode ? "rgba(255, 179, 108, 0.9)" : "rgba(200, 100, 0, 0.8)"};
     background: ${(p) => p.$isDarkMode ? "rgba(255, 179, 108, 0.14)" : "rgba(255, 179, 108, 0.22)"};
   }
-  &:focus-visible { outline: 2px solid #ffb36c; outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--brand-amber); outline-offset: 2px; }
 `;
 // Без прилипання — інакше прокрутка коліщатком дрібними кроками відскакує назад.
 // Смужка прокрутки видима (у звичайному слайдері вона схована)
@@ -1057,7 +1057,7 @@ const cardIn = keyframes`
 
 const SettingsGrid = styled.div`
   /* backwards, а не both: після появи картка знову слухається своїх стилів і наведення */
-  && > * { animation: ${cardIn} 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  && > * { animation: ${cardIn} 0.55s var(--ease-out) backwards; }
   && > :nth-child(2) { animation-delay: 0.07s; }
   && > :nth-child(3) { animation-delay: 0.14s; }
   && > :nth-child(4) { animation-delay: 0.21s; }
@@ -1756,7 +1756,7 @@ const FrameBar = styled.div`
   font-size: 11px;
   font-weight: 600;
 
-  a { color: #ffb36c; white-space: nowrap; }
+  a { color: var(--brand-amber); white-space: nowrap; }
 
   button {
     display: inline-flex;
@@ -1774,7 +1774,7 @@ const WikiToggle = styled.button`
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  && { padding: 2px 4px; font-size: 12px; font-weight: 700; color: #ffb36c; }
+  && { padding: 2px 4px; font-size: 12px; font-weight: 700; color: var(--brand-amber); }
   svg { font-size: 15px; }
   &:hover { text-decoration: underline; }
 `;
@@ -1889,7 +1889,7 @@ const SourceItem = ({ item, isActive, onSelect, onDelete, onEdit, editForm, spli
   return (
     <Wrap {...wrapProps}>
       <Tooltip content={hint} placement="left" isDarkMode={isDarkMode} wrapperStyle={{ display: "block" }}>
-        <SourceCard
+        <SourceCard data-skin-photo=""
           type="button"
           $bg={bg}
           $active={isActive}
@@ -2042,12 +2042,130 @@ const MobileSourceCard = ({ item, isActive, onSelect }) => {
   );
 };
 
+// &&& — сильніше за вкладені правила батьків (як раніше інлайн-стиль)
+const FrameSwitchRow = styled.div`
+  &&& {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.08);
+  }
+`;
+const SourceSwitchRow = styled.div`
+  &&& {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+`;
+const SourceSelect = styled.select`
+  &&& {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 220px;
+    height: 28px;
+    padding: 0 6px;
+    border: 1px solid rgba(255,179,108,0.55);
+    border-radius: 6px;
+    background: #1e1e24;
+    color: #ffffff;
+    color-scheme: dark;
+    font: 600 12px system-ui, sans-serif;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+`;
+const SavedFrames = styled.div`
+  &&& {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+`;
+const SavedEditBtn = styled.button`
+  &&& {
+    background: transparent;
+    border: none;
+    color: var(--brand-amber);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    display: flex;
+  }
+`;
+const SavedDeleteBtn = styled.button`
+  &&& {
+    background: transparent;
+    border: none;
+    color: rgba(255,80,80,0.7);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+`;
+const MiniPlayerNotice = styled.div`
+  &&& {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #222;
+    color: rgba(255,255,255,0.6);
+    z-index: 5;
+    padding: 20px;
+    text-align: center;
+  }
+`;
+const VoiceWarning = styled.p`
+  &&& {
+    max-width: 520px;
+    margin: 4px auto;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(255, 170, 0, 0.18);
+    border: 1px solid rgba(255, 170, 0, 0.5);
+  }
+`;
+const PipRoot = styled.div`
+  &&& {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+`;
+const PipToolbar = styled.div`
+  &&& {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    background: #111;
+  }
+`;
+const PipStage = styled.div`
+  &&& {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+`;
+const PipLayer = styled.div`
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+`;
+
 // Перемикач «1 / 2» у міні-плеєрі; інлайн-стилі, бо стилі styled-components не потрапляють у вікно PiP
 const MiniFrameSwitch = ({ value, onChange, titles }) => (
-  <div
+  <FrameSwitchRow
     role="group"
     onDoubleClick={(e) => e.stopPropagation()}
-    style={{ display: "flex", gap: 2, padding: 2, borderRadius: 8, background: "rgba(255,255,255,0.08)" }}
   >
     {[0, 1].map((index) => (
       <button
@@ -2073,7 +2191,7 @@ const MiniFrameSwitch = ({ value, onChange, titles }) => (
         {index + 1}
       </button>
     ))}
-  </div>
+  </FrameSwitchRow>
 );
 
 // Перемикач джерела в міні-плеєрі: ‹ [список] ›, стрілки — по колу.
@@ -2101,42 +2219,26 @@ const MiniSourceSwitch = ({ sources, value, onChange, labels }) => {
   const go = (step) => onChange(sources[(index + step + sources.length) % sources.length].id);
   const stop = (e) => e.stopPropagation();
   return (
-    <div
+    <SourceSwitchRow
       role="group"
       aria-label={labels.group}
       onPointerDown={stop}
       onDoubleClick={stop}
-      style={{ display: "flex", alignItems: "center", gap: 4, minWidth: 0, flex: "1 1 auto" }}
     >
       <button type="button" style={MINI_BTN_STYLE} onClick={(e) => { stop(e); go(-1); }} aria-label={labels.prev} title={labels.prev}>‹</button>
-      <select
+      <SourceSelect
         value={sources[index].id}
         onChange={(e) => onChange(e.target.value)}
         onClick={stop}
         aria-label={labels.group}
         title={sources[index].title}
-        style={{
-          flex: "1 1 auto",
-          minWidth: 0,
-          maxWidth: 220,
-          height: 28,
-          padding: "0 6px",
-          border: "1px solid rgba(255,179,108,0.55)",
-          borderRadius: 6,
-          background: "#1e1e24",
-          color: "#ffffff",
-          colorScheme: "dark",
-          font: "600 12px system-ui, sans-serif",
-          cursor: "pointer",
-          textOverflow: "ellipsis",
-        }}
       >
         {sources.map((item) => (
           <option key={item.id} value={item.id} style={MINI_OPTION_STYLE}>{item.title}</option>
         ))}
-      </select>
+      </SourceSelect>
       <button type="button" style={MINI_BTN_STYLE} onClick={(e) => { stop(e); go(1); }} aria-label={labels.next} title={labels.next}>›</button>
-    </div>
+    </SourceSwitchRow>
   );
 };
 
@@ -3542,31 +3644,29 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
                 )}
 
                 {customFrames.length > 0 && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                  <SavedFrames>
                     <span style={{ fontSize: "10px", color: isDarkMode ? "rgba(255,255,255,0.35)" : "rgba(100,50,0,0.45)", letterSpacing: "0.05em", textTransform: "uppercase" }}>{t("climateMap.saved")}</span>
                     {customFrames.map((frame) => (
                       <div key={frame.id} style={{ display: "flex", alignItems: "center", gap: "4px", background: isDarkMode ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)", padding: "6px 10px", borderRadius: "7px", border: frame.id === editingFrameId ? "1px solid rgba(255,179,108,0.7)" : isDarkMode ? "1px solid rgba(255,255,255,0.07)" : "1px solid rgba(0,0,0,0.08)" }}>
                         <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "12px", color: isDarkMode ? "rgba(255,255,255,0.8)" : "rgba(30,10,0,0.8)" }}>{frame.title}</span>
-                        <button
+                        <SavedEditBtn
                           type="button"
                           onClick={() => handleStartEditFrame(frame, "settings")}
-                          style={{ background: "transparent", border: "none", color: "#ffb36c", cursor: "pointer", fontSize: "13px", padding: "2px 4px", borderRadius: "4px", display: "flex" }}
                           title={t("climateMap.edit")}
                           aria-label={t("climateMap.editItem", { title: frame.title })}
                         >
                           <FiEdit2 />
-                        </button>
-                        <button
+                        </SavedEditBtn>
+                        <SavedDeleteBtn
                           type="button"
                           onClick={() => handleDeleteFrame(frame.id)}
-                          style={{ background: "transparent", border: "none", color: "rgba(255,80,80,0.7)", cursor: "pointer", fontSize: "13px", padding: "2px 4px", borderRadius: "4px" }}
                           title={t("climateMap.delete")}
                         >
                           <MdDeleteOutline aria-hidden="true" style={{ verticalAlign: "-2px", fontSize: "16px" }} />
-                        </button>
+                        </SavedDeleteBtn>
                       </div>
                     ))}
-                  </div>
+                  </SavedFrames>
                 )}
               </AddFrameForm>
               </>)}
@@ -3578,9 +3678,9 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
         </AnimatePresence>
 
         {isMiniPlayerOpen ? (
-          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#222', color: 'rgba(255,255,255,0.6)', zIndex: 5, padding: '20px', textAlign: 'center' }}>
+          <MiniPlayerNotice>
             {t("climateMap.closeMiniPlayerHint")}
-          </div>
+          </MiniPlayerNotice>
         ) : (
           <>
             <Loader
@@ -3619,10 +3719,10 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
                       : t("climateMap.loading")}
                 </p>
                 {hasVoiceSource && (
-                  <p style={{ maxWidth: 520, margin: "4px auto", padding: "8px 12px", borderRadius: 10, background: "rgba(255, 170, 0, 0.18)", border: "1px solid rgba(255, 170, 0, 0.5)" }}>
+                  <VoiceWarning>
                     <MdVolumeUp aria-hidden="true" style={{ verticalAlign: "-3px", marginRight: "4px" }} />
                     {t("climateMap.voiceWarning")}
-                  </p>
+                  </VoiceWarning>
                 )}
                 <p>{t("climateMap.credits")}</p>
                 <p>{t("climateMap.settingsHint")}</p>
@@ -3808,16 +3908,16 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
       {pipWindow ? (
         createPortal(
           <StyleSheetManager target={pipWindow.document.head}>
-          <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
+          <PipRoot>
             {/* Панель міні-плеєра: перемикач карти ‹ [список] › і (якщо два фрейми) «1 / 2» */}
-            <div style={{ display: "flex", alignItems: "center", gap: 6, padding: 6, background: "#111" }}>
+            <PipToolbar>
               {miniSourceSwitch}
               {miniFrameSwitch}
-            </div>
+            </PipToolbar>
             {miniShowsStyxia ? (
-              <div style={{ position: "relative", flex: 1, minHeight: 0 }}>
+              <PipStage>
                 {renderStyxiaMap(() => setIsMiniLoading(false), true)}
-              </div>
+              </PipStage>
             ) : (
               <StyledIframe
                 aria-label="Weather Map (PiP)"
@@ -3831,7 +3931,7 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
                 style={{ width: "100%", flex: 1, minHeight: 0, border: "none" }}
               />
             )}
-          </div>
+          </PipRoot>
           </StyleSheetManager>,
           pipWindow.document.body
         )
@@ -3885,9 +3985,9 @@ const ClimateMap = ({ isDarkMode, isStickyBgMode, weatherCards, gpsEnabled }) =>
             )}
             {miniShowsStyxia ? (
               // Подвійний клік по карті — це масштаб, а не закриття міні-плеєра
-              <div style={{ position: "absolute", inset: 0, zIndex: 0 }} onDoubleClick={(e) => e.stopPropagation()}>
+              <PipLayer onDoubleClick={(e) => e.stopPropagation()}>
                 {renderStyxiaMap(() => setIsMiniLoading(false), true)}
-              </div>
+              </PipLayer>
             ) : (
               <StyledIframe
                 aria-label="Weather Map Mini"

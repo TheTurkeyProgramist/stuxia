@@ -7,6 +7,7 @@ import { addCustomDay, removeCustomDay } from "../../features/counter/Counter.js
 import { BiTrash, BiX, BiCalendarPlus } from "react-icons/bi";
 
 import i18n from "../../i18n/i18n.js";
+import { DialogHeading } from "../shared/Layout.jsx";
 const ModalOverlay = styled.div`
   position: fixed;
   inset: 0;
@@ -94,7 +95,7 @@ const InputGroup = styled.div`
 const StyledInput = styled.input`
   padding: 8px;
   border-radius: 5px;
-  border: 1px solid #ffb36c;
+  border: 1px solid var(--brand-amber);
   min-width: 0;
   background: ${(props) => (props.$isDarkMode ? "#333" : "#f9f9f9")};
   color: ${(props) => (props.$isDarkMode ? "#fff" : "#000")};
@@ -104,7 +105,7 @@ const StyledInput = styled.input`
   }
   &:focus {
     outline: none;
-    border-color: #ffb36c;
+    border-color: var(--brand-amber);
     box-shadow: 0 0 0 3px rgba(255, 179, 108, 0.3);
   }
 `;
@@ -112,7 +113,7 @@ const StyledInput = styled.input`
 const StyledSelect = styled.select`
   padding: 8px;
   border-radius: 5px;
-  border: 1px solid #ffb36c;
+  border: 1px solid var(--brand-amber);
   background: ${(props) => (props.$isDarkMode ? "#333" : "#f9f9f9")};
   color: ${(props) => (props.$isDarkMode ? "#fff" : "#000")};
   cursor: pointer;
@@ -127,7 +128,7 @@ const StyledSelect = styled.select`
 `;
 
 const AddButton = styled.button`
-  background: linear-gradient(135deg, #ffb36c, #ff9a3d);
+  background: linear-gradient(135deg, var(--brand-amber), #ff9a3d);
   border: none;
   border-radius: 5px;
   padding: 0 18px;
@@ -151,7 +152,7 @@ const EventItem = styled.div`
   justify-content: space-between;
   align-items: center;
   background: ${(p) => (p.$isDarkMode ? "#2b2b2f" : "#eee")};
-  border-left: 3px solid #ffb36c;
+  border-left: 3px solid var(--brand-amber);
   padding: 8px 10px;
   border-radius: 6px;
   font-size: 12px;
@@ -178,6 +179,21 @@ const DeleteButton = styled.button`
     background: rgba(255, 92, 92, 0.18);
     transform: scale(1.15) rotate(-8deg);
   }
+`;
+
+const DateInputs = styled.div`
+  display: flex;
+  gap: 5px;
+`;
+const EventList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+`;
+const EmptyNote = styled.p`
+  font-size: 12px;
+  opacity: 0.7;
+  margin: 0;
 `;
 
 const CustomDatesModal = ({ onClose, isDarkMode, currentCardId }) => {
@@ -236,9 +252,9 @@ const CustomDatesModal = ({ onClose, isDarkMode, currentCardId }) => {
         onClick={(e) => e.stopPropagation()}
       >
         <Header>
-          <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: "8px" }}>
+          <DialogHeading>
             <BiCalendarPlus style={{ color: "#ffb36c" }} /> {i18n.t("modals.CustomDatesModal.vstanovytyDaty")}
-          </h3>
+          </DialogHeading>
           <CloseButton onClick={onClose} aria-label={i18n.t("modals.CustomDatesModal.zakryty")}>
             <BiX />
           </CloseButton>
@@ -248,7 +264,7 @@ const CustomDatesModal = ({ onClose, isDarkMode, currentCardId }) => {
           <Column>
             <InputGroup>
               <label>{i18n.t("modals.CustomDatesModal.dataTaChasPochatku")}</label>
-              <div style={{ display: "flex", gap: "5px" }}>
+              <DateInputs>
                 <StyledInput
                   type="date"
                   $isDarkMode={isDarkMode}
@@ -262,12 +278,12 @@ const CustomDatesModal = ({ onClose, isDarkMode, currentCardId }) => {
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
                 />
-              </div>
+              </DateInputs>
             </InputGroup>
 
             <InputGroup>
               <label>{i18n.t("modals.CustomDatesModal.tryvalist")}</label>
-              <div style={{ display: "flex", gap: "5px" }}>
+              <DateInputs>
                 <StyledInput
                   type="number"
                   min="1"
@@ -285,7 +301,7 @@ const CustomDatesModal = ({ onClose, isDarkMode, currentCardId }) => {
                   <option value="hours">{i18n.t("modals.CustomDatesModal.hodyn")}</option>
                   <option value="days">{i18n.t("modals.CustomDatesModal.dniv")}</option>
                 </StyledSelect>
-              </div>
+              </DateInputs>
             </InputGroup>
 
             <InputGroup>
@@ -302,7 +318,7 @@ const CustomDatesModal = ({ onClose, isDarkMode, currentCardId }) => {
 
             <InputGroup>
               <label>{i18n.t("modals.CustomDatesModal.nazvaPodiiMaks30")}</label>
-              <div style={{ display: "flex", gap: "5px" }}>
+              <DateInputs>
                 <StyledInput
                   type="text"
                   placeholder={i18n.t("modals.CustomDatesModal.naprykladNovyiRik")}
@@ -318,14 +334,14 @@ const CustomDatesModal = ({ onClose, isDarkMode, currentCardId }) => {
                 <AddButton onClick={handleAdd} aria-label={i18n.t("modals.CustomDatesModal.dodatyPodiiu")}>
                   +
                 </AddButton>
-              </div>
+              </DateInputs>
             </InputGroup>
           </Column>
 
           <Column>
             <h4 style={{ margin: 0 }}>{i18n.t("modals.CustomDatesModal.nastupaiuchiTryvaiuchiPodii")}</h4>
-            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-              {myEvents.length === 0 && <p style={{ fontSize: "12px", opacity: 0.7, margin: 0 }}>{i18n.t("modals.CustomDatesModal.nemaiePodii")}</p>}
+            <EventList>
+              {myEvents.length === 0 && <EmptyNote>{i18n.t("modals.CustomDatesModal.nemaiePodii")}</EmptyNote>}
               {myEvents.map((ev) => (
                 <EventItem key={ev.id} $isDarkMode={isDarkMode}>
                   <div>
@@ -338,7 +354,7 @@ const CustomDatesModal = ({ onClose, isDarkMode, currentCardId }) => {
                   </DeleteButton>
                 </EventItem>
               ))}
-            </div>
+            </EventList>
           </Column>
         </Body>
 

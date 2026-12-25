@@ -1,5 +1,6 @@
 import i18n from "../i18n/i18n.js";
 import { dateLocale } from "./weatherText.js";
+import { formatDate } from "./intlCache.js";
 // Одиниці виміру. Усі дані в картках зберігаються в SI-подібних базових одиницях:
 // °C, м/с, гПа, км (видимість), мм (опади), см (сніг), м (висота).
 
@@ -31,9 +32,9 @@ export const formatDateLabel = (iso, mode = "num") => {
   if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return "";
   const d = new Date(`${String(iso).slice(0, 10)}T12:00:00`);
   if (mode === "month") {
-    return d.toLocaleDateString(dateLocale(), { day: "numeric", month: "short" }).replace(/\.$/, "");
+    return formatDate(d, dateLocale(), { day: "numeric", month: "short" }).replace(/\.$/, "");
   }
-  return d.toLocaleDateString(dateLocale(), { day: "numeric", month: "2-digit" });
+  return formatDate(d, dateLocale(), { day: "numeric", month: "2-digit" });
 };
 const todayIso = () => {
   const n = new Date();

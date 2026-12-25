@@ -18,6 +18,7 @@ import {
   SearchRiseSet,
   Seasons,
 } from "astronomy-engine";
+import { dateFormat } from "./intlCache.js";
 
 const DAY = 86400000;
 const MIN = 60000;
@@ -27,7 +28,7 @@ export const MOON_NAMES = ["wolf", "snow", "worm", "pink", "flower", "strawberry
 
 /** Рік і місяць (0–11) моменту в часовому поясі міста. */
 const localMonth = (date, timeZone) => {
-  const p = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "numeric" }).formatToParts(date);
+  const p = dateFormat("en-US", { timeZone, year: "numeric", month: "numeric" }).formatToParts(date);
   const get = (type) => Number(p.find((x) => x.type === type).value);
   return { year: get("year"), month: get("month") - 1 };
 };

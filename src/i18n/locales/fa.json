@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "قالب‌ها",
+    "groupThemes": "پوسته‌های آماده",
+    "groupStyle": "چه چیزی تغییر کند",
+    "ink": "جوهر و کاغذ",
+    "inkHint": "کاغذ پاره، دست‌نویس، نقشه‌های قدیمی",
+    "sakura": "بامبو و ساکورا",
+    "sakuraHint": "بامبو، گلبرگ و پاندا",
+    "locked": "«{{name}}» یک پوستهٔ آماده است و تغییر نمی‌کند. برای ویرایش، یک قالب انتخاب کنید.",
+    "edit": "ویرایش در قالب",
+    "detach": "حذف پوسته از قالب",
+    "volume": "صدای دکمه‌ها در پوسته‌ها",
+    "volumeHint": "خش‌خش کاغذ یا بامبو و سیم‌های کوتو. ۰٪ یعنی بی‌صدا."
+  },
   "hero": {
     "language": "زبان",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "بدون تغییر",
       "dekoratyvnyiShablon1": "قالب تزئینی ۱",
       "dekoratyvnyiShablon2": "قالب تزئینی ۲",
+      "dekoratyvnyiShablon3": "قالب تزئینی ۳",
       "kursorZobrazhennia": "تصویر نشانگر",
       "rozmirKursora": "اندازهٔ نشانگر",
       "zvukNatyskanniaBilsheNe": "صدای کلیک (دیگر کار نمی‌کند)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". همین‌جا تغییرشان دهید یا روی نامی کلیک کنید تا به بخش آن بروید.",
       "nichohoNeZnaideno": "چیزی پیدا نشد",
       "zaZapytom": "برای «",
+      "pokazanoDlia": "نتایج برای",
       "nemaieNalashtuvanSprobuiteInshe": "» تنظیمی نیست. واژهٔ دیگری امتحان کنید.",
       "bezpekaTaPerepryviazkaAkauntu": "امنیت و پیوند دوبارهٔ حساب",
       "pryviazkaGoogleAkauntuZmina": "پیوند حساب Google، تغییر ایمیل و رمز عبور برای ورود به نمایه",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "پیکسلی:",
       "noviFonyZWikimedia": "پس‌زمینه‌های تازه از Wikimedia Commons",
       "bibliotekaZobrazhen": "کتابخانه تصاویر",
+      "pleilystyFoto": "فهرست‌های عکس",
       "filtrNaiavnykhFonivZa": "فیلتر پس‌زمینه‌ها بر اساس نام",
       "filtrNaiavnykhFonivZa2": "فیلتر پس‌زمینه‌ها بر اساس نام...",
       "katehoriia": "دسته:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". این مرورگر از سایت بسته اعلان دریافت نمی‌کند"
     },
     "DecoratorModal": {
+      "skelet": "ساختار",
+      "nazhyvo": "زنده",
+      "onovyty": "تازه‌سازی",
+      "elementZblyzka": "نمای نزدیک عنصر",
+      "oryhinalNeZminiuietsia": "«نسخهٔ اصلی» تغییر نمی‌کند. برای ویرایش، یک قالب انتخاب کنید.",
       "kolirTekstu": "رنگ متن",
       "zminiuieKolirShryftuElementa": "رنگ قلم عنصر را تغییر می‌دهد",
       "kolirFonu": "رنگ پس‌زمینه",

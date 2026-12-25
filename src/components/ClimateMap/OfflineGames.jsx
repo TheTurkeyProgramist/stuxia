@@ -44,8 +44,8 @@ const Button = styled.button`
   transition: transform 0.15s ease, background 0.15s ease;
 
   &:hover { transform: translateY(-2px); }
-  &:focus-visible { outline: 2px solid #ffb36c; outline-offset: 2px; }
-  &[aria-pressed="true"] { background: #ffb36c; border-color: #ffb36c; color: #1a0800; }
+  &:focus-visible { outline: 2px solid var(--brand-amber); outline-offset: 2px; }
+  &[aria-pressed="true"] { background: var(--brand-amber); border-color: var(--brand-amber); color: #1a0800; }
 `;
 
 // Перемикач із двох кнопок в одній капсулі
@@ -60,7 +60,7 @@ const Tabs = styled.div`
   button { flex-direction: column; gap: 4px; min-width: 62px; padding: 7px 6px; font-size: 11px; border-color: transparent; border-radius: 10px; background: transparent; }
   button svg { font-size: 18px; }
   button:hover { transform: none; background: rgba(255, 255, 255, 0.1); }
-  button[aria-pressed="true"] { background: #ffb36c; }
+  button[aria-pressed="true"] { background: var(--brand-amber); }
 `;
 
 const TabsRow = styled.div`
@@ -207,10 +207,10 @@ const Speaker = styled.div`
     height: 84px;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid #ffb36c;
+    border: 3px solid var(--brand-amber);
   }
   > svg { box-sizing: border-box; padding: 18px; background: rgba(0, 0, 0, 0.4); }
-  strong { font-size: 18px; color: #ffb36c; }
+  strong { font-size: 18px; color: var(--brand-amber); }
   p { margin: 0; line-height: 1.5; }
 `;
 

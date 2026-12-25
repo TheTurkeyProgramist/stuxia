@@ -9,6 +9,7 @@ import { ModalSuspense } from "../Loader/ModalLoading.jsx";
 import { motion } from "framer-motion";
 import { useSelector, useDispatch } from "react-redux";
 import styled, { keyframes, css } from "styled-components";
+import "./weatherCells.css";
 import daynight from "../../media/thumbs/day-night-clock.webp";
 import daysthunders from "../../media/thumbs/night-river-burnt-tree.webp?format=webp&quality=45";
 import archiveThumb from "../../media/thumbs/asium-winter-forest.webp?w=480&format=webp&quality=32";
@@ -116,6 +117,7 @@ import { getWindDirectionText, getWindDirectionShort } from "../../utils/windUti
 import { linearTrend } from "../../utils/chartTrend";
 import { DEFAULT_LINE_STYLES, DEFAULT_DIM, mergeLineStyles, lineStyleProps } from "../../utils/chartLineStyles";
 import { fadePlugin } from "../../utils/chartFade";
+import { axisStripPlugin } from "../../utils/chartAxisStrip.js";
 import { syncAndroidWidget } from "../../utils/androidWidget";
 import MiniWeatherButton from "../DesktopWidget/MiniWeatherButton";
 import { syncWindowsWidget } from "../DesktopWidget/miniWeather";
@@ -178,6 +180,7 @@ import { createChartWeatherIcon, getChartIconKey, createChartWindArrow, valueLab
 import { FaGift, FaCakeCandles, FaBookmark, FaMugHot, FaSeedling } from "react-icons/fa6";
 
 import i18n from "../../i18n/i18n.js";
+import { useActiveSkin } from "../../skins/skinStore.js";
 import { displayPlace, useShortPlaceNames } from "../../utils/placeName.js";
 import { useIsAiAttached, removeAiAttachmentById } from "../AiShared/aiAttachments.js";
 // Кеш canvas-іконок для точок графіків: картка рендериться щосекунди, і без кешу
@@ -212,7 +215,7 @@ const ChartLoading = styled.div`
     height: 22px;
     border-radius: 50%;
     border: 3px solid rgba(255, 255, 255, 0.35);
-    border-top-color: #00eeff;
+    border-top-color: var(--brand-ice);
     animation: ${chartSpin} 0.8s linear infinite;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -230,6 +233,230 @@ const Line = ({ showLoading = false, ...props }) => (
 );
 
 const fadeIn = keyframes`from { opacity: 0; } to { opacity: 1; }`;
+// &&& — сильніше за вкладені правила батьків (як раніше інлайн-стиль)
+const TimerList = styled.div`
+  &&& {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px;
+    margin-top: 10px;
+  }
+`;
+const TimerCard = styled.div`
+  &&& {
+    background: rgba(0,0,0,0.4);
+    color: #00eaff;
+    padding: 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+  }
+`;
+const ScaleClip = styled.div`
+  &&& {
+    min-height: 0;
+    overflow: hidden;
+    margin: 0 -12px;
+    padding: 0 12px;
+  }
+`;
+const ScaleTicks = styled.div`
+  &&& {
+    position: relative;
+    height: 14px;
+    margin-top: 2px;
+  }
+`;
+const ScaleRow = styled.div`
+  &&& {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    padding: 6px 52px 0 12px;
+  }
+`;
+const ChartActions = styled.div`
+  &&& {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+`;
+const PickerBackdrop = styled.button`
+  &&& {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+`;
+const LegendIconBtn = styled.button`
+  &&& {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 8px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font-size: 14px;
+  }
+`;
+const LegendSelect = styled.select`
+  &&& {
+    field-sizing: content;
+    max-width: 100%;
+    text-align: center;
+    padding: 0 4px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    outline: none;
+  }
+`;
+const LegendIcon = styled.span`
+  &&& {
+    display: inline-flex;
+    align-items: center;
+    font-size: 14px;
+  }
+`;
+const ChartToolsMiddle = styled.div`
+  &&& {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    flex: 1 1 0;
+    min-width: min-content;
+  }
+`;
+const ChartFrame = styled.div.attrs({ "data-chart-frame": "" })`
+  position: relative;
+  width: 100%;
+`;
+// Нерухома вісь: сюди axisStripPlugin копіює край графіка
+const AxisStrip = styled.canvas`
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50px;
+`;
+const CityNameEdit = styled.div`
+  &&& {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+`;
+const CityTitle = styled.h3`
+  &&& {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    cursor: pointer;
+    user-select: none;
+  }
+`;
+const NowTilesBtn = styled.button`
+  &&& {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+`;
+const TabRow = styled.div`
+  &&& {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 2px;
+  }
+`;
+const ResetLink = styled.button`
+  &&& {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--brand-ice);
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+  }
+`;
+const TabIcon = styled.span`
+  &&& {
+    display: inline-flex;
+    font-size: 18px;
+    line-height: 1;
+  }
+`;
+const TabLabel = styled.span`
+  &&& {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+  }
+`;
+const SpreadHint = styled.span`
+  &&& {
+    margin-left: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #9aa4b2;
+    cursor: help;
+  }
+`;
+const ChartTabs = styled.div`
+  &&& {
+    display: flex;
+    align-items: stretch;
+    margin-left: auto;
+  }
+`;
+const DailyPane = styled.div`
+  &&& {
+    flex: 0 0 calc(100% - 56px);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+`;
+const ChartToolbar = styled.div`
+  &&& {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 6px;
+  }
+`;
+const SpreadNote = styled.span`
+  &&& {
+    margin-left: 4px;
+    font-size: 0.75em;
+    font-weight: 500;
+    color: #9aa4b2;
+  }
+`;
+
 const CustomTimersDisplay = ({ customDays, cardId }) => {
   const [now, setNow] = useState(new Date());
   const myEvents = customDays.filter(d => d.cardId === 'all' || d.cardId === cardId);
@@ -243,7 +470,7 @@ const CustomTimersDisplay = ({ customDays, cardId }) => {
   if (!hasEvents) return null;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "5px", padding: "10px", marginTop: "10px" }}>
+    <TimerList>
       {myEvents.map(ev => {
         const evStart = new Date(`${ev.date}T${ev.time}:00`);
         const evEnd = new Date(evStart.getTime());
@@ -264,20 +491,12 @@ const CustomTimersDisplay = ({ customDays, cardId }) => {
         };
 
         return (
-          <div key={ev.id} style={{
-            background: "rgba(0,0,0,0.4)",
-            color: "#00eaff",
-            padding: "8px",
-            borderRadius: "5px",
-            fontSize: "12px",
-            fontWeight: "bold",
-            textAlign: "center"
-          }}>
+          <TimerCard key={ev.id}>
             {ev.reason}: {diffToStart > 0 ? i18n.t("newsWeather.Weather.doPodii", { v0: formatDiff(diffToStart) }) : i18n.t("newsWeather.Weather.podiiaTryvatymeShche", { v0: formatDiff(diffToEnd) })}
-          </div>
+          </TimerCard>
         );
       })}
-    </div>
+    </TimerList>
   );
 };
 
@@ -372,7 +591,7 @@ const ActionButtons = styled.div`
       background-color: ${(props) => (props.$isDarkMode === false ? "rgba(0, 0, 0, 0.06)" : "rgba(255, 255, 255, 0.1)")};
     }
     &:focus-visible {
-      outline: 2px solid #00afce;
+      outline: 2px solid var(--brand-cyan);
       outline-offset: 2px;
     }
   }
@@ -1659,7 +1878,7 @@ const SettingsDropdownMenu = styled.div`
   /* Пункти беруть колір і межі звідси — меню завжди знає тему */
   color: ${(props) => (props.$isDarkMode ? "#f1eeee" : "#1f2937")};
   --settings-item-border: ${(props) => (props.$isDarkMode ? "#020202" : "#e5e7eb")};
-  border: 1px solid #ffb36c;
+  border: 1px solid var(--brand-amber);
   border-radius: 8px 8px 0 0;
   display: grid;
   flex-direction: column;
@@ -1804,7 +2023,7 @@ svg {
 const SettingsTabs = styled.div`
   grid-column: 1 / -1;
   display: flex;
-  border-bottom: 1px solid #ffb36c;
+  border-bottom: 1px solid var(--brand-amber);
 
   button {
     display: flex;
@@ -1840,7 +2059,7 @@ const SettingsTabs = styled.div`
     border-bottom-color: #ff9d3b;
   }
   button:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: -2px;
   }
 `;
@@ -2288,7 +2507,7 @@ const DailyPager = styled.div`
 `;
 
 // Плагіни Chart.js для основних графіків (стабільний масив — щоб графік не перестворювався)
-const CHART_PLUGINS = [fastsPlugin, valueLabelsPlugin, hotOutlinePlugin, fadePlugin];
+const CHART_PLUGINS = [axisStripPlugin, fastsPlugin, valueLabelsPlugin, hotOutlinePlugin, fadePlugin];
 
 // Підказка над графіком: як читати стрілки вітру й підписи біля точок
 // Підказка-компас стоїть у рядку легенди між кнопками, тож висоту графіка не забирає
@@ -2385,6 +2604,8 @@ const WeatherCardComponent = ({
   const dispatch = useDispatch();
   const { registerRef } = useTutorial?.() || { registerRef: () => {} };
   const customDays = useSelector((state) => state.calendar?.customDays || []);
+  // Підписи осей малює canvas, тож стилі теми їх не дістають: на світлому папері білі були б невидимі
+  const axisTextColor = useActiveSkin() && !isDarkMode ? "#33281c" : "#fff";
   const [isEditing, setIsEditing] = useState(false);
   const [newName, setNewName] = useState(card.locationName);
   const shortNames = useShortPlaceNames();
@@ -2897,6 +3118,7 @@ const WeatherCardComponent = ({
   );
   const isMorningCard = morningPrefs.cardId ? morningPrefs.cardId === String(card.id) : index === 0;
   const [activeTab, setActiveTab] = useState("current");
+  const animationsDisabled = useAnimationsDisabled();
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
   useEffect(() => {
@@ -3076,7 +3298,7 @@ const WeatherCardComponent = ({
             }}
           >
             {/* запас з боків, щоб крайні підписи шкали не обрізались */}
-            <div style={{ minHeight: 0, overflow: "hidden", margin: "0 -12px", padding: "0 12px" }}>
+            <ScaleClip>
               <div
                 style={{
                   height: "8px",
@@ -3086,7 +3308,7 @@ const WeatherCardComponent = ({
                   border: `1px solid ${isDarkMode ? "rgba(255,255,255,0.25)" : "rgba(0,0,0,0.2)"}`,
                 }}
               />
-              <div style={{ position: "relative", height: "14px", marginTop: "2px" }}>
+              <ScaleTicks>
                 {ticks.map((st) => (
                   <span
                     key={st.v}
@@ -3095,8 +3317,8 @@ const WeatherCardComponent = ({
                     {st.v}{suffix}
                   </span>
                 ))}
-              </div>
-            </div>
+              </ScaleTicks>
+            </ScaleClip>
           </div>
         </div>
       </div>
@@ -3106,11 +3328,11 @@ const WeatherCardComponent = ({
   const renderColorScales = (rightStyle, ctx = null) => {
     const c = ctx || { meta: rightMeta, metric: rightMetric, conv: rightConv, percent: isPercentMetric };
     return (
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 24px", padding: "6px 52px 0 12px" }}>
+      <ScaleRow>
         {renderScaleBar(i18n.t("newsWeather.Weather.temperatura2", { tempSuffix: tempSuffix }), tempScale(toDisplayTemp), "", TEMP_SCALE_OFF_KEY, tempScaleOff)}
         {rightStyle?.dangerColor !== false &&
           renderScaleBar(c.meta.axis, metricScale(c.metric, c.conv), c.percent ? "%" : "", RIGHT_SCALE_OFF_KEY, rightScaleOff)}
-      </div>
+      </ScaleRow>
     );
   };
   const isPercentMetric = rightMetric === "precip" || rightMetric === "clouds" || rightMetric === "humidity";
@@ -3587,13 +3809,7 @@ const WeatherCardComponent = ({
     const labelsOn = Object.values(lineStyles[chartKey]).some((s) => s.labels === true);
     const isFullscreen = fullscreenChart === chartKey;
     return (
-    <div
-      style={{
-        display: "flex",
-        gap: "2px",
-        alignItems: "center",
-        flexShrink: 0,
-      }}
+    <ChartActions
     >
       <Tooltip content={i18n.t("newsWeather.Weather.stylLiniiHrafika")} isDarkMode={isDarkMode}>
       <ChartActionBtn $isDarkMode={isDarkMode}
@@ -3653,7 +3869,7 @@ const WeatherCardComponent = ({
         <small>{i18n.t("newsWeather.ChartTools.save")}</small>
       </ChartActionBtn>
       </Tooltip>
-    </div>
+    </ChartActions>
     );
   };
 
@@ -3676,6 +3892,7 @@ const WeatherCardComponent = ({
     >
       {items.map((item) => item.key === "wind" ? (
         <span
+          data-skin-btn="group"
           key={item.key}
           style={{
             position: "relative",
@@ -3695,37 +3912,34 @@ const WeatherCardComponent = ({
         >
           {/* Вимкнена лінія: уся плитка вмикає її, а не відкриває список */}
           {item.onToggle && !item.on && (
-            <button
+            <PickerBackdrop
               type="button"
               onClick={item.onToggle}
               aria-label={i18n.t("newsWeather.Weather.skhovatyAboPokazatyPravu")}
               aria-pressed={false}
               title={i18n.t("newsWeather.Weather.natysnitShchobShkaluHrafika", { v0: i18n.t("newsWeather.Weather.showVerb") })}
-              style={{ position: "absolute", inset: 0, zIndex: 1, border: "none", background: "transparent", cursor: "pointer" }}
             />
           )}
           <Tooltip content={i18n.t("newsWeather.Weather.natysnitShchobShkaluHrafika", { v0: !(item.onToggle ? !item.on : hiddenSeries.wind) ? i18n.t("newsWeather.Weather.hideVerb") : i18n.t("newsWeather.Weather.showVerb") })} isDarkMode={isDarkMode}>
-            <button
+            <LegendIconBtn
               type="button"
               onClick={item.onToggle || (() => toggleDatasetVisibility("wind"))}
               aria-label={i18n.t("newsWeather.Weather.skhovatyAboPokazatyPravu")}
-              style={{ display: "inline-flex", alignItems: "center", padding: "0 8px", border: "none", background: "transparent", color: "inherit", cursor: "pointer", fontSize: "14px" }}
             >
               {mc.meta.icon}
-            </button>
+            </LegendIconBtn>
           </Tooltip>
-          <select
+          <LegendSelect
             className="themed-picker"
             value={mc.metric}
             onChange={(e) => mc.setMetric(e.target.value)}
             aria-label={i18n.t("newsWeather.Weather.pokaznykPravoiOsiHrafika")}
             // Ширина списку — за вибраним підписом, а не за найдовшим
-            style={{ fieldSizing: "content", maxWidth: "100%", textAlign: "center", padding: "0 4px", border: "none", background: "transparent", color: "inherit", fontSize: "inherit", fontWeight: "bold", cursor: "pointer", outline: "none" }}
           >
             {Object.entries(mc.metrics).map(([k, m]) => (
               <option key={k} value={k} style={{ color: isDarkMode ? "#fff" : "#000", background: isDarkMode ? "#1c1c1f" : "#fff" }}>{m.label}</option>
             ))}
-          </select>
+          </LegendSelect>
         </span>
       ) : (
        <Tooltip key={item.key} content={i18n.t("newsWeather.Weather.natysnitShchobShkaluHrafika2", { v0: !hiddenSeries[item.key] ? i18n.t("newsWeather.Weather.hideVerb") : i18n.t("newsWeather.Weather.showVerb"), v1: item.label.toLowerCase() })} isDarkMode={isDarkMode}>
@@ -3755,7 +3969,7 @@ const WeatherCardComponent = ({
             fontWeight: "bold",
           }}
         >
-          {item.icon && <span style={{ display: "inline-flex", alignItems: "center", fontSize: "14px" }}>{item.icon}</span>}
+          {item.icon && <LegendIcon>{item.icon}</LegendIcon>}
           {item.gradient ? (
             <span style={{ background: TEMP_LEGEND_GRADIENT, WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent", color: "transparent" }}>
               {item.label}
@@ -3782,19 +3996,11 @@ const WeatherCardComponent = ({
   // flex-basis 0 + мінімальна ширина «по вмісту»: перенос стається лише тоді, коли
   // не влазять кнопки й стиснута підказка, а не підказка на всю довжину в один рядок.
   const renderChartHeaderTools = (chartKey, panelRef, middle = null, trendInLegend = false) => (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "flex-end",
-        gap: "2px",
-        flex: "1 1 0",
-        minWidth: "min-content",
-      }}
+    <ChartToolsMiddle
     >
       {middle}
       {renderChartActions(chartKey, panelRef, trendInLegend)}
-    </div>
+    </ChartToolsMiddle>
   );
 
   // Легенда + (підказка-компас і кнопки дій). Якщо в один рядок не влазить —
@@ -3989,7 +4195,12 @@ const formatChartTempLabel = (value, suffix) => {
     }
   };
 
-  const hourlyDayGroups = getHourlyForecastDetailGroups(card.hourly || []);
+  // Картка рендериться щосекунди (годинник), а дні змінюються лише з даними, мовою чи опівночі пристрою
+  const deviceDay = new Date().toDateString();
+  const hourlyDayGroups = useMemo(
+    () => getHourlyForecastDetailGroups(card.hourly || []),
+    [card.hourly, i18n.language, deviceDay],
+  );
   const visibleHourly = hourlyDayGroups[selectedHourlyDay]?.items || [];
   const groupIso = (group) => String(group?.items?.[0]?.fullTime || "").slice(0, 10);
   const hourlyDayIso = groupIso(hourlyDayGroups[selectedHourlyDay]);
@@ -4393,7 +4604,8 @@ const formatChartTempLabel = (value, suffix) => {
   };
 
   const chartOptions = {
-    animation: isCapturing ? false : undefined,
+    // Коротка поява: після перемикання вкладки цифри видно одразу
+    animation: isCapturing || animationsDisabled ? false : { duration: 400 },
     responsive: true,
     maintainAspectRatio: false,
     interaction: {
@@ -4480,7 +4692,7 @@ const formatChartTempLabel = (value, suffix) => {
       },
       x: {
         offset: true,
-        ticks: { color: "#fff", font: { size: 10 } },
+        ticks: { color: axisTextColor, font: { size: 10 } },
         grid: { display: false },
       },
     },
@@ -4603,11 +4815,11 @@ const formatChartTempLabel = (value, suffix) => {
           autoSkip: false,
           color: (ctx) => {
             if (!dailyList || ctx.index >= dailyList.length) {
-              return "#fff";
+              return axisTextColor;
             }
             const daily = dailyList[ctx.index];
             const dateType = getDateType(daily.date, daily.day, daily.fullDate);
-            return dateType.color || "#fff";
+            return dateType.color || axisTextColor;
           },
           font: {
             ...chartOptions.scales.x.ticks.font,
@@ -4845,14 +5057,7 @@ const formatChartTempLabel = (value, suffix) => {
           display: isFs || (side === "right" && !archiveRightOn) ? "none" : "block",
         }}
       >
-        <div style={{ position: "absolute", top: 0, [side]: 0, width: "1300px", height: defaultChartHeight }}>
-          <ChartInnerContainer $width={1300} $height={defaultChartHeight}>
-            <Line
-              options={{ ...archiveChartOptions, plugins: { ...archiveChartOptions.plugins, tooltip: { ...archiveChartOptions.plugins.tooltip, enabled: chartTipsOn } } }}
-              data={archiveChartData}
-            />
-          </ChartInnerContainer>
-        </div>
+        <AxisStrip data-axis-strip={side} aria-hidden="true" />
       </div>
     );
     return (
@@ -4888,7 +5093,7 @@ const formatChartTempLabel = (value, suffix) => {
             }}
           >
             {isFs && renderChartHeader("archive", archiveChartPanelRef, legendItems(true), null, archiveFsHeaderRef, archiveFsHeaderWrapped)}
-            <div style={{ position: "relative", width: "100%" }}>
+            <ChartFrame>
               <ChartScrollWrapper ref={archiveChartRef}>
                 <ChartInnerContainer
                   $width={isFs ? `max(100%, ${archiveChartWidth}px)` : archiveChartWidth}
@@ -4905,7 +5110,7 @@ const formatChartTempLabel = (value, suffix) => {
               </ChartScrollWrapper>
               {axisOverlay("left")}
               {axisOverlay("right")}
-            </div>
+            </ChartFrame>
             {renderColorScales(archiveRightOn ? lineStyles.archive.right : { dangerColor: false }, { meta: archiveMeta, metric: archiveRightMetric, conv: archiveConv, percent: archivePercent })}
             {archiveRightOn && archiveRightMetric === "uv" && (
               <div style={{ padding: "4px 52px 0", fontSize: "11px", color: isDarkMode ? "#bbb" : "#555" }}>
@@ -5230,16 +5435,16 @@ const formatChartTempLabel = (value, suffix) => {
                 }}
               >
                 {compact ? (
-                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "2px 8px", textAlign: "center" }}>
-                    <strong style={{ fontSize: "12px", padding: "2px 10px", borderRadius: "999px", background: "rgba(0, 190, 255, 0.18)", border: "1px solid rgba(0, 190, 255, 0.45)" }}>{formatTime(item.time || item.label || `${idx}:00`)}</strong>
+                  <div className="wx-hour-feels">
+                    <strong className="wx-hour-time-badge">{formatTime(item.time || item.label || `${idx}:00`)}</strong>
                     <span style={{ fontSize: "24px", display: "inline-flex" }}><WeatherIcon isDarkMode={isDarkMode} item={item} /></span>
-                    <strong style={{ fontSize: "20px", lineHeight: 1, color: "#ff9d3b" }}>{formatTemp(item.tempNum ?? item.temp)}</strong>
+                    <strong className="wx-hour-temp">{formatTemp(item.tempNum ?? item.temp)}</strong>
                     {item.feels_like && (
                       <span style={{ fontSize: "10px", opacity: 0.8 }}>
                         {i18n.t("newsWeather.Weather.vidchuvaietsia")} {formatTemp(item.feels_like)}
                       </span>
                     )}
-                    <span style={{ flexBasis: "100%", fontSize: "11px", fontWeight: 600, opacity: 0.9 }}>
+                    <span className="wx-hour-period">
                       {item.description || getWeatherDescription(item.weather_code) || stripEmoji(item.iconPlaceholder) || i18n.t("newsWeather.Weather.pohoda")}
                       {` · ${i18n.t("newsWeather.Weather.khmary")}: ${formatPercent(item.cloud_cover ?? card.current?.cloud_cover)}`}
                       {isPolarNight && ` · ${i18n.t("newsWeather.Weather.poliarnaNich")}`}
@@ -5263,44 +5468,44 @@ const formatChartTempLabel = (value, suffix) => {
                     return (
                       <>
                         {/* Телефон: ліворуч велика година, праворуч значок і опис погоди в один рядок */}
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", padding: "0 2px" }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "16px", fontWeight: 800, whiteSpace: "nowrap" }}>
+                        <div className="wx-hour-row">
+                          <div className="wx-hour-time">
                             <FaClock style={{ flexShrink: 0, fontSize: "17px" }} /> {formatTime(item.time || item.label || `${idx}:00`)}
                           </div>
-                          <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
-                            <span style={{ fontSize: "28px", flexShrink: 0, lineHeight: 1 }}><WeatherIcon isDarkMode={isDarkMode} item={item} /></span>
-                            <span title={descr} style={{ fontSize: "13px", fontWeight: 700, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                          <div className="wx-hour-icon-row">
+                            <span className="wx-hour-icon"><WeatherIcon isDarkMode={isDarkMode} item={item} /></span>
+                            <span title={descr} className="wx-hour-descr">
                               {descr}
                             </span>
                           </div>
                         </div>
 
                         {/* Температура (з «відчувається») і хмари — дві однакові половинки */}
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "6px" }}>
+                        <div className="wx-hour-grid">
                           <div style={half("#ff9d3b")} title={i18n.t("newsWeather.Weather.temperatura4")}>
                             <PiThermometerFill aria-hidden="true" style={{ flexShrink: 0, fontSize: "22px", color: "#ff9d3b" }} />
-                            <div style={{ minWidth: 0, lineHeight: 1.15 }}>
+                            <div className="wx-hour-cell">
                               {!isPolarNight && (
-                                <div style={{ fontSize: "20px", fontWeight: 800, color: "#ff9d3b", whiteSpace: "nowrap" }}>
+                                <div className="wx-hour-temp-value">
                                   {/* Слово лише для екранних читалок (візуально приховане) */}
-                                  <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>
+                                  <span className="wx-sr-only">
                                     {i18n.t("newsWeather.Weather.temperatura4")}{" "}
                                   </span>
                                   {formatTemp(item.tempNum ?? item.temp)}
                                 </div>
                               )}
                               {item.feels_like && (
-                                <div style={{ fontSize: "10px", fontWeight: 600, opacity: 0.8 }}>
+                                <div className="wx-hour-feels-note">
                                   {i18n.t("newsWeather.Weather.vidchuvaietsia")} {formatTemp(item.feels_like)}
                                 </div>
                               )}
                               {isPolarNight && (
-                                <div style={{ fontSize: "10px", color: "#4da6ff", fontWeight: "bold", display: "flex", alignItems: "center", gap: "4px" }}>
+                                <div className="wx-hour-polar-night">
                                   <BsMoonStarsFill /> {i18n.t("newsWeather.Weather.poliarnaNich")}
                                 </div>
                               )}
                               {isPolarDay && (
-                                <div style={{ fontSize: "10px", color: "#ffd700", fontWeight: "bold", display: "flex", alignItems: "center", gap: "4px" }}>
+                                <div className="wx-hour-polar-day">
                                   <FaSun /> {i18n.t("newsWeather.Weather.poliarnyiDen")}
                                 </div>
                               )}
@@ -5308,9 +5513,9 @@ const formatChartTempLabel = (value, suffix) => {
                           </div>
                           <div style={half("#9fb3c8")}>
                             <FaCloud aria-hidden="true" style={{ flexShrink: 0, fontSize: "22px", color: "#9fb3c8", filter: isDarkMode ? "none" : ICON_HALO_FILTER }} />
-                            <div style={{ minWidth: 0, lineHeight: 1.15 }}>
-                              <div style={{ fontSize: "11px", fontWeight: 700, opacity: 0.85 }}>{i18n.t("newsWeather.Weather.khmary")}</div>
-                              <div style={{ fontSize: "20px", fontWeight: 800, whiteSpace: "nowrap" }}>{formatPercent(item.cloud_cover ?? card.current?.cloud_cover)}</div>
+                            <div className="wx-hour-cell">
+                              <div className="wx-hour-cloud-note">{i18n.t("newsWeather.Weather.khmary")}</div>
+                              <div className="wx-hour-percent">{formatPercent(item.cloud_cover ?? card.current?.cloud_cover)}</div>
                             </div>
                           </div>
                         </div>
@@ -5348,14 +5553,7 @@ const formatChartTempLabel = (value, suffix) => {
             ? pages.map((p) => (
                 <div
                   key={p}
-                  style={{
-                    flex: "0 0 100%",
-                    display: "grid",
-                    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                    alignContent: "start",
-                    gap: "6px",
-                    scrollSnapAlign: "start",
-                  }}
+                  className="wx-hour-page"
                 >
                   {visibleHourly
                     .slice(p * hourlyPerPage, (p + 1) * hourlyPerPage)
@@ -5772,7 +5970,7 @@ const formatChartTempLabel = (value, suffix) => {
             <span title={d.wind_direction_10m != null ? windText : undefined}>
               {d.wind_direction_10m != null && getWindDirectionShort(windDeg)}
               {d.wind_gusts_max != null && (
-                <span style={{ display: "block", color: "#ff9900", fontWeight: 600, opacity: 1, whiteSpace: "nowrap" }}>{i18n.t("newsWeather.Weather.por")} {fmt.wind(d.wind_gusts_max)}</span>
+                <span className="wx-day-sun-event">{i18n.t("newsWeather.Weather.por")} {fmt.wind(d.wind_gusts_max)}</span>
               )}
             </span>
           ),
@@ -5899,19 +6097,19 @@ const formatChartTempLabel = (value, suffix) => {
                   const relLabel = relativeDayLabel(d.fullDate);
                   const descr = d.description || getWeatherDescription(d.weather_code) || stripEmoji(d.iconPlaceholder) || i18n.t("newsWeather.Weather.pohoda");
                   return (
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", padding: "0 2px" }}>
+                    <div className="wx-hour-row">
                       <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0, color: dateType.color || "inherit" }}>
                         <FaCalendarDays style={{ flexShrink: 0, fontSize: "18px" }} />
-                        <div style={{ minWidth: 0, lineHeight: 1.15 }}>
-                          <div style={{ fontSize: "16px", fontWeight: 800, whiteSpace: "nowrap" }}>{relLabel || d.date}</div>
-                          <div style={{ fontSize: "11px", fontWeight: 600, opacity: 0.75, whiteSpace: "nowrap" }}>
+                        <div className="wx-hour-cell">
+                          <div className="wx-day-label">{relLabel || d.date}</div>
+                          <div className="wx-day-date">
                             {relLabel ? `${d.date} ${d.day}` : d.day}
                           </div>
                         </div>
                       </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
-                        <span style={{ fontSize: "28px", flexShrink: 0, lineHeight: 1 }}><WeatherIcon isDarkMode={isDarkMode} item={d} /></span>
-                        <span title={descr} style={{ fontSize: "13px", fontWeight: 700, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      <div className="wx-hour-icon-row">
+                        <span className="wx-hour-icon"><WeatherIcon isDarkMode={isDarkMode} item={d} /></span>
+                        <span title={descr} className="wx-hour-descr">
                           {descr}
                         </span>
                       </div>
@@ -5919,7 +6117,7 @@ const formatChartTempLabel = (value, suffix) => {
                   );
                 })() : (
                 /* Дата й опис погоди — в один ряд */
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", alignItems: "center", gap: "6px" }}>
+                <div className="wx-day-grid">
                   {/* Вчора / Сьогодні / Завтра / Післязавтра — словом (дата в підказці), далі — дата й день тижня */}
                   {(() => {
                     const relLabel = relativeDayLabel(d.fullDate);
@@ -5935,8 +6133,8 @@ const formatChartTempLabel = (value, suffix) => {
                   {(() => {
                     const descr = d.description || getWeatherDescription(d.weather_code) || stripEmoji(d.iconPlaceholder) || i18n.t("newsWeather.Weather.pohoda");
                     return (
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px", minWidth: 0 }}>
-                        <span style={{ fontSize: "22px", flexShrink: 0, lineHeight: 1 }}><WeatherIcon isDarkMode={isDarkMode} item={d} /></span>
+                      <div className="wx-day-icon-row">
+                        <span className="wx-day-icon"><WeatherIcon isDarkMode={isDarkMode} item={d} /></span>
                         <span style={{ fontSize: "11px", fontWeight: "600" }}>{descr}</span>
                       </div>
                     );
@@ -5949,7 +6147,7 @@ const formatChartTempLabel = (value, suffix) => {
                   <Tooltip key={m.name} content={m.details} isDarkMode={isDarkMode}>
                     <div tabIndex={0} aria-label={m.details} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "5px", padding: "2px 8px", borderRadius: "6px", background: `${m.color}2e`, color: m.color, fontSize: "11px", fontWeight: 700, cursor: "help" }}>
                       <FaSeedling aria-hidden="true" style={{ flexShrink: 0 }} />
-                      <span style={{ minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.title}</span>
+                      <span className="wx-day-descr">{m.title}</span>
                     </div>
                   </Tooltip>
                 ))}
@@ -5957,7 +6155,7 @@ const formatChartTempLabel = (value, suffix) => {
                 {/* Телефон: день і ніч — дві однакові половинки з великою температурою й «відчувається»
                     під нею (полярні дні/ночі — звичайним блоком нижче) */}
                 {isNarrowScreen && !isPolarNight && !isPolarDay && !isPolarEndDay ? (
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "6px" }}>
+                  <div className="wx-hour-grid">
                     {[
                       { key: "day", Icon: FaSun, color: "#ff9d3b", label: i18n.t("newsWeather.Weather.den3"), temp: d.temp_day || d.temp, feels: d.feels_like_max },
                       { key: "night", Icon: BsMoonStarsFill, color: "#ff3399", label: i18n.t("newsWeather.Weather.nich3"), temp: d.temp_night || d.nightTemp, feels: d.feels_like_min },
@@ -5976,11 +6174,11 @@ const formatChartTempLabel = (value, suffix) => {
                         }}
                       >
                         <Icon style={{ flexShrink: 0, fontSize: "22px", color }} />
-                        <div style={{ minWidth: 0, lineHeight: 1.15 }}>
+                        <div className="wx-hour-cell">
                           <div style={{ fontSize: "11px", fontWeight: 700, color }}>{label}</div>
                           <div style={{ fontSize: "20px", fontWeight: 800, color, whiteSpace: "nowrap" }}>{formatTemp(temp)}</div>
                           {feels != null && (
-                            <div style={{ fontSize: "10px", fontWeight: 600, opacity: 0.8, whiteSpace: "nowrap" }}>
+                            <div className="wx-day-feels-note">
                               {i18n.t("newsWeather.Weather.vidch")} {formatTemp(Math.round(feels))})
                             </div>
                           )}
@@ -6012,17 +6210,17 @@ const formatChartTempLabel = (value, suffix) => {
                     </div>
                   )}
                   {isPolarNight && (
-                    <div style={{ flexBasis: "100%", justifyContent: "center", fontSize: "10px", color: "#4da6ff", fontWeight: "bold", display: "flex", alignItems: "center", gap: "4px" }}>
+                    <div className="wx-day-polar-night">
                       <BsMoonStarsFill /> {i18n.t("newsWeather.Weather.poliarnaNichDenNe")}
                     </div>
                   )}
                   {isPolarDay && (
-                    <div style={{ flexBasis: "100%", justifyContent: "center", fontSize: "10px", color: "#ffd700", fontWeight: "bold", display: "flex", alignItems: "center", gap: "4px" }}>
+                    <div className="wx-day-polar-day">
                       <FaSun /> {i18n.t("newsWeather.Weather.poliarnyiDenNichNe")}
                     </div>
                   )}
                   {isPolarEndDay && (
-                    <div style={{ flexBasis: "100%", justifyContent: "center", fontSize: "10px", color: "#00eeff", fontWeight: "bold", display: "flex", alignItems: "center", gap: "4px" }}>
+                    <div className="wx-day-polar-end">
                       <FaExclamationTriangle /> {i18n.t("newsWeather.Weather.zakinchenniaPoliarnohoPeriodu")}
                     </div>
                   )}
@@ -6129,7 +6327,7 @@ const formatChartTempLabel = (value, suffix) => {
     return (
       <div style={{ marginTop: "12px", width: "100%" }}>
         {/* Перенос на новий рядок; неповний останній ряд розтягується на всю ширину */}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "5px" }}>
+        <div className="wx-table-tags">
           {list.map((d, idx) => {
             const isPast = isPastDay(d) || d.isPast;
             const dateType = getDateType(d.date, d.day, d.fullDate);
@@ -6150,7 +6348,7 @@ const formatChartTempLabel = (value, suffix) => {
               headerColor = "#888";
               borderColor = "rgba(140, 140, 140, 0.35)";
               badge = (
-                <span style={{ fontSize: "9px", background: "rgba(120,120,120,0.3)", color: "#bbb", padding: "1px 6px", borderRadius: "4px" }}>
+                <span className="wx-table-tag-past">
                 {i18n.t("newsWeather.Weather.mynuliDni")}
                 </span>
               );
@@ -6166,7 +6364,7 @@ const formatChartTempLabel = (value, suffix) => {
               headerColor = "#e066ff";
               borderColor = "rgba(224, 102, 255, 0.7)";
               badge = (
-                <span style={{ fontSize: "9px", background: "rgba(224, 102, 255, 0.25)", color: "#e066ff", padding: "1px 6px", borderRadius: "4px", fontWeight: "bold" }}>
+                <span className="wx-table-tag-birthday">
                   {i18n.t("newsWeather.Weather.vitaiemoZDnemNarodzhennia2")}
                 </span>
               );
@@ -6188,7 +6386,7 @@ const formatChartTempLabel = (value, suffix) => {
               headerColor = "#ffb36c";
               borderColor = "rgba(255, 179, 108, 0.7)";
               badge = (
-                <span style={{ fontSize: "9px", background: "rgba(255, 179, 108, 0.25)", color: "#ffb36c", padding: "1px 6px", borderRadius: "4px", fontWeight: "bold" }}>
+                <span className="wx-table-tag-holiday">
                   {i18n.t("newsWeather.Weather.vykhidnyiDen")}
                 </span>
               );
@@ -6223,13 +6421,13 @@ const formatChartTempLabel = (value, suffix) => {
                   <React.Fragment key={m.name}>{dayBadge(i18n.t("ui.HolidayPicker.fast"), m.color, `${m.color}33`, m.details)}</React.Fragment>
                 ))}
 
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                <div className="wx-table-date">
                   <span style={{ fontSize: "12px", fontWeight: "bold", color: headerColor }}>
                     {d.date} {d.day}
                   </span> 
                 </div>
 
-                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "1px" }}>
+                <div className="wx-table-weather">
                   <div style={{ fontSize: "28px" }}>
                     <WeatherIcon isDarkMode={isDarkMode} item={d} />
                   </div>
@@ -6238,28 +6436,14 @@ const formatChartTempLabel = (value, suffix) => {
                   </div>
                 </div>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: "2px", width: "100%" }}>
+                <div className="wx-table-temps">
                   {!isPolarNight && (
-                    <div style={{
-                      background: "rgba(255, 179, 108, 0.15)",
-                      borderRadius: "6px",
-                      padding: "2px 4px",
-                      fontSize: "14px",
-                      fontWeight: "800",
-                      color: "#ff9d3b",
-                    }}>
+                    <div className="wx-table-day-temp">
                       {i18n.t("newsWeather.Weather.den3")} {formatTemp(dayTemp)}
                     </div>
                   )}
                   {!isPolarDay && (
-                    <div style={{
-                      background: "rgba(255, 20, 147, 0.12)",
-                      borderRadius: "6px",
-                      padding: "2px 4px",
-                      fontSize: "12px",
-                      fontWeight: "700",
-                      color: "#ff3399",
-                    }}>
+                    <div className="wx-table-night-temp">
                       {i18n.t("newsWeather.Weather.nich3")} {formatTemp(nightTemp)}
                     </div>
                   )}
@@ -6267,9 +6451,9 @@ const formatChartTempLabel = (value, suffix) => {
 
                 <div style={{ width: "85%", height: "1px", background: isDarkMode ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.08)", margin: "1px 0" }} />
 
-                <div style={{ fontSize: "11px", display: "flex", flexDirection: "column", alignItems: "center", gap: "2px" }}>
+                <div className="wx-table-wind-dir">
                   {d.wind_direction_10m != null && (
-                    <div style={{ display: "flex", alignItems: "center", gap: "4px", fontWeight: "700", color: "#0099ff" }}>
+                    <div className="wx-table-wind">
                       {i18n.t("newsWeather.Weather.napriamok")} <span style={{ display: "inline-block", transform: `rotate(${windDeg}deg)`, fontSize: "13px", verticalAlign: "-2px" }}><FaArrowDown aria-hidden="true" /></span>
                     </div>
                   )}
@@ -6292,7 +6476,7 @@ const formatChartTempLabel = (value, suffix) => {
   return (
 
     <div
-      style={{ display: "flex", flexDirection: "column", alignItems: "center" }}
+      className="wx-table-date"
     >
       {/* data-weather-card: по цій рамці бокова панель міст підганяє свою висоту */}
       <WeatherCard $isMain={card.isMain} $isDarkMode={isDarkMode} data-weather-card="">
@@ -6316,7 +6500,7 @@ const formatChartTempLabel = (value, suffix) => {
           {/* Назва може стискатись і переноситись — індик і «Опції» праворуч завжди вміщаються */}
           <div style={{ flex: "1 1 0%", minWidth: 0 }}>
             {/* Назва + шеврон «Згорнути/Розгорнути» (телефон) в одному рядку — праворуч лишається місце індику */}
-            <div style={{ display: "flex", alignItems: "center", gap: "2px", minWidth: 0 }}>
+            <CityNameEdit>
             <div style={{ minWidth: 0 }}>
             {isEditing ? (
               <motion.div
@@ -6397,22 +6581,14 @@ const formatChartTempLabel = (value, suffix) => {
               </motion.div>
             ) : (
               <Tooltip content={i18n.t("newsWeather.Weather.dvichiKlatsnitShchobZminyty")} isDarkMode={isDarkMode}>
-                <h3
+                <CityTitle
                   onDoubleClick={() => setIsEditing(true)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    margin: 0,
-                    cursor: "pointer",
-                    userSelect: "none",
-                  }}
                 >
                   <span style={{ color: isDarkMode ? "white" : "black", fontWeight: 900 }}>
                     #{index + 1}
                   </span>
                   <span style={{ color: isDarkMode ? "white" : "black", fontWeight: 900 }}>{displayPlace(card.locationName, shortNames)}</span>
-                </h3>
+                </CityTitle>
               </Tooltip>
             )}
             </div>
@@ -6444,7 +6620,7 @@ const formatChartTempLabel = (value, suffix) => {
                 />
               </button>
             )}
-            </div>
+            </CityNameEdit>
             <HeaderDetails $hidden={headerCompact} aria-hidden={headerCompact}>
               <div>
                 {card.isMain && card.isFallbackLocation && <LocationHint isDarkMode={isDarkMode} />}
@@ -6706,16 +6882,15 @@ const formatChartTempLabel = (value, suffix) => {
                   <>
                     {/* Скільки плиток у докладному «Зараз»: натиснув назву — сховав/показав */}
                     <SettingsDropdownItem as="div" className="wide-mobile" role="group" aria-label={i18n.t("newsWeather.Weather.nowTilesTitle", { n: shownNowTilesCount, total: NOW_TILE_OPTIONS.length })}>
-                      <button
+                      <NowTilesBtn
                         type="button"
                         aria-expanded={isNowTilesOpen}
                         onClick={() => setIsNowTilesOpen((open) => !open)}
-                        style={{ background: "none", border: "none", padding: 0, color: "inherit", font: "inherit", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "6px" }}
                       >
                         <BiGridAlt style={{ color: "#00eeff" }} />
                         {i18n.t("newsWeather.Weather.nowTilesTitle", { n: shownNowTilesCount, total: NOW_TILE_OPTIONS.length })}
                         <span aria-hidden="true">{isNowTilesOpen ? "▲" : "▼"}</span>
-                      </button>
+                      </NowTilesBtn>
                       {/* Той самий вибір, що «Показники» в погодинному: 2 колонки, іконка, галочка;
                           «Авто» — показати всі плитки */}
                       <div style={{ width: "100%", textAlign: "left", marginTop: isNowTilesOpen ? "4px" : 0 }}>
@@ -6726,7 +6901,7 @@ const formatChartTempLabel = (value, suffix) => {
                     {/* Стиль ліній графіка — у ряду з GPS / «Видалити»; два графіки на вибір */}
                     <SettingsDropdownItem as="div" role="group" aria-label={i18n.t("newsWeather.Weather.stylHrafika")}>
                       <BiPalette style={{ color: "#c084fc" }} /> {i18n.t("newsWeather.Weather.stylHrafika")}
-                      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "4px", marginTop: "2px" }}>
+                      <TabRow>
                         {[
                           { key: "hourly", label: i18n.t("newsWeather.Weather.hodynnyi") },
                           { key: "daily", label: i18n.t("newsWeather.Weather.16Dniv") },
@@ -6742,7 +6917,7 @@ const formatChartTempLabel = (value, suffix) => {
                             {label}
                           </ChartStyleChip>
                         ))}
-                      </div>
+                      </TabRow>
                     </SettingsDropdownItem>
                     {/* Кнопки гортання карток — спільні для всіх карток, вмикаються окремо */}
                     {totalCards > 1 && (
@@ -6792,13 +6967,12 @@ const formatChartTempLabel = (value, suffix) => {
                         ) : (
                           <>
                             {i18n.t("newsWeather.Weather.lysheDliaTsiieiKartky")}{" "}
-                            <button
+                            <ResetLink
                               type="button"
                               onClick={resetCardTabAutoplay}
-                              style={{ background: "none", border: "none", padding: 0, color: "#00eeff", textDecoration: "underline", cursor: "pointer", font: "inherit" }}
                             >
                               {i18n.t("newsWeather.Weather.iakUZahalnykh")}
-                            </button>
+                            </ResetLink>
                           </>
                         )}
                       </SettingsItemHint>
@@ -6888,11 +7062,11 @@ const formatChartTempLabel = (value, suffix) => {
                 transition: "all 0.2s",
               }}
             >
-              <span aria-hidden="true" style={{ display: "inline-flex", fontSize: "18px", lineHeight: 1 }}>{tab.icon}</span>
+              <TabIcon aria-hidden="true">{tab.icon}</TabIcon>
               {/* Підпис в один рядок: довгий — обрізається трикрапкою, а не рветься по літерах */}
-              <span style={{ maxWidth: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", lineHeight: 1.2 }}>
+              <TabLabel>
                 {tab.label}
-              </span>
+              </TabLabel>
             </button>
           ))}
         </MobileTabBar>
@@ -7001,9 +7175,9 @@ const formatChartTempLabel = (value, suffix) => {
       {formatTemp(card.current.temp)}
       {tempSpreadLabel && (
         // Похибка прогнозу: розбіжність моделей — сірим у дужках біля температури; які моделі — у підказці
-        <span style={{ marginLeft: "4px", fontSize: "11px", fontWeight: 500, color: "#9aa4b2", cursor: "help" }} title={tempSpreadTitle}>
+        <SpreadHint title={tempSpreadTitle}>
           ({tempSpreadLabel})
-        </span>
+        </SpreadHint>
       )}
       <SubText $size="9px">{i18n.t("newsWeather.Weather.vidchuvaietsia")} {formatTemp(card.current.feels_like)}</SubText>
       {(() => {
@@ -7181,7 +7355,7 @@ const formatChartTempLabel = (value, suffix) => {
                 {effectiveHourlyViewMode === "blocks" && visibleHourly.length > 0 && (
                   <div className="hourly-pager">{renderHourlyPager()}</div>
                 )}
-                <div className="hourly-views" style={{ display: "flex", alignItems: "stretch", marginLeft: "auto" }}>
+                <ChartTabs className="hourly-views">
                   {(effectiveHourlyViewMode === "rows" || effectiveHourlyViewMode === "blocks") && renderRowsPickerButton()}
                   <ViewToggleGroup $isDarkMode={isDarkMode}>
                     <ViewToggleButton
@@ -7221,7 +7395,7 @@ const formatChartTempLabel = (value, suffix) => {
                       <small>{i18n.t("newsWeather.Weather.riadky")}</small>
                     </ViewToggleButton>
                   </ViewToggleGroup>
-                </div>
+                </ChartTabs>
               </HourlyToolbar>
               {/* Статус вибраного дня: свято, піст або коли наступне свято */}
               {hourlyDayIso && <HolidayStrip day={hourlyDayIso} todayIso={astroToday} isDarkMode={isDarkMode} />}
@@ -7243,7 +7417,7 @@ const formatChartTempLabel = (value, suffix) => {
                     }}
                   >
                     {!hourlyHeaderInline && renderHourlyChartHeader()}
-                    <div style={{ position: "relative", width: "100%" }}>
+                    <ChartFrame>
                       <ChartScrollWrapper>
                         <ChartInnerContainer
                           $width={fullscreenChart === "hourly" ? `max(100%, ${hourlyChartWidth}px)` : hourlyChartWidth}
@@ -7272,12 +7446,7 @@ const formatChartTempLabel = (value, suffix) => {
                           display: fullscreenChart === "hourly" ? "none" : "block",
                         }}
                       >
-                        <ChartInnerContainer $width={hourlyChartWidth} $height={hourlyChartHeight}>
-                          <Line
-                            options={{ ...chartOptions, plugins: { ...chartOptions.plugins, tooltip: { ...chartOptions.plugins.tooltip, enabled: chartTipsOn } } }}
-                            data={hourlyChartData}
-                          />
-                        </ChartInnerContainer>
+                        <AxisStrip data-axis-strip="left" aria-hidden="true" />
                       </div>
                       <div
                         style={{
@@ -7292,16 +7461,9 @@ const formatChartTempLabel = (value, suffix) => {
                           display: fullscreenChart === "hourly" ? "none" : "block",
                         }}
                       >
-                        <div style={{ position: "absolute", top: 0, right: 0, width: `${hourlyChartWidth}px`, height: hourlyChartHeight }}>
-                          <ChartInnerContainer $width={hourlyChartWidth} $height={hourlyChartHeight}>
-                            <Line
-                              options={{ ...chartOptions, plugins: { ...chartOptions.plugins, tooltip: { ...chartOptions.plugins.tooltip, enabled: chartTipsOn } } }}
-                              data={hourlyChartData}
-                            />
-                          </ChartInnerContainer>
-                        </div>
+                        <AxisStrip data-axis-strip="right" aria-hidden="true" />
                       </div>
-                    </div>
+                    </ChartFrame>
                     {renderColorScales(lineStyles.hourly.right)}
                   </div>
                 ))
@@ -7477,7 +7639,7 @@ const formatChartTempLabel = (value, suffix) => {
                       { key: "night", label: i18n.t("newsWeather.Weather.nich4"), color: "#ff1493", icon: <BsMoonStarsFill />, gradient: true },
                       { key: "wind", label: rightMeta.label, color: rightMeta.color, icon: rightMeta.icon, on: dailyRightOn, onToggle: () => setDailyRightOn((v) => !v) },
                     ], null, dailyFsHeaderRef, dailyFsHeaderWrapped)}
-                    <div style={{ position: "relative", width: "100%" }}>
+                    <ChartFrame>
                       <ChartScrollWrapper ref={dailyChartRef}>
                         <ChartInnerContainer
                           $width={fullscreenChart === "daily" ? `max(100%, ${dailyChartWidth}px)` : dailyChartWidth}
@@ -7505,12 +7667,7 @@ const formatChartTempLabel = (value, suffix) => {
                           display: fullscreenChart === "daily" ? "none" : "block",
                         }}
                       >
-                        <ChartInnerContainer $width={1300} $height={defaultChartHeight}>
-                          <Line
-                            options={{ ...dailyChartOptions, plugins: { ...dailyChartOptions.plugins, tooltip: { ...dailyChartOptions.plugins.tooltip, enabled: chartTipsOn } } }}
-                            data={dailyChartData}
-                          />
-                        </ChartInnerContainer>
+                        <AxisStrip data-axis-strip="left" aria-hidden="true" />
                       </div>
                       <div
                         style={{
@@ -7525,16 +7682,9 @@ const formatChartTempLabel = (value, suffix) => {
                           display: fullscreenChart === "daily" || !dailyRightOn ? "none" : "block",
                         }}
                       >
-                        <div style={{ position: "absolute", top: 0, right: 0, width: "1300px", height: defaultChartHeight }}>
-                          <ChartInnerContainer $width={1300} $height={defaultChartHeight}>
-                            <Line
-                              options={{ ...dailyChartOptions, plugins: { ...dailyChartOptions.plugins, tooltip: { ...dailyChartOptions.plugins.tooltip, enabled: chartTipsOn } } }}
-                              data={dailyChartData}
-                            />
-                          </ChartInnerContainer>
-                        </div>
+                        <AxisStrip data-axis-strip="right" aria-hidden="true" />
                       </div>
-                    </div>
+                    </ChartFrame>
                     {renderColorScales(dailyRightOn ? lineStyles.daily.right : { dangerColor: false })}
                   </div>
                   ))}
@@ -7543,9 +7693,9 @@ const formatChartTempLabel = (value, suffix) => {
                 renderDailyTable()
               ) : showExtended && (dailyBlocksFitArea || rowsFit(effectiveDailyViewMode)) ? (
                 // Сезонний огляд під 28 днями не стискає «Рядки» й «Блоки»: вони на всю вкладку, огляд — нижче, у прокрутці
-                <div style={{ flex: "0 0 calc(100% - 56px)", minHeight: 0, display: "flex", flexDirection: "column" }}>
+                <DailyPane>
                   {effectiveDailyViewMode === "rows" ? renderDailyRows() : renderDailyBlocks()}
-                </div>
+                </DailyPane>
               ) : effectiveDailyViewMode === "rows" ? (
                 renderDailyRows()
               ) : (
@@ -7599,7 +7749,7 @@ const formatChartTempLabel = (value, suffix) => {
           {activeTab === "archive" && (
             <Suspense fallback={<div style={{ minHeight: "260px" }} aria-busy="true" />}>
             <div>
-              <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "6px" }}>
+              <ChartToolbar>
                 <ViewToggleGroup $isDarkMode={isDarkMode}>
                   {[
                     { key: "charts", icon: <BiLineChart size={18} />, title: i18n.t("newsWeather.Weather.hrafiky") },
@@ -7618,7 +7768,7 @@ const formatChartTempLabel = (value, suffix) => {
                     </ViewToggleButton>
                   ))}
                 </ViewToggleGroup>
-              </div>
+              </ChartToolbar>
               {/* У графіках рекорди стоять у шапці графіка, тут — для таблиці й рядків */}
               {archiveMonths && effectiveArchiveViewMode !== "charts" && (
                 <div style={{ marginBottom: "6px" }}>
@@ -7645,6 +7795,7 @@ const formatChartTempLabel = (value, suffix) => {
 
           <SideCardsColumn>
             <SideCardItem
+              data-skin-btn={activeTab === "current" ? "on" : ""}
               $active={activeTab === "current"}
               $bgImg={cityImage || card.cityImage}
               onClick={() => setActiveTab("current")}
@@ -7656,12 +7807,13 @@ const formatChartTempLabel = (value, suffix) => {
                   <WeatherIcon isDarkMode={isDarkMode} item={card.current} />
                 </div>
                 <div style={SIDE_CARD_TEXT_STYLE}>
-                  <NameCardItem $active={activeTab === "current"}>{i18n.t("newsWeather.Weather.zaraz2")} {formatTemp(card.current?.temp)}{tempSpreadLabel && (<span style={{ marginLeft: "4px", fontSize: "0.75em", fontWeight: 500, color: "#9aa4b2" }} title={tempSpreadTitle}>({tempSpreadLabel})</span>)}</NameCardItem>
+                  <NameCardItem $active={activeTab === "current"}>{i18n.t("newsWeather.Weather.zaraz2")} {formatTemp(card.current?.temp)}{tempSpreadLabel && (<SpreadNote title={tempSpreadTitle}>({tempSpreadLabel})</SpreadNote>)}</NameCardItem>
                   <SubNameCardItem $active={activeTab === "current"}>{i18n.t("newsWeather.Weather.vidchuvaietsia")} {formatTemp(card.current?.feels_like)}</SubNameCardItem>
                 </div>
               </div>
             </SideCardItem>
             <SideCardItem
+              data-skin-btn={activeTab === "hourly" ? "on" : ""}
               $active={activeTab === "hourly"}
                $bgImg={daynight}
               onClick={() => setActiveTab("hourly")}
@@ -7676,6 +7828,7 @@ const formatChartTempLabel = (value, suffix) => {
             </SideCardItem>
 
             <SideCardItem
+              data-skin-btn={activeTab === "daily" ? "on" : ""}
               $active={activeTab === "daily"}
               onClick={() => setActiveTab("daily")}
               $bgImg={daysthunders}
@@ -7690,6 +7843,7 @@ const formatChartTempLabel = (value, suffix) => {
             </SideCardItem>
 
             <SideCardItem
+              data-skin-btn={activeTab === "ai" ? "on" : ""}
               $active={activeTab === "ai"}
               $bgImg={smartThumb}
               onClick={() => setActiveTab("ai")}
@@ -7706,7 +7860,7 @@ const formatChartTempLabel = (value, suffix) => {
               />
             </SideCardItem>
 
-            <SideCardItem $active={activeTab === "astro"} $bgImg={astroThumb} onClick={() => setActiveTab("astro")}>
+            <SideCardItem data-skin-btn={activeTab === "astro" ? "on" : ""} $active={activeTab === "astro"} $bgImg={astroThumb} onClick={() => setActiveTab("astro")}>
               <div style={SIDE_CARD_INNER_STYLE}>
                 <div style={SIDE_CARD_ICON_STYLE}><MoonPhaseIcon phase={moonToday?.phase} size={20} /></div>
                 <div style={SIDE_CARD_TEXT_STYLE}>
@@ -7717,6 +7871,7 @@ const formatChartTempLabel = (value, suffix) => {
             </SideCardItem>
 
             <SideCardItem
+              data-skin-btn={activeTab === "archive" ? "on" : ""}
               $active={activeTab === "archive"}
               $bgImg={archiveThumb}
               onClick={() => setActiveTab("archive")}
@@ -7732,6 +7887,7 @@ const formatChartTempLabel = (value, suffix) => {
 
             {/* Налаштування — відкриває те саме меню, що й шестерня вгорі */}
             <SideCardItem
+              data-skin-btn={isDropdownOpen && !isDropdownClosing ? "on" : ""}
               $active={isDropdownOpen && !isDropdownClosing}
               role="button"
               aria-label={i18n.t("newsWeather.Weather.nalashtuvanniaKartky")}
@@ -7811,6 +7967,7 @@ const formatChartTempLabel = (value, suffix) => {
             {/* Сховати/показати бокову панель міст (з планшета вона є завжди) */}
             {(
               <SideCardItem
+                data-skin-btn={!isCitySidebarHidden ? "on" : ""}
                 $active={!isCitySidebarHidden}
                 role="button"
                 aria-pressed={!isCitySidebarHidden}

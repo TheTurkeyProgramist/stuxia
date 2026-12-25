@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import styled, { css, keyframes } from "styled-components";
 import {
   FiActivity,
@@ -8,6 +8,9 @@ import {
   FiArrowUpLeft,
   FiArrowUpRight,
   FiCornerLeftUp,
+  FiGitMerge,
+  FiRadio,
+  FiRefreshCw,
   FiAperture,
   FiBox,
   FiImage,
@@ -25,8 +28,11 @@ import {
   FiCode,
   FiCrosshair,
   FiDroplet,
+  FiEdit2,
   FiLayers,
+  FiLock,
   FiMaximize,
+  FiMinus,
   FiMoon,
   FiMousePointer,
   FiMove,
@@ -34,6 +40,7 @@ import {
   FiPlay,
   FiPlus,
   FiRotateCcw,
+  FiSidebar,
   FiSliders,
   FiSquare,
   FiSunset,
@@ -73,14 +80,16 @@ import {
 } from "./decoratorSuggestions";
 
 import i18n from "../../i18n/i18n.js";
+import { lockedText } from "../../skins/skinStore.js";
+import DecoratorPresetPicker, { GroupFold, GroupLabel, PanelGroup } from "./DecoratorPresetPicker.jsx";
+import DecoratorLive from "./DecoratorLive.jsx";
+import DecoratorTree from "./DecoratorTree.jsx";
+import PanelResizer from "./PanelResizer.jsx";
+import { DEFAULT_WIDTH } from "./panelWidth";
+import { isSelectable } from "./decoratorDom";
 const fadeIn = keyframes`
   from { opacity: 0; }
   to { opacity: 1; }
-`;
-
-const slideUp = keyframes`
-  from { transform: translateY(16px) scale(0.98); opacity: 0; }
-  to { transform: translateY(0) scale(1); opacity: 1; }
 `;
 
 // Кольори Декоратора — у гамі «Параметрів», але з власним помаранчевим акцентом
@@ -89,13 +98,13 @@ const DARK_TOKENS = css`
   --d-ink: 255, 255, 255;
   --d-bg: #1c1c1f;
   --d-panel: #202024;
-  --d-card: #27272a;
+  --d-tile: rgba(255, 255, 255, 0.035);
   --d-input: #2b2b30;
   --d-input-hover: #323238;
   --d-text: #f3f3f3;
   --d-text-2: #c5c5c5;
   --d-muted: #a0a0a0;
-  --d-accent: #ffb36c;
+  --d-accent: var(--brand-amber);
   --d-accent-rgb: 255, 179, 108;
   --d-on-accent: #1c1c1f;
   --d-red: #ff8a8a;
@@ -105,7 +114,7 @@ const LIGHT_TOKENS = css`
   --d-ink: 0, 0, 0;
   --d-bg: #f4f5f7;
   --d-panel: #ffffff;
-  --d-card: #ffffff;
+  --d-tile: #ffffff;
   --d-input: #ffffff;
   --d-input-hover: #f3f4f6;
   --d-text: #111827;
@@ -121,101 +130,84 @@ const Overlay = styled.div`
   ${(p) => (p.$light ? LIGHT_TOKENS : DARK_TOKENS)}
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(6px);
   /* Вище за «Параметри» (100001–100003), щоб Декоратор працював і в налаштуваннях */
   z-index: 100010;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  animation: ${fadeIn} 0.2s ease-out;
+  background: var(--d-bg);
+  animation: ${fadeIn} 0.18s ease-out;
   text-align: left;
-
-  @media (max-width: 600px) {
-    align-items: flex-end;
-    padding: 0;
-  }
 `;
 
+// На весь екран, без рамки
 const Modal = styled.div`
+  /* Заблоковане в «Оригіналі» */
+  [inert],
+  button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--d-bg);
   color: var(--d-text);
-  border-radius: 14px;
-  border: 1px solid rgba(var(--d-ink), 0.1);
-  /* На всю ширину екрана (з полями), як «Параметри» */
-  width: 100%;
-  height: calc(100dvh - 32px);
-  overflow: hidden;
-  animation: ${slideUp} 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45), 0 0 1px rgba(var(--d-ink), 0.2);
+`;
 
-  @media (max-width: 600px) {
-    height: 94dvh;
-    border-radius: 16px 16px 0 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
+const thinScroll = css`
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--d-ink), 0.18) transparent;
 `;
 
 const ModalHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 20px;
-  background: var(--d-panel);
-  border-bottom: 1px solid rgba(var(--d-ink), 0.08);
-`;
-
-const HeaderIcon = styled.div`
   flex-shrink: 0;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font-size: 18px;
-  color: var(--d-accent);
-  background: rgba(var(--d-accent-rgb), 0.14);
-`;
-
-const HeaderText = styled.div`
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-`;
-
-const Title = styled.h3`
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--d-text);
   display: flex;
   align-items: center;
   gap: 8px;
+  height: 56px;
+  box-sizing: border-box;
+  padding: 0 16px 0 20px;
+  border-bottom: 1px solid rgba(var(--d-ink), 0.07);
+
+  @media (max-width: 760px) {
+    padding: 0 12px 0 14px;
+  }
 `;
 
-const Subtitle = styled.span`
-  font-size: 12px;
-  color: var(--d-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
+const Title = styled.h3`
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--d-text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
   white-space: nowrap;
+  > svg {
+    flex-shrink: 0;
+    font-size: 17px;
+    color: var(--d-accent);
+  }
+`;
+
+// Дії в шапці — на ПК; на вузькому екрані їх замінює Footer
+const HeaderActions = styled.div`
+  display: flex;
+  gap: 8px;
+  @media (max-width: 760px) {
+    display: none;
+  }
 `;
 
 const TagBadge = styled.code`
-  background: rgba(var(--d-accent-rgb), 0.14);
+  position: relative;
+  top: 1px;
   color: var(--d-accent);
-  padding: 2px 7px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: var(--font-mono);
   white-space: nowrap;
 `;
 
@@ -246,6 +238,16 @@ const IconBtn = styled.button`
   }
 `;
 
+// Закриття — такий самий квадрат, як кнопки поруч
+const CloseBtn = styled(IconBtn)`
+  background: rgba(var(--d-ink), 0.06);
+  color: var(--d-text-2);
+  font-size: 17px;
+  &:hover:not(:disabled) {
+    background: rgba(var(--d-ink), 0.12);
+  }
+`;
+
 // ── Розкладка: бічна навігація + вміст групи (як у «Параметрах») ──
 const Main = styled.div`
   flex: 1;
@@ -257,57 +259,39 @@ const Main = styled.div`
   }
 `;
 
-const Sidebar = styled.nav`
-  flex: 0 0 280px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 16px 12px;
-  background: var(--d-panel);
-  border-right: 1px solid rgba(var(--d-ink), 0.08);
-  overflow-y: auto;
+// Вибір шаблону спільний з «Параметрами» — підставляємо йому кольори Декоратора
+const PresetBlock = styled.div`
+  --s-ink: var(--d-ink);
+  --s-bg: var(--d-bg);
+  --s-text: var(--d-text);
+  --s-text-2: var(--d-text-2);
+  --s-muted: var(--d-muted);
+  --s-accent: var(--d-accent);
+  --s-accent-rgb: var(--d-accent-rgb);
+  --s-on-accent: var(--d-on-accent);
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(var(--d-ink), 0.07);
 
   @media (max-width: 760px) {
-    flex: 0 0 auto;
-    gap: 10px;
-    padding: 10px 12px;
-    border-right: none;
-    border-bottom: 1px solid rgba(var(--d-ink), 0.08);
-    overflow: visible;
+    padding-bottom: 0;
+    border-bottom: none;
   }
 `;
 
-const SideLabel = styled.span`
-  padding: 0 8px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--d-muted);
-
-  @media (max-width: 760px) {
-    display: none;
-  }
-`;
-
+// Тема × стан, для яких записуємо зміну — праворуч від заголовка розділу
 const ModeBlock = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-
-  @media (max-width: 760px) {
-    flex-direction: row;
-    gap: 8px;
-  }
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 `;
 
 const Segmented = styled.div`
   display: flex;
-  flex: 1;
   padding: 3px;
   gap: 2px;
   border-radius: 9px;
-  background: rgba(var(--d-ink), 0.06);
+  background: rgba(var(--d-ink), 0.05);
 `;
 
 const SegmentBtn = styled.button`
@@ -325,10 +309,8 @@ const SegmentBtn = styled.button`
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s, color 0.15s;
-  background: ${(p) => (p.$active ? "var(--d-card)" : "transparent")};
+  background: ${(p) => (p.$active ? "rgba(var(--d-ink), 0.08)" : "transparent")};
   color: ${(p) => (p.$active ? "var(--d-text)" : "var(--d-muted)")};
-  box-shadow: ${(p) =>
-    p.$active ? "0 1px 3px rgba(0,0,0,0.25), 0 0 0 1px rgba(var(--d-ink),0.06)" : "none"};
   svg {
     flex-shrink: 0;
     font-size: 14px;
@@ -362,26 +344,25 @@ const CheckMark = styled.span`
   }
 `;
 
-const SideHint = styled.p`
-  margin: 0;
-  padding: 0 8px;
-  font-size: 11.5px;
-  line-height: 1.4;
+const TextBtn = styled.button`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 7px;
+  background: none;
   color: var(--d-muted);
-  button {
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--d-accent);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-    &:hover {
-      text-decoration: underline;
-    }
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s;
+  &:hover {
+    color: var(--d-text);
   }
-  @media (max-width: 760px) {
-    display: none;
+  &:focus-visible {
+    outline: 2px solid var(--d-accent);
+    outline-offset: 1px;
   }
 `;
 
@@ -409,10 +390,10 @@ const NavItem = styled.button`
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 9px 10px;
+  padding: 9px 12px;
   border: none;
   border-radius: 8px;
-  background: ${(p) => (p.$active ? "rgba(var(--d-ink),0.08)" : "transparent")};
+  background: ${(p) => (p.$active ? "rgba(var(--d-ink),0.06)" : "transparent")};
   color: ${(p) => (p.$active ? "var(--d-text)" : "var(--d-text-2)")};
   font-size: 13px;
   font-weight: ${(p) => (p.$active ? 600 : 500)};
@@ -459,22 +440,11 @@ const NavItem = styled.button`
 
 const NavIcon = styled.span`
   flex-shrink: 0;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
   display: grid;
   place-items: center;
-  font-size: 15px;
-  color: ${(p) => (p.$active ? "var(--d-accent)" : "inherit")};
-  background: ${(p) =>
-    p.$active ? "rgba(var(--d-accent-rgb),0.14)" : "rgba(var(--d-ink),0.05)"};
-  transition: background 0.15s, color 0.15s;
-
-  @media (max-width: 760px) {
-    width: auto;
-    height: auto;
-    background: none;
-  }
+  font-size: 16px;
+  color: ${(p) => (p.$active ? "var(--d-accent)" : "var(--d-muted)")};
+  transition: color 0.15s;
 `;
 
 const NavText = styled.span`
@@ -501,17 +471,65 @@ const CountBadge = styled.span`
 `;
 
 const SideFooter = styled.div`
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 8px 0;
-  border-top: 1px solid rgba(var(--d-ink), 0.08);
-  font-size: 12px;
-  color: var(--d-muted);
-
+  /* Прилипає до низу панелі: кнопку видно, скільки б розділів не було вище */
+  position: sticky;
+  bottom: -12px;
+  z-index: 1;
+  margin: auto -12px -12px;
+  padding: 8px 12px 10px;
+  background: var(--d-bg);
+  border-top: 1px solid rgba(var(--d-ink), 0.07);
   @media (max-width: 760px) {
     display: none;
+  }
+`;
+
+const Sidebar = styled.nav`
+  flex: 0 0 ${(p) => (p.$collapsed ? 60 : 288)}px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-right: 1px solid rgba(var(--d-ink), 0.07);
+  overflow-y: auto;
+  ${thinScroll}
+  /* Згорнута — смужка з іконками розділів; на телефоні розділи й так одним рядком */
+  ${(p) =>
+    p.$collapsed &&
+    css`
+      @media (min-width: 761px) {
+        ${PresetBlock}, ${SideFooter}, ${NavText}, ${GroupLabel} {
+          display: none;
+        }
+        /* Іконки розділів видно, навіть якщо розділ згорнуто */
+        ${GroupFold} {
+          grid-template-rows: 1fr;
+          visibility: visible;
+        }
+        ${NavItem} {
+          justify-content: center;
+          padding: 9px 0;
+        }
+        ${CountBadge} {
+          position: absolute;
+          top: 1px;
+          right: 1px;
+          min-width: 15px;
+          height: 15px;
+          padding: 0 4px;
+          font-size: 9px;
+        }
+      }
+    `}
+
+  @media (max-width: 760px) {
+    flex: 0 0 auto;
+    gap: 8px;
+    padding: 10px 12px;
+    border-right: none;
+    border-bottom: 1px solid rgba(var(--d-ink), 0.07);
+    overflow: visible;
   }
 `;
 
@@ -519,15 +537,15 @@ const GhostBtn = styled.button`
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
+  height: 34px;
+  padding: 0 10px;
   background: transparent;
-  border: 1px solid rgba(var(--d-ink), 0.14);
-  color: var(--d-text-2);
+  border: none;
   border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 12px;
-  font-weight: 600;
+  color: var(--d-text-2);
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
   &:hover {
@@ -540,23 +558,29 @@ const GhostBtn = styled.button`
   }
 `;
 
+// Підпис, який на телефоні не влазить у шапку (лишається іконка)
+const WideOnly = styled.span`
+  @media (max-width: 760px) {
+    display: none;
+  }
+`;
+
 const Content = styled.div`
   flex: 1;
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  padding: 24px 28px 28px;
+  padding: 24px 32px 40px;
   overscroll-behavior: contain;
   /* Місце під смугу прокрутки завжди зарезервоване — вміст не «стрибає», коли вона з'являється */
   scrollbar-gutter: stable;
+  ${thinScroll}
 
-  &::-webkit-scrollbar {
-    width: 10px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background: rgba(var(--d-ink), 0.16);
-    border-radius: 10px;
-    border: 3px solid var(--d-bg);
+  /* На широкому екрані вміст не розтягується, а стоїть по центру */
+  > * {
+    max-width: 1040px;
+    margin-left: auto;
+    margin-right: auto;
   }
 
   @media (max-width: 760px) {
@@ -564,36 +588,123 @@ const Content = styled.div`
   }
 `;
 
+// Поля та панелі «Наживо» / «Скелет»: поруч, а на вужчому екрані панелі зверху
+const Work = styled.div`
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  @media (max-width: 1100px) {
+    flex-direction: column-reverse;
+  }
+`;
+
+const Panels = styled.div`
+  position: relative;
+  flex: 0 0 auto; /* ширину задає PanelResizer через flex-basis */
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid rgba(var(--d-ink), 0.07);
+  @media (max-width: 1100px) {
+    flex: 0 0 42% !important;
+    flex-direction: row;
+    border-left: none;
+    border-bottom: 1px solid rgba(var(--d-ink), 0.07);
+  }
+`;
+
+const Panel = styled.section`
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* «Наживо» над «Скелетом» — трохи більше */
+  &:nth-last-child(2) {
+    flex-grow: 1.5;
+  }
+  & + & {
+    border-top: 1px solid rgba(var(--d-ink), 0.07);
+  }
+  @media (max-width: 1100px) {
+    & + & {
+      border-top: none;
+      border-left: 1px solid rgba(var(--d-ink), 0.07);
+    }
+  }
+`;
+
+const PanelHead = styled.div`
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 8px 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--d-text-2);
+`;
+
+const LiveDot = styled.span`
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34c77b;
+`;
+
+const PanelBtn = styled(IconBtn)`
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+  color: ${(p) => (p.$active ? "var(--d-accent)" : "var(--d-muted)")};
+`;
+
+const PanelTools = styled.div`
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+`;
+
+// Згорнути ліву чи праву панель; права — та сама іконка дзеркально
+const SideToggle = styled(IconBtn)`
+  color: ${(p) => (p.$open ? "var(--d-text-2)" : "var(--d-accent)")};
+  svg {
+    transform: ${(p) => (p.$right ? "scaleX(-1)" : "none")};
+  }
+  @media (max-width: 760px) {
+    display: none;
+  }
+`;
+
+const PanelToggles = styled.div`
+  display: flex;
+  gap: 4px;
+`;
+
+const PanelToggle = styled(GhostBtn)`
+  color: ${(p) => (p.$active ? "var(--d-text)" : "var(--d-muted)")};
+  svg {
+    font-size: 15px;
+    color: ${(p) => (p.$active ? "var(--d-accent)" : "inherit")};
+  }
+`;
+
 const ContentHead = styled.div`
   display: flex;
   align-items: center;
-  gap: 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
   margin-bottom: 20px;
-`;
-
-const ContentIcon = styled.div`
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font-size: 20px;
-  color: var(--d-accent);
-  background: rgba(var(--d-accent-rgb), 0.12);
-  border: 1px solid rgba(var(--d-accent-rgb), 0.25);
-
-  @media (max-width: 760px) {
-    width: 36px;
-    height: 36px;
-    font-size: 17px;
-  }
 `;
 
 const ContentTitle = styled.h4`
   margin: 0;
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--d-text);
 
   @media (max-width: 760px) {
@@ -601,40 +712,28 @@ const ContentTitle = styled.h4`
   }
 `;
 
-const ContentDesc = styled.p`
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: var(--d-muted);
-`;
-
 const CardsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
-  align-items: start;
-  gap: 14px;
+  /* Вміст не ширший за 1040px, тож колонок щонайбільше дві */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+  /* Остання непарна картка займає весь ряд — без порожнього кута */
+  > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 `;
 
-// Картка однієї властивості. Змінена — з акцентною рамкою
+// Картка однієї властивості. Змінена — з акцентною іконкою й крапкою біля назви
 const PropCard = styled.div`
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 16px;
+  min-width: 0;
+  padding: 16px 18px 18px;
   border-radius: 12px;
-  background: var(--d-card);
-  border: 1px solid
-    ${(p) => (p.$changed ? "rgba(var(--d-accent-rgb),0.45)" : "rgba(var(--d-ink),0.07)")};
-  box-shadow: ${(p) =>
-    p.$changed
-      ? "0 0 0 3px rgba(var(--d-accent-rgb),0.08)"
-      : "0 1px 2px rgba(0,0,0,0.12)"};
-  transition: border-color 0.2s, box-shadow 0.2s;
+  background: var(--d-tile);
   ${(p) => p.$wide && "grid-column: 1 / -1;"}
 
-  &:hover {
-    border-color: ${(p) =>
-      p.$changed ? "rgba(var(--d-accent-rgb),0.6)" : "rgba(var(--d-ink),0.14)"};
-  }
   /* Поля в колонці не стискаються по висоті */
   & > * {
     flex-shrink: 0;
@@ -649,16 +748,12 @@ const PropHead = styled.div`
 
 const PropIcon = styled.span`
   flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
   display: grid;
   place-items: center;
+  height: 20px;
   font-size: 16px;
-  color: ${(p) => (p.$changed ? "var(--d-accent)" : "var(--d-text-2)")};
-  background: ${(p) =>
-    p.$changed ? "rgba(var(--d-accent-rgb),0.14)" : "rgba(var(--d-ink),0.06)"};
-  transition: background 0.2s, color 0.2s;
+  color: ${(p) => (p.$changed ? "var(--d-accent)" : "var(--d-muted)")};
+  transition: color 0.2s;
 `;
 
 const PropText = styled.div`
@@ -679,6 +774,14 @@ const PropLabel = styled.span`
   gap: 8px;
 `;
 
+const ChangedDot = styled.span`
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--d-accent);
+`;
+
 const ChangedTag = styled.span`
   font-size: 10px;
   font-weight: 700;
@@ -697,9 +800,10 @@ const PropDesc = styled.span`
 `;
 
 const ResetBtn = styled(IconBtn)`
-  width: 30px;
-  height: 30px;
-  font-size: 15px;
+  width: 28px;
+  height: 28px;
+  margin: -4px -6px -4px 0;
+  font-size: 14px;
   border-radius: 7px;
 `;
 
@@ -821,7 +925,7 @@ const Warning = styled.div`
     color: var(--d-accent);
   }
   code {
-    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-family: var(--font-mono);
     color: var(--d-accent);
   }
   > span {
@@ -878,7 +982,7 @@ const GradientHelp = styled.details`
     margin-bottom: 4px;
   }
   code {
-    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 11.5px;
     color: var(--d-accent);
     background: rgba(var(--d-ink), 0.06);
@@ -895,6 +999,30 @@ const StateNote = styled.p`
   margin: -6px 0 16px;
   font-size: 12px;
   color: var(--d-muted);
+`;
+
+const LockNote = styled.div`
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-bottom: 16px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 10px;
+  background: rgba(var(--d-accent-rgb), 0.1);
+  color: var(--d-text);
+  font-size: 13px;
+  svg {
+    flex-shrink: 0;
+    color: var(--d-accent);
+  }
+  span {
+    flex: 1 1 200px;
+  }
+  button {
+    background: rgba(var(--d-ink), 0.08);
+    color: var(--d-text);
+  }
 `;
 
 const EmptyNote = styled.p`
@@ -942,7 +1070,7 @@ const PropInput = styled.input`
   height: 40px;
   min-height: 40px;
   padding: 0 12px;
-  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-family: var(--font-mono);
 `;
 
 const SelectWrap = styled.div`
@@ -968,6 +1096,10 @@ const Select = styled.select`
   padding: 0 32px 0 12px;
   appearance: none;
   cursor: pointer;
+  /* Стрілку малює SelectWrap — глобальну (App.css) ховаємо */
+  &&::picker-icon {
+    display: none;
+  }
   /* Явні кольори для option — інакше в темній темі білий текст на білому */
   option,
   optgroup {
@@ -1027,6 +1159,7 @@ const Swatch = styled.label`
     position: absolute;
     inset: 4px;
     border-radius: 5px;
+    --skin-raw: 1; /* зразок показує точний колір і в готовій темі */
     background: ${(p) => (p.$empty ? "transparent" : p.$color)};
     box-shadow: ${(p) => (p.$empty ? "none" : "inset 0 0 0 1px rgba(0,0,0,0.15)")};
   }
@@ -1071,7 +1204,7 @@ const CustomName = styled.code`
   white-space: nowrap;
   font-size: 12px;
   color: var(--d-accent);
-  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-family: var(--font-mono);
 `;
 
 const AddBtn = styled.button`
@@ -1101,25 +1234,30 @@ const ErrorText = styled.span`
   color: var(--d-red);
 `;
 
+// Дії внизу — лише на вузькому екрані (на ПК вони в шапці)
 const Footer = styled.div`
-  display: flex;
-  gap: 10px;
-  padding: 12px 20px;
-  background: var(--d-panel);
-  border-top: 1px solid rgba(var(--d-ink), 0.08);
-  @media (max-width: 600px) {
-    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  display: none;
+  @media (max-width: 760px) {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(var(--d-ink), 0.07);
+    > button {
+      flex: 1;
+      height: 42px;
+    }
   }
 `;
 
 const ActionBtn = styled.button`
-  flex: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 42px;
-  padding: 0 16px;
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  white-space: nowrap;
   border-radius: 8px;
   font-weight: 600;
   font-size: 13px;
@@ -1137,7 +1275,6 @@ const ActionBtn = styled.button`
 const ApplyBtn = styled(ActionBtn)`
   background: var(--d-accent);
   color: var(--d-on-accent);
-  border: 1px solid var(--d-accent);
   &:hover {
     filter: brightness(1.07);
   }
@@ -1146,7 +1283,6 @@ const ApplyBtn = styled(ActionBtn)`
 const PassthroughBtn = styled(ActionBtn)`
   background: rgba(var(--d-ink), 0.06);
   color: var(--d-text);
-  border: 1px solid rgba(var(--d-ink), 0.12);
   &:hover {
     background: rgba(var(--d-ink), 0.1);
   }
@@ -1321,8 +1457,6 @@ const EDITABLE_PROPS_CONFIG = {
 
 const EDITABLE_PROPS = Object.values(EDITABLE_PROPS_CONFIG);
 const KNOWN_PROPS = new Set(EDITABLE_PROPS.flatMap((p) => [p.cssProp, ...(p.extraKeys || [])]));
-// Допоміжні ключі (розмір, колір, глибина) — не рахуємо як окремі зміни
-const SECONDARY_PROPS = new Set(EDITABLE_PROPS.flatMap((p) => p.extraKeys || []));
 const CURSOR_SIZES = ["24px", "32px", "48px", "64px"];
 const EDGE_DEPTHS = ["4px", "6px", "8px", "10px", "12px", "16px"];
 const CUBE_DIR_ICONS = {
@@ -1567,7 +1701,7 @@ const SuggestItem = styled.li`
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 12px;
-    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-family: var(--font-mono);
     color: var(--d-accent);
   }
   span {
@@ -1579,6 +1713,7 @@ const SuggestItem = styled.li`
 `;
 
 const SuggestSwatch = styled.i`
+  --skin-raw: 1;
   flex-shrink: 0;
   width: 16px;
   height: 16px;
@@ -1748,8 +1883,79 @@ const SuggestField = ({ value, onChange, suggestions = [], placeholder, ariaLabe
 // Елементи без ::before (замінювані): на них каркас 3D-грані не намалювати
 const REPLACED_TAGS = /^(img|input|select|textarea|video|iframe|canvas|svg|hr|br|progress|meter)$/;
 
-const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) => {
-  const { applyStyle, getOverridesForElement, isDarkMode, activePreset } = useDecorator();
+// Які панелі відкриті та ширина правої; на ПК пам'ятаємо й після перезавантаження
+const PANELS_KEY = "decorator_panels";
+const defaultPanels = () => {
+  const wide = window.innerWidth > 1100;
+  const base = { side: true, tree: wide, live: wide, closeUp: true, width: DEFAULT_WIDTH };
+  try {
+    const saved = JSON.parse(localStorage.getItem(PANELS_KEY));
+    // На вужчому екрані відкриті панелі з ПК не нав'язуємо
+    return wide ? { ...base, ...saved } : { ...base, closeUp: saved?.closeUp ?? true };
+  } catch {
+    return base;
+  }
+};
+const savePanels = (panels) => {
+  if (window.innerWidth <= 1100) return;
+  try {
+    localStorage.setItem(PANELS_KEY, JSON.stringify(panels));
+  } catch {
+    /* приватний режим */
+  }
+};
+let lastPanels = null;
+
+const NO_STYLES = {};
+
+const sideLabel = (open) => i18n.t(open ? "ui.Aihelp.zhornutyBichnuPanel" : "ui.Aihelp.pokazatyBichnuPanel");
+
+const DecoratorModal = ({ targetElement, onClose, onSelect }) => {
+  const {
+    applyStyle,
+    getOverridesForElement,
+    isDarkMode,
+    activePreset,
+    switchPreset,
+    showOriginal,
+    setShowOriginal,
+    presetChangeCounts,
+    presetMeta = {},
+    skin,
+    setSkin,
+    setTemplateSkin,
+    templateForSkin,
+    styleOverrides,
+    decorItems,
+  } = useDecorator();
+  const [panels, setPanels] = useState(() => lastPanels || defaultPanels());
+  const [hovered, setHovered] = useState(null); // елемент під курсором у «Скелеті» чи «Наживо»
+  const [refreshes, setRefreshes] = useState(0);
+  // Кроки «+»/«−» діють для одного елемента: наступний знову видно цілим
+  const [zoom, setZoom] = useState({ target: null, steps: 0 });
+  const zoomSteps = zoom.target === targetElement ? zoom.steps : 0;
+  const zoomBy = (step) => setZoom({ target: targetElement, steps: Math.max(-6, Math.min(6, zoomSteps + step)) });
+  const changePanels = (next) => {
+    lastPanels = next;
+    savePanels(next);
+    setPanels(next);
+  };
+  const rightOpen = panels.tree || panels.live;
+  // Згортає обидві праві панелі, а розгортає ті, що були відкриті
+  const toggleRight = () =>
+    changePanels(
+      rightOpen
+        ? { ...panels, tree: false, live: false, right: { tree: panels.tree, live: panels.live } }
+        : { ...panels, ...(panels.right || { tree: true, live: true }) },
+    );
+  const togglePanel = (id) => {
+    const next = { ...panels, [id]: !panels[id] };
+    // На телефоні місця вистачає лише на одну
+    if (next[id] && window.innerWidth <= 760) next[id === "tree" ? "live" : "tree"] = false;
+    changePanels(next);
+  };
+  // Шаблон, на який перейдемо, щойно правки поточного запишуться в контекст
+  const [pendingPreset, setPendingPreset] = useState(null);
 
   // Чекбокси «що редагуємо»: зміна записується в усі позначені комбінації тема × стан
   const siteTheme = isDarkMode ? "dark" : "light";
@@ -1789,20 +1995,31 @@ const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) =
   const asList = (modes) => (Array.isArray(modes) ? modes : [modes]);
 
   const tagName = targetElement?.tagName?.toLowerCase() || "?";
-  const elementId = targetElement ? getUniqueSelector(targetElement) : "";
+  // Селектор рахується за сусідами в DOM. Закріплюємо його, поки вікно відкрите: інакше поява чи
+  // зникнення сусіда на сторінці змінила б його, і незастосовані правки скинулися б
+  const elementId = useMemo(
+    () => (targetElement ? getUniqueSelector(targetElement) : ""),
+    [targetElement],
+  );
 
-  const [editedStyles, setEditedStyles] = useState({});
+  // «Оригінал» — сайт без змін: поля порожні й заблоковані, редагуються лише шаблони
+  const locked = showOriginal;
+  const [templateStyles, setEditedStyles] = useState({});
+  const editedStyles = locked ? NO_STYLES : templateStyles;
+  const editStyles = (updater) => {
+    if (!locked) setEditedStyles(updater);
+  };
 
-  // Завантажуємо збережені стилі лише при зміні елемента (інакше ввід скидався б при кожному оновленні контексту)
+  // Завантажуємо збережені стилі лише при зміні елемента або шаблону (інакше ввід скидався б при кожному оновленні контексту)
   useEffect(() => {
     if (elementId) {
       setEditedStyles(JSON.parse(JSON.stringify(getOverridesForElement(elementId))));
     }
-  }, [elementId]);
+  }, [elementId, activePreset]);
 
   // Попередній перегляд 3D: каркасу (::before) потрібна точка відліку, поки редактор відкритий.
   // Після «Застосувати» це робить DecoratorRuntime.
-  const preview3d = !!(editedStyles.light_default?.["--dec-3d"] || editedStyles.dark_default?.["--dec-3d"]);
+  const preview3d = !showOriginal && !!(editedStyles.light_default?.["--dec-3d"] || editedStyles.dark_default?.["--dec-3d"]);
   useEffect(() => {
     if (!preview3d || !targetElement || getComputedStyle(targetElement).position !== "static") {
       return undefined;
@@ -1819,9 +2036,17 @@ const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) =
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  // Вікно на весь екран: сторінка під ним не гортається, і її смуги прокрутки не видно
+  useEffect(() => {
+    const roots = [document.documentElement, document.body];
+    const before = roots.map((el) => el.style.overflow);
+    roots.forEach((el) => (el.style.overflow = "hidden"));
+    return () => roots.forEach((el, i) => (el.style.overflow = before[i]));
+  }, []);
+
   // modes — один режим або список (за замовчуванням — усі позначені чекбоксами)
   const handleChange = (key, value, modes = targetModes) => {
-    setEditedStyles((prev) => {
+    editStyles((prev) => {
       const next = { ...prev };
       asList(modes).forEach((mode) => {
         const modeStyles = { ...(prev[mode] || {}) };
@@ -1874,7 +2099,7 @@ const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) =
 
   // Очищає всі позначені теми (обидва стани кожної)
   const clearCurrentTheme = () => {
-    setEditedStyles((prev) => {
+    editStyles((prev) => {
       const next = { ...prev };
       themes.forEach((t) => {
         next[`${t}_default`] = {};
@@ -1884,7 +2109,9 @@ const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) =
     });
   };
 
-  const handleApply = () => {
+  // Записує правки елемента в активний шаблон
+  const commitEdits = () => {
+    if (locked) return;
     const existing = getOverridesForElement(elementId);
 
     MODES.forEach((mode) => {
@@ -1901,9 +2128,70 @@ const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) =
         }
       });
     });
+  };
 
+  const handleApply = () => {
+    commitEdits();
     onClose();
   };
+
+  // Перехід в «Оригінал» незастосовані правки не губить: вони лишаються в шаблоні
+  const handleOriginal = () => {
+    commitEdits();
+    setShowOriginal(true);
+  };
+
+  const handleSkin = (id) => {
+    commitEdits();
+    setSkin(id);
+  };
+
+  // Олівець біля теми: шаблон бере її за основу, і правимо вже шаблон
+  const handleEditSkin = (id) => {
+    const index = templateForSkin(id);
+    commitEdits();
+    setTemplateSkin(index, id);
+    setPendingPreset(index);
+  };
+
+  // Інший шаблон: спершу зберігаємо правки в поточний, а перемикаємо вже наступним рендером —
+  // switchPreset кладе в слот стан, який бачив під час свого створення
+  const handlePreset = (index) => {
+    if (index === activePreset) {
+      setShowOriginal(false);
+      return;
+    }
+    commitEdits();
+    setPendingPreset(index);
+  };
+  useEffect(() => {
+    if (pendingPreset === null) return;
+    setPendingPreset(null);
+    switchPreset(pendingPreset);
+  }, [pendingPreset, switchPreset]);
+
+  // Інший елемент зі «Скелета» чи «Наживо»: правки попереднього зберігаємо в шаблон
+  const handleSelect = (el) => {
+    if (el === targetElement) return;
+    if (!isSelectable(el)) {
+      setRefreshes((n) => n + 1); // сторінка змінилася, елемента вже немає
+      return;
+    }
+    // Клік у «Наживо» не забирає фокус — закриваємо список підказок поля самі
+    if (document.activeElement?.matches("input, textarea")) document.activeElement.blur();
+    commitEdits();
+    onSelect(el);
+  };
+
+  const parentEl = targetElement?.parentElement;
+  const parentTag = isSelectable(parentEl) ? parentEl.tagName.toLowerCase() : "";
+  const onSelectParent = () => handleSelect(parentEl);
+
+  // Новий знімок «Наживо»: змінився шаблон, збережені стилі чи декор-об'єкти або натиснули «Оновити»
+  const liveVersion = useMemo(
+    () => ({ styleOverrides, activePreset, showOriginal, decorItems, refreshes }),
+    [styleOverrides, activePreset, showOriginal, decorItems, refreshes],
+  );
 
   const handlePassthrough = () => {
     onClose();
@@ -1930,7 +2218,7 @@ const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) =
   // Значення показуємо з основного (першого) режиму
   const stylesFor = (modes) => editedStyles[asList(modes)[0]] || {};
 
-  const previewCss = buildOverridesCss(elementId, editedStyles);
+  const previewCss = showOriginal ? "" : buildOverridesCss(elementId, editedStyles);
   // Що завадить побачити 3D-грань: замінюваний елемент або overflow, що обрізає ::before
   const cubeBlocker = (() => {
     if (REPLACED_TAGS.test(tagName)) return "replaced";
@@ -1950,9 +2238,6 @@ const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) =
     const edge = def["--dec-3d-color"];
     return `2px solid ${edge && edge.startsWith("#") ? edge : rgbToHex(cs.color)}`;
   })();
-  const changedCount = Object.keys(currentModeStyles).filter(
-    (k) => !FORBIDDEN_PROPS.has(k) && !SECONDARY_PROPS.has(k),
-  ).length;
 
   const renderTransform = (cssProp, val, placeholder) => {
     const fields = parseTransform(val);
@@ -2660,10 +2945,9 @@ const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) =
     }).length;
   };
   const currentGroup = NAV_GROUPS.find((g) => g.id === activeGroup) || NAV_GROUPS[0];
-  const CurrentIcon = currentGroup.icon;
 
   const resetProp = (prop, modes) =>
-    setEditedStyles((prev) => {
+    editStyles((prev) => {
       const next = { ...prev };
       asList(modes).forEach((mode) => {
         const modeStyles = { ...(prev[mode] || {}) };
@@ -2695,7 +2979,13 @@ const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) =
                   {i18n.t("ui.DecoratorModal.rizniZnachennia")}
                 </ChangedTag>
               ) : (
-                val && <ChangedTag>{i18n.t("ui.DecoratorModal.zmineno")}</ChangedTag>
+                val && (
+                  <ChangedDot
+                    role="img"
+                    aria-label={i18n.t("ui.DecoratorModal.zmineno")}
+                    title={i18n.t("ui.DecoratorModal.zmineno")}
+                  />
+                )
               )}
             </PropLabel>
             <PropDesc>{prop.desc}</PropDesc>
@@ -2737,7 +3027,7 @@ const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) =
             value={value}
             onChange={(v) =>
               // Порожнє значення під час введення не видаляє рядок — пишемо як є в усі позначені
-              setEditedStyles((prev) => {
+              editStyles((prev) => {
                 const next = { ...prev };
                 targetModes.forEach((m) => {
                   next[m] = { ...(prev[m] || {}), [name]: v };
@@ -2796,12 +3086,28 @@ const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) =
     </PropCard>
   );
 
+  const actions = (
+    <>
+      <PassthroughBtn
+        onClick={handlePassthrough}
+        title={i18n.t("ui.DecoratorModal.natysnutyNaElementIak")}
+        data-decorator-ignore="true"
+      >
+        <FiPlay /> {i18n.t("ui.DecoratorModal.vykonatyDiiu")}
+      </PassthroughBtn>
+      <ApplyBtn onClick={handleApply} disabled={locked} data-decorator-ignore="true">
+        <FiCheck /> {i18n.t("ui.DecoratorModal.zastosuvaty")}
+      </ApplyBtn>
+    </>
+  );
+
   return (
     <Overlay
       // pageActivity.js ставить на паузу анімації поза «активною» модалкою — першою з aria-modal.
       // Коли відкриті «Параметри», активними вважаються вони, і поява Декоратора (opacity 0 → 1)
       // застигала посередині — вікно лишалося напівпрозорим. Атрибут виводить його з-під паузи.
       data-active-overlay=""
+      data-decorator-modal=""
       $light={!isDarkMode}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -2818,112 +3124,79 @@ const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) =
         onClick={(e) => e.stopPropagation()}
       >
         <ModalHeader>
-          <HeaderIcon>
-            <FiPenTool />
-          </HeaderIcon>
-          <HeaderText>
-            <Title id="decorator-title">
-              {i18n.t("ui.DecoratorModal.dekorator")} <TagBadge>&lt;{tagName}&gt;</TagBadge>
-            </Title>
-            <Subtitle>
-              {i18n.t("ui.DecoratorModal.dekoratyvnyiShablon")} {activePreset + 1} {i18n.t("ui.DecoratorModal.inshyiShablonNeZminytsia")}
-            </Subtitle>
-          </HeaderText>
-          {parentTag && (
-            <GhostBtn
-              onClick={onSelectParent}
-              title={i18n.t("ui.DecoratorModal.vybratyElementUIakomu")}
+          <SideToggle
+            type="button"
+            $open={panels.side}
+            aria-expanded={panels.side}
+            aria-label={sideLabel(panels.side)}
+            title={sideLabel(panels.side)}
+            onClick={() => changePanels({ ...panels, side: !panels.side })}
+            data-decorator-ignore="true"
+          >
+            <FiSidebar />
+          </SideToggle>
+          <Title id="decorator-title">
+            <FiPenTool aria-hidden="true" /> {i18n.t("ui.DecoratorModal.dekorator")} <TagBadge>&lt;{tagName}&gt;</TagBadge>
+          </Title>
+          <PanelToggles role="group">
+            {[
+              ["tree", i18n.t("ui.DecoratorModal.skelet"), FiGitMerge],
+              ["live", i18n.t("ui.DecoratorModal.nazhyvo"), FiRadio],
+            ].map(([id, text, PanelIcon]) => (
+              <PanelToggle
+                key={id}
+                type="button"
+                aria-pressed={panels[id]}
+                aria-label={text}
+                title={text}
+                $active={panels[id]}
+                onClick={() => togglePanel(id)}
+                data-decorator-ignore="true"
+              >
+                <PanelIcon aria-hidden="true" /> <WideOnly>{text}</WideOnly>
+              </PanelToggle>
+            ))}
+            <SideToggle
+              type="button"
+              $right
+              $open={rightOpen}
+              aria-expanded={rightOpen}
+              aria-label={sideLabel(rightOpen)}
+              title={sideLabel(rightOpen)}
+              onClick={toggleRight}
               data-decorator-ignore="true"
             >
-              <FiCornerLeftUp /> {i18n.t("ui.DecoratorModal.batkivskyi")} <TagBadge>&lt;{parentTag}&gt;</TagBadge>
-            </GhostBtn>
-          )}
-          <IconBtn
+              <FiSidebar />
+            </SideToggle>
+          </PanelToggles>
+          <HeaderActions>{actions}</HeaderActions>
+          <CloseBtn
             onClick={onClose}
             aria-label={i18n.t("ui.DecoratorModal.zakryty")}
             title={i18n.t("ui.DecoratorModal.zakrytyEsc")}
             data-decorator-ignore="true"
           >
             <FiX />
-          </IconBtn>
+          </CloseBtn>
         </ModalHeader>
 
         <Main>
-          <Sidebar aria-label={i18n.t("ui.DecoratorModal.rozdilyDekoratora")}>
-            <SideLabel>{i18n.t("ui.DecoratorModal.shchoRedahuiemo")}</SideLabel>
-            <ModeBlock>
-              {[
-                {
-                  label: i18n.t("ui.DecoratorModal.temaSaitu"),
-                  list: themes,
-                  setList: setThemes,
-                  items: [
-                    ["light", i18n.t("ui.DecoratorModal.denna"), FiSun],
-                    ["dark", i18n.t("ui.DecoratorModal.temna"), FiMoon],
-                  ],
-                },
-                {
-                  label: i18n.t("ui.DecoratorModal.stanElementa"),
-                  list: states,
-                  setList: setStates,
-                  items: [
-                    ["default", i18n.t("ui.DecoratorModal.zvychainyi"), FiSquare],
-                    ["hover", i18n.t("ui.DecoratorModal.navedennia"), FiMousePointer],
-                  ],
-                },
-              ].map((group) => (
-                <Segmented key={group.label} role="group" aria-label={group.label}>
-                  {group.items.map(([id, text, ItemIcon]) => {
-                    const on = group.list.includes(id);
-                    return (
-                      <SegmentBtn
-                        key={id}
-                        type="button"
-                        role="checkbox"
-                        aria-checked={on}
-                        $active={on}
-                        title={on && group.list.length === 1 ? i18n.t("ui.DecoratorModal.khochaBOdynPunkt") : undefined}
-                        onClick={() => toggleIn(group.setList, id)}
-                        data-decorator-ignore="true"
-                      >
-                        <CheckMark $on={on}>{on && <FiCheck />}</CheckMark>
-                        <ItemIcon /> {text}
-                      </SegmentBtn>
-                    );
-                  })}
-                </Segmented>
-              ))}
-            </ModeBlock>
-            <SideHint>
-              {targetModes.length > 1
-                ? i18n.t("ui.DecoratorModal.zminyZapyshutsiaOdrazuV", { length: targetModes.length }) + " "
-                : i18n.t("ui.DecoratorModal.poznachteKilkaZminaZapyshetsia") + " "}
-              {targetModes.length < 4 ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setThemes(["light", "dark"]);
-                    setStates(["default", "hover"]);
-                  }}
-                  data-decorator-ignore="true"
-                >
-                  {i18n.t("ui.DecoratorModal.poznachytyVsi4")}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setThemes([siteTheme]);
-                    setStates(["default"]);
-                  }}
-                  data-decorator-ignore="true"
-                >
-                  {i18n.t("ui.DecoratorModal.lyshePotochnyiVyhliad")}
-                </button>
-              )}
-            </SideHint>
+          <Sidebar $collapsed={!panels.side} aria-label={i18n.t("ui.DecoratorModal.rozdilyDekoratora")}>
+            <PresetBlock>
+              <DecoratorPresetPicker
+                embedded
+                activePreset={activePreset}
+                showOriginal={showOriginal}
+                counts={presetChangeCounts}
+                onOriginal={handleOriginal}
+                skin={skin}
+                onSkin={handleSkin}
+                onEditSkin={handleEditSkin}
+                onPreset={handlePreset}
+              />
+            </PresetBlock>
 
-            <SideLabel>{i18n.t("ui.DecoratorModal.rozdily")}</SideLabel>
+            <PanelGroup id="style" title={i18n.t("skins.groupStyle")} value={currentGroup.title} embedded>
             <NavList role="tablist" aria-orientation="vertical">
               {NAV_GROUPS.map((group) => {
                 const active = group.id === currentGroup.id;
@@ -2934,6 +3207,8 @@ const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) =
                     key={group.id}
                     role="tab"
                     aria-selected={active}
+                    aria-label={panels.side ? undefined : group.title}
+                    title={panels.side ? undefined : group.title}
                     $active={active}
                     onClick={() => setActiveGroup(group.id)}
                     data-decorator-ignore="true"
@@ -2947,59 +3222,183 @@ const DecoratorModal = ({ targetElement, onClose, onSelectParent, parentTag }) =
                 );
               })}
             </NavList>
+            </PanelGroup>
 
             <SideFooter>
-              <span>
-                {changedCount
-                  ? i18n.t("ui.DecoratorModal.zminenoVlastyvostei", { changedCount: changedCount })
-                  : i18n.t("ui.DecoratorModal.dliaTsohoStanuZmin")}
-              </span>
-              <GhostBtn onClick={clearCurrentTheme} data-decorator-ignore="true">
+              <TextBtn onClick={clearCurrentTheme} disabled={locked} data-decorator-ignore="true">
                 <FiRotateCcw /> {i18n.t("ui.DecoratorModal.ochystytyTemu")}
-              </GhostBtn>
+              </TextBtn>
             </SideFooter>
           </Sidebar>
 
-          <Content role="tabpanel" aria-label={currentGroup.title} data-suggest-scroll="">
-            <ContentHead>
-              <ContentIcon>
-                <CurrentIcon />
-              </ContentIcon>
-              <div>
+          <Work>
+            <Content role="tabpanel" aria-label={currentGroup.title} data-suggest-scroll="">
+              <ContentHead>
                 <ContentTitle>{currentGroup.title}</ContentTitle>
-                <ContentDesc>{currentGroup.desc}</ContentDesc>
-              </div>
-            </ContentHead>
+                <ModeBlock inert={locked} role="group" aria-label={i18n.t("ui.DecoratorModal.shchoRedahuiemo")}>
+                  {[
+                    {
+                      label: i18n.t("ui.DecoratorModal.temaSaitu"),
+                      list: themes,
+                      setList: setThemes,
+                      items: [
+                        ["light", i18n.t("ui.DecoratorModal.denna")],
+                        ["dark", i18n.t("ui.DecoratorModal.temna")],
+                      ],
+                    },
+                    {
+                      label: i18n.t("ui.DecoratorModal.stanElementa"),
+                      list: states,
+                      setList: setStates,
+                      items: [
+                        ["default", i18n.t("ui.DecoratorModal.zvychainyi")],
+                        ["hover", i18n.t("ui.DecoratorModal.navedennia")],
+                      ],
+                    },
+                  ].map((group) => (
+                    <Segmented key={group.label} role="group" aria-label={group.label}>
+                      {group.items.map(([id, text]) => {
+                        const on = group.list.includes(id);
+                        return (
+                          <SegmentBtn
+                            key={id}
+                            type="button"
+                            role="checkbox"
+                            aria-checked={on}
+                            $active={on}
+                            title={on && group.list.length === 1 ? i18n.t("ui.DecoratorModal.khochaBOdynPunkt") : undefined}
+                            onClick={() => toggleIn(group.setList, id)}
+                            data-decorator-ignore="true"
+                          >
+                            <CheckMark $on={on}>{on && <FiCheck />}</CheckMark>
+                            {text}
+                          </SegmentBtn>
+                        );
+                      })}
+                    </Segmented>
+                  ))}
+                  <TextBtn
+                    type="button"
+                    title={
+                      targetModes.length > 1
+                        ? i18n.t("ui.DecoratorModal.zminyZapyshutsiaOdrazuV", { length: targetModes.length })
+                        : i18n.t("ui.DecoratorModal.poznachteKilkaZminaZapyshetsia")
+                    }
+                    onClick={() => {
+                      const all = targetModes.length < 4;
+                      setThemes(all ? ["light", "dark"] : [siteTheme]);
+                      setStates(all ? ["default", "hover"] : ["default"]);
+                    }}
+                    data-decorator-ignore="true"
+                  >
+                    {targetModes.length < 4
+                      ? i18n.t("ui.DecoratorModal.poznachytyVsi4")
+                      : i18n.t("ui.DecoratorModal.lyshePotochnyiVyhliad")}
+                  </TextBtn>
+                </ModeBlock>
+              </ContentHead>
 
-            {currentGroup.fixedState && (
-              <StateNote>
-                {themes.length > 1 ? <FiSun /> : activeTheme === "dark" ? <FiMoon /> : <FiSun />} {i18n.t("ui.DecoratorModal.diieDlia")}{" "}
-                {themes.length > 1 ? i18n.t("ui.DecoratorModal.obokhTem") : i18n.t("ui.DecoratorModal.temy", { v0: activeTheme === "dark" ? "Темна" : "Денна" })} {i18n.t("ui.DecoratorModal.vObokhStanakhI")}
-              </StateNote>
+              {locked && (
+                <LockNote role="status">
+                  <FiLock aria-hidden="true" /> <span>{lockedText(skin)}</span>
+                  <GhostBtn type="button" onClick={() => (skin ? handleEditSkin(skin) : handlePreset(activePreset))} data-decorator-ignore="true">
+                    {skin
+                      ? <><FiEdit2 aria-hidden="true" /> {i18n.t("skins.edit")}</>
+                      : presetMeta[activePreset]?.name || i18n.t(`modals.UserSettingsModal.dekoratyvnyiShablon${activePreset + 1}`)}
+                  </GhostBtn>
+                </LockNote>
+              )}
+              {currentGroup.fixedState && (
+                <StateNote>
+                  {themes.length > 1 ? <FiSun /> : activeTheme === "dark" ? <FiMoon /> : <FiSun />} {i18n.t("ui.DecoratorModal.diieDlia")}{" "}
+                  {themes.length > 1 ? i18n.t("ui.DecoratorModal.obokhTem") : i18n.t("ui.DecoratorModal.temy", { v0: activeTheme === "dark" ? "Темна" : "Денна" })} {i18n.t("ui.DecoratorModal.vObokhStanakhI")}
+                </StateNote>
+              )}
+
+              <CardsGrid inert={locked}>
+                {currentGroup.id === "custom"
+                  ? renderCustomCss()
+                  : currentGroup.props.map((key) =>
+                      renderPropCard(EDITABLE_PROPS_CONFIG[key], groupMode(currentGroup)),
+                    )}
+              </CardsGrid>
+            </Content>
+            {(panels.live || panels.tree) && (
+              <Panels style={{ flexBasis: `${panels.width}%` }}>
+                <PanelResizer
+                  width={panels.width}
+                  onChange={(width) => changePanels({ ...panels, width })}
+                  onCollapse={toggleRight}
+                />
+                {panels.live && (
+                  <Panel>
+                    <PanelHead>
+                      <LiveDot /> {i18n.t("ui.DecoratorModal.nazhyvo")}
+                      <PanelTools>
+                        {panels.closeUp &&
+                          [
+                            [-1, i18n.t("climateMap.styxia.zoomOut"), FiMinus],
+                            [1, i18n.t("climateMap.styxia.zoomIn"), FiPlus],
+                          ].map(([step, text, ZoomIcon]) => (
+                            <PanelBtn
+                              key={step}
+                              type="button"
+                              onClick={() => zoomBy(step)}
+                              aria-label={text}
+                              title={text}
+                              data-decorator-ignore="true"
+                            >
+                              <ZoomIcon />
+                            </PanelBtn>
+                          ))}
+                        <PanelBtn
+                          type="button"
+                          $active={panels.closeUp}
+                          aria-pressed={panels.closeUp}
+                          onClick={() => changePanels({ ...panels, closeUp: !panels.closeUp })}
+                          aria-label={i18n.t("ui.DecoratorModal.elementZblyzka")}
+                          title={i18n.t("ui.DecoratorModal.elementZblyzka")}
+                          data-decorator-ignore="true"
+                        >
+                          <FiCrosshair />
+                        </PanelBtn>
+                        <PanelBtn
+                          type="button"
+                          onClick={() => setRefreshes((n) => n + 1)}
+                          aria-label={i18n.t("ui.DecoratorModal.onovyty")}
+                          title={i18n.t("ui.DecoratorModal.onovyty")}
+                          data-decorator-ignore="true"
+                        >
+                          <FiRefreshCw />
+                        </PanelBtn>
+                      </PanelTools>
+                    </PanelHead>
+                    <DecoratorLive
+                      target={targetElement}
+                      hovered={hovered}
+                      css={previewCss}
+                      text={showOriginal ? "" : editedStyles[`${siteTheme}_default`]?.["--dec-text"] || ""}
+                      relative={preview3d}
+                      version={liveVersion}
+                      closeUp={panels.closeUp}
+                      zoom={zoomSteps}
+                      onSelect={handleSelect}
+                      onHover={setHovered}
+                    />
+                  </Panel>
+                )}
+                {panels.tree && (
+                  <Panel>
+                    <PanelHead>{i18n.t("ui.DecoratorModal.skelet")}</PanelHead>
+                    <DecoratorTree target={targetElement} onSelect={handleSelect} onHover={setHovered} />
+                  </Panel>
+                )}
+              </Panels>
             )}
-
-            <CardsGrid>
-              {currentGroup.id === "custom"
-                ? renderCustomCss()
-                : currentGroup.props.map((key) =>
-                    renderPropCard(EDITABLE_PROPS_CONFIG[key], groupMode(currentGroup)),
-                  )}
-            </CardsGrid>
-          </Content>
+          </Work>
         </Main>
 
-        <Footer>
-          <PassthroughBtn
-            onClick={handlePassthrough}
-            title={i18n.t("ui.DecoratorModal.natysnutyNaElementIak")}
-            data-decorator-ignore="true"
-          >
-            <FiPlay /> {i18n.t("ui.DecoratorModal.vykonatyDiiu")}
-          </PassthroughBtn>
-          <ApplyBtn onClick={handleApply} data-decorator-ignore="true">
-            <FiCheck /> {i18n.t("ui.DecoratorModal.zastosuvaty")}
-          </ApplyBtn>
-        </Footer>
+        <Footer>{actions}</Footer>
       </Modal>
     </Overlay>
   );

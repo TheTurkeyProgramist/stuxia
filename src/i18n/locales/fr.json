@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Modèles",
+    "groupThemes": "Thèmes prêts",
+    "groupStyle": "Que modifier",
+    "ink": "Encre et papier",
+    "inkHint": "Papier déchiré, manuscrit, vieilles cartes",
+    "sakura": "Bambou et sakura",
+    "sakuraHint": "Bambou, pétales et un panda",
+    "locked": "« {{name}} » est un thème prêt à l’emploi et ne se modifie pas. Pour modifier, choisissez un modèle.",
+    "edit": "Modifier dans un modèle",
+    "detach": "Retirer le thème du modèle",
+    "volume": "Sons des boutons dans les thèmes",
+    "volumeHint": "Froissement de papier, ou bambou et cordes de koto. 0 % : muet."
+  },
   "hero": {
     "language": "Langue",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Sans modifications",
       "dekoratyvnyiShablon1": "Modèle décoratif 1",
       "dekoratyvnyiShablon2": "Modèle décoratif 2",
+      "dekoratyvnyiShablon3": "Modèle décoratif 3",
       "kursorZobrazhennia": "image du curseur",
       "rozmirKursora": "taille du curseur",
       "zvukNatyskanniaBilsheNe": "son du clic (ne fonctionne plus)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Modifiez-les directement ici ou cliquez sur un nom pour aller à sa section.",
       "nichohoNeZnaideno": "Rien trouvé",
       "zaZapytom": "Pour « ",
+      "pokazanoDlia": "Résultats pour",
       "nemaieNalashtuvanSprobuiteInshe": " », aucun paramètre. Essayez un autre mot.",
       "bezpekaTaPerepryviazkaAkauntu": "Sécurité et reliaison du compte",
       "pryviazkaGoogleAkauntuZmina": "Liaison d'un compte Google, changement de l'e-mail et du mot de passe de connexion au profil",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pixelisation :",
       "noviFonyZWikimedia": "Nouveaux fonds de Wikimedia Commons",
       "bibliotekaZobrazhen": "Bibliothèque d'images",
+      "pleilystyFoto": "Playlists de photos",
       "filtrNaiavnykhFonivZa": "Filtrer les fonds existants par nom",
       "filtrNaiavnykhFonivZa2": "Filtrer les fonds existants par nom...",
       "katehoriia": "Catégorie :",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Ce navigateur ne reçoit pas de notifications d'un site fermé"
     },
     "DecoratorModal": {
+      "skelet": "Structure",
+      "nazhyvo": "En direct",
+      "onovyty": "Actualiser",
+      "elementZblyzka": "Élément en gros plan",
+      "oryhinalNeZminiuietsia": "L’« Original » ne se modifie pas. Pour modifier, choisissez un modèle.",
       "kolirTekstu": "Couleur du texte",
       "zminiuieKolirShryftuElementa": "Change la couleur de police de l'élément",
       "kolirFonu": "Couleur de fond",

@@ -253,12 +253,19 @@ const toKebab = (name) =>
 export const isSlowValue = (value) => /blur\(/i.test(value || "");
 
 const markSlow = (list) => list.map((item) => (isSlowValue(item.value) ? { ...item, slow: true } : item));
-Object.keys(VALUE_SUGGESTIONS).forEach((key) => {
-  VALUE_SUGGESTIONS[key] = markSlow(VALUE_SUGGESTIONS[key]);
-});
-Object.keys(CUSTOM_VALUE_SUGGESTIONS).forEach((key) => {
-  CUSTOM_VALUE_SUGGESTIONS[key] = markSlow(CUSTOM_VALUE_SUGGESTIONS[key]);
-});
+// Частина списків — геттери (підписи мовою сайту): присвоїти їм значення не можна,
+// модуль упав би, а з ним і вся модалка. Тому обгортаємо сам геттер.
+const markSlowAll = (map) => {
+  Object.entries(Object.getOwnPropertyDescriptors(map)).forEach(([key, { get, value }]) => {
+    if (get) {
+      Object.defineProperty(map, key, { get: () => markSlow(get()), enumerable: true, configurable: true });
+    } else {
+      map[key] = markSlow(value);
+    }
+  });
+};
+markSlowAll(VALUE_SUGGESTIONS);
+markSlowAll(CUSTOM_VALUE_SUGGESTIONS);
 
 // Підказки значень для будь-якої властивості (camelCase або kebab-case)
 export const suggestionsFor = (prop) =>

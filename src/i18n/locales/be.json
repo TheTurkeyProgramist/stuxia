@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Шаблоны",
+    "groupThemes": "Гатовыя тэмы",
+    "groupStyle": "Што змяніць",
+    "ink": "Чарніла і папера",
+    "inkHint": "Рваная папера, рукапіс, старыя мапы",
+    "sakura": "Бамбук і сакура",
+    "sakuraHint": "Бамбук, пялёсткі і панда",
+    "locked": "«{{name}}» — гатовая тэма, яна не змяняецца. Каб рэдагаваць, выберыце шаблон.",
+    "edit": "Рэдагаваць у шаблоне",
+    "detach": "Прыбраць тэму з шаблону",
+    "volume": "Гукі кнопак у тэмах",
+    "volumeHint": "Шолах паперы або бамбук і струны кота. 0% — без гуку."
+  },
   "hero": {
     "language": "Мова",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Без змен",
       "dekoratyvnyiShablon1": "Дэкаратыўны шаблон 1",
       "dekoratyvnyiShablon2": "Дэкаратыўны шаблон 2",
+      "dekoratyvnyiShablon3": "Дэкаратыўны шаблон 3",
       "kursorZobrazhennia": "курсор-выява",
       "rozmirKursora": "памер курсора",
       "zvukNatyskanniaBilsheNe": "гук націску (больш не дзейнічае)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Мяняйце іх проста тут або націсніце назву, каб перайсці да яе раздзела.",
       "nichohoNeZnaideno": "Нічога не знойдзена",
       "zaZapytom": "Па запыце «",
+      "pokazanoDlia": "Паказана для",
       "nemaieNalashtuvanSprobuiteInshe": "» няма налад. Паспрабуйце іншае слова.",
       "bezpekaTaPerepryviazkaAkauntu": "Бяспека і перапрывязка акаўнта",
       "pryviazkaGoogleAkauntuZmina": "Прывязка Google-акаўнта, змена пошты і пароля для ўваходу ў профіль",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Піксялізацыя:",
       "noviFonyZWikimedia": "Новыя фоны з Wikimedia Commons",
       "bibliotekaZobrazhen": "Бібліятэка выяў",
+      "pleilystyFoto": "Плэйлісты фота",
       "filtrNaiavnykhFonivZa": "Фільтр наяўных фонаў па назве",
       "filtrNaiavnykhFonivZa2": "Фільтр наяўных фонаў па назве...",
       "katehoriia": "Катэгорыя:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Гэты браўзер не атрымлівае апавяшчэнняў з закрытага сайта"
     },
     "DecoratorModal": {
+      "skelet": "Шкілет",
+      "nazhyvo": "Ужывую",
+      "onovyty": "Абнавіць",
+      "elementZblyzka": "Элемент зблізку",
+      "oryhinalNeZminiuietsia": "«Арыгінал» не змяняецца. Каб рэдагаваць, выберыце шаблон.",
       "kolirTekstu": "Колер тэксту",
       "zminiuieKolirShryftuElementa": "Змяняе колер шрыфту элемента",
       "kolirFonu": "Колер фону",

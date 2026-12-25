@@ -199,7 +199,7 @@ const Content = styled.div`
   flex-direction: column;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
   animation: ${(props) => (props.$isClosing ? slideOut : slideIn)} 0.4s
-    cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+    var(--ease-quart) forwards;
 
   /* телефон: вміст від краю до краю */
   @media (max-width: 768px) {
@@ -554,7 +554,7 @@ const PreviewCloseBtn = styled(CloseBtn)`
   z-index: 9601;
   animation: ${fadeIn} 0.3s ease-out forwards;
   &:hover {
-    color: #ffb36c;
+    color: var(--brand-amber);
   }
 `;
 
@@ -1033,6 +1033,22 @@ const ClearSearchButton = styled.button`
   }
 `;
 
+const VideoFrame = styled.div`
+  position: relative;
+  width: min(100%, calc((100dvh - 190px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #000;
+`;
+const VideoEmbed = styled.iframe`
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+`;
+
 const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
   const [isClosing, setIsClosing] = useState(false);
   const customDays = useSelector((state) => state.calendar?.customDays || []);
@@ -1253,17 +1269,16 @@ const InfoModal = ({ onClose, isOpen, initialFaqQuestion, isDarkMode }) => {
 
         if (block.type === "video") {
           return (
-            <div key={`video-${index}`} style={{ position: "relative", width: "min(100%, calc((100dvh - 190px) * 16 / 9))", aspectRatio: "16 / 9", margin: "0 auto", overflow: "hidden", background: "#000" }}>
-              <iframe
+            <VideoFrame key={`video-${index}`}>
+              <VideoEmbed
                 src={`https://www.youtube-nocookie.com/embed/${block.id}?rel=0`}
                 title={block.title || item.q}
-                style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }}
                 loading="lazy"
                 allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
                 referrerPolicy="strict-origin-when-cross-origin"
               />
-            </div>
+            </VideoFrame>
           );
         }
 

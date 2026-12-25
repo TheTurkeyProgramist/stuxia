@@ -36,7 +36,7 @@ const Box = styled.div`
   color: ${({ $isDarkMode }) => ($isDarkMode ? "#ffffff" : "#142326")};
   background: ${({ $isDarkMode }) => ($isDarkMode ? "#12343a" : "#fff6c4")};
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
-  animation: ${pop} 0.3s cubic-bezier(0.165, 0.84, 0.44, 1) both;
+  animation: ${pop} 0.3s var(--ease-quart) both;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;

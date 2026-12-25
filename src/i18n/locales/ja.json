@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "テンプレート",
+    "groupThemes": "完成済みテーマ",
+    "groupStyle": "変更する項目",
+    "ink": "インクと紙",
+    "inkHint": "破れた紙、手書き文字、古い地図",
+    "sakura": "竹と桜",
+    "sakuraHint": "竹、花びら、パンダ",
+    "locked": "「{{name}}」は完成済みのテーマのため変更できません。編集するにはテンプレートを選んでください。",
+    "edit": "テンプレートで編集",
+    "detach": "テンプレートからテーマを外す",
+    "volume": "テーマのボタン音",
+    "volumeHint": "紙のこすれる音、または竹と琴の音。0%で無音になります。"
+  },
   "hero": {
     "language": "言語",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "変更なし",
       "dekoratyvnyiShablon1": "装飾テンプレート 1",
       "dekoratyvnyiShablon2": "装飾テンプレート 2",
+      "dekoratyvnyiShablon3": "装飾テンプレート 3",
       "kursorZobrazhennia": "カーソル画像",
       "rozmirKursora": "カーソルサイズ",
       "zvukNatyskanniaBilsheNe": "クリック音（現在は無効）",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": "。ここで直接変更するか、名前をクリックしてそのセクションに移動できます。",
       "nichohoNeZnaideno": "見つかりませんでした",
       "zaZapytom": "「",
+      "pokazanoDlia": "検索結果:",
       "nemaieNalashtuvanSprobuiteInshe": "」に該当する設定はありません。別の単語を試してください。",
       "bezpekaTaPerepryviazkaAkauntu": "セキュリティとアカウントの再連携",
       "pryviazkaGoogleAkauntuZmina": "Google アカウントの連携、プロフィールへのログイン用メールアドレスとパスワードの変更",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "ピクセル化：",
       "noviFonyZWikimedia": "Wikimedia Commons の新しい背景",
       "bibliotekaZobrazhen": "画像ライブラリ",
+      "pleilystyFoto": "写真プレイリスト",
       "filtrNaiavnykhFonivZa": "既存の背景を名前で絞り込む",
       "filtrNaiavnykhFonivZa2": "既存の背景を名前で絞り込む...",
       "katehoriia": "カテゴリ：",
@@ -3662,6 +3679,11 @@
       "noPushHint": "。このブラウザは閉じたサイトからの通知を受け取れません"
     },
     "DecoratorModal": {
+      "skelet": "構造",
+      "nazhyvo": "ライブ",
+      "onovyty": "更新",
+      "elementZblyzka": "要素を拡大表示",
+      "oryhinalNeZminiuietsia": "「オリジナル」は変更できません。編集するにはテンプレートを選んでください。",
       "kolirTekstu": "文字の色",
       "zminiuieKolirShryftuElementa": "要素の文字色を変更",
       "kolirFonu": "背景色",

@@ -89,7 +89,7 @@ const Heading = styled.h2`
   text-align: center;
 
   & > svg {
-    color: #00ffe5;
+    color: var(--brand-aqua);
     flex: none;
   }
 `;
@@ -238,7 +238,7 @@ const Field = styled.div`
     height: 6px;
     appearance: none;
     border-radius: 999px;
-    background: linear-gradient(90deg, #00ffe5 var(--fill, 50%), ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.15)")} var(--fill, 50%));
+    background: linear-gradient(90deg, var(--brand-aqua) var(--fill, 50%), ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.15)")} var(--fill, 50%));
     cursor: pointer;
   }
   input[type="range"]::-webkit-slider-thumb {
@@ -246,7 +246,7 @@ const Field = styled.div`
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: #00ffe5;
+    background: var(--brand-aqua);
     box-shadow: 0 0 0 4px rgba(0, 255, 229, 0.2);
     transition: transform 0.15s ease, box-shadow 0.2s ease;
   }
@@ -255,7 +255,7 @@ const Field = styled.div`
     height: 16px;
     border: none;
     border-radius: 50%;
-    background: #00ffe5;
+    background: var(--brand-aqua);
     box-shadow: 0 0 0 4px rgba(0, 255, 229, 0.2);
   }
   input[type="range"]:hover::-webkit-slider-thumb,
@@ -304,7 +304,7 @@ const Check = styled.label`
     transform: translateX(13px);
   }
   input:focus-visible {
-    outline: 2px solid #00ffe5;
+    outline: 2px solid var(--brand-aqua);
     outline-offset: 2px;
   }
   & > svg {
@@ -357,7 +357,7 @@ const ColorPick = styled.label`
   transition: border-color 0.2s ease, transform 0.15s ease;
 
   &:hover {
-    border-color: #00ffe5;
+    border-color: var(--brand-aqua);
   }
   &:active {
     transform: scale(0.97);
@@ -405,7 +405,7 @@ const Mini = styled.button`
   transition: opacity 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
   &:hover:not(:disabled) {
     opacity: 1;
-    border-color: #00ffe5;
+    border-color: var(--brand-aqua);
     background: rgba(0, 255, 229, 0.12);
   }
   &:active:not(:disabled) {
@@ -503,7 +503,7 @@ const Card = styled.article`
     flex-wrap: wrap;
 
     & > svg {
-      color: #ffb36c;
+      color: var(--brand-amber);
     }
   }
   p {

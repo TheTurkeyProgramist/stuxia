@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Templates",
+    "groupThemes": "Ready-made themes",
+    "groupStyle": "What to change",
+    "ink": "Ink and paper",
+    "inkHint": "Torn paper, handwriting, old maps",
+    "sakura": "Bamboo and sakura",
+    "sakuraHint": "Bamboo, petals and a panda",
+    "locked": "“{{name}}” is a ready-made theme and can’t be edited. Choose a template to make changes.",
+    "edit": "Edit in a template",
+    "detach": "Remove theme from template",
+    "volume": "Button sounds in themes",
+    "volumeHint": "Paper rustle, or bamboo and koto strings. 0% is silent."
+  },
   "hero": {
     "language": "Language",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "No changes",
       "dekoratyvnyiShablon1": "Decorative template 1",
       "dekoratyvnyiShablon2": "Decorative template 2",
+      "dekoratyvnyiShablon3": "Decorative template 3",
       "kursorZobrazhennia": "cursor image",
       "rozmirKursora": "cursor size",
       "zvukNatyskanniaBilsheNe": "click sound (no longer works)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Change them right here or click a name to go to its section.",
       "nichohoNeZnaideno": "Nothing found",
       "zaZapytom": "For «",
+      "pokazanoDlia": "Showing results for",
       "nemaieNalashtuvanSprobuiteInshe": "» there are no settings. Try another word.",
       "bezpekaTaPerepryviazkaAkauntu": "Security and account relinking",
       "pryviazkaGoogleAkauntuZmina": "Linking a Google account, changing the email and password for signing in to the profile",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pixelation:",
       "noviFonyZWikimedia": "New backgrounds from Wikimedia Commons",
       "bibliotekaZobrazhen": "Image library",
+      "pleilystyFoto": "Photo playlists",
       "filtrNaiavnykhFonivZa": "Filter existing backgrounds by name",
       "filtrNaiavnykhFonivZa2": "Filter existing backgrounds by name...",
       "katehoriia": "Category:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". This browser doesn't receive notifications from a closed site"
     },
     "DecoratorModal": {
+      "skelet": "Structure",
+      "nazhyvo": "Live",
+      "onovyty": "Refresh",
+      "elementZblyzka": "Close-up of the element",
+      "oryhinalNeZminiuietsia": "“Original” can’t be edited. Choose a template to make changes.",
       "kolirTekstu": "Text color",
       "zminiuieKolirShryftuElementa": "Changes the element's font color",
       "kolirFonu": "Background color",

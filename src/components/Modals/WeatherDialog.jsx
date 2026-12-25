@@ -74,7 +74,7 @@ export const DialogButton = styled.button`
   font-weight: 700;
   cursor: pointer;
   color: #222;
-  background: linear-gradient(135deg, #ffb36c, #ff9a3d);
+  background: linear-gradient(135deg, var(--brand-amber), #ff9a3d);
   &:disabled {
     opacity: 0.5;
     cursor: default;

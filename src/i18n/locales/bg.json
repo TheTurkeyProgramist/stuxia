@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Шаблони",
+    "groupThemes": "Готови теми",
+    "groupStyle": "Какво да промените",
+    "ink": "Мастило и хартия",
+    "inkHint": "Скъсана хартия, ръкопис, стари карти",
+    "sakura": "Бамбук и сакура",
+    "sakuraHint": "Бамбук, листенца и панда",
+    "locked": "„{{name}}“ е готова тема и не се променя. За да редактирате, изберете шаблон.",
+    "edit": "Редактиране в шаблон",
+    "detach": "Премахване на темата от шаблона",
+    "volume": "Звуци на бутоните в темите",
+    "volumeHint": "Шумолене на хартия или бамбук и струни на кото. 0% — без звук."
+  },
   "hero": {
     "language": "Език",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Без промени",
       "dekoratyvnyiShablon1": "Декоративен шаблон 1",
       "dekoratyvnyiShablon2": "Декоративен шаблон 2",
+      "dekoratyvnyiShablon3": "Декоративен шаблон 3",
       "kursorZobrazhennia": "курсор-изображение",
       "rozmirKursora": "размер на курсора",
       "zvukNatyskanniaBilsheNe": "звук при натискане (вече не действа)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Сменяйте ги тук или натиснете името, за да отидете в раздела му.",
       "nichohoNeZnaideno": "Нищо не е намерено",
       "zaZapytom": "По заявката «",
+      "pokazanoDlia": "Показани резултати за",
       "nemaieNalashtuvanSprobuiteInshe": "» няма настройки. Опитайте друга дума.",
       "bezpekaTaPerepryviazkaAkauntu": "Сигурност и повторно свързване на акаунта",
       "pryviazkaGoogleAkauntuZmina": "Свързване на Google акаунт, смяна на имейла и паролата за вход в профила",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Пикселизация:",
       "noviFonyZWikimedia": "Нови фонове от Wikimedia Commons",
       "bibliotekaZobrazhen": "Библиотека с изображения",
+      "pleilystyFoto": "Плейлисти със снимки",
       "filtrNaiavnykhFonivZa": "Филтър на наличните фонове по име",
       "filtrNaiavnykhFonivZa2": "Филтър на наличните фонове по име...",
       "katehoriia": "Категория:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Този браузър не получава известия от затворен сайт"
     },
     "DecoratorModal": {
+      "skelet": "Структура",
+      "nazhyvo": "На живо",
+      "onovyty": "Обнови",
+      "elementZblyzka": "Елементът отблизо",
+      "oryhinalNeZminiuietsia": "„Оригинал“ не се променя. За да редактирате, изберете шаблон.",
       "kolirTekstu": "Цвят на текста",
       "zminiuieKolirShryftuElementa": "Променя цвета на шрифта на елемента",
       "kolirFonu": "Цвят на фона",

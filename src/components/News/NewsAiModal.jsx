@@ -50,6 +50,21 @@ const frames = [
   readertwo
 ];
 
+const CursorVideo = styled.video`
+  width: 442px;
+  height: 442px;
+  margin-top: -180px;
+  object-fit: contain;
+  pointer-events: none;
+`;
+const CursorImg = styled.img`
+  width: 442px;
+  height: 442px;
+  margin-top: -180px;
+  object-fit: contain;
+  pointer-events: none;
+`;
+
 export const AnimatedCursor = ({ interval = 250, className = "" }) => {
   const [currentFrameIndex, setCurrentFrameIndex] = useState(0);
   const [isSlowConnection, setIsSlowConnection] = useState(() => {
@@ -122,7 +137,7 @@ export const AnimatedCursor = ({ interval = 250, className = "" }) => {
 
   if (!isSlowConnection && !videoError) {
     return (
-      <video
+      <CursorVideo
         ref={videoRef}
         src={readerVideo}
         autoPlay
@@ -132,29 +147,15 @@ export const AnimatedCursor = ({ interval = 250, className = "" }) => {
         preload="auto"
         onError={() => setVideoError(true)}
         className={className}
-        style={{
-          width: "442px",
-          height: "442px",
-          marginTop: "-180px",
-          objectFit: "contain",
-          pointerEvents: "none",
-        }}
       />
     );
   }
 
   return (
-    <img
+    <CursorImg
       src={frames[currentFrameIndex]}
       alt={i18n.t("newsWeather.NewsAiModal.animovanyiPomichnyk")}
       className={className}
-      style={{
-        width: "442px",
-        height: "442px",
-        marginTop: "-180px",
-        objectFit: "contain",
-        pointerEvents: "none",
-      }}
     />
   );
 };
@@ -437,12 +438,12 @@ const SuggestedQuestion = styled.button`
   text-align: left;
   transform: scale(${(p) => (p.$isCenter ? 1 : 0.94)});
   transition:
-    transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 650ms var(--ease-out),
     background 0.2s ease,
     border-color 0.2s ease;
   &:hover {
     background: rgba(255, 179, 108, 0.16);
-    border-color: #ffb36c;
+    border-color: var(--brand-amber);
   }
    svg {
     width: 22px;
@@ -586,7 +587,7 @@ const Input = styled.input`
   transition: border-color 0.2s;
 
   &:focus {
-    border-color: #ffb36c;
+    border-color: var(--brand-amber);
   }
 
   &::placeholder {

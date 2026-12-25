@@ -10,6 +10,8 @@
 //   [data-settings-item]          — картка налаштування
 //   [data-level-hint]             — підказка «це з режиму …» (у пошуку не враховується)
 
+import { collectVocabulary, correctWords } from "../../utils/searchCorrect.js";
+
 export const SEARCH_HIDDEN_ATTR = "data-search-hidden";
 export const SEARCH_HIGHLIGHT = "settings-search";
 
@@ -159,4 +161,25 @@ export function applySettingsSearch(root, words) {
 
   highlightMatches(root, words);
   return { counts, total };
+}
+
+// Усе, за чим шукає applySettingsSearch: назви вкладок і підрозділів та вміст карток
+const searchTexts = (root) =>
+  [...root.querySelectorAll("[data-settings-tab]")]
+    .flatMap((group) => [...group.children])
+    .filter((el) => el.dataset.settingsHead !== "desc")
+    .map(searchableText);
+
+/**
+ * Пошук із виправленням: якщо запит як є нічого не дав, пробуємо іншу розкладку й описки.
+ * corrected — запит, за яким справді показано результати ("" — шукали як набрано).
+ */
+export function searchSettings(root, words) {
+  const exact = applySettingsSearch(root, words);
+  if (!root || !words.length || exact.total) return { ...exact, corrected: "" };
+  for (const guess of correctWords(words, collectVocabulary(searchTexts(root)))) {
+    const result = applySettingsSearch(root, guess);
+    if (result.total) return { ...result, corrected: guess.join(" ") };
+  }
+  return { ...applySettingsSearch(root, words), corrected: "" };
 }

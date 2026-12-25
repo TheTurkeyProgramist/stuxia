@@ -165,6 +165,43 @@ const RuleSectionBody = styled.div`
   }
 `;
 
+const RuleBadges = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+`;
+const TipRow = styled.div`
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+`;
+const TipRowSpaced = styled.div`
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin-top: 4px;
+`;
+const TipLabel = styled.div`
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.65;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+`;
+const PendingNote = styled.div`
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin-top: 2px;
+  font-size: 11px;
+`;
+const IntroNote = styled.div`
+  margin-top: 8px;
+  font-size: 10px;
+  opacity: 0.6;
+`;
+
 const SmartForecastTab = ({
   card,
   unit,
@@ -323,7 +360,7 @@ const SmartForecastTab = ({
               {ruleForecast?.headline}
             </div>
             {ruleForecast?.allBadges && ruleForecast.allBadges.length > 0 && (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "5px", marginBottom: "8px" }}>
+              <RuleBadges>
                 {ruleForecast.allBadges.map((badge, bIdx) => (
                   <RuleBadge key={bIdx} $isDarkMode={isDarkMode}>
                     {badgeHas(badge, "rain") && <FaCloudRain style={{ marginRight: "4px" }} />}
@@ -336,7 +373,7 @@ const SmartForecastTab = ({
                     <span>{badge}</span>
                   </RuleBadge>
                 ))}
-              </div>
+              </RuleBadges>
             )}
           </div>
 
@@ -365,18 +402,18 @@ const SmartForecastTab = ({
             </RuleSectionHeader>
             {isRuleSectionOpen("hourly") && (
             <RuleSectionBody $isDarkMode={isDarkMode}>
-              <div style={{ display: "flex", gap: "6px", alignItems: "flex-start" }}>
+              <TipRow>
                 <FaCloudRain style={{ color: "#38bdf8", fontSize: "14px", flexShrink: 0, marginTop: "2px" }} />
                 <span>{ruleForecast?.hourlyData?.rainWindowText}</span>
-              </div>
-              <div style={{ display: "flex", gap: "6px", alignItems: "flex-start", marginTop: "4px" }}>
+              </TipRow>
+              <TipRowSpaced>
                 <PiThermometerFill style={{ color: "#f97316", fontSize: "14px", flexShrink: 0, marginTop: "2px" }} />
                 <span>{ruleForecast?.hourlyData?.peakTempText}</span>
-              </div>
-              <div style={{ display: "flex", gap: "6px", alignItems: "flex-start", marginTop: "4px" }}>
+              </TipRowSpaced>
+              <TipRowSpaced>
                 <BiWind style={{ color: "#00eeff", fontSize: "14px", flexShrink: 0, marginTop: "2px" }} />
                 <span>{ruleForecast?.hourlyData?.windTrendText}</span>
-              </div>
+              </TipRowSpaced>
             </RuleSectionBody>
             )}
           </RuleSectionCard>
@@ -451,13 +488,13 @@ const SmartForecastTab = ({
                         : i18n.t("newsWeather.folkSigns.weatherLabel");
                     return (
                       <div key={sign.id} style={{ marginTop: sIdx > 0 ? "8px" : 0 }}>
-                        <div style={{ fontSize: "10px", fontWeight: 700, opacity: 0.65, textTransform: "uppercase", letterSpacing: "0.03em" }}>
+                        <TipLabel>
                           {label}
-                        </div>
+                        </TipLabel>
                         <div style={{ fontStyle: "italic" }}>
                           «{i18n.t(`newsWeather.folkSigns.${sign.type === "calendar" ? "c" : "s"}_${sign.id}`)}»
                         </div>
-                        <div style={{ display: "flex", gap: "6px", alignItems: "flex-start", marginTop: "2px", fontSize: "11px" }}>
+                        <PendingNote>
                           <span style={{ color, fontWeight: 700, flexShrink: 0 }}>
                             {sign.verdict === "agree" ? "✓" : sign.verdict === "disagree" ? "✗" : sign.verdict === "far" ? <MdHourglassEmpty aria-hidden="true" style={{ verticalAlign: "-2px" }} /> : "≈"}
                           </span>
@@ -465,14 +502,14 @@ const SmartForecastTab = ({
                             <strong style={{ color }}>{i18n.t(`newsWeather.folkSigns.verdict_${sign.verdict}`)}</strong>
                             {detail ? ` · ${detail}` : ""}
                           </span>
-                        </div>
+                        </PendingNote>
                       </div>
                     );
                   })
                 )}
-                <div style={{ marginTop: "8px", fontSize: "10px", opacity: 0.6 }}>
+                <IntroNote>
                   {i18n.t("newsWeather.folkSigns.intro")}
-                </div>
+                </IntroNote>
               </RuleSectionBody>
             )}
           </RuleSectionCard>

@@ -645,7 +645,7 @@ const CarouselNumberArrow = styled.button`
   border: 1px solid rgba(0, 255, 229, 0.65);
   border-radius: 10px;
   background: #000;
-  color: #00ffe5;
+  color: var(--brand-aqua);
   font-size: 22px;
   cursor: pointer;
 
@@ -671,10 +671,10 @@ const CarouselSideButton = styled.button`
   justify-content: center;
   z-index: 9000;
   
-  border: 2px solid #00ffe5;
+  border: 2px solid var(--brand-aqua);
   border-radius: 6px;
   background: #000;
-  color: #00ffe5;
+  color: var(--brand-aqua);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
@@ -985,7 +985,7 @@ const EmptyWeatherNote = styled.div`
   & > button {
     padding: 8px 14px;
     border-radius: 8px;
-    border: 2px solid #00ffe5;
+    border: 2px solid var(--brand-aqua);
     background: transparent;
     color: inherit;
     font-weight: bold;
@@ -1206,7 +1206,7 @@ const WeatherTitleContent = styled.span`
 
   & > svg {
     font-size: 18px;
-    color: #ffb36c;
+    color: var(--brand-amber);
   }
 
   @media (min-width: 768px) {
@@ -1304,7 +1304,7 @@ const CityJumpDropdown = styled.div`
   right: 0;
   padding: 8px;
   border-radius: 5px;
-  border: 2px solid #00ffe5;
+  border: 2px solid var(--brand-aqua);
   background: ${(props) => (props.$isDarkMode ? "#0a0a0a" : "#fff")};
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   transform-origin: top center;
@@ -1340,7 +1340,7 @@ const CityJumpInput = styled.input`
   }
 
   &:focus {
-    border-color: #00ffe5;
+    border-color: var(--brand-aqua);
     box-shadow: 0 0 0 3px rgba(0, 255, 229, 0.22);
   }
 `;
@@ -1744,7 +1744,7 @@ const CitySidebar = styled.aside`
   gap: 6px;
   padding: 6px;
   border-radius: 5px;
-  border: 2px solid #00ffe5;
+  border: 2px solid var(--brand-aqua);
   background: ${(props) => (props.$isDarkMode ? "rgba(0, 0, 0, 0.93)" : "#fff")};
   color: ${(props) => (props.$isDarkMode ? "#00ffe5" : "#006b61")};
   box-shadow: 0 0 10px rgba(0, 255, 229, 0.25);
@@ -1841,7 +1841,7 @@ const CitySidebarIconButton = styled.button`
   height: 28px;
   padding: 0;
   border-radius: 5px;
-  border: 1.5px solid #00ffe5;
+  border: 1.5px solid var(--brand-aqua);
   background: ${(props) => (props.$active ? "#00ffe5" : "transparent")};
   color: ${(props) => (props.$active ? "#000" : "inherit")};
   cursor: pointer;
@@ -2718,6 +2718,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
           )}
           <ArrowsSwitchButton
             type="button"
+            data-skin-btn=""
             role="switch"
             $isDarkMode={isDarkMode}
             $active={showArrows}
@@ -3064,6 +3065,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
                   {(dragControls, isLifted) => (
                   <>
                   <CitySidebarTile
+                    data-skin-photo=""
                     type="button"
                     title={label}
                     $active={isActive}
@@ -3121,6 +3123,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
       <CitySidebarFooter>
         <CitySidebarIconButton
           type="button"
+          data-skin-btn=""
           role="switch"
           $active={showArrows}
           aria-checked={showArrows}
@@ -3133,6 +3136,7 @@ const WeatherCarousel = ({ children, labels = [], items = [], onReorder, onSwap,
         </CitySidebarIconButton>
         <CitySidebarIconButton
           type="button"
+          data-skin-btn=""
           role="switch"
           $active={showNumbers}
           aria-checked={showNumbers}

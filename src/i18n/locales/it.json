@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Modelli",
+    "groupThemes": "Temi pronti",
+    "groupStyle": "Cosa cambiare",
+    "ink": "Inchiostro e carta",
+    "inkHint": "Carta strappata, scrittura a mano, vecchie mappe",
+    "sakura": "Bambù e sakura",
+    "sakuraHint": "Bambù, petali e un panda",
+    "locked": "«{{name}}» è un tema pronto e non si modifica. Per modificare, scegli un modello.",
+    "edit": "Modifica in un modello",
+    "detach": "Rimuovi il tema dal modello",
+    "volume": "Suoni dei pulsanti nei temi",
+    "volumeHint": "Fruscio di carta, oppure bambù e corde di koto. 0% è muto."
+  },
   "hero": {
     "language": "Lingua",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Senza modifiche",
       "dekoratyvnyiShablon1": "Modello decorativo 1",
       "dekoratyvnyiShablon2": "Modello decorativo 2",
+      "dekoratyvnyiShablon3": "Modello decorativo 3",
       "kursorZobrazhennia": "immagine del cursore",
       "rozmirKursora": "dimensione del cursore",
       "zvukNatyskanniaBilsheNe": "suono del clic (non funziona più)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Modificale qui oppure clicca sul nome per andare alla sua sezione.",
       "nichohoNeZnaideno": "Nessun risultato",
       "zaZapytom": "Per «",
+      "pokazanoDlia": "Risultati per",
       "nemaieNalashtuvanSprobuiteInshe": "» non ci sono impostazioni. Prova un'altra parola.",
       "bezpekaTaPerepryviazkaAkauntu": "Sicurezza e ricollegamento dell'account",
       "pryviazkaGoogleAkauntuZmina": "Collegamento di un account Google, modifica dell'e-mail e della password di accesso al profilo",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pixelatura:",
       "noviFonyZWikimedia": "Nuovi sfondi da Wikimedia Commons",
       "bibliotekaZobrazhen": "Libreria di immagini",
+      "pleilystyFoto": "Playlist di foto",
       "filtrNaiavnykhFonivZa": "Filtra gli sfondi esistenti per nome",
       "filtrNaiavnykhFonivZa2": "Filtra gli sfondi esistenti per nome...",
       "katehoriia": "Categoria:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Questo browser non riceve notifiche da un sito chiuso"
     },
     "DecoratorModal": {
+      "skelet": "Struttura",
+      "nazhyvo": "Dal vivo",
+      "onovyty": "Aggiorna",
+      "elementZblyzka": "Elemento da vicino",
+      "oryhinalNeZminiuietsia": "L’«Originale» non si modifica. Per modificare, scegli un modello.",
       "kolirTekstu": "Colore del testo",
       "zminiuieKolirShryftuElementa": "Cambia il colore del carattere dell'elemento",
       "kolirFonu": "Colore di sfondo",

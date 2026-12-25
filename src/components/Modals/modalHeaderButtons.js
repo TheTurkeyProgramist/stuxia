@@ -77,7 +77,7 @@ export const ModalHeaderButton = styled.button`
     border-color: color-mix(in srgb, currentColor 14%, transparent);
   }
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
   @media (max-width: 340px) {

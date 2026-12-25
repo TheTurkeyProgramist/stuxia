@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Plantillakuna",
+    "groupThemes": "Ruwasqaña temakuna",
+    "groupStyle": "Imata tikrana",
+    "ink": "Tinta, raphipas",
+    "inkHint": "Llik’isqa raphi, makiwan qillqasqa, mawk’a mapakuna",
+    "sakura": "Bambú, sakurapas",
+    "sakuraHint": "Bambú, t’ika raphikuna, pandapas",
+    "locked": "«{{name}}» ruwasqaña, mana tikrakunchu. Allichanaykipaq huk plantillata akllay.",
+    "edit": "Plantillapi allichay",
+    "detach": "Plantillamanta temata qichuy",
+    "volume": "Botonkunap uyarikuynin",
+    "volumeHint": "Raphip uyarikuynin, utaq bambú kotopas. 0% ch’inlla."
+  },
   "hero": {
     "language": "Simi",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Mana tikraykuna",
       "dekoratyvnyiShablon1": "Sumaqchana plantilla 1",
       "dekoratyvnyiShablon2": "Sumaqchana plantilla 2",
+      "dekoratyvnyiShablon3": "Sumaqchana plantilla 3",
       "kursorZobrazhennia": "cursorpa siq'in",
       "rozmirKursora": "cursorpa hatun kaynin",
       "zvukNatyskanniaBilsheNe": "ñitiypa uyarikuynin (manaña llamk'anchu)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Kaypi tikray utaq sutita ñitiy rakinman rinaykipaq.",
       "nichohoNeZnaideno": "Mana imapas tarikunchu",
       "zaZapytom": "«",
+      "pokazanoDlia": "Tarisqakuna:",
       "nemaieNalashtuvanSprobuiteInshe": "» nisqapaq mana ajustekuna kanchu. Huk simita pruebay.",
       "bezpekaTaPerepryviazkaAkauntu": "Waqaychay hinaspa cuentata wakmanta t'inkiy",
       "pryviazkaGoogleAkauntuZmina": "Google cuentata t'inkiy, perfilman yaykunapaq correota contraseñatapas tikray",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pixel:",
       "noviFonyZWikimedia": "Wikimedia Commonsmanta musuq qhipa rikch'aykuna",
       "bibliotekaZobrazhen": "Rikch'ay willay wasi",
+      "pleilystyFoto": "Rikch'aykunapa siq'inkuna",
       "filtrNaiavnykhFonivZa": "Kachkaq qhipa rikch'aykunata sutinwan filtray",
       "filtrNaiavnykhFonivZa2": "Kachkaq qhipa rikch'aykunata sutinwan filtray...",
       "katehoriia": "Laya:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Kay navegadorqa wichqasqa p'anqamanta mana willakuykunata chaskinchu"
     },
     "DecoratorModal": {
+      "skelet": "Ruwaynin",
+      "nazhyvo": "Kunan pacha",
+      "onovyty": "Musuqyachiy",
+      "elementZblyzka": "Elemento qayllamanta",
+      "oryhinalNeZminiuietsia": "«Original» mana tikrakunchu. Allichanaykipaq huk plantillata akllay.",
       "kolirTekstu": "Qillqaq llimp'in",
       "zminiuieKolirShryftuElementa": "Kaq letranpa llimp'inta tikran",
       "kolirFonu": "Qhipa llimp'i",

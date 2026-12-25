@@ -9,6 +9,18 @@ import { isHour12 } from "../../utils/timeFormat.js";
 import localforage from "localforage";
 import DecoratorRuntime from "./DecoratorRuntime.jsx";
 import DecoratorDraftPrompt from "./DecoratorDraftPrompt.jsx";
+import { StyleSheetManager } from "styled-components";
+import SkinLayer from "../../skins/SkinLayer.jsx";
+import { skinPlugins } from "../../skins/skinStylis.js";
+import {
+  getChoice,
+  pickTemplate,
+  saveChoice,
+  setSkin,
+  setTemplateSkin,
+  useSkin,
+  useTemplateSkins,
+} from "../../skins/skinStore.js";
 import DecorLayer from "./DecorLayer.jsx";
 
 import i18n from "../../i18n/i18n.js";
@@ -52,11 +64,13 @@ export const toCssSelector = (elId) =>
 const toKebab = (prop) =>
   prop.startsWith("--") ? prop : prop.replace(/([A-Z])/g, "-$1").toLowerCase();
 
+// Правка користувача має перемогти й правила готової теми, тож додаємо селектору ваги
+const WIN = ":not(#dec):not(#dec):not(#dec)";
 const MODE_PREFIX = {
-  light_default: (sel) => `body:not(.decorator-dark-mode) ${sel}`,
-  light_hover: (sel) => `body:not(.decorator-dark-mode) ${sel}:hover`,
-  dark_default: (sel) => `body.decorator-dark-mode ${sel}`,
-  dark_hover: (sel) => `body.decorator-dark-mode ${sel}:hover`,
+  light_default: (sel) => `body:not(.decorator-dark-mode)${WIN} ${sel}`,
+  light_hover: (sel) => `body:not(.decorator-dark-mode)${WIN} ${sel}:hover`,
+  dark_default: (sel) => `body.decorator-dark-mode${WIN} ${sel}`,
+  dark_hover: (sel) => `body.decorator-dark-mode${WIN} ${sel}:hover`,
 };
 
 // Не CSS: такі ключі обробляє DecoratorRuntime (довільний текст зламав би таблицю стилів)
@@ -140,6 +154,26 @@ const cubeCss = (wrapDef, wrapHov, selector, { d, color, fill, dir }) => {
   );
 };
 
+// Шаблон на основі готової теми. Аркуш (бамбукову рамку) кнопки малює border-image — поверх тла й рамки,
+// тож власне тло, рамка, заокруглення чи 3D його знімають; решту вигляду теми елемент зберігає.
+const SHEET_PROPS = /^(background|border|--dec-3d$)/;
+const SHEET_TAGS = ':is(button, [role="button"], [role="tab"], [data-skin-btn], input, select, textarea)';
+const skinResetCss = (wrap, selector, styles) => {
+  const props = Object.keys(styles).filter((prop) => styles[prop] !== "" && styles[prop] != null);
+  let css = "";
+  if (props.some((prop) => SHEET_PROPS.test(prop))) {
+    css += `html[data-skin] ${wrap(selector)} { border-image-source: none !important; }\n`;
+    if (!props.some((prop) => prop.startsWith("background"))) {
+      css += `html[data-skin] ${wrap(`${selector}${SHEET_TAGS}`)} { background: var(--sk-sheet) !important; }\n`;
+    }
+  }
+  // Тема ставить шрифт кожному елементу окремо — власний шрифт має дійти й до вкладених
+  if (props.includes("fontFamily")) {
+    css += `html[data-skin] ${wrap(`${selector} *`)} { font-family: inherit !important; }\n`;
+  }
+  return css;
+};
+
 // Будує CSS для елемента; порожні значення ігноруються.
 // «Інтерактив» (3D, звукова реакція) береться зі стану «Звичайний» і доповнює :hover.
 export const buildOverridesCss = (elId, modes) => {
@@ -175,6 +209,7 @@ export const buildOverridesCss = (elId, modes) => {
       extraHov.transform = `${hov.transform || def.transform || ""} translate(calc(${depth} * ${sx / 2}), calc(${depth} * ${sy / 2}))`.trim();
     }
 
+    css += skinResetCss(wrapDef, selector, def) + skinResetCss(wrapHov, selector, hov);
     css += ruleCss(wrapDef(selector), { ...def, ...extraDef });
     css += ruleCss(wrapHov(selector), { ...hov, ...extraHov });
     if (is3d) {
@@ -196,8 +231,8 @@ export const buildOverridesCss = (elId, modes) => {
   return css;
 };
 
-// Два декоративні шаблони; «Оригінал» — окремий режим без змін Декоратора
-export const PRESET_COUNT = 2;
+// Три декоративні шаблони; «Оригінал» — окремий режим без змін Декоратора
+export const PRESET_COUNT = 3;
 
 // Старий формат ({ color: "red" }) → { light_default: { color: "red" } }
 const migrateOverrides = (saved) => {
@@ -248,10 +283,32 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
   const [changeLog, setChangeLog] = useState([]);
   const [isHydrated, setIsHydrated] = useState(false);
   // Незалежні шаблони декоратора: активний живе в styleOverrides/changeLog, решта — у slots
-  const [activePreset, setActivePreset] = useState(0);
+  const [activePreset, setActivePreset] = useState(() => Math.min(getChoice().index, PRESET_COUNT - 1));
   const [slots, setSlots] = useState({});
+  // Власні назви й фото шаблонів: { [index]: { name, image } }. Зберігаються завжди,
+  // незалежно від «Зберігати зміни після оновлення» — це підписи, а не зміни сайту
+  const [presetMeta, setPresetMeta] = useState({});
+  const updatePresetMeta = useCallback(
+    (index, patch) => {
+      const next = { ...presetMeta, [index]: { ...presetMeta[index], ...patch } };
+      setPresetMeta(next);
+      localforage.setItem("decorator_preset_meta", next).catch(() => {});
+    },
+    [presetMeta],
+  );
   // «Оригінал»: сайт без жодних змін Декоратора (шаблони при цьому не втрачаються)
-  const [showOriginal, setShowOriginal] = useState(false);
+  const [originalChosen, setOriginalChosen] = useState(() => getChoice().original);
+  // Готова тема («Чорнило і папір»…) діє замість шаблонів; самі шаблони чекають незмінні
+  const chosenSkin = useSkin();
+  const skin = viewMode === "off" ? "" : chosenSkin;
+  const showOriginal = originalChosen || Boolean(skin);
+  // Шаблон може взяти готову тему за основу: вигляд від теми, а правки Декоратора — зверху
+  const templateSkins = useTemplateSkins();
+  const look = skin || (viewMode === "off" || showOriginal ? "" : templateSkins[activePreset] || "");
+  const setShowOriginal = useCallback((on) => {
+    setSkin("");
+    setOriginalChosen(on);
+  }, []);
   // Декор-об'єкти активного шаблону: { id, kind: "image"|"video", blob, x, y, w, h, r, z }
   const [decorItems, setDecorItems] = useState([]);
 
@@ -280,6 +337,9 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
         const savedViewMode = await localforage.getItem("decorator_view_mode");
         if (savedViewMode === "off" || savedViewMode === "view") setViewModeState(savedViewMode);
 
+        const savedMeta = await localforage.getItem("decorator_preset_meta");
+        if (savedMeta && typeof savedMeta === "object") setPresetMeta(savedMeta);
+
         const savedIsPersistent = await localforage.getItem(
           "decorator_persistent",
         );
@@ -306,14 +366,14 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
             if (Number.isInteger(savedActive) && savedActive < PRESET_COUNT) {
               setActivePreset(savedActive);
             } else if (Number.isInteger(savedActive)) {
-              // Колишній «Пресет 3» більше не існує — повертаємось до шаблону 1
+              // Такого шаблону немає — повертаємось до шаблону 1
               const first = savedSlots?.[0] || { overrides: {}, log: [] };
               setStyleOverrides(first.overrides || {});
               setChangeLog(first.log || []);
               setDecorItems(first.decor || []);
               setActivePreset(0);
             }
-            if (savedOriginal === true) setShowOriginal(true);
+            if (savedOriginal === true) setOriginalChosen(true);
           }
         }
       } catch (err) {
@@ -327,12 +387,13 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
 
   useEffect(() => {
     if (!isHydrated) return;
+    saveChoice(activePreset, originalChosen);
     if (isPersistent) {
       localforage.setItem("decorator_overrides", styleOverrides);
       localforage.setItem("decorator_changelog", changeLog);
       localforage.setItem("decorator_slots", slots);
       localforage.setItem("decorator_active_preset", activePreset);
-      localforage.setItem("decorator_show_original", showOriginal);
+      localforage.setItem("decorator_show_original", originalChosen);
       localforage.setItem("decorator_decor", decorItems);
       localforage.removeItem("decorator_draft");
     } else {
@@ -352,7 +413,7 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
             decor: decorItems,
             slots,
             activePreset,
-            showOriginal,
+            showOriginal: originalChosen,
           });
         } else {
           localforage.removeItem("decorator_draft");
@@ -360,7 +421,7 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
       }
     }
     localforage.setItem("decorator_persistent", isPersistent);
-  }, [styleOverrides, changeLog, decorItems, slots, activePreset, showOriginal, isPersistent, isHydrated, pendingDraft]);
+  }, [styleOverrides, changeLog, decorItems, slots, activePreset, originalChosen, isPersistent, isHydrated, pendingDraft]);
 
   // «Зберегти»: відновлюємо зміни з чернетки й вмикаємо зберігання після оновлення
   const restoreDraft = useCallback(() => {
@@ -371,7 +432,7 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
     setSlots(pendingDraft.slots || {});
     const active = pendingDraft.activePreset;
     setActivePreset(Number.isInteger(active) && active < PRESET_COUNT ? active : 0);
-    setShowOriginal(pendingDraft.showOriginal === true);
+    setOriginalChosen(pendingDraft.showOriginal === true);
     setIsPersistent(true);
     setPendingDraft(null);
   }, [pendingDraft]);
@@ -410,8 +471,7 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
       newValue,
       mode = "light_default",
     ) => {
-      // Редагування в «Оригіналі» повертає активний шаблон, щоб зміну було видно
-      setShowOriginal(false);
+      if (showOriginal) return; // «Оригінал» не редагується
       setStyleOverrides((prev) => {
         const elStyles = { ...(prev[elementId] || {}) };
         const modeStyles = { ...(elStyles[mode] || {}) };
@@ -448,7 +508,7 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
         },
       ]);
     },
-    [],
+    [showOriginal],
   );
 
   const switchPreset = useCallback(
@@ -466,7 +526,7 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
       setDecorItems(next.decor || []);
       setActivePreset(index);
     },
-    [activePreset, slots, styleOverrides, changeLog, decorItems],
+    [activePreset, slots, styleOverrides, changeLog, decorItems, setShowOriginal],
   );
 
   const undoChange = useCallback((changeId) => {
@@ -516,11 +576,11 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
 
   /* ---------- Декор-об'єкти ---------- */
   const addDecorItem = useCallback((item) => {
+    if (showOriginal) return null; // «Оригінал» не редагується
     const id = makeDecorId();
-    setShowOriginal(false);
     setDecorItems((prev) => [...prev, { ...item, id, z: prev.reduce((m, d) => Math.max(m, d.z || 1), 0) + 1 }]);
     return id;
-  }, []);
+  }, [showOriginal]);
   const updateDecorItem = useCallback((id, patch) => {
     setDecorItems((prev) => prev.map((d) => (d.id === id ? { ...d, ...patch } : d)));
   }, []);
@@ -548,6 +608,10 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
     i === activePreset ? changeLog.length + decorItems.length : slotSize(slots[i]),
   );
 
+  // Олівець біля готової теми: у якому шаблоні її правити
+  const templateForSkin = (id) =>
+    pickTemplate(id, { skins: templateSkins, counts: presetChangeCounts, active: activePreset });
+
   const getOverridesForElement = useCallback(
     (elementId) => styleOverrides[elementId] || {},
     [styleOverrides],
@@ -572,7 +636,15 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
         switchPreset,
         showOriginal,
         setShowOriginal,
+        skin,
+        setSkin,
+        look,
+        templateSkins,
+        setTemplateSkin,
+        templateForSkin,
         presetChangeCounts,
+        presetMeta,
+        updatePresetMeta,
         isDarkMode,
         decorItems,
         decorVisible: !showOriginal && viewMode !== "off",
@@ -582,6 +654,8 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
         bringDecorToFront,
       }}
     >
+      <StyleSheetManager stylisPlugins={skinPlugins(look, isDarkMode)}>
+      <SkinLayer skin={look} isDarkMode={isDarkMode} />
       <DecoratorRuntime
         styleOverrides={styleOverrides}
         showOriginal={showOriginal || viewMode === "off"}
@@ -598,6 +672,7 @@ export const DecoratorProvider = ({ children, isDarkMode }) => {
         />
       )}
       {children}
+      </StyleSheetManager>
     </DecoratorContext.Provider>
   );
 };

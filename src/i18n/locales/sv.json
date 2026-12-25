@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Mallar",
+    "groupThemes": "Färdiga teman",
+    "groupStyle": "Vad som ändras",
+    "ink": "Bläck och papper",
+    "inkHint": "Rivet papper, handstil, gamla kartor",
+    "sakura": "Bambu och sakura",
+    "sakuraHint": "Bambu, kronblad och en panda",
+    "locked": "”{{name}}” är ett färdigt tema och kan inte ändras. Välj en mall för att redigera.",
+    "edit": "Redigera i en mall",
+    "detach": "Ta bort temat från mallen",
+    "volume": "Knappljud i teman",
+    "volumeHint": "Pappersprassel, eller bambu och kotosträngar. 0 % är tyst."
+  },
   "hero": {
     "language": "Språk",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Utan ändringar",
       "dekoratyvnyiShablon1": "Dekorativ mall 1",
       "dekoratyvnyiShablon2": "Dekorativ mall 2",
+      "dekoratyvnyiShablon3": "Dekorativ mall 3",
       "kursorZobrazhennia": "markörbild",
       "rozmirKursora": "markörstorlek",
       "zvukNatyskanniaBilsheNe": "klickljud (fungerar inte längre)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Ändra dem direkt här eller klicka på namnet för att gå till avsnittet.",
       "nichohoNeZnaideno": "Inget hittades",
       "zaZapytom": "För ”",
+      "pokazanoDlia": "Resultat för",
       "nemaieNalashtuvanSprobuiteInshe": "” finns inga inställningar. Prova ett annat ord.",
       "bezpekaTaPerepryviazkaAkauntu": "Säkerhet och omkoppling av konto",
       "pryviazkaGoogleAkauntuZmina": "Koppla ett Google-konto, ändra e-post och lösenord för inloggning i profilen",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pixelering:",
       "noviFonyZWikimedia": "Nya bakgrunder från Wikimedia Commons",
       "bibliotekaZobrazhen": "Bildbibliotek",
+      "pleilystyFoto": "Fotospellistor",
       "filtrNaiavnykhFonivZa": "Filtrera befintliga bakgrunder efter namn",
       "filtrNaiavnykhFonivZa2": "Filtrera befintliga bakgrunder efter namn...",
       "katehoriia": "Kategori:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Den här webbläsaren tar inte emot aviseringar från en stängd webbplats"
     },
     "DecoratorModal": {
+      "skelet": "Struktur",
+      "nazhyvo": "Live",
+      "onovyty": "Uppdatera",
+      "elementZblyzka": "Elementet på nära håll",
+      "oryhinalNeZminiuietsia": "”Original” kan inte ändras. Välj en mall för att redigera.",
       "kolirTekstu": "Textfärg",
       "zminiuieKolirShryftuElementa": "Ändrar elementets teckenfärg",
       "kolirFonu": "Bakgrundsfärg",

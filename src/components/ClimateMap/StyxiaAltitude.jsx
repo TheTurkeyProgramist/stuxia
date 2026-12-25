@@ -61,7 +61,7 @@ const Toggle = styled.button`
 
   .alt-chevron {
     color: #ffd88a;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.35s var(--ease-out);
   }
 
   &[aria-expanded="true"] .alt-chevron {

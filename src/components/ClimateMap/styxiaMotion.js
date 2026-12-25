@@ -29,7 +29,7 @@ export const revealed = (show, direction = -1) => css`
   pointer-events: ${show ? "auto" : "none"};
   transition:
     opacity 0.22s ease,
-    transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.26s var(--ease-soft),
     visibility 0s linear ${show ? "0s" : "0.26s"};
 
   @media (prefers-reduced-motion: reduce) {

@@ -71,7 +71,7 @@ const Header = styled.div`
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid rgba(0, 255, 229, 0.4);
-  --mhb-accent: #00ffe5;
+  --mhb-accent: var(--brand-aqua);
   --mhb-on-accent: #001014;
   --mhb-accent-hover: #6ffff0;
   --mhb-danger: #ff8a8a;
@@ -94,7 +94,7 @@ const Title = styled.h2`
   text-overflow: ellipsis;
 
   & > svg {
-    color: #00ffe5;
+    color: var(--brand-aqua);
     flex: none;
   }
   @media (max-width: 560px) {

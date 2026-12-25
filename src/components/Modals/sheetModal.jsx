@@ -47,7 +47,7 @@ export const sheetPanelAnim = css`
   animation: ${(p) =>
     p.$closing
       ? css`${slideDown} ${SHEET_OUT_MS}ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards`
-      : css`${slideUp} ${SHEET_IN_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`};
+      : css`${slideUp} ${SHEET_IN_MS}ms var(--ease-out)`};
 
   /* Не "none": onAnimationEnd має спрацювати, щоб закриття завершилось */
   @media (prefers-reduced-motion: reduce) {

@@ -8,6 +8,7 @@ import i18n from "../../i18n/i18n.js";
 import TurkeyIcon from "../MusicPhoto/TurkeyIcon.jsx";
 import { getCover } from "../../utils/turkey/turkeyLibrary.js";
 import * as S from "./TurkeyPlayer.styles.js";
+import styled from "styled-components";
 
 export const t = (k, o) => i18n.t(`ui.TurkeyPlayer.${k}`, o);
 
@@ -134,6 +135,35 @@ export const HomeView = ({ api }) => {
   );
 };
 
+const LibraryActions = styled.div`
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+`;
+const TracksCount = styled.span`
+  align-self: center;
+  color: #a9a9b3;
+  font-size: 13px;
+`;
+const FolderList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 22px;
+`;
+const QueueActions = styled.div`
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+`;
+const PlaylistActions = styled.div`
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+`;
+
 // ── Бібліотека ──
 export const LibraryView = ({ api, search }) => {
   const q = search.trim().toLowerCase();
@@ -142,14 +172,14 @@ export const LibraryView = ({ api, search }) => {
     .sort((a, b) => a.title.localeCompare(b.title));
   return (
     <>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}>
+      <LibraryActions>
         <S.Btn $primary disabled={!list.length} onClick={() => api.playTracks(list.map((x) => x.id), 0)}><FiPlay /> {t("playAll")}</S.Btn>
         <S.Btn onClick={api.addFolder}><FiFolderPlus /> {t("addFolder")}</S.Btn>
         {api.hasFolders && <S.Btn onClick={api.rescan} disabled={api.scanning}><FiRefreshCw /> {api.scanning ? "…" : t("rescan")}</S.Btn>}
-        <span style={{ alignSelf: "center", color: "#a9a9b3", fontSize: 13 }}>{t("tracksCount", { n: list.length })}</span>
-      </div>
+        <TracksCount>{t("tracksCount", { n: list.length })}</TracksCount>
+      </LibraryActions>
       {api.folders.length > 0 && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 22 }}>
+        <FolderList>
           <S.H2 style={{ margin: "0 0 6px", fontSize: 16 }}>{t("folders")}</S.H2>
           {api.folders.map((f) => (
             <S.FolderRow key={f}>
@@ -157,7 +187,7 @@ export const LibraryView = ({ api, search }) => {
               <S.IconBtn onClick={() => api.removeFolder(f)} title={t("removeFolder")}><FiFolderMinus /></S.IconBtn>
             </S.FolderRow>
           ))}
-        </div>
+        </FolderList>
       )}
       {list.length === 0 ? <Empty api={api} /> : (
         <S.Grid>
@@ -175,9 +205,9 @@ export const QueueView = ({ api }) => {
   const items = api.queue.map((id) => api.byId.get(id)).filter(Boolean);
   return (
     <>
-      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+      <QueueActions>
         <S.Btn onClick={api.clearQueue} disabled={!items.length}><FiX /> {t("clearQueue")}</S.Btn>
-      </div>
+      </QueueActions>
       {items.length === 0 ? <S.Muted>{t("emptyQueue")}</S.Muted> : (
         <S.Rows>
           {items.map((tr, i) => (
@@ -221,14 +251,14 @@ export const PlaylistView = ({ api, playlist }) => {
   const items = playlist.trackIds.map((id) => api.byId.get(id)).filter(Boolean);
   return (
     <>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+      <PlaylistActions>
         <S.Btn $primary disabled={!items.length} onClick={() => api.playTracks(items.map((x) => x.id), 0)}><FiPlay /> {t("playAll")}</S.Btn>
         <S.Btn onClick={() => {
           const name = window.prompt(t("playlistName"), playlist.name);
           if (name && name.trim()) api.renamePlaylist(playlist.id, name.trim());
         }}><FiEdit2 /> {t("rename")}</S.Btn>
         <S.Btn onClick={() => api.deletePlaylist(playlist)}><FiTrash2 /> {t("deletePlaylist")}</S.Btn>
-      </div>
+      </PlaylistActions>
       {items.length === 0 ? <S.Muted>{t("emptyPlaylist")}</S.Muted> : (
         <S.Rows>
           {items.map((tr, i) => (

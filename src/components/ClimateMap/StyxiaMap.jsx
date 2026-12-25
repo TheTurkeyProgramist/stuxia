@@ -231,7 +231,7 @@ const Root = styled.div`
   /* size (а не inline-size): меню бургера займає всю карту через cqw/cqh. Root має inset: 0, розмір від батька */
   container-type: size;
   font-family: var(--font-family);
-  transition: bottom 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: bottom 0.3s var(--ease-soft);
 
   /* Відкрито прогноз точки: карта з усіма кнопками піднімається, звільняючи місце знизу */
   &[data-sheet="true"] {
@@ -551,7 +551,7 @@ const DockMenu = styled.div`
     pointer-events: none;
     transition:
       opacity 0.2s ease,
-      transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+      transform 0.26s var(--ease-soft),
       visibility 0s linear 0.26s;
 
     &[data-open="true"] {
@@ -561,7 +561,7 @@ const DockMenu = styled.div`
       pointer-events: auto;
       transition:
         opacity 0.2s ease,
-        transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1),
+        transform 0.26s var(--ease-soft),
         visibility 0s linear 0s;
     }
 
@@ -857,7 +857,7 @@ const LegendCard = styled.div`
     display: block;
     width: 16px;
     height: 16px;
-    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.28s var(--ease-soft);
   }
 
   /* Розгорнуто — стрілка дивиться вниз («згорнути») */
@@ -892,8 +892,8 @@ const LegendCard = styled.div`
     margin-top: -4px;
     opacity: 0;
     transition:
-      grid-template-rows 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-      margin-top 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      grid-template-rows 0.28s var(--ease-soft),
+      margin-top 0.28s var(--ease-soft),
       opacity 0.22s ease;
   }
 

@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Šablonai",
+    "groupThemes": "Paruoštos temos",
+    "groupStyle": "Ką keisti",
+    "ink": "Rašalas ir popierius",
+    "inkHint": "Plėšytas popierius, rankraštis, seni žemėlapiai",
+    "sakura": "Bambukas ir sakura",
+    "sakuraHint": "Bambukas, žiedlapiai ir panda",
+    "locked": "„{{name}}“ yra paruošta tema ir nekeičiama. Norėdami redaguoti, pasirinkite šabloną.",
+    "edit": "Redaguoti šablone",
+    "detach": "Pašalinti temą iš šablono",
+    "volume": "Mygtukų garsai temose",
+    "volumeHint": "Popieriaus šnarėjimas arba bambukas ir koto stygos. 0 % – be garso."
+  },
   "hero": {
     "language": "Kalba",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Be pakeitimų",
       "dekoratyvnyiShablon1": "Dekoratyvinis šablonas 1",
       "dekoratyvnyiShablon2": "Dekoratyvinis šablonas 2",
+      "dekoratyvnyiShablon3": "Dekoratyvinis šablonas 3",
       "kursorZobrazhennia": "žymeklio vaizdas",
       "rozmirKursora": "žymeklio dydis",
       "zvukNatyskanniaBilsheNe": "spustelėjimo garsas (nebeveikia)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Keiskite juos čia arba spustelėkite pavadinimą, kad pereitumėte į jo skyrių.",
       "nichohoNeZnaideno": "Nieko nerasta",
       "zaZapytom": "Pagal «",
+      "pokazanoDlia": "Rezultatai pagal",
       "nemaieNalashtuvanSprobuiteInshe": "» nustatymų nėra. Pabandykite kitą žodį.",
       "bezpekaTaPerepryviazkaAkauntu": "Saugumas ir paskyros persiejimas",
       "pryviazkaGoogleAkauntuZmina": "Google paskyros susiejimas, el. pašto ir slaptažodžio prisijungimui prie profilio keitimas",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pikselizacija:",
       "noviFonyZWikimedia": "Nauji fonai iš Wikimedia Commons",
       "bibliotekaZobrazhen": "Vaizdų biblioteka",
+      "pleilystyFoto": "Nuotraukų grojaraščiai",
       "filtrNaiavnykhFonivZa": "Filtruoti esamus fonus pagal pavadinimą",
       "filtrNaiavnykhFonivZa2": "Filtruoti esamus fonus pagal pavadinimą...",
       "katehoriia": "Kategorija:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Ši naršyklė negauna pranešimų iš uždarytos svetainės"
     },
     "DecoratorModal": {
+      "skelet": "Struktūra",
+      "nazhyvo": "Gyvai",
+      "onovyty": "Atnaujinti",
+      "elementZblyzka": "Elementas iš arti",
+      "oryhinalNeZminiuietsia": "„Originalas“ nekeičiamas. Norėdami redaguoti, pasirinkite šabloną.",
       "kolirTekstu": "Teksto spalva",
       "zminiuieKolirShryftuElementa": "Keičia elemento šrifto spalvą",
       "kolirFonu": "Fono spalva",

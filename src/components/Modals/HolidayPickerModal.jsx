@@ -222,7 +222,7 @@ const Presets = styled.div`
     background: linear-gradient(180deg, #6b482f, #3f2a1b);
   }
   button[aria-pressed="true"] .ico {
-    color: #ffb36c;
+    color: var(--brand-amber);
   }
   button:focus-visible {
     outline: 2px solid var(--sheet-accent);

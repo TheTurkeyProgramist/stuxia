@@ -150,7 +150,7 @@ const Btn = styled.button`
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.12s ease, border-color 0.15s ease, opacity 0.15s ease;
-  &:hover:not(:disabled) { border-color: var(--lm-accent, #60cdff); }
+  &:hover:not(:disabled) { border-color: var(--lm-accent, var(--brand-sky)); }
   &:active:not(:disabled) { transform: scale(0.97); }
   &:disabled { opacity: 0.45; cursor: not-allowed; }
 `;
@@ -166,14 +166,14 @@ const Card = styled(motion.div)`
   .head { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .name { font-weight: 800; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .meta { font-size: 12px; color: var(--lm-muted, #8a8a90); }
-  .badge { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--lm-accent, #60cdff); color: var(--lm-on-accent, #000); }
+  .badge { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--lm-accent, var(--brand-sky)); color: var(--lm-on-accent, #000); }
 `;
 const Bar = styled.div`
   height: 5px;
   border-radius: 999px;
   background: rgba(var(--lm-ink, 255, 255, 255), 0.1);
   overflow: hidden;
-  > i { display: block; height: 100%; width: ${(p) => p.$pct}%; background: var(--lm-accent, #60cdff); border-radius: inherit; transition: width 0.4s ease; }
+  > i { display: block; height: 100%; width: ${(p) => p.$pct}%; background: var(--lm-accent, var(--brand-sky)); border-radius: inherit; transition: width 0.4s ease; }
 `;
 const Input = styled.input`
   flex: 1 1 180px;
@@ -186,7 +186,7 @@ const Input = styled.input`
   font: inherit;
   font-size: 13px;
   outline: none;
-  &:focus { border-color: var(--lm-accent, #60cdff); box-shadow: 0 0 0 2px rgba(var(--lm-accent-rgb, 96, 205, 255), 0.15); }
+  &:focus { border-color: var(--lm-accent, var(--brand-sky)); box-shadow: 0 0 0 2px rgba(var(--lm-accent-rgb, 96, 205, 255), 0.15); }
 `;
 const Select = styled.select`
   padding: 8px 10px;
@@ -206,7 +206,7 @@ const Tabs = styled.div`
   border-radius: 9px;
   background: rgba(var(--lm-ink, 255, 255, 255), 0.06);
   button { padding: 5px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--lm-sub, rgba(255,255,255,.8)); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-  button[aria-pressed="true"] { background: var(--lm-accent, #60cdff); color: var(--lm-on-accent, #000); }
+  button[aria-pressed="true"] { background: var(--lm-accent, var(--brand-sky)); color: var(--lm-on-accent, #000); }
 `;
 const Item = styled.div`
   display: grid;
@@ -222,7 +222,7 @@ const Item = styled.div`
     border: 1px solid ${(p) => (p.$err ? "#e5484d" : "rgba(var(--lm-ink, 255, 255, 255), 0.16)")};
     background: var(--lm-input, #2b2b30); color: var(--lm-text, #fff); font: inherit; font-size: 13px; line-height: 1.45; outline: none;
   }
-  textarea:focus { border-color: var(--lm-accent, #60cdff); }
+  textarea:focus { border-color: var(--lm-accent, var(--brand-sky)); }
   .err { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; font-size: 11.5px; color: #e5484d; }
 `;
 const Confirm = styled(motion.div)`

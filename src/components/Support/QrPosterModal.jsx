@@ -366,7 +366,7 @@ const QrCard = styled.figure`
     border-radius: 6px;
   }
   & > a:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
   /* Підпис — кольорова «табличка» під кодом, щоб одразу було видно, куди веде */

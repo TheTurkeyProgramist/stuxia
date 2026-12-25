@@ -4,8 +4,21 @@ import { BiDownload, BiShareAlt } from "react-icons/bi";
 import i18n from "../../i18n/i18n.js";
 import { renderWeatherImage } from "../../utils/shareWeatherImage.js";
 import WeatherDialog, { DialogButton } from "./WeatherDialog.jsx";
+import styled from "styled-components";
 
 const t = (key, opts) => i18n.t(`newsWeather.ShareCompare.${key}`, opts);
+
+const PreviewImg = styled.img`
+  width: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+`;
+const ShareActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+`;
 
 const ShareWeatherModal = ({ card, placeName, fmt, turkeySvg, isDarkMode, onClose }) => {
   const [image, setImage] = useState(null); // { file, url }
@@ -52,15 +65,14 @@ const ShareWeatherModal = ({ card, placeName, fmt, turkeySvg, isDarkMode, onClos
   return (
     <WeatherDialog title={t("shareTitle")} isDarkMode={isDarkMode} onClose={onClose} width={460}>
       {image ? (
-        <img
+        <PreviewImg
           src={image.url}
           alt={t("shareText", { city: placeName })}
-          style={{ width: "100%", maxHeight: "65vh", objectFit: "contain" }}
         />
       ) : (
         <p role="status">{failed ? t("imageError") : t("loading")}</p>
       )}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", justifyContent: "center" }}>
+      <ShareActions>
         {canShare && (
           <DialogButton type="button" onClick={share}>
             <BiShareAlt /> {t("share")}
@@ -69,7 +81,7 @@ const ShareWeatherModal = ({ card, placeName, fmt, turkeySvg, isDarkMode, onClos
         <DialogButton type="button" onClick={download} disabled={!image}>
           <BiDownload /> {t("download")}
         </DialogButton>
-      </div>
+      </ShareActions>
     </WeatherDialog>
   );
 };

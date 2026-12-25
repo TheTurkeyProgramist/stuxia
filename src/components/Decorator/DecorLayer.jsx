@@ -5,6 +5,7 @@ import { FiArrowUp, FiCheck, FiImage, FiRotateCw, FiTrash2 } from "react-icons/f
 import { useDecorator } from "./DecoratorContext";
 
 import i18n from "../../i18n/i18n.js";
+import { lockedText } from "../../skins/skinStore.js";
 /*
  * Декор-об'єкти: власні фото, GIF і відео поверх сторінки, як наліпки.
  * Координати — у пікселях документа (прокручуються разом зі сторінкою).
@@ -349,6 +350,7 @@ const DecorLayer = () => {
   const {
     decorItems = [],
     decorVisible,
+    skin,
     isDecoratorMode,
     addDecorItem,
     updateDecorItem,
@@ -362,7 +364,8 @@ const DecorLayer = () => {
 
   // Клік повз об'єкти знімає виділення; Delete — видалити виділений
   useEffect(() => {
-    if (!isDecoratorMode) {
+    // В «Оригіналі» декору не видно — і Delete не має прибирати невидиме
+    if (!isDecoratorMode || !decorVisible) {
       setSelected(null);
       return undefined;
     }
@@ -382,7 +385,7 @@ const DecorLayer = () => {
       document.removeEventListener("pointerdown", onDown, true);
       document.removeEventListener("keydown", onKey);
     };
-  }, [isDecoratorMode, selected, removeDecorItem]);
+  }, [isDecoratorMode, decorVisible, selected, removeDecorItem]);
 
   const onFile = async (e) => {
     const file = e.target.files?.[0];
@@ -441,14 +444,17 @@ const DecorLayer = () => {
       {isDecoratorMode && (
         <Toolbar role="toolbar" aria-label={i18n.t("ui.DecorLayer.redahuvanniaDekoratora")} data-decorator-ignore="true">
           <span>
-            <b>{i18n.t("ui.DecorLayer.redahuvannia")}</b> {i18n.t("ui.DecorLayer.klatsnitElementShchobZminyty")}
-            {decorItems.length > 0 ? " " + i18n.t("ui.DecorLayer.dekorTiahnitRoztiahuiteI") : ""}
+            <b>{i18n.t("ui.DecorLayer.redahuvannia")}</b>{" "}
+            {decorVisible ? i18n.t("ui.DecorLayer.klatsnitElementShchobZminyty") : lockedText(skin)}
+            {decorVisible && decorItems.length > 0 ? " " + i18n.t("ui.DecorLayer.dekorTiahnitRoztiahuiteI") : ""}
           </span>
           {error && <ToolError role="alert">{error}</ToolError>}
-          <ToolBtn title={i18n.t("ui.DecorLayer.fotoAboGifDo", { MAX_DECOR_IMAGE_MB: MAX_DECOR_IMAGE_MB, MAX_DECOR_VIDEO_MB: MAX_DECOR_VIDEO_MB })}>
-            <FiImage /> {i18n.t("ui.DecorLayer.fotoVideo")}
-            <input type="file" accept="image/*,video/*" onChange={onFile} />
-          </ToolBtn>
+          {decorVisible && (
+            <ToolBtn title={i18n.t("ui.DecorLayer.fotoAboGifDo", { MAX_DECOR_IMAGE_MB: MAX_DECOR_IMAGE_MB, MAX_DECOR_VIDEO_MB: MAX_DECOR_VIDEO_MB })}>
+              <FiImage /> {i18n.t("ui.DecorLayer.fotoVideo")}
+              <input type="file" accept="image/*,video/*" onChange={onFile} />
+            </ToolBtn>
+          )}
           <ToolBtn as="button" type="button" $primary onClick={() => setViewMode("view")}>
             <FiCheck /> {i18n.t("ui.DecorLayer.hotovo")}
           </ToolBtn>

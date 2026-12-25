@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "القوالب",
+    "groupThemes": "سمات جاهزة",
+    "groupStyle": "ما الذي تريد تغييره",
+    "ink": "حبر وورق",
+    "inkHint": "ورق ممزق وخط يد وخرائط قديمة",
+    "sakura": "خيزران وساكورا",
+    "sakuraHint": "خيزران وبتلات وباندا",
+    "locked": "«{{name}}» سمة جاهزة لا يمكن تعديلها. اختر قالبًا لإجراء التغييرات.",
+    "edit": "تعديل في قالب",
+    "detach": "إزالة السمة من القالب",
+    "volume": "أصوات الأزرار في السمات",
+    "volumeHint": "حفيف الورق أو الخيزران وأوتار الكوتو. 0% بلا صوت."
+  },
   "hero": {
     "language": "اللغة",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "دون تغييرات",
       "dekoratyvnyiShablon1": "قالب زخرفي 1",
       "dekoratyvnyiShablon2": "قالب زخرفي 2",
+      "dekoratyvnyiShablon3": "قالب زخرفي 3",
       "kursorZobrazhennia": "صورة المؤشر",
       "rozmirKursora": "حجم المؤشر",
       "zvukNatyskanniaBilsheNe": "صوت النقر (لم يعد يعمل)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". غيّرها هنا مباشرة أو انقر على اسم للانتقال إلى قسمه.",
       "nichohoNeZnaideno": "لم يُعثر على شيء",
       "zaZapytom": "لـ «",
+      "pokazanoDlia": "عرض النتائج لـ",
       "nemaieNalashtuvanSprobuiteInshe": "» لا توجد إعدادات. جرّب كلمة أخرى.",
       "bezpekaTaPerepryviazkaAkauntu": "الأمان وإعادة ربط الحساب",
       "pryviazkaGoogleAkauntuZmina": "ربط حساب Google، وتغيير البريد وكلمة المرور لتسجيل الدخول إلى الملف الشخصي",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "البكسلة:",
       "noviFonyZWikimedia": "خلفيات جديدة من Wikimedia Commons",
       "bibliotekaZobrazhen": "مكتبة الصور",
+      "pleilystyFoto": "قوائم الصور",
       "filtrNaiavnykhFonivZa": "تصفية الخلفيات الموجودة بالاسم",
       "filtrNaiavnykhFonivZa2": "تصفية الخلفيات الموجودة بالاسم...",
       "katehoriia": "الفئة:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". هذا المتصفح لا يتلقى إشعارات من موقع مغلق"
     },
     "DecoratorModal": {
+      "skelet": "الهيكل",
+      "nazhyvo": "مباشر",
+      "onovyty": "تحديث",
+      "elementZblyzka": "العنصر عن قرب",
+      "oryhinalNeZminiuietsia": "لا يمكن تعديل «الأصل». اختر قالبًا لإجراء التغييرات.",
       "kolirTekstu": "لون النص",
       "zminiuieKolirShryftuElementa": "يغيّر لون خط العنصر",
       "kolirFonu": "لون الخلفية",

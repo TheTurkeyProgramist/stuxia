@@ -903,7 +903,7 @@ const ModalContent = styled.div`
   width: 100%;
   max-height: 80vh;
   overflow-y: auto;
-  border: 1px solid #ffb36c;
+  border: 1px solid var(--brand-amber);
   position: relative;
 `;
 
@@ -933,7 +933,7 @@ const FullscreenModalContent = styled.div`
 
 
 const CloseButton = styled.button`
-  background: #ffb36c;
+  background: var(--brand-amber);
   color: #000;
   border: none;
   border-radius: 8px;
@@ -1170,6 +1170,122 @@ const NewsPairBlock = styled.div`
   }
 `;
 
+// &&& — сильніше за вкладені правила батьків (як раніше інлайн-стиль)
+const CardNotice = styled.h4`
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+`;
+const ShieldIcon = styled.span`
+  &&& {
+    font-size: 28px;
+    margin-bottom: 10px;
+    background: rgba(0,0,0,0.3);
+    padding: 6px 10px;
+    border-radius: 5px;
+    display: flex;
+    color: #fb923c;
+  }
+`;
+const CardNoticeBox = styled.h4`
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  background: rgba(0,0,0,0.3);
+  padding: 5px 10px;
+  border-radius: 5px;
+`;
+const BlockReason = styled.span`
+  &&& {
+    margin-top: 6px;
+    font-size: 12px;
+    opacity: 0.85;
+    background: rgba(0,0,0,0.3);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+`;
+const UnmuteBtn = styled.button`
+  margin-top: 10px;
+  padding: 5px 15px;
+  background: #3f5959;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+`;
+const ReportIcon = styled.span`
+  &&& {
+    display: inline-flex;
+    font-size: 30px;
+    margin-bottom: 10px;
+    background: rgba(0,0,0,0.3);
+    padding: 5px 10px;
+    border-radius: 5px;
+  }
+`;
+const ErrorMark = styled.span`
+  margin-left: 6px;
+  color: #ff4d4d;
+  font-weight: bold;
+`;
+const RssForm = styled.div`
+  &&& {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+`;
+const FeedWrap = styled.div`
+  position: relative;
+  max-width: 1400px;
+  margin: 0 auto;
+`;
+const AllHiddenNote = styled.div`
+  text-align: center;
+  color: white;
+  padding: 14px;
+  background: #0000009c;
+  margin-top: 20px;
+  font-size: 12px;
+`;
+const SourceLink = styled.a`
+  font-size: 12px;
+  color: var(--brand-amber);
+  word-break: break-all;
+`;
+const LoadingNote = styled.p`
+  margin: 0 0 12px;
+  font-size: 13px;
+  opacity: 0.85;
+`;
+const SourcesEmptyNote = styled.p`
+  margin: 20px 0;
+  text-align: center;
+  opacity: 0.8;
+`;
+const FacebookNote = styled.div`
+  grid-column: 1 / -1;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px dashed rgba(255, 170, 0, 0.6);
+  background: rgba(255, 170, 0, 0.08);
+  color: #ffd9a0;
+  font-size: 14px;
+  line-height: 1.5;
+`;
+const RemoveMark = styled.span`
+  &&& {
+    position: absolute;
+    top: 4px;
+    right: 10px;
+    font-size: 18px;
+    color: #ff4d4d;
+    font-weight: bold;
+    cursor: pointer;
+  }
+`;
+
 const NewsCard = ({
   item,
   $isDarkMode,
@@ -1276,9 +1392,9 @@ const NewsCard = ({
       >
         <BlockOverlay>
           <span style={{ fontSize: "40px", marginBottom: "10px" }}><FaLock /></span>
-          <h4 style={{ margin: 0, fontSize: "14px", lineHeight: "1.4" }}>
+          <CardNotice>
             {i18n.t("newsWeather.News.danaNovynaBulaNepravomirna")}
-          </h4>
+          </CardNotice>
         </BlockOverlay>
       </Card>
     );
@@ -1293,33 +1409,24 @@ const NewsCard = ({
         as="div"
       >
         <BlockOverlay style={{ background: "rgba(40, 30, 20, 0.6)" }}>
-          <span style={{ fontSize: "28px", marginBottom: "10px", background: "rgba(0,0,0,0.3)", padding: "6px 10px", borderRadius: "5px", display: "flex", color: "#fb923c" }}>
+          <ShieldIcon>
             <FiShield aria-hidden="true" />
-          </span>
-          <h4 style={{ margin: 0, fontSize: "14px", lineHeight: "1.4", background: "rgba(0,0,0,0.3)", padding: "5px 10px", borderRadius: "5px" }}>
+          </ShieldIcon>
+          <CardNoticeBox>
             {i18n.t("newsWeather.News.nebazhanyiKontentBuvAvtozablokovanyi")}
-          </h4>
-          <span style={{ marginTop: "6px", fontSize: "12px", opacity: 0.85, background: "rgba(0,0,0,0.3)", padding: "3px 8px", borderRadius: "999px" }}>
+          </CardNoticeBox>
+          <BlockReason>
             {item.autoBlockReason}
-          </span>
-          <button
+          </BlockReason>
+          <UnmuteBtn
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
               if (onRevealClick) onRevealClick(item);
             }}
-            style={{
-              marginTop: "10px",
-              padding: "5px 15px",
-              background: "#3f5959",
-              border: "none",
-              borderRadius: "5px",
-              cursor: "pointer",
-              fontWeight: "bold",
-            }}
           >
             {i18n.t("newsWeather.News.rozhlushyty")}
-          </button>
+          </UnmuteBtn>
         </BlockOverlay>
       </Card>
     );
@@ -1333,30 +1440,21 @@ const NewsCard = ({
         as="div"
       >
         <BlockOverlay style={{ background: "rgba(128, 128, 128, 0.5)" }}>
-          <span style={{ display: "inline-flex", fontSize: "30px", marginBottom: "10px", background: "rgba(0,0,0,0.3)", padding: "5px 10px", borderRadius: "5px" }}>
+          <ReportIcon>
             <MdOutlineReportOff aria-hidden="true" />
-          </span>
-          <h4 style={{ margin: 0, fontSize: "14px", lineHeight: "1.4", background: "rgba(0,0,0,0.3)", padding: "5px 10px", borderRadius: "5px" }}>
+          </ReportIcon>
+          <CardNoticeBox>
             {i18n.t("newsWeather.News.novynuPrykhovano")}
-          </h4>
-          <button
+          </CardNoticeBox>
+          <UnmuteBtn
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
               if (onUnmuteClick) onUnmuteClick(item);
             }}
-            style={{
-              marginTop: "10px",
-              padding: "5px 15px",
-              background: "#3f5959",
-              border: "none",
-              borderRadius: "5px",
-              cursor: "pointer",
-              fontWeight: "bold",
-            }}
           >
             {i18n.t("newsWeather.News.rozhlushyty")}
-          </button>
+          </UnmuteBtn>
           {muteSyncInfo && (
             <MuteSyncHint
               $exhausted={muteSyncInfo.used >= muteSyncInfo.limit}
@@ -3873,20 +3971,15 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
                     onClick={() => handleToggleFilter(s.name)}
                   >
                     <FilterCheck on={filterSources.includes(s.name)} /> {s.name}
-                    <span
+                    <ErrorMark
                       onClick={(e) => {
                         e.stopPropagation();
                         handleRemoveSource(s.url);
                       }}
-                      style={{
-                        marginLeft: "6px",
-                        color: "#ff4d4d",
-                        fontWeight: "bold",
-                      }}
                       aria-label={i18n.t("newsWeather.News.vydalytyDzherelo")}
                     >
                       ×
-                    </span>
+                    </ErrorMark>
                   </FilterBtn>
                 ))}
                 {customSources.length < getCustomFeedsLimit() && (
@@ -3918,12 +4011,7 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
                     exit={{ opacity: 0, height: 0 }}
                     style={{ overflow: "hidden" }}
                   >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "center",
-                        flexWrap: "wrap",
-                      }}
+                    <RssForm
                     >
                       <input
                         type="text"
@@ -3950,7 +4038,7 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
                       >
                         {i18n.t("newsWeather.News.dodaty")}
                       </FilterBtn>
-                    </div>
+                    </RssForm>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -3974,8 +4062,7 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
           </ProgressCard>
         </NewsLoadingBox>
       ) : filteredItems.length > 0 ? (
-        <div
-          style={{ position: "relative", maxWidth: "1400px", margin: "0 auto" }}
+        <FeedWrap
         >
           <AnimatePresence mode="wait">
             <motion.div
@@ -4020,21 +4107,21 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
 </CarouselWrapper>
             </motion.div>
           </AnimatePresence>
-        </div>
+        </FeedWrap>
       ) : (
-        <div style={{ textAlign: "center", color: "white", padding: "14px", background: "#0000009c", marginTop: "20px", fontSize: "12px" }}>
+        <AllHiddenNote>
           {hasError
             ? loadError
             : items.length === 0
               ? i18n.t("newsWeather.News.usiOtrymaniNovynyPrykhovani")
               : i18n.t("newsWeather.News.dliaObranykhDzherelPoky")}
-        </div>
+        </AllHiddenNote>
       )}
       </NewsMain>
         <NewsSidePanel>
           {/* Новини недоступні — лишається тільки «Додати стрічку» */}
           {(loading || hasNews) && (
-            <NewsTitleTile $isDarkMode={$isDarkMode}>
+            <NewsTitleTile data-skin-btn="on" $isDarkMode={$isDarkMode}>
               <NewsTitleIcon count={filteredNewsCount} $isDarkMode={$isDarkMode} />
               <span>
                 {i18n.t("modals.UserSettingsModal.novyny")}
@@ -4097,18 +4184,13 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
                   <li key={s.id} style={{ marginBottom: "15px" }}>
                     <strong style={{ fontSize: "16px" }}>{s.name}</strong>
                     <br />
-                    <a
+                    <SourceLink
                       href={s.url}
                       target="_blank"
                       rel="noreferrer"
-                      style={{
-                        fontSize: "12px",
-                        color: "#ffb36c",
-                        wordBreak: "break-all",
-                      }}
                     >
                       {s.url}
-                    </a>
+                    </SourceLink>
                   </li>
                 ))}
               </ul>
@@ -4161,14 +4243,14 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
                   closeLabel={i18n.t("newsWeather.News.zakrytyVsiNovyny")}
                 />
                 {isMoreNewsLoading && (
-                  <p role="status" style={{ margin: "0 0 12px", fontSize: "13px", opacity: 0.85 }}>
+                  <LoadingNote role="status">
                     {i18n.t("newsWeather.News.pidvantazhuiemoShche")} {moreNews.pending.length} {i18n.t("newsWeather.News.novyn3")}
-                  </p>
+                  </LoadingNote>
                 )}
                 {moreGroups.length === 0 ? (
-                  <p style={{ margin: "20px 0", textAlign: "center", opacity: 0.8 }}>
+                  <SourcesEmptyNote>
                     {i18n.t("newsWeather.News.dliaObranykhDzherelPoky")}
-                  </p>
+                  </SourcesEmptyNote>
                 ) : (
                   moreGroups.map((group) => (
                     // Назву джерела показує кожна новина, тож окремий заголовок групи не потрібен
@@ -4251,20 +4333,10 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
                     <motion.div key="reco" {...feedsCollapseMotion} onMouseDown={(e) => e.preventDefault()}>
                       <RecoGrid>
                         {FACEBOOK_QUERY.test(newUrl) && (
-                          <div
-                            style={{
-                              gridColumn: "1 / -1",
-                              padding: "14px",
-                              borderRadius: "10px",
-                              border: "1px dashed rgba(255, 170, 0, 0.6)",
-                              background: "rgba(255, 170, 0, 0.08)",
-                              color: "#ffd9a0",
-                              fontSize: "14px",
-                              lineHeight: 1.5,
-                            }}
+                          <FacebookNote
                           >
                             {FACEBOOK_NOTE()}
-                          </div>
+                          </FacebookNote>
                         )}
                         {newUrl.trim() && !FACEBOOK_QUERY.test(newUrl) && (
                           <RecoItem onClick={() => handleAddSource()}>
@@ -4310,26 +4382,17 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
                       >
                         <SourceLogo name={s.name} url={s.url} home={s.home} size={32} />
                         <span>{s.name}</span>
-                        <span
+                        <RemoveMark
                           onClick={(e) => {
                             e.stopPropagation();
                             handleRemoveSource(s.url);
                           }}
                           role="button"
                           tabIndex={0}
-                          style={{
-                            position: "absolute",
-                            top: "4px",
-                            right: "10px",
-                            fontSize: "18px",
-                            color: "#ff4d4d",
-                            fontWeight: "bold",
-                            cursor: "pointer",
-                          }}
                           aria-label={i18n.t("newsWeather.News.vydalytyDzherelo")}
                         >
                           ×
-                        </span>
+                        </RemoveMark>
                       </SourceTile>
                     ))}
                     <SourceTile

@@ -21,7 +21,8 @@ import i18n from "../../i18n/i18n.js";
 // власні сцени мов — "lang:<код>" (решта мов показують ті самі міста, тож їх не дублюємо)
 const cityWallpapers = TIMEZONES.map((timezone) => ({
   id: timezone.value,
-  label: timezone.label,
+  // getter: переклад на момент імпорту може бути ще не завантажений, а мову можна змінити
+  get label() { return timezone.label; },
   group: "cities",
   scene: timezone,
 }));
@@ -32,12 +33,12 @@ const countryWallpapers = Object.entries(LANGUAGE_PLACES)
     const climate = LANGUAGE_CLIMATES[code];
     return {
       id: `lang:${code}`,
-      label: place.label,
+      get label() { return place.label; },
       group: "countries",
       // Сцена у форматі, який розуміє CityScene: пояс і координати — для руху сонця
       scene: {
         value: place.tz,
-        label: place.label,
+        get label() { return place.label; },
         lat: place.lat,
         lon: place.lon,
         slug: `lang_${code}`,

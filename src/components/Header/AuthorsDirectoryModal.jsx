@@ -1191,7 +1191,7 @@ const Ribbon = styled.div`
   z-index: 6;
   width: 22px;
   height: 64px;
-  background: linear-gradient(180deg, #ffb36c, #e0782a);
+  background: linear-gradient(180deg, var(--brand-amber), #e0782a);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
   pointer-events: none;

@@ -89,7 +89,7 @@ const Mascot = styled.div`
 const Name = styled.div`
   font-size: 13px;
   font-weight: 700;
-  color: #ffb36c;
+  color: var(--brand-amber);
 `;
 
 const Title = styled.div`

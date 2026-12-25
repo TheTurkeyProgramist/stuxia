@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Mallit",
+    "groupThemes": "Valmiit teemat",
+    "groupStyle": "Mitä muutetaan",
+    "ink": "Mustetta ja paperia",
+    "inkHint": "Revittyä paperia, käsialaa, vanhoja karttoja",
+    "sakura": "Bambu ja sakura",
+    "sakuraHint": "Bambua, terälehtiä ja panda",
+    "locked": "”{{name}}” on valmis teema, eikä sitä voi muokata. Valitse muokattava malli.",
+    "edit": "Muokkaa mallissa",
+    "detach": "Poista teema mallista",
+    "volume": "Painikkeiden äänet teemoissa",
+    "volumeHint": "Paperin kahinaa tai bambua ja koton kieliä. 0 % on äänetön."
+  },
   "hero": {
     "language": "Kieli",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Ei muutoksia",
       "dekoratyvnyiShablon1": "Koristemalli 1",
       "dekoratyvnyiShablon2": "Koristemalli 2",
+      "dekoratyvnyiShablon3": "Koristemalli 3",
       "kursorZobrazhennia": "osoittimen kuva",
       "rozmirKursora": "osoittimen koko",
       "zvukNatyskanniaBilsheNe": "napsautuksen ääni (ei enää toimi)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Muuta niitä suoraan tässä tai napsauta nimeä siirtyäksesi sen osioon.",
       "nichohoNeZnaideno": "Mitään ei löytynyt",
       "zaZapytom": "Haulla ”",
+      "pokazanoDlia": "Tulokset haulle",
       "nemaieNalashtuvanSprobuiteInshe": "” ei ole asetuksia. Kokeile toista sanaa.",
       "bezpekaTaPerepryviazkaAkauntu": "Turvallisuus ja tilin uudelleenyhdistäminen",
       "pryviazkaGoogleAkauntuZmina": "Google-tilin yhdistäminen, sähköpostin ja salasanan vaihto profiiliin kirjautumista varten",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pikselöinti:",
       "noviFonyZWikimedia": "Uusia taustoja Wikimedia Commonsista",
       "bibliotekaZobrazhen": "Kuvakirjasto",
+      "pleilystyFoto": "Kuvasoittolistat",
       "filtrNaiavnykhFonivZa": "Suodata taustoja nimen mukaan",
       "filtrNaiavnykhFonivZa2": "Suodata taustoja nimen mukaan...",
       "katehoriia": "Luokka:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Tämä selain ei saa ilmoituksia suljetulta sivustolta"
     },
     "DecoratorModal": {
+      "skelet": "Rakenne",
+      "nazhyvo": "Livenä",
+      "onovyty": "Päivitä",
+      "elementZblyzka": "Elementti läheltä",
+      "oryhinalNeZminiuietsia": "”Alkuperäistä” ei voi muokata. Valitse muokattava malli.",
       "kolirTekstu": "Tekstin väri",
       "zminiuieKolirShryftuElementa": "Muuttaa elementin fontin värin",
       "kolirFonu": "Taustaväri",

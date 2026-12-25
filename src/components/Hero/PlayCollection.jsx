@@ -131,7 +131,7 @@ const Head = styled.div`
     margin: 0;
     font-size: 20px;
     font-weight: 600;
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: var(--font-serif);
     color: var(--bm-text, #fff);
   }
 `;
@@ -151,7 +151,7 @@ const Arrow = styled.button`
   color: var(--bm-text, #fff);
   font-size: 18px;
   &:hover { background: rgba(128, 128, 128, 0.45); }
-  &:focus-visible { outline: 2px solid #ffb36c; outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--brand-amber); outline-offset: 2px; }
 `;
 const Stage = styled.div`
   position: relative;
@@ -213,7 +213,7 @@ const Action = styled.button`
   font-weight: 700;
   cursor: pointer;
   &:hover { background: rgba(255, 179, 108, 0.24); }
-  &:focus-visible { outline: 2px solid #ffb36c; outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--brand-amber); outline-offset: 2px; }
 `;
 const Dots = styled.div`
   display: flex;

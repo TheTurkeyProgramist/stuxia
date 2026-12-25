@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "模板",
+    "groupThemes": "现成主题",
+    "groupStyle": "更改内容",
+    "ink": "墨与纸",
+    "inkHint": "撕边纸张、手写字、古地图",
+    "sakura": "竹与樱",
+    "sakuraHint": "竹子、花瓣和熊猫",
+    "locked": "“{{name}}”是现成主题，无法修改。如需编辑，请选择一个模板。",
+    "edit": "在模板中编辑",
+    "detach": "从模板中移除主题",
+    "volume": "主题按钮音效",
+    "volumeHint": "纸张沙沙声，或竹子与古筝弦音。0% 为静音。"
+  },
   "hero": {
     "language": "语言",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "无更改",
       "dekoratyvnyiShablon1": "装饰模板 1",
       "dekoratyvnyiShablon2": "装饰模板 2",
+      "dekoratyvnyiShablon3": "装饰模板 3",
       "kursorZobrazhennia": "光标图片",
       "rozmirKursora": "光标大小",
       "zvukNatyskanniaBilsheNe": "点击音效（已失效）",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": "。可直接在此更改，或点击名称跳转到其分区。",
       "nichohoNeZnaideno": "未找到任何内容",
       "zaZapytom": "“",
+      "pokazanoDlia": "显示以下内容的结果：",
       "nemaieNalashtuvanSprobuiteInshe": "”没有对应的设置。试试别的词。",
       "bezpekaTaPerepryviazkaAkauntu": "安全与账户重新绑定",
       "pryviazkaGoogleAkauntuZmina": "绑定 Google 账户，更改登录资料所用的邮箱和密码",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "像素化：",
       "noviFonyZWikimedia": "来自 Wikimedia Commons 的新背景",
       "bibliotekaZobrazhen": "图片库",
+      "pleilystyFoto": "照片播放列表",
       "filtrNaiavnykhFonivZa": "按名称筛选现有背景",
       "filtrNaiavnykhFonivZa2": "按名称筛选现有背景...",
       "katehoriia": "分类：",
@@ -3662,6 +3679,11 @@
       "noPushHint": "。此浏览器在网站关闭后无法接收通知"
     },
     "DecoratorModal": {
+      "skelet": "结构",
+      "nazhyvo": "实时",
+      "onovyty": "刷新",
+      "elementZblyzka": "元素特写",
+      "oryhinalNeZminiuietsia": "“原版”无法修改。如需编辑，请选择一个模板。",
       "kolirTekstu": "文字颜色",
       "zminiuieKolirShryftuElementa": "更改元素的字体颜色",
       "kolirFonu": "背景颜色",

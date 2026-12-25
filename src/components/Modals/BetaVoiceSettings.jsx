@@ -39,7 +39,7 @@ const PhraseInput = styled.input`
   border: 1px solid rgba(255,255,255,0.15); border-radius: 6px;
   padding: 6px 10px; font-size: 13px; font-family: inherit; width: 100%; box-sizing: border-box;
   outline: none;
-  &:focus { border-color: #60cdff; }
+  &:focus { border-color: var(--brand-sky); }
 `;
 
 const VoiceList = styled.ul`
@@ -59,7 +59,7 @@ const VoiceSelect = styled.button`
   flex: 1; min-width: 0; text-align: left;
   background: transparent; border: none; color: #ffffff; cursor: pointer;
   font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  svg { color: #60cdff; flex-shrink: 0; }
+  svg { color: var(--brand-sky); flex-shrink: 0; }
 `;
 
 const VoiceName = styled.span`overflow: hidden; text-overflow: ellipsis;`;
@@ -75,7 +75,7 @@ const PlayButton = styled.button`
   width: 30px; height: 30px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
   border-radius: 50%; cursor: pointer;
-  background: rgba(96,205,255,0.15); color: #60cdff;
+  background: rgba(96,205,255,0.15); color: var(--brand-sky);
   border: 1px solid rgba(96,205,255,0.4);
   &:hover { background: rgba(96,205,255,0.3); }
   &:disabled { opacity: 0.4; cursor: wait; }
@@ -92,11 +92,11 @@ const Progress = styled.div`
   height: 4px; border-radius: 2px; background: rgba(255,255,255,0.1); overflow: hidden;
   &::after {
     content: ""; display: block; height: 100%;
-    width: ${(p) => p.$percent}%; background: #60cdff; transition: width 0.2s ease;
+    width: ${(p) => p.$percent}%; background: var(--brand-sky); transition: width 0.2s ease;
   }
 `;
 
-const RateInput = styled.input`flex: 1; accent-color: #60cdff;`;
+const RateInput = styled.input`flex: 1; accent-color: var(--brand-sky);`;
 
 const BetaVoiceSettings = () => {
   const engine = usePrefValue(VOICE_PREF_KEYS.engine, "browser");

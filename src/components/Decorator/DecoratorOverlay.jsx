@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useDecorator } from "./DecoratorContext";
+import { isIgnored } from "./decoratorDom";
 import { lazyWithRetry } from "../../utils/lazyWithRetry.js";
 import { ModalSuspense } from "../Loader/ModalLoading.jsx";
 
@@ -10,29 +11,6 @@ const HIGHLIGHT_STYLE = {
   outline: "2px dashed #ffb36c",
   outlineOffset: "2px",
   cursor: "crosshair",
-};
-
-const isIgnored = (el) => {
-  if (!el) return true;
-  let current = el;
-  while (current && current !== document.body) {
-    if (
-      current.getAttribute?.("data-decorator-ignore") === "true" ||
-      current.tagName === "HEADER" ||
-      current.id === "decorator-overlay"
-    ) {
-      return true;
-    }
-    current = current.parentElement;
-  }
-  return false;
-};
-
-// Батьківський елемент, який можна редагувати (не body і не службові шари)
-const getEditableParent = (el) => {
-  const parent = el?.parentElement;
-  if (!parent || parent === document.body || parent === document.documentElement) return null;
-  return isIgnored(parent) ? null : parent;
 };
 
 const DecoratorOverlay = ({ isStickyBgMode }) => {
@@ -144,8 +122,7 @@ const DecoratorOverlay = ({ isStickyBgMode }) => {
           <DecoratorModal
             targetElement={selectedEl}
             onClose={() => setSelectedEl(null)}
-            parentTag={getEditableParent(selectedEl)?.tagName.toLowerCase()}
-            onSelectParent={() => setSelectedEl((el) => getEditableParent(el) || el)}
+            onSelect={setSelectedEl}
           />
         </ModalSuspense>
       )}

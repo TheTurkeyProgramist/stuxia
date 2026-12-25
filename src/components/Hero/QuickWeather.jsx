@@ -773,7 +773,7 @@ const Box = styled.div`
   transition: border-color 0.2s ease;
 
   &:hover {
-    border-color: #00afce;
+    border-color: var(--brand-cyan);
   }
 
   ${(p) =>
@@ -834,7 +834,7 @@ const CityPicker = styled.label`
 
   &:hover,
   &:focus-within {
-    border-color: #00afce;
+    border-color: var(--brand-cyan);
   }
 
   @media (min-width: 900px) {
@@ -886,7 +886,7 @@ const CityPicker = styled.label`
   }
 
   &:has(select:focus-visible) {
-    box-shadow: 0 0 0 1px #00afce;
+    box-shadow: 0 0 0 1px var(--brand-cyan);
   }
 `;
 
@@ -923,12 +923,12 @@ const TileButton = styled.button`
   }
 
   &:hover {
-    border-color: #00afce;
+    border-color: var(--brand-cyan);
     background: ${(p) => (p.$isDarkMode ? "rgba(0,175,206,0.16)" : "rgba(0,175,206,0.1)")};
   }
 
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 1px;
   }
 
@@ -968,7 +968,7 @@ const MiniNow = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 1px;
   }
 `;
@@ -1105,11 +1105,11 @@ const ModalClose = styled.button`
   cursor: pointer;
 
   &:hover {
-    border-color: #00afce;
+    border-color: var(--brand-cyan);
   }
 
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 1px;
   }
 `;
@@ -1297,7 +1297,7 @@ const ModeSwitch = styled.div`
   }
 
   button:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 1px;
   }
 `;
@@ -1330,7 +1330,7 @@ const TickerList = styled.ul`
   }
 
   label:hover {
-    border-color: #00afce;
+    border-color: var(--brand-cyan);
   }
 
   label:has(input:checked) {
@@ -1342,7 +1342,7 @@ const TickerList = styled.ul`
     width: 17px;
     height: 17px;
     margin: 0;
-    accent-color: #00afce;
+    accent-color: var(--brand-cyan);
     cursor: pointer;
   }
 
@@ -1398,7 +1398,7 @@ const RetryButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 1px;
   }
 `;
@@ -1427,7 +1427,7 @@ const Body = styled.button`
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 

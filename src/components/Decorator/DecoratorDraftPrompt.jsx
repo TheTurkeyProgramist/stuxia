@@ -14,7 +14,7 @@ const DARK = css`
   --p-text: #f3f3f3;
   --p-muted: #a0a0a0;
   --p-ink: 255, 255, 255;
-  --p-accent: #ffb36c;
+  --p-accent: var(--brand-amber);
   --p-accent-rgb: 255, 179, 108;
   --p-on-accent: #1c1c1f;
 `;
@@ -47,7 +47,7 @@ const Card = styled.div`
   color: var(--p-text);
   border: 1px solid rgba(var(--p-ink), 0.1);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 0 1px rgba(var(--p-ink), 0.2);
-  animation: ${slideIn} 0.25s cubic-bezier(0.1, 0.9, 0.2, 1);
+  animation: ${slideIn} 0.25s var(--ease-win);
   text-align: left;
 
   @media (prefers-reduced-motion: reduce) {

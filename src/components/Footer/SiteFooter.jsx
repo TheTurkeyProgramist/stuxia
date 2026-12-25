@@ -157,6 +157,8 @@ export default function SiteFooter({ isDarkMode, phrase, onOpenAgreement, onOpen
   const scene = MONTH_SCENES[useToday().getMonth()];
 
   return (
+    <>
+    <div className="skin-panda" aria-hidden="true" />
     <Foot $dark={isDarkMode} $ground={scene.castle ? CASTLE_FLOOR : scene.ground} $shade={scene.castle ? CASTLE_SHADE : scene.hillFar}>
       <Links $dark={isDarkMode} aria-label={t("ui.SiteFooter.links")}>
         <button type="button" onClick={onOpenAgreement}>
@@ -167,7 +169,7 @@ export default function SiteFooter({ isDarkMode, phrase, onOpenAgreement, onOpen
           <FaCircleQuestion aria-hidden="true" />
           {t("ui.Header.dovidka")}
         </button>
-        <a href={`mailto:${FEEDBACK_EMAIL}`}>
+        <a href={`mailto:${FEEDBACK_EMAIL}`} data-skin-btn="">
           <FaCommentDots aria-hidden="true" />
           {t("ui.SiteFooter.feedback")}
         </a>
@@ -181,5 +183,6 @@ export default function SiteFooter({ isDarkMode, phrase, onOpenAgreement, onOpen
         </Version>
       </Bottom>
     </Foot>
+    </>
   );
 }

@@ -117,7 +117,7 @@ const Columns = styled.div`
 
 const Title = styled.h3`
   margin: 0 0 4px;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-size: 18px;
   letter-spacing: 0.5px;
 `;
@@ -158,7 +158,7 @@ const GoalLink = styled.a`
   margin: 0 -8px;
   transition: background 0.2s;
   &:hover { background: rgba(255, 255, 255, 0.05); }
-  &:focus-visible { outline: 2px solid #00afce; outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 2px; }
 `;
 
 const GoalLabel = styled.div`
@@ -195,7 +195,7 @@ const Fill = styled.div`
   min-width: ${(p) => (p.$pct > 0 ? "12px" : "0")};
   border-radius: inherit;
   background: linear-gradient(90deg, #f3a83b 0%, #ffd36b 100%);
-  transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 1.4s var(--ease-out);
   overflow: hidden;
 
   ${(p) =>
@@ -246,7 +246,7 @@ const ToggleBtn = styled.button`
     background: rgba(255, 211, 107, 0.16);
     border-color: rgba(255, 211, 107, 0.7);
   }
-  &:focus-visible { outline: 2px solid #00afce; outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 2px; }
 `;
 
 const Arrow = styled.span`
@@ -333,7 +333,7 @@ const ClaimForm = styled.form`
     color: #fff;
     font-size: 13px;
   }
-  input:focus-visible { outline: 2px solid #00afce; outline-offset: 1px; }
+  input:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 1px; }
 `;
 
 const ClaimSubmit = styled.button`
@@ -346,7 +346,7 @@ const ClaimSubmit = styled.button`
   font-size: 13px;
   cursor: pointer;
   &:disabled { opacity: 0.6; cursor: wait; }
-  &:focus-visible { outline: 2px solid #00afce; outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--brand-cyan); outline-offset: 2px; }
 `;
 
 const ClaimMessage = styled.p`

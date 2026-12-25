@@ -109,7 +109,7 @@ const Box = styled.div`
   background: #16171b;
   color: #f3f4f6;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-  animation: ${popIn} 0.22s cubic-bezier(0.165, 0.84, 0.44, 1) both;
+  animation: ${popIn} 0.22s var(--ease-quart) both;
   @media (prefers-reduced-motion: reduce) { animation: none; }
 `;
 

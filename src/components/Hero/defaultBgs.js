@@ -35,7 +35,7 @@ import asiumseven from "../../media/backgrounds/asium/japanese-balcony.webp";
 // Swamp
 import swamptwo from "../../media/backgrounds/swamp/note.webp";
 import swampthree from "../../media/backgrounds/swamp/candle-hint.webp";
-import swampsix from "../../media/backgrounds/swamp/crystal-cave.webp";
+import swampsix from "../../media/backgrounds/swamp/crystal-cave-eerie.webp"; // оригінал — crystal-cave.webp
 import swampseven from "../../media/backgrounds/swamp/watching-fog.webp";
 import swampeight from "../../media/backgrounds/swamp/swamp-dragon.webp";
 import swampnine from "../../media/backgrounds/swamp/lake-of-freedom.webp";
@@ -352,7 +352,7 @@ export const DEFAULT_BGS = [
   {
     src: swampsix,
     get name() { return i18n.t("ui.defaultBgs.pecheraKrystaliv"); },
-    category: "Фентезі та Легенди",
+    category: "Темрява та Містика",
     author: "TheTurkeyStudio",
   },
   {

@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Vorlagen",
+    "groupThemes": "Fertige Designs",
+    "groupStyle": "Was ändern",
+    "ink": "Tinte und Papier",
+    "inkHint": "Gerissenes Papier, Handschrift, alte Karten",
+    "sakura": "Bambus und Sakura",
+    "sakuraHint": "Bambus, Blütenblätter und ein Panda",
+    "locked": "„{{name}}“ ist ein fertiges Design und lässt sich nicht ändern. Wählen Sie zum Bearbeiten eine Vorlage.",
+    "edit": "In Vorlage bearbeiten",
+    "detach": "Design aus der Vorlage entfernen",
+    "volume": "Tastentöne in Designs",
+    "volumeHint": "Papierrascheln oder Bambus und Koto-Saiten. 0 % ist stumm."
+  },
   "hero": {
     "language": "Sprache",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Ohne Änderungen",
       "dekoratyvnyiShablon1": "Dekorvorlage 1",
       "dekoratyvnyiShablon2": "Dekorvorlage 2",
+      "dekoratyvnyiShablon3": "Dekorvorlage 3",
       "kursorZobrazhennia": "Cursor-Bild",
       "rozmirKursora": "Cursorgröße",
       "zvukNatyskanniaBilsheNe": "Klickgeräusch (wirkt nicht mehr)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Ändere sie direkt hier oder klicke auf den Namen, um zu ihrem Bereich zu gelangen.",
       "nichohoNeZnaideno": "Nichts gefunden",
       "zaZapytom": "Für «",
+      "pokazanoDlia": "Ergebnisse für",
       "nemaieNalashtuvanSprobuiteInshe": "» gibt es keine Einstellungen. Versuche ein anderes Wort.",
       "bezpekaTaPerepryviazkaAkauntu": "Sicherheit und Konto-Neuverknüpfung",
       "pryviazkaGoogleAkauntuZmina": "Google-Konto verknüpfen, E-Mail und Passwort für die Anmeldung ändern",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Verpixelung:",
       "noviFonyZWikimedia": "Neue Hintergründe von Wikimedia Commons",
       "bibliotekaZobrazhen": "Bildbibliothek",
+      "pleilystyFoto": "Foto-Playlists",
       "filtrNaiavnykhFonivZa": "Vorhandene Hintergründe nach Namen filtern",
       "filtrNaiavnykhFonivZa2": "Vorhandene Hintergründe nach Namen filtern...",
       "katehoriia": "Kategorie:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Dieser Browser erhält keine Benachrichtigungen von einer geschlossenen Website"
     },
     "DecoratorModal": {
+      "skelet": "Struktur",
+      "nazhyvo": "Live",
+      "onovyty": "Aktualisieren",
+      "elementZblyzka": "Element in Nahansicht",
+      "oryhinalNeZminiuietsia": "„Original“ bleibt unverändert. Wählen Sie zum Bearbeiten eine Vorlage.",
       "kolirTekstu": "Textfarbe",
       "zminiuieKolirShryftuElementa": "Ändert die Schriftfarbe des Elements",
       "kolirFonu": "Hintergrundfarbe",

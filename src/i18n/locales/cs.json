@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Šablony",
+    "groupThemes": "Hotové motivy",
+    "groupStyle": "Co změnit",
+    "ink": "Inkoust a papír",
+    "inkHint": "Trhaný papír, rukopis, staré mapy",
+    "sakura": "Bambus a sakura",
+    "sakuraHint": "Bambus, okvětní lístky a panda",
+    "locked": "„{{name}}“ je hotový motiv a nemění se. Chcete-li upravovat, vyberte šablonu.",
+    "edit": "Upravit v šabloně",
+    "detach": "Odebrat motiv ze šablony",
+    "volume": "Zvuky tlačítek v motivech",
+    "volumeHint": "Šustění papíru nebo bambus a struny kota. 0 % je bez zvuku."
+  },
   "hero": {
     "language": "Jazyk",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Beze změn",
       "dekoratyvnyiShablon1": "Dekorativní šablona 1",
       "dekoratyvnyiShablon2": "Dekorativní šablona 2",
+      "dekoratyvnyiShablon3": "Dekorativní šablona 3",
       "kursorZobrazhennia": "obrázek kurzoru",
       "rozmirKursora": "velikost kurzoru",
       "zvukNatyskanniaBilsheNe": "zvuk kliknutí (už nefunguje)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Měňte je přímo tady nebo klikněte na název a přejděte do jeho sekce.",
       "nichohoNeZnaideno": "Nic nenalezeno",
       "zaZapytom": "Pro dotaz „",
+      "pokazanoDlia": "Zobrazeno pro",
       "nemaieNalashtuvanSprobuiteInshe": "“ neexistují žádná nastavení. Zkuste jiné slovo.",
       "bezpekaTaPerepryviazkaAkauntu": "Zabezpečení a nové propojení účtu",
       "pryviazkaGoogleAkauntuZmina": "Propojení účtu Google, změna e-mailu a hesla pro přihlášení do profilu",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pixelizace:",
       "noviFonyZWikimedia": "Nová pozadí z Wikimedia Commons",
       "bibliotekaZobrazhen": "Knihovna obrázků",
+      "pleilystyFoto": "Playlisty fotek",
       "filtrNaiavnykhFonivZa": "Filtrovat pozadí podle názvu",
       "filtrNaiavnykhFonivZa2": "Filtrovat pozadí podle názvu...",
       "katehoriia": "Kategorie:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Tento prohlížeč nepřijímá oznámení ze zavřeného webu"
     },
     "DecoratorModal": {
+      "skelet": "Struktura",
+      "nazhyvo": "Živě",
+      "onovyty": "Obnovit",
+      "elementZblyzka": "Prvek zblízka",
+      "oryhinalNeZminiuietsia": "„Originál“ se nemění. Chcete-li upravovat, vyberte šablonu.",
       "kolirTekstu": "Barva textu",
       "zminiuieKolirShryftuElementa": "Mění barvu písma prvku",
       "kolirFonu": "Barva pozadí",

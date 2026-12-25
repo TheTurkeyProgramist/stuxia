@@ -1,5 +1,6 @@
 import i18n from "../i18n/i18n.js";
 import { dateLocale } from "./weatherText.js";
+import { formatDate } from "./intlCache.js";
 export const HOURLY_DAY_OPTIONS = [1, 2, 3, 5, 7];
 
 export const getHourlyForecastItems = (hourly = [], { days = 1 } = {}) => {
@@ -40,7 +41,7 @@ const formatDayLabel = (dateLabel, index = 0) => {
     if (diffDays === 1) return relativeWord("newsWeather.hourlyForecast.zavtra") || normalized;
     if (diffDays === 2) return relativeWord("newsWeather.hourlyForecast.pisliazavtra") || normalized;
 
-    const weekday = candidate.toLocaleDateString(dateLocale(), { weekday: "short" });
+    const weekday = formatDate(candidate, dateLocale(), { weekday: "short" });
     return `${normalized} (${weekday})`;
   }
 
@@ -70,7 +71,7 @@ const formatDayShort = (dateLabel, index = 0) => {
   if (diffDays === 1) return relativeWord("newsWeather.hourlyForecast.zavtra") || normalized;
   if (diffDays === 2) return relativeWord("newsWeather.hourlyForecast.pisliazavtra") || normalized;
 
-  const weekday = candidate.toLocaleDateString(dateLocale(), { weekday: "short" });
+  const weekday = formatDate(candidate, dateLocale(), { weekday: "short" });
   const dm = normalized.split(".").slice(0, 2).join(".");
   return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${dm}`;
 };

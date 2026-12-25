@@ -108,7 +108,7 @@ const TimezoneOption = styled.button`
   &:hover,
   &:focus-visible {
     background: rgba(255, 179, 108, 0.14);
-    border-color: #ffb36c;
+    border-color: var(--brand-amber);
     outline: none;
     transform: translateY(-1px);
   }
@@ -220,7 +220,7 @@ const FullscreenButton = styled.span`
   &:focus-visible {
     color: ${(p) => (p.$plain ? "#5c2d00" : "#ffb36c")};
     background: ${(p) => (p.$plain ? "rgba(255, 179, 108, 0.22)" : "rgba(0, 0, 0, 0.75)")};
-    border-color: #ffb36c;
+    border-color: var(--brand-amber);
     outline: none;
   }
 `;
@@ -285,7 +285,7 @@ const SceneFullscreenExit = styled.button`
 
   &:hover,
   &:focus-visible {
-    border-color: #ffb36c;
+    border-color: var(--brand-amber);
     outline: none;
   }
 `;

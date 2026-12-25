@@ -72,6 +72,7 @@ import {
 } from "../Modals/modalHeaderButtons.js";
 import { getPref, setPref } from "../../utils/prefsStore.js";
 import i18n from "../../i18n/i18n.js";
+import { Row12 } from "../shared/Layout.jsx";
 //<Tooltip content="Змінити тему" isDarkMode={isDarkMode}>
 /* ── Animations ── */
 const fadeIn = keyframes`
@@ -153,7 +154,7 @@ const DesktopSidebar = styled.div`
   opacity: ${(p) => (p.$collapsed ? 0 : 1)};
   pointer-events: ${(p) => (p.$collapsed ? "none" : "auto")};
   transition:
-    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s var(--ease-out),
     padding 0.28s ease,
     opacity 0.2s ease;
 
@@ -575,7 +576,7 @@ const CopyButton = styled.button`
     border-color: color-mix(in srgb, currentColor 18%, transparent);
   }
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
   /* На сенсорних екранах наведення немає — кнопку видно завжди, але тихо */
@@ -1217,7 +1218,7 @@ const StarterQuestionCard = styled.button`
   text-align: left;
   cursor: pointer;
   transition:
-    transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 650ms var(--ease-out),
     background 0.2s ease,
     border-color 0.2s ease,
     box-shadow 0.2s ease;
@@ -1444,6 +1445,73 @@ const createDefaultChatObject = (index = 1, initialMessages = []) => ({
   messages: initialMessages,
   createdAt: Date.now(),
 });
+
+// &&& — сильніше за вкладені правила батьків (як раніше інлайн-стиль)
+const ConfirmText = styled.span`
+  &&& {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+`;
+const ConfirmYesBtn = styled.button`
+  background: #e53e3e;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+`;
+const ConfirmNoBtn = styled.button`
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.25);
+  color: inherit;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-size: 12px;
+`;
+const ToolToggle = styled.label`
+  &&& {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+`;
+const MusicThumb = styled.div`
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+`;
+const AttachLabel = styled.label`
+  &&& {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+`;
+const PreviewColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+`;
+const PreviewMedia = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+`;
 
 /* ── Component ── */
 const Aihelp = ({ isDarkMode, isStickyBgMode, onClose }) => {
@@ -1852,34 +1920,24 @@ const Aihelp = ({ isDarkMode, isStickyBgMode, onClose }) => {
   const clearCurrentHistory = () => {
     toast(
       (t) => (
-        <span style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13 }}>
+        <ConfirmText>
           {i18n.t("ui.Aihelp.ochystytyPotochnyiChat")}
-          <button
+          <ConfirmYesBtn
             onClick={async () => {
               toast.dismiss(t.id);
               clearFiles();
               updateChatMessages(activeChatId, []);
               toast.success(i18n.t("ui.Aihelp.istoriiuPotochnohoChatuOchyshcheno"));
             }}
-            style={{
-              background: "#e53e3e", color: "#fff", border: "none",
-              borderRadius: 6, padding: "4px 10px", cursor: "pointer",
-              fontSize: 12, fontWeight: 600,
-            }}
           >
             {i18n.t("ui.Aihelp.ochystyty")}
-          </button>
-          <button
+          </ConfirmYesBtn>
+          <ConfirmNoBtn
             onClick={() => toast.dismiss(t.id)}
-            style={{
-              background: "transparent", border: "1px solid rgba(255,255,255,0.25)",
-              color: "inherit", borderRadius: 6, padding: "4px 10px",
-              cursor: "pointer", fontSize: 12,
-            }}
           >
             {i18n.t("ui.Aihelp.skasuvaty")}
-          </button>
-        </span>
+          </ConfirmNoBtn>
+        </ConfirmText>
       ),
       { duration: 6000 }
     );
@@ -2255,16 +2313,7 @@ const Aihelp = ({ isDarkMode, isStickyBgMode, onClose }) => {
             </OfflineModelBox>
           )}
           <Tooltip content={i18n.t("ui.Aihelp.bezkoshtovnyiOnlainPoshukFaktiv")} isDarkMode={isDarkMode}>
-            <label
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                fontSize: 12,
-                fontWeight: 600,
-                whiteSpace: "nowrap",
-                cursor: "pointer",
-              }}
+            <ToolToggle
               aria-label={i18n.t("ui.Aihelp.bezkoshtovnyiOnlainPoshukFaktiv")}
             >
               <input
@@ -2277,7 +2326,7 @@ const Aihelp = ({ isDarkMode, isStickyBgMode, onClose }) => {
                 }}
               />
               {i18n.t("ui.Aihelp.internetPoshuk")}
-            </label>
+            </ToolToggle>
           </Tooltip>
         </ProviderRow>
       </SettingsPanel>
@@ -2428,8 +2477,7 @@ const Aihelp = ({ isDarkMode, isStickyBgMode, onClose }) => {
               </FileSizeText>
               {selectedFiles.map((f, i) => (
                 <FileThumb key={i} $isDarkMode={isDarkMode}>
-                  <div
-                    style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", cursor: "zoom-in" }}
+                  <MusicThumb
                     onClick={() => openViewer(f)}
                   >
                     {f.file.type.startsWith("video/") ? (
@@ -2439,7 +2487,7 @@ const Aihelp = ({ isDarkMode, isStickyBgMode, onClose }) => {
                     ) : (
                       <img src={f.objectURL} alt="preview" />
                     )}
-                  </div>
+                  </MusicThumb>
                   <RemoveFileBtn onClick={() => removeFile(i)} aria-label={i18n.t("ui.Aihelp.prybratyFail")}><TbX /></RemoveFileBtn>
                 </FileThumb>
               ))}
@@ -2555,7 +2603,7 @@ const Aihelp = ({ isDarkMode, isStickyBgMode, onClose }) => {
               >
                 {prompt.length}/{MAX_MESSAGE_LENGTH}
               </MessageCounter>
-              <label style={{ cursor: "pointer", display: "flex", alignItems: "center" }}>
+              <AttachLabel>
                 <Tooltip content={i18n.t("ui.Aihelp.dodatyFotoVideoAudio")} isDarkMode={isDarkMode}>
                 <IconBtn $isDarkMode={isDarkMode} $size="20px" aria-label={i18n.t("ui.Aihelp.dodatyFotoVideoAudio")}>
                   <MdAddPhotoAlternate />
@@ -2568,7 +2616,7 @@ const Aihelp = ({ isDarkMode, isStickyBgMode, onClose }) => {
                   hidden
                   onChange={(e) => handleFileSelect(e.target.files)}
                 />
-              </label>
+              </AttachLabel>
               <Tooltip content={isListening ? i18n.t("ui.Aihelp.zupynytyZapys") : i18n.t("ui.Aihelp.holosovyiVvid")} isDarkMode={isDarkMode}>
               <IconBtn $isDarkMode={isDarkMode} onClick={handleVoiceInput} aria-label={isListening ? i18n.t("ui.Aihelp.zupynytyZapys") : i18n.t("ui.Aihelp.holosovyiVvid")} $listening={isListening}>
                 {isListening ? <TbPlayerStopFilled /> : <FaMicrophoneAlt />}
@@ -2594,12 +2642,12 @@ const Aihelp = ({ isDarkMode, isStickyBgMode, onClose }) => {
           <ViewerClose onClick={closeViewer} aria-label={i18n.t("ui.Aihelp.zakrytyPerehliad")}><TbX /></ViewerClose>
           <ViewerFileName>{viewingFile.file.name}</ViewerFileName>
 
-          <div onClick={(e) => e.stopPropagation()} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
+          <PreviewColumn onClick={(e) => e.stopPropagation()}>
             {viewingFile.file.type.startsWith("image/") ? (
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+              <PreviewMedia>
                 <ViewerImage src={viewingFile.objectURL} alt={viewingFile.file.name} />
                 <SetBgButton onClick={() => setAsBackground(viewingFile)}><TbPhoto /> {i18n.t("ui.Aihelp.zrobytyFonom")}</SetBgButton>
-              </div>
+              </PreviewMedia>
             ) : viewingFile.file.type.startsWith("video/") ? (
               <>
                 <ViewerVideo
@@ -2615,10 +2663,10 @@ const Aihelp = ({ isDarkMode, isStickyBgMode, onClose }) => {
                   <TimelineBar onClick={handleSeek}>
                     <TimelineFill style={{ width: `${mediaProgress * 100}%` }} />
                   </TimelineBar>
-                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <Row12>
                     <PlayPauseBtn onClick={togglePlay} aria-label={mediaPlaying ? i18n.t("ui.Aihelp.pauza") : i18n.t("ui.Aihelp.vidtvoryty")}>{mediaPlaying ? <TbPlayerPauseFilled /> : <TbPlayerPlayFilled />}</PlayPauseBtn>
                     <TimeLabel>{formatTime(mediaCurrentTime)} / {formatTime(mediaDuration)}</TimeLabel>
-                  </div>
+                  </Row12>
                   <SpeedRow>
                     {[0.5, 0.75, 1, 1.25, 1.5, 2].map((s) => (
                       <SpeedBtn key={s} $active={mediaSpeed === s} onClick={() => handleSpeedChange(s)}>{s}x</SpeedBtn>
@@ -2647,10 +2695,10 @@ const Aihelp = ({ isDarkMode, isStickyBgMode, onClose }) => {
                   <TimelineBar onClick={handleSeek}>
                     <TimelineFill style={{ width: `${mediaProgress * 100}%` }} />
                   </TimelineBar>
-                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <Row12>
                     <PlayPauseBtn onClick={togglePlay} aria-label={mediaPlaying ? i18n.t("ui.Aihelp.pauza") : i18n.t("ui.Aihelp.vidtvoryty")}>{mediaPlaying ? <TbPlayerPauseFilled /> : <TbPlayerPlayFilled />}</PlayPauseBtn>
                     <TimeLabel>{formatTime(mediaCurrentTime)} / {formatTime(mediaDuration)}</TimeLabel>
-                  </div>
+                  </Row12>
                   <SpeedRow>
                     {[0.5, 0.75, 1, 1.25, 1.5, 2].map((s) => (
                       <SpeedBtn key={s} $active={mediaSpeed === s} onClick={() => handleSpeedChange(s)}>{s}x</SpeedBtn>
@@ -2659,7 +2707,7 @@ const Aihelp = ({ isDarkMode, isStickyBgMode, onClose }) => {
                 </MediaControls>
               </AudioBox>
             ) : null}
-          </div>
+          </PreviewColumn>
         </ViewerOverlay>
       )}
 

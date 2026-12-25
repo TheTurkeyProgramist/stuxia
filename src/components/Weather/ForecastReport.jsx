@@ -4,6 +4,7 @@ import { BiWind, BiLowVision } from "react-icons/bi";
 import { MdOutlineSpeed } from "react-icons/md";
 import { GiSunRadiations, GiIceCube } from "react-icons/gi";
 import { BsThermometerSnow } from "react-icons/bs";
+import styled from "styled-components";
 
 // Елементи звіту смарт-прогнозу (секції, рядки з іконками) для модалки повного звіту
 
@@ -51,9 +52,15 @@ export const ReportSection = ({ title, icon, color, children }) => (
   </div>
 );
 
+const ReportLineRow = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+`;
+
 export const ReportLine = ({ icon, color, children }) => (
-  <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
+  <ReportLineRow>
     <span style={{ display: "inline-flex", flexShrink: 0, marginTop: "3px", fontSize: "16px", color }}>{icon}</span>
     <span>{children}</span>
-  </div>
+  </ReportLineRow>
 );

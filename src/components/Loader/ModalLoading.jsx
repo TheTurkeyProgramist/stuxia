@@ -439,7 +439,7 @@ const ActionButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;

@@ -31,7 +31,7 @@ const Box = styled.div`
   color: #f3f3f3;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7), 0 0 1px rgba(255, 255, 255, 0.2);
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  animation: ${popIn} 0.22s cubic-bezier(0.165, 0.84, 0.44, 1) both;
+  animation: ${popIn} 0.22s var(--ease-quart) both;
   @media (prefers-reduced-motion: reduce) { animation: none; }
 `;
 
@@ -73,7 +73,7 @@ const Button = styled.button`
   color: ${({ $primary }) => ($primary ? "#000000" : "#ffffff")};
   border: 1px solid ${({ $primary }) => ($primary ? "#60cdff" : "rgba(255, 255, 255, 0.12)")};
   &:hover { background: ${({ $primary }) => ($primary ? "#70d4ff" : "rgba(255, 255, 255, 0.15)")}; }
-  &:focus-visible { outline: 2px solid #60cdff; outline-offset: 2px; }
+  &:focus-visible { outline: 2px solid var(--brand-sky); outline-offset: 2px; }
 `;
 
 export const AgeGateModal = ({ age, text, onConfirm, onCancel }) => {

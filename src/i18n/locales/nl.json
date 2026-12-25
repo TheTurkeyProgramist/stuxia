@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Sjablonen",
+    "groupThemes": "Kant-en-klare thema’s",
+    "groupStyle": "Wat wijzigen",
+    "ink": "Inkt en papier",
+    "inkHint": "Gescheurd papier, handschrift, oude kaarten",
+    "sakura": "Bamboe en sakura",
+    "sakuraHint": "Bamboe, bloesemblaadjes en een panda",
+    "locked": "‘{{name}}’ is een kant-en-klaar thema en kan niet worden gewijzigd. Kies een sjabloon om te bewerken.",
+    "edit": "Bewerken in een sjabloon",
+    "detach": "Thema uit sjabloon verwijderen",
+    "volume": "Knopgeluiden in thema’s",
+    "volumeHint": "Geritsel van papier, of bamboe en kotosnaren. 0% is stil."
+  },
   "hero": {
     "language": "Taal",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Zonder wijzigingen",
       "dekoratyvnyiShablon1": "Decoratief sjabloon 1",
       "dekoratyvnyiShablon2": "Decoratief sjabloon 2",
+      "dekoratyvnyiShablon3": "Decoratief sjabloon 3",
       "kursorZobrazhennia": "cursorafbeelding",
       "rozmirKursora": "cursorgrootte",
       "zvukNatyskanniaBilsheNe": "klikgeluid (werkt niet meer)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Wijzig ze hier of klik op de naam om naar het onderdeel te gaan.",
       "nichohoNeZnaideno": "Niets gevonden",
       "zaZapytom": "Voor ‘",
+      "pokazanoDlia": "Resultaten voor",
       "nemaieNalashtuvanSprobuiteInshe": "’ zijn er geen instellingen. Probeer een ander woord.",
       "bezpekaTaPerepryviazkaAkauntu": "Beveiliging en account opnieuw koppelen",
       "pryviazkaGoogleAkauntuZmina": "Google-account koppelen, e-mail en wachtwoord voor het profiel wijzigen",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pixelatie:",
       "noviFonyZWikimedia": "Nieuwe achtergronden van Wikimedia Commons",
       "bibliotekaZobrazhen": "Afbeeldingenbibliotheek",
+      "pleilystyFoto": "Fotoafspeellijsten",
       "filtrNaiavnykhFonivZa": "Bestaande achtergronden filteren op naam",
       "filtrNaiavnykhFonivZa2": "Bestaande achtergronden filteren op naam...",
       "katehoriia": "Categorie:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Deze browser ontvangt geen meldingen van een gesloten site"
     },
     "DecoratorModal": {
+      "skelet": "Structuur",
+      "nazhyvo": "Live",
+      "onovyty": "Vernieuwen",
+      "elementZblyzka": "Element van dichtbij",
+      "oryhinalNeZminiuietsia": "‘Origineel’ kan niet worden gewijzigd. Kies een sjabloon om te bewerken.",
       "kolirTekstu": "Tekstkleur",
       "zminiuieKolirShryftuElementa": "Wijzigt de letterkleur van het element",
       "kolirFonu": "Achtergrondkleur",

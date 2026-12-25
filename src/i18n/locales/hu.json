@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Sablonok",
+    "groupThemes": "Kész témák",
+    "groupStyle": "Mit módosítson",
+    "ink": "Tinta és papír",
+    "inkHint": "Tépett papír, kézírás, régi térképek",
+    "sakura": "Bambusz és szakura",
+    "sakuraHint": "Bambusz, szirmok és egy panda",
+    "locked": "A(z) „{{name}}” kész téma, nem módosítható. A szerkesztéshez válasszon sablont.",
+    "edit": "Szerkesztés sablonban",
+    "detach": "Téma eltávolítása a sablonból",
+    "volume": "Gombhangok a témákban",
+    "volumeHint": "Papírzörgés vagy bambusz és kotohúrok. 0% esetén néma."
+  },
   "hero": {
     "language": "Nyelv",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Nincs módosítás",
       "dekoratyvnyiShablon1": "Díszítő sablon 1",
       "dekoratyvnyiShablon2": "Díszítő sablon 2",
+      "dekoratyvnyiShablon3": "Díszítő sablon 3",
       "kursorZobrazhennia": "kurzorkép",
       "rozmirKursora": "kurzorméret",
       "zvukNatyskanniaBilsheNe": "kattintáshang (már nem működik)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Módosítsd őket itt, vagy kattints egy névre, hogy a szakaszához ugorj.",
       "nichohoNeZnaideno": "Nincs találat",
       "zaZapytom": "A(z) «",
+      "pokazanoDlia": "Találatok erre:",
       "nemaieNalashtuvanSprobuiteInshe": "» kifejezéshez nincs beállítás. Próbálj másik szót.",
       "bezpekaTaPerepryviazkaAkauntu": "Biztonság és fiók-újrakapcsolás",
       "pryviazkaGoogleAkauntuZmina": "Google-fiók kapcsolása, a profilba való bejelentkezéshez használt e-mail és jelszó módosítása",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pixelesítés:",
       "noviFonyZWikimedia": "Új hátterek a Wikimedia Commonsról",
       "bibliotekaZobrazhen": "Képtár",
+      "pleilystyFoto": "Fotólisták",
       "filtrNaiavnykhFonivZa": "Meglévő hátterek szűrése név szerint",
       "filtrNaiavnykhFonivZa2": "Meglévő hátterek szűrése név szerint...",
       "katehoriia": "Kategória:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Ez a böngésző nem kap értesítést bezárt oldalról"
     },
     "DecoratorModal": {
+      "skelet": "Szerkezet",
+      "nazhyvo": "Élő",
+      "onovyty": "Frissítés",
+      "elementZblyzka": "Az elem közelről",
+      "oryhinalNeZminiuietsia": "Az „Eredeti” nem módosítható. A szerkesztéshez válasszon sablont.",
       "kolirTekstu": "Szövegszín",
       "zminiuieKolirShryftuElementa": "Megváltoztatja az elem betűszínét",
       "kolirFonu": "Háttérszín",

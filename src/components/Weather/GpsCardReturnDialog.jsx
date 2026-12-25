@@ -23,7 +23,7 @@ const Dialog = styled.div`
 
 const Title = styled.h3`
   margin: 0 0 8px; font-size: 17px; display: flex; align-items: center; gap: 8px;
-  svg { color: #60cdff; }
+  svg { color: var(--brand-sky); }
 `;
 
 const Text = styled.p`margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: #c5c5c5;`;

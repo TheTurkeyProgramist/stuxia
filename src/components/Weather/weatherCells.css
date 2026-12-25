@@ -1,0 +1,318 @@
+/* Клітинки погодинних і добових карток. Їх на сторінці сотні, тому тут класи, а не styled-компоненти:
+   у замірах це найшвидший варіант і для першого рендера, і для оновлень.
+   Потроєний клас — там, де вкладені правила картки (.hourly-pager > div …) інакше перебили б його. */
+.wx-hour-feels.wx-hour-feels.wx-hour-feels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 8px;
+  text-align: center;
+}
+
+.wx-hour-time-badge {
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(0, 190, 255, 0.18);
+  border: 1px solid rgba(0, 190, 255, 0.45);
+}
+
+.wx-hour-temp {
+  font-size: 20px;
+  line-height: 1;
+  color: #ff9d3b;
+}
+
+.wx-hour-period.wx-hour-period.wx-hour-period {
+  flex-basis: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.wx-hour-row.wx-hour-row.wx-hour-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.wx-hour-time.wx-hour-time.wx-hour-time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.wx-hour-icon-row.wx-hour-icon-row.wx-hour-icon-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wx-hour-icon.wx-hour-icon.wx-hour-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.wx-hour-descr.wx-hour-descr.wx-hour-descr {
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wx-hour-grid.wx-hour-grid.wx-hour-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.wx-hour-cell.wx-hour-cell.wx-hour-cell {
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.wx-hour-temp-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: #ff9d3b;
+  white-space: nowrap;
+}
+
+.wx-sr-only.wx-sr-only.wx-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.wx-hour-feels-note {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.wx-hour-polar-night.wx-hour-polar-night.wx-hour-polar-night {
+  font-size: 10px;
+  color: #4da6ff;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wx-hour-polar-day.wx-hour-polar-day.wx-hour-polar-day {
+  font-size: 10px;
+  color: #ffd700;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wx-hour-cloud-note {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.wx-hour-percent {
+  font-size: 20px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.wx-hour-page.wx-hour-page.wx-hour-page {
+  flex: 0 0 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 6px;
+  scroll-snap-align: start;
+}
+
+.wx-day-sun-event.wx-day-sun-event.wx-day-sun-event {
+  display: block;
+  color: #ff9900;
+  font-weight: 600;
+  opacity: 1;
+  white-space: nowrap;
+}
+
+.wx-day-label {
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.wx-day-date {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+.wx-day-grid.wx-day-grid.wx-day-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px;
+}
+
+.wx-day-icon-row.wx-day-icon-row.wx-day-icon-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wx-day-icon.wx-day-icon.wx-day-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.wx-day-descr.wx-day-descr.wx-day-descr {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wx-day-feels-note {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
+.wx-day-polar-night.wx-day-polar-night.wx-day-polar-night {
+  flex-basis: 100%;
+  justify-content: center;
+  font-size: 10px;
+  color: #4da6ff;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wx-day-polar-day.wx-day-polar-day.wx-day-polar-day {
+  flex-basis: 100%;
+  justify-content: center;
+  font-size: 10px;
+  color: #ffd700;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wx-day-polar-end.wx-day-polar-end.wx-day-polar-end {
+  flex-basis: 100%;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--brand-ice);
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wx-table-tags.wx-table-tags.wx-table-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.wx-table-tag-past.wx-table-tag-past.wx-table-tag-past {
+  font-size: 9px;
+  background: rgba(120,120,120,0.3);
+  color: #bbb;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.wx-table-tag-birthday.wx-table-tag-birthday.wx-table-tag-birthday {
+  font-size: 9px;
+  background: rgba(224, 102, 255, 0.25);
+  color: #e066ff;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.wx-table-tag-holiday.wx-table-tag-holiday.wx-table-tag-holiday {
+  font-size: 9px;
+  background: rgba(255, 179, 108, 0.25);
+  color: var(--brand-amber);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.wx-table-date.wx-table-date.wx-table-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wx-table-weather.wx-table-weather.wx-table-weather {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.wx-table-temps.wx-table-temps.wx-table-temps {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.wx-table-day-temp.wx-table-day-temp.wx-table-day-temp {
+  background: rgba(255, 179, 108, 0.15);
+  border-radius: 6px;
+  padding: 2px 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #ff9d3b;
+}
+
+.wx-table-night-temp.wx-table-night-temp.wx-table-night-temp {
+  background: rgba(255, 20, 147, 0.12);
+  border-radius: 6px;
+  padding: 2px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ff3399;
+}
+
+.wx-table-wind-dir.wx-table-wind-dir.wx-table-wind-dir {
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.wx-table-wind.wx-table-wind.wx-table-wind {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: #0099ff;
+}

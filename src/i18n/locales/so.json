@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Qaababka",
+    "groupThemes": "Mawduucyo diyaar ah",
+    "groupStyle": "Maxaa la beddelayaa",
+    "ink": "Khad iyo warqad",
+    "inkHint": "Warqad jeexan, far gacmeed, khariidado hore",
+    "sakura": "Bambu iyo sakura",
+    "sakuraHint": "Bambu, ubaxyo iyo panda",
+    "locked": "«{{name}}» waa mawduuc diyaar ah oo aan la beddeli karin. Si aad wax uga beddesho, dooro qaab.",
+    "edit": "Ku beddel qaab",
+    "detach": "Ka saar mawduuca qaabka",
+    "volume": "Dhawaaqa badhamada mawduucyada",
+    "volumeHint": "Sharqanta warqadda, ama bambu iyo xadhkaha koto. 0% waa aamusnaan."
+  },
   "hero": {
     "language": "Luqadda",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Isbeddel la'aan",
       "dekoratyvnyiShablon1": "Qaabka qurxinta 1",
       "dekoratyvnyiShablon2": "Qaabka qurxinta 2",
+      "dekoratyvnyiShablon3": "Qaabka qurxinta 3",
       "kursorZobrazhennia": "sawirka cursor-ka",
       "rozmirKursora": "cabbirka cursor-ka",
       "zvukNatyskanniaBilsheNe": "codka gujinta (mar dambe ma shaqeeyo)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Halkan ku beddel ama guji magac si aad ugu gudubto qaybtiisa.",
       "nichohoNeZnaideno": "Waxba lama helin",
       "zaZapytom": "Ee «",
+      "pokazanoDlia": "Natiijooyinka",
       "nemaieNalashtuvanSprobuiteInshe": "» ma jiraan dejimo. Isku day eray kale.",
       "bezpekaTaPerepryviazkaAkauntu": "Amniga iyo dib u xiriirinta akoonka",
       "pryviazkaGoogleAkauntuZmina": "Ku xirista akoonka Google, beddelidda iimaylka iyo erayga sirta ah ee lagu soo galo profile-ka",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pixel:",
       "noviFonyZWikimedia": "Asallo cusub oo Wikimedia Commons",
       "bibliotekaZobrazhen": "Maktabadda sawirrada",
+      "pleilystyFoto": "Liisaska sawirrada",
       "filtrNaiavnykhFonivZa": "Ku shaandhee asallada jira magaca",
       "filtrNaiavnykhFonivZa2": "Ku shaandhee asallada jira magaca...",
       "katehoriia": "Qayb:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Biraawsarkan ma helo ogeysiisyo bog xiran"
     },
     "DecoratorModal": {
+      "skelet": "Qaab-dhismeed",
+      "nazhyvo": "Toos",
+      "onovyty": "Cusboonaysii",
+      "elementZblyzka": "Curiyaha oo dhow",
+      "oryhinalNeZminiuietsia": "«Asalka» lama beddeli karo. Si aad wax uga beddesho, dooro qaab.",
       "kolirTekstu": "Midabka qoraalka",
       "zminiuieKolirShryftuElementa": "Wuxuu beddelaa midabka farta curiyaha",
       "kolirFonu": "Midabka asalka",

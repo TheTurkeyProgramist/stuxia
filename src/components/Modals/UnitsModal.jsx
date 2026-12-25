@@ -14,6 +14,7 @@ import {
 } from "../../utils/units.js";
 
 import i18n from "../../i18n/i18n.js";
+import { DialogHeading, WrapRow10 } from "../shared/Layout.jsx";
 const GROUP_META = {
   temp: { icon: <FaThermometerHalf />, color: "#ffb36c", example: (f) => f.temp(20) },
   wind: { icon: <BiWind />, color: "#00b7ff", example: (f) => f.wind(5) },
@@ -165,7 +166,7 @@ const SystemButton = styled.button`
   color: inherit;
   transition: all 0.15s;
   &:hover {
-    border-color: #00eeff;
+    border-color: var(--brand-ice);
   }
   .icon {
     font-size: 20px;
@@ -243,7 +244,7 @@ const OptionButton = styled.button`
   font-weight: ${(p) => (p.$active ? 700 : 400)};
   transition: all 0.15s;
   &:hover {
-    border-color: #00eeff;
+    border-color: var(--brand-ice);
   }
 `;
 
@@ -315,7 +316,7 @@ const ResetButton = styled.button`
   font-size: 13px;
   border-radius: 8px;
   cursor: pointer;
-  border: 1px solid #ffb36c;
+  border: 1px solid var(--brand-amber);
   background: transparent;
   color: ${(p) => (p.$isDarkMode ? "#ffb36c" : "#333")};
 `;
@@ -348,7 +349,7 @@ const AllCardsToggle = styled.label`
   border: 1px solid ${(p) => (p.$active ? "#00eeff" : p.$isDarkMode ? "#444" : "#ccc")};
   background: ${(p) => (p.$active ? (p.$isDarkMode ? "rgba(0,238,255,0.12)" : "rgba(0,140,255,0.1)") : "transparent")};
   input {
-    accent-color: #00eeff;
+    accent-color: var(--brand-ice);
     width: 16px;
     height: 16px;
     margin: 0;
@@ -383,9 +384,9 @@ const UnitsModal = ({ units, onChange, onClose, isDarkMode, allCards = true, onT
         onClick={(e) => e.stopPropagation()}
       >
         <Header>
-          <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: "8px" }}>
+          <DialogHeading>
             <FaRulerHorizontal style={{ color: "#00eeff" }} /> {i18n.t("modals.UnitsModal.odynytsiVymiru")}
-          </h3>
+          </DialogHeading>
           <CloseButton onClick={onClose} aria-label={i18n.t("modals.UnitsModal.zakryty")}>
             <FaTimes />
           </CloseButton>
@@ -395,7 +396,7 @@ const UnitsModal = ({ units, onChange, onClose, isDarkMode, allCards = true, onT
           <ScopeRow>
             <SectionLabel>{i18n.t("modals.UnitsModal.systemaMir")}</SectionLabel>
             {onToggleAllCards && (
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+              <WrapRow10>
                 <span className="hint">
                   {allCards ? i18n.t("modals.UnitsModal.odynytsiOdnakoviDliaVsikh") : i18n.t("modals.UnitsModal.odynytsiDiiutLysheDlia")}
                 </span>
@@ -403,7 +404,7 @@ const UnitsModal = ({ units, onChange, onClose, isDarkMode, allCards = true, onT
                   <input type="checkbox" checked={allCards} onChange={(e) => onToggleAllCards(e.target.checked)} />
                   {i18n.t("modals.UnitsModal.dliaVsikhKartok")}
                 </AllCardsToggle>
-              </div>
+              </WrapRow10>
             )}
           </ScopeRow>
           <SystemRow>

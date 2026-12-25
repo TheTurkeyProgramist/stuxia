@@ -1,4 +1,18 @@
 {
+  "skins": {
+    "groupTemplates": "Szablony",
+    "groupThemes": "Gotowe motywy",
+    "groupStyle": "Co zmienić",
+    "ink": "Atrament i papier",
+    "inkHint": "Podarty papier, pismo odręczne, stare mapy",
+    "sakura": "Bambus i sakura",
+    "sakuraHint": "Bambus, płatki i panda",
+    "locked": "„{{name}}” to gotowy motyw i się nie zmienia. Aby edytować, wybierz szablon.",
+    "edit": "Edytuj w szablonie",
+    "detach": "Usuń motyw z szablonu",
+    "volume": "Dźwięki przycisków w motywach",
+    "volumeHint": "Szelest papieru albo bambus i struny koto. 0% to cisza."
+  },
   "hero": {
     "language": "Język",
     "slogan": {
@@ -854,6 +868,7 @@
       "bezZmin": "Bez zmian",
       "dekoratyvnyiShablon1": "Szablon dekoracyjny 1",
       "dekoratyvnyiShablon2": "Szablon dekoracyjny 2",
+      "dekoratyvnyiShablon3": "Szablon dekoracyjny 3",
       "kursorZobrazhennia": "obraz kursora",
       "rozmirKursora": "rozmiar kursora",
       "zvukNatyskanniaBilsheNe": "dźwięk kliknięcia (już nie działa)",
@@ -1003,6 +1018,7 @@
       "zminiuiteIkhProstoTut": ". Zmieniaj je tutaj albo kliknij nazwę, aby przejść do jej sekcji.",
       "nichohoNeZnaideno": "Nic nie znaleziono",
       "zaZapytom": "Dla zapytania «",
+      "pokazanoDlia": "Wyniki dla",
       "nemaieNalashtuvanSprobuiteInshe": "» nie ma ustawień. Spróbuj innego słowa.",
       "bezpekaTaPerepryviazkaAkauntu": "Bezpieczeństwo i ponowne powiązanie konta",
       "pryviazkaGoogleAkauntuZmina": "Powiązanie konta Google, zmiana e-maila i hasła do logowania w profilu",
@@ -3415,6 +3431,7 @@
       "pikselizatsiia": "Pikselizacja:",
       "noviFonyZWikimedia": "Nowe tła z Wikimedia Commons",
       "bibliotekaZobrazhen": "Biblioteka obrazów",
+      "pleilystyFoto": "Playlisty zdjęć",
       "filtrNaiavnykhFonivZa": "Filtruj istniejące tła po nazwie",
       "filtrNaiavnykhFonivZa2": "Filtruj istniejące tła po nazwie...",
       "katehoriia": "Kategoria:",
@@ -3662,6 +3679,11 @@
       "noPushHint": ". Ta przeglądarka nie otrzymuje powiadomień z zamkniętej strony"
     },
     "DecoratorModal": {
+      "skelet": "Struktura",
+      "nazhyvo": "Na żywo",
+      "onovyty": "Odśwież",
+      "elementZblyzka": "Element z bliska",
+      "oryhinalNeZminiuietsia": "„Oryginał” się nie zmienia. Aby edytować, wybierz szablon.",
       "kolirTekstu": "Kolor tekstu",
       "zminiuieKolirShryftuElementa": "Zmienia kolor czcionki elementu",
       "kolirFonu": "Kolor tła",

@@ -165,6 +165,8 @@ import {
 } from "../Header/useVisualFilters";
 import filterExampleImg from "../../media/backgrounds/scenes/mountains.webp";
 import { useDecorator } from "../Decorator/DecoratorContext.jsx";
+import DecoratorPresetPicker from "../Decorator/DecoratorPresetPicker.jsx";
+import SkinVolume from "../../skins/SkinVolume.jsx";
 import { useTutorial } from "../DominoTutorial/TutorialContext.jsx";
 import {
   isNewsFilterEnabled,
@@ -228,7 +230,7 @@ import { MUTE_SYNC_DAILY_LIMIT } from "../../utils/muteSync";
 import SyncUsageRing from "./SyncUsageRing.jsx";
 import { applySiteMirror, getSiteMirror } from "../../utils/siteMirror";
 import { getPref, setPref, removePref } from "../../utils/prefsStore.js";
-import { applySettingsSearch, clearSettingsSearch, getSearchWords } from "./settingsSearch";
+import { clearSettingsSearch, searchSettings, getSearchWords } from "./settingsSearch";
 import { OPEN_BG_MODAL_EVENT, OPEN_TIMEZONE_EVENT } from "../Hero/heroEvents.js";
 import { OPEN_HOLIDAY_PICKER_EVENT } from "../../utils/holidayPrefs.js";
 import { prefetchProps } from "../../utils/modalChunks.js";
@@ -257,6 +259,7 @@ import {
 import { readFontPack } from "../../utils/customFontImport";
 
 import i18n from "../../i18n/i18n.js";
+import { Row12, Row6 } from "../shared/Layout.jsx";
 // Підказка в картці «Мої пакети шрифтів»: готовий запит до Claude, щоб підібрати вільний шрифт
 const CLAUDE_FONT_PROMPT =
   () => (i18n.t("modals.UserSettingsModal.dopomozhyPidibratyVilnyiShryft"));
@@ -315,10 +318,12 @@ const appearScale = keyframes`
 
 // Кольори «Параметрів»: темна тема — типова, світла вмикається атрибутом на <body>
 // (меню режимів і діалоги рендеряться порталом у <body>, тож токени мають бути там)
+// Порожня функція робить стиль «динамічним» — інакше styled-components не перерахує його, коли вмикають готову тему
 const SettingsThemeTokens = createGlobalStyle`
+  ${() => ""}
   :root {
     --s-ink: 255,255,255;
-    --s-accent: #60cdff; --s-accent-rgb: 96,205,255; --s-accent-hover: #70d4ff;
+    --s-accent: var(--brand-sky); --s-accent-rgb: 96,205,255; --s-accent-hover: #70d4ff;
     --s-accent-soft: #bfe9ff; --s-on-accent: #000000;
     --s-bg: #1c1c1f; --s-bg-rgb: 28,28,31;
     --s-panel: #202024; --s-card: #27272a; --s-menu: #2a2a2e;
@@ -368,7 +373,7 @@ const ModalOverlay = styled.div.attrs({ "data-decorator-ignore": "true" })`
       padding-right: 2.5%;
     }
   `}
-  animation: ${(p) => (p.$isClosing ? fadeOut : fadeIn)} 0.25s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+  animation: ${(p) => (p.$isClosing ? fadeOut : fadeIn)} 0.25s var(--ease-win) forwards;
 `;
 
 const NestedModalPortal = styled.div.attrs({ "data-decorator-ignore": "true" })`
@@ -395,7 +400,7 @@ const ModalWindow = styled.div`
   box-shadow: 0 24px 60px rgba(0,0,0,0.7), 0 0 1px rgba(var(--s-ink),0.2);
   overflow: hidden;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  animation: ${(p) => (p.$isClosing ? fadeOut : fadeIn)} 0.25s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+  animation: ${(p) => (p.$isClosing ? fadeOut : fadeIn)} 0.25s var(--ease-win) forwards;
   /* Телефон: на весь екран — кожен піксель висоти йде під налаштування */
   @media (max-width: ${MOBILE_BP}px) {
     width: 100%; height: 100vh; height: 100dvh; max-height: none;
@@ -685,7 +690,7 @@ const MenuToggle = styled.button`
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     width: 34px; height: 34px; padding: 0; border-radius: 6px; cursor: pointer; font-size: 18px;
     color: var(--s-text); background: rgba(var(--s-ink),0.05); border: 1px solid rgba(var(--s-ink),0.12);
-    & > svg { transition: transform 0.42s cubic-bezier(0.4, 0, 0.2, 1); transform: rotate(${(p) => (p.$collapsed ? "180deg" : "0deg")}); }
+    & > svg { transition: transform 0.42s var(--ease-standard); transform: rotate(${(p) => (p.$collapsed ? "180deg" : "0deg")}); }
     &:focus-visible { outline: 2px solid rgba(var(--s-accent-rgb),0.6); outline-offset: 2px; }
   }
 `;
@@ -698,12 +703,12 @@ const MenuFold = styled.div`
     grid-template-rows: ${(p) => (p.$collapsed ? "0fr" : "1fr")};
     visibility: ${(p) => (p.$collapsed ? "hidden" : "visible")};
     margin: 0 -10px;
-    transition: grid-template-rows 0.42s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear ${(p) => (p.$collapsed ? "0.42s" : "0s")};
+    transition: grid-template-rows 0.42s var(--ease-standard), visibility 0s linear ${(p) => (p.$collapsed ? "0.42s" : "0s")};
     & > div {
       display: flex; flex-direction: column; gap: 5px; min-height: 0; min-width: 0; overflow: hidden; padding: 0 10px;
       opacity: ${(p) => (p.$collapsed ? 0 : 1)};
       transform: translateY(${(p) => (p.$collapsed ? "-10px" : "0")});
-      transition: opacity 0.32s ease, transform 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: opacity 0.32s ease, transform 0.42s var(--ease-standard);
     }
   }
 `;
@@ -919,75 +924,11 @@ const CardExpanded = styled(Card)`
   flex-direction: column; align-items: stretch; gap: 12px;
 `;
 
-// Декоратор: «Оригінал» і два шаблони — три мініатюри в ряд
-const DecoratorPresetRow = styled.div`
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
-  @media (max-width: ${MOBILE_BP}px) { gap: 6px; }
-`;
-const DecoratorPresetBtn = styled.button`
-  display: flex; flex-direction: column; gap: 6px; min-width: 0;
-  padding: 6px; border-radius: 10px; cursor: pointer; text-align: left;
-  background: ${(p) => (p.$active ? "rgba(var(--s-ink),0.08)" : "rgba(var(--s-ink),0.03)")};
-  border: 2px solid ${(p) => (p.$active ? "var(--s-accent)" : "rgba(var(--s-ink),0.1)")};
-  color: var(--s-text);
-  transition: border-color 0.15s ease, background 0.15s ease;
-  &:hover { border-color: ${(p) => (p.$active ? "var(--s-accent)" : "rgba(var(--s-ink),0.3)")}; }
-  &:focus-visible { outline: 2px solid var(--s-accent); outline-offset: 2px; }
-  svg { display: block; width: 100%; height: auto; border-radius: 6px; }
-`;
-const DecoratorPresetName = styled.span`
-  font-size: 12px; font-weight: 600; line-height: 1.25;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  @media (max-width: ${MOBILE_BP}px) { font-size: 11px; white-space: normal; }
-`;
-const DecoratorPresetMeta = styled.span`
-  font-size: 11px; color: var(--s-muted); margin-top: -4px;
-`;
-
-// Мініатюра сторінки: шапка, банер і три картки. accent — колір шаблону (без нього — оригінал)
-const DecoratorPresetThumb = ({ accent, rounded = 2, variant = 0 }) => {
-  const ink = (a) => `rgba(var(--s-ink),${a})`;
-  const tint = accent || ink(0.22);
-  return (
-    <svg viewBox="0 0 160 96" aria-hidden="true" focusable="false">
-      <rect width="160" height="96" fill="var(--s-bg)" />
-      <rect width="160" height="96" fill={accent || "transparent"} opacity={accent ? 0.08 : 0} />
-      <rect x="0" y="0" width="160" height="14" fill={accent ? tint : ink(0.1)} opacity={accent ? 0.85 : 1} />
-      <circle cx="9" cy="7" r="3" fill={accent ? "#fff" : ink(0.35)} opacity="0.9" />
-      <rect x="16" y="5" width="30" height="4" rx="2" fill={accent ? "#fff" : ink(0.3)} opacity="0.8" />
-      <rect
-        x="8" y="20" width="144" height="28" rx={rounded * 2}
-        fill={accent ? tint : ink(0.08)} opacity={accent ? (variant ? 0.35 : 0.22) : 1}
-      />
-      <rect x="16" y="28" width="56" height="5" rx="2.5" fill={accent || ink(0.35)} />
-      <rect x="16" y="37" width="36" height="4" rx="2" fill={ink(0.25)} />
-      {[0, 1, 2].map((i) => (
-        <g key={i}>
-          <rect
-            x={8 + i * 49} y="54" width="46" height="34" rx={rounded * 2}
-            fill={ink(0.06)}
-            stroke={accent ? tint : ink(0.14)} strokeWidth={accent ? 1.5 : 1}
-          />
-          <rect x={14 + i * 49} y="61" width={variant && i === 1 ? 20 : 28} height="4" rx="2" fill={accent && i === variant ? tint : ink(0.3)} />
-          <rect x={14 + i * 49} y="69" width="22" height="3" rx="1.5" fill={ink(0.2)} />
-          <rect x={14 + i * 49} y="76" width="16" height="6" rx={accent ? 3 : 1} fill={accent || ink(0.18)} opacity={accent ? 0.8 : 1} />
-        </g>
-      ))}
-    </svg>
-  );
-};
-
 // Режими Декоратора в «Параметрах»: вимкнено / перегляд змін / редагування кліком
 const DECORATOR_VIEW_OPTIONS = [
   { id: "off", get label() { return i18n.t("modals.UserSettingsModal.vymkneno"); }, get hint() { return i18n.t("modals.UserSettingsModal.saitBezZminDekoratora"); } },
   { id: "view", get label() { return i18n.t("modals.UserSettingsModal.perehliad"); }, get hint() { return i18n.t("modals.UserSettingsModal.zminyVydnoSaitPratsiuie"); } },
   { id: "edit", get label() { return i18n.t("modals.UserSettingsModal.redahuvannia"); }, get hint() { return i18n.t("modals.UserSettingsModal.klikPoElementuSaitu"); } },
-];
-
-const DECORATOR_PRESETS = [
-  { id: "original", get label() { return i18n.t("modals.UserSettingsModal.oryhinal"); }, get hint() { return i18n.t("modals.UserSettingsModal.bezZmin"); } },
-  { id: 0, get label() { return i18n.t("modals.UserSettingsModal.dekoratyvnyiShablon1"); }, accent: "#d946ef", rounded: 4, variant: 0 },
-  { id: 1, get label() { return i18n.t("modals.UserSettingsModal.dekoratyvnyiShablon2"); }, accent: "#f59e0b", rounded: 7, variant: 1 },
 ];
 
 // Журнал змін Декоратора: зрозумілі назви службових властивостей і без довжелезних data:-рядків
@@ -1206,7 +1147,7 @@ const RegexHelpToggle = styled.button`
 `;
 // Стрілка плавно повертається разом із розгортанням
 const RegexHelpChevron = styled.span`
-  display: flex; transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex; transition: transform 0.35s var(--ease-standard);
   transform: rotate(${(p) => (p.$open ? "180deg" : "0deg")});
 `;
 const RegexExample = styled.div`
@@ -1276,13 +1217,13 @@ const SwitchPill = styled.div`
   width: 40px; height: 20px; border-radius: 10px;
   background: ${(p) => (p.$checked ? "var(--s-accent)" : "rgba(var(--s-ink),0.1)")};
   border: 1px solid ${(p) => (p.$checked ? "var(--s-accent)" : "rgba(var(--s-ink),0.3)")};
-  position: relative; transition: all 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+  position: relative; transition: all 0.2s var(--ease-win);
   &::after {
     content: ""; position: absolute;
     top: 2px; left: ${(p) => (p.$checked ? "22px" : "2px")};
     width: 14px; height: 14px; border-radius: 50%;
     background: ${(p) => (p.$checked ? "var(--s-on-accent)" : "#ffffff")};
-    transition: all 0.2s cubic-bezier(0.1, 0.9, 0.2, 1);
+    transition: all 0.2s var(--ease-win);
   }
 `;
 
@@ -1325,7 +1266,7 @@ const NameInputStyled = styled(WinInput)`
   }}
 `;
 
-const WinButton = styled.button`
+const WinButton = styled.button.attrs({ "data-skin-btn": "" })`
   background: ${(p) => (p.$primary ? "var(--s-accent)" : p.$danger ? "rgba(196,43,28,0.15)" : "rgba(var(--s-ink),0.08)")};
   color: ${(p) => (p.$primary ? "var(--s-on-accent)" : p.$danger ? "var(--s-red)" : "var(--s-text)")};
   border: 1px solid ${(p) => (p.$primary ? "var(--s-accent)" : p.$danger ? "rgba(196,43,28,0.5)" : "rgba(var(--s-ink),0.12)")};
@@ -1456,7 +1397,7 @@ const ConfirmBox = styled.div`
   color: var(--s-text);
   box-shadow: 0 24px 60px rgba(0,0,0,0.7), 0 0 1px rgba(var(--s-ink),0.2);
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  animation: ${confirmPopIn} 0.22s cubic-bezier(0.165, 0.84, 0.44, 1) both;
+  animation: ${confirmPopIn} 0.22s var(--ease-quart) both;
   @media (prefers-reduced-motion: reduce) { animation: none; }
 `;
 const ConfirmHeader = styled.div`
@@ -1493,6 +1434,319 @@ const ConfirmDangerButton = styled(WinButton)`
   background: #c42b1c; border-color: #c42b1c; color: #ffffff;
   &:hover:not(:disabled) { background: #d83b2b; border-color: #d83b2b; }
   &:focus-visible { outline: 2px solid var(--s-red); outline-offset: 2px; }
+`;
+
+// &&& — сильніше за вкладені правила батьків (як раніше інлайн-стиль)
+const DialogText = styled.span`
+  &&& {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+`;
+const AccountStack = styled.div`
+  &&& {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 4px;
+  }
+`;
+const AccountRow = styled.div`
+  &&& {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+`;
+const EmailColumn = styled.div`
+  &&& {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+  }
+`;
+const FieldTitle = styled.span`
+  &&& {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--s-text);
+  }
+`;
+const EmailNote = styled.div`
+  border-top: 1px solid rgba(var(--s-ink),0.08);
+  padding-top: 10px;
+  font-size: 11px;
+  color: var(--s-muted);
+`;
+const EmailChangeBlock = styled.div`
+  &&& {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-top: 1px solid rgba(var(--s-ink),0.08);
+    padding-top: 10px;
+  }
+`;
+const SmallNote = styled.span`
+  &&& {
+    font-size: 11px;
+    color: var(--s-muted);
+  }
+`;
+const PasswordForm = styled.div`
+  &&& {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+  }
+`;
+const OptionStack = styled.div`
+  &&& {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+  }
+`;
+const CheckLabel = styled.label`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--s-text-2);
+  cursor: pointer;
+`;
+const AutoplayBlock = styled.div`
+  &&& {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+  }
+`;
+const ButtonsRow = styled.div`
+  &&& {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+`;
+const SettingStack = styled.div`
+  &&& {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+`;
+const SettingRow = styled.div`
+  &&& {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+`;
+const SettingLabel = styled.span`
+  &&& {
+    font-size: 13px;
+    color: var(--s-text);
+  }
+`;
+const ThemeRow = styled.div`
+  &&& {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+`;
+const ThemeActions = styled.div`
+  &&& {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+`;
+const ExperimentalBadge = styled.span`
+  &&& {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    vertical-align: middle;
+    color: #d946ef;
+    background: rgba(217,70,239,0.14);
+  }
+`;
+const ExperimentalNote = styled.div`
+  &&& {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--s-text-2);
+    background: rgba(217,70,239,0.07);
+    border: 1px solid rgba(217,70,239,0.22);
+  }
+`;
+const DecoratorModeRow = styled.div`
+  &&& {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+`;
+const GroupCaption = styled.div`
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--s-accent);
+  margin-top: 4px;
+`;
+const ChangeLogList = styled.div`
+  &&& {
+    max-height: 140px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+`;
+const ChangeLogRow = styled.div`
+  &&& {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(var(--s-ink),0.04);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+`;
+const ChangeLogEmpty = styled.span`
+  &&& {
+    font-size: 11px;
+    color: var(--s-muted);
+    font-style: italic;
+  }
+`;
+const PresetSaveRow = styled.div`
+  &&& {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+`;
+const SliderLabel = styled.span`
+  &&& {
+    font-size: 12px;
+    color: var(--s-muted);
+    min-width: 90px;
+  }
+`;
+const PlayerButtons = styled.div`
+  &&& {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+`;
+const EllipsisText = styled.span`
+  &&& {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+`;
+const TurkeyReadyRow = styled.div`
+  &&& {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+    color: var(--s-text);
+  }
+`;
+const TurkeyAbout = styled.details`
+  margin-top: 6px;
+  color: var(--s-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+`;
+const TurkeyAboutSummary = styled.summary`
+  cursor: pointer;
+  color: var(--s-accent);
+  font-weight: 600;
+`;
+const LibraryTabs = styled.div`
+  &&& {
+    display: flex;
+    gap: 4px;
+    padding: 4px 0;
+  }
+`;
+const TrackSearchRow = styled.div`
+  &&& {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+`;
+const TrackIconBox = styled.div`
+  &&& {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+`;
+const LicenseNote = styled.div`
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--s-text-dim, rgba(255,255,255,0.55));
+`;
+const TrackCoverBox = styled.div`
+  &&& {
+    width: 28px;
+    height: 28px;
+    background: rgba(var(--s-accent-rgb),0.1);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+`;
+const TrackNumberBox = styled.div`
+  &&& {
+    width: 28px;
+    height: 28px;
+    background: rgba(var(--s-ink),0.04);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 `;
 
 const ResetConfirmDialog = ({ onConfirm, onCancel, loading }) => {
@@ -1541,12 +1795,12 @@ const ResetConfirmDialog = ({ onConfirm, onCancel, loading }) => {
         {packCount > 0 && (
           <ConfirmNote>
             <FiDownload aria-hidden="true" />
-            <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
+            <DialogText>
               {i18n.t("modals.UserSettingsModal.langPacksBackup", { n: packCount })}
               <WinButton type="button" onClick={downloadAllPacks} disabled={loading}>
                 {i18n.t("modals.UserSettingsModal.langPacksDownload")}
               </WinButton>
-            </span>
+            </DialogText>
           </ConfirmNote>
         )}
         <ConfirmActions>
@@ -1619,7 +1873,7 @@ const LevelMenuBox = styled.div.attrs({ "data-decorator-ignore": "true" })`
   border: 1px solid rgba(var(--s-ink),0.12);
   box-shadow: 0 16px 40px rgba(0,0,0,0.6), 0 0 1px rgba(var(--s-ink),0.2);
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  animation: ${confirmPopIn} 0.16s cubic-bezier(0.165, 0.84, 0.44, 1) both;
+  animation: ${confirmPopIn} 0.16s var(--ease-quart) both;
   @media (prefers-reduced-motion: reduce) { animation: none; }
 `;
 const LevelMenuHead = styled.div`
@@ -2069,6 +2323,11 @@ const UserSettingsModal = ({
     activePreset = 0,
     switchPreset = () => {},
     showOriginal = false,
+    skin = "",
+    setSkin = () => {},
+    look = "",
+    setTemplateSkin = () => {},
+    templateForSkin = () => 0,
     setShowOriginal = () => {},
     presetChangeCounts = [],
   } = useDecorator();
@@ -3275,9 +3534,9 @@ const UserSettingsModal = ({
     }
     let frame = 0;
     const run = () => {
-      const next = applySettingsSearch(root, searchWords);
+      const next = searchSettings(root, searchWords);
       setSearchStats((prev) =>
-        prev.total === next.total && JSON.stringify(prev.counts) === JSON.stringify(next.counts) ? prev : next,
+        prev.total === next.total && prev.corrected === next.corrected && JSON.stringify(prev.counts) === JSON.stringify(next.counts) ? prev : next,
       );
     };
     run();
@@ -3597,6 +3856,11 @@ const UserSettingsModal = ({
             >
               {isSearching && searchStats.total > 0 && (
                 <SearchNote>
+                  {searchStats.corrected && (
+                    <>
+                      {i18n.t("modals.UserSettingsModal.pokazanoDlia")} «<strong>{searchStats.corrected}</strong>».{" "}
+                    </>
+                  )}
                   {i18n.t("modals.UserSettingsModal.znaideno")} <strong>{searchStats.total}</strong> {pluralResults(searchStats.total)}{i18n.t("modals.UserSettingsModal.zminiuiteIkhProstoTut")}
                 </SearchNote>
               )}
@@ -3623,11 +3887,11 @@ const UserSettingsModal = ({
                         <CardDescription>{i18n.t("modals.UserSettingsModal.zminaPryviazanohoGoogleAkauntu")}</CardDescription>
                       </CardInfo>
                     </CardLeft>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "4px" }}>
+                    <AccountStack>
                       {/* Google Binding */}
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "8px" }}>
-                        <div style={{ display: "flex", flexDirection: "column", minWidth: 0, maxWidth: "100%" }}>
-                          <span style={{ fontSize: "13px", fontWeight: "600", color: "var(--s-text)" }}>{i18n.t("modals.UserSettingsModal.googleAkaunt")}</span>
+                      <AccountRow>
+                        <EmailColumn>
+                          <FieldTitle>{i18n.t("modals.UserSettingsModal.googleAkaunt")}</FieldTitle>
                           <span style={{ fontSize: "11px", color: isLinkedGoogle ? "var(--s-accent)" : "var(--s-muted)", display: "flex", minWidth: 0 }}>
                             {!hasFirebaseSession
                               ? i18n.t("modals.UserSettingsModal.khmarnyiAkauntNeaktyvnyiUviidit")
@@ -3639,7 +3903,7 @@ const UserSettingsModal = ({
                                 </>
                               ) : i18n.t("modals.UserSettingsModal.nePryviazano")}
                           </span>
-                        </div>
+                        </EmailColumn>
                         <div style={{ display: "flex", gap: "6px" }}>
                           <WinButton type="button" onClick={handleRelinkGoogle} disabled={!hasFirebaseSession}>
                             {!isLinkedGoogle ? i18n.t("modals.UserSettingsModal.pryviazatyGoogle") : providerIds.length > 1 ? i18n.t("modals.UserSettingsModal.perepryviazatyGoogle") : i18n.t("modals.UserSettingsModal.pidtverdytyGoogle")}
@@ -3650,21 +3914,21 @@ const UserSettingsModal = ({
                             </WinButton>
                           )}
                         </div>
-                      </div>
+                      </AccountRow>
 
                       {/* Email Re-binding */}
                       {!hasPasswordProvider ? (
-                        <div style={{ borderTop: "1px solid rgba(var(--s-ink),0.08)", paddingTop: "10px", fontSize: "11px", color: "var(--s-muted)" }}>
+                        <EmailNote>
                           {hasFirebaseSession
                             ? i18n.t("modals.UserSettingsModal.poshtaTsohoProfiliuKeruietsia2")
                             : i18n.t("modals.UserSettingsModal.shchobZminytyPoshtuVyidit")}
-                        </div>
+                        </EmailNote>
                       ) : (
-                      <div style={{ display: "flex", flexDirection: "column", gap: "6px", borderTop: "1px solid rgba(var(--s-ink),0.08)", paddingTop: "10px" }}>
-                        <span style={{ fontSize: "13px", fontWeight: "600", color: "var(--s-text)" }}>{i18n.t("modals.UserSettingsModal.zminaPryviazanoiPoshty")}</span>
-                        <span style={{ fontSize: "11px", color: "var(--s-muted)" }}>
+                      <EmailChangeBlock>
+                        <FieldTitle>{i18n.t("modals.UserSettingsModal.zminaPryviazanoiPoshty")}</FieldTitle>
+                        <SmallNote>
                           {i18n.t("modals.UserSettingsModal.naNovuPoshtuBude")}
-                        </span>
+                        </SmallNote>
                         <div style={{ display: "flex", gap: "8px" }}>
                           <WinInput
                             type="email"
@@ -3678,9 +3942,9 @@ const UserSettingsModal = ({
                           </WinButton>
                         </div>
                         {relinkStatus && <StatusLine text={relinkStatus} />}
-                      </div>
+                      </EmailChangeBlock>
                       )}
-                    </div>
+                    </AccountStack>
                   </CardExpanded>
 
                   {/* Password Change */}
@@ -3693,7 +3957,7 @@ const UserSettingsModal = ({
                           <CardDescription>{i18n.t("modals.UserSettingsModal.vveditNovyiParolDlia")}</CardDescription>
                         </CardInfo>
                       </CardLeft>
-                      <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "4px" }}>
+                      <PasswordForm>
                         <WinInput type="password" placeholder={i18n.t("modals.UserSettingsModal.novyiParol")} value={formData.newPassword}
                           onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })} />
                         {formData.newPassword && (
@@ -3704,7 +3968,7 @@ const UserSettingsModal = ({
                         )}
                         <WinInput type="password" placeholder={i18n.t("modals.UserSettingsModal.pidtverditNovyiParol")} value={formData.confirmPassword}
                           onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })} />
-                      </div>
+                      </PasswordForm>
                     </CardExpanded>
                   )}
 
@@ -3719,8 +3983,8 @@ const UserSettingsModal = ({
                         </CardDescription>
                       </CardInfo>
                     </CardLeft>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "4px" }}>
-                      <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12px", color: "var(--s-text-2)", cursor: "pointer" }}>
+                    <OptionStack>
+                      <CheckLabel>
                         <input
                           type="checkbox"
                           checked={deleteWipeDevice}
@@ -3728,7 +3992,7 @@ const UserSettingsModal = ({
                           disabled={deleteLoading}
                         />
                         {i18n.t("modals.UserSettingsModal.takozhOchystytyTseiPrystrii")}
-                      </label>
+                      </CheckLabel>
                       <div>
                         <WinButton
                           type="button"
@@ -3740,12 +4004,12 @@ const UserSettingsModal = ({
                         </WinButton>
                       </div>
                       {!hasFirebaseSession && (
-                        <span style={{ fontSize: "11px", color: "var(--s-muted)" }}>
+                        <SmallNote>
                           {i18n.t("modals.UserSettingsModal.khmarnyiAkauntNeaktyvnyiVyidit3")}
-                        </span>
+                        </SmallNote>
                       )}
                       {deleteStatus && <StatusLine text={deleteStatus} />}
-                    </div>
+                    </OptionStack>
                   </CardExpanded>
                 </CardGroup>
               )}
@@ -3992,13 +4256,13 @@ const UserSettingsModal = ({
                         </CardDescription>
                       </CardInfo>
                     </CardLeft>
-                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px", marginTop: "4px" }}>
+                    <AutoplayBlock>
                       <TabAutoplayControl
                         value={tabAutoplay}
                         accent="#60cdff"
                         onChange={(value) => setPref(TAB_AUTOPLAY_KEY, serializeTabAutoplay(value))}
                       />
-                    </div>
+                    </AutoplayBlock>
                   </CardExpanded>
 
                   {/* Стиль ліній графіків — одразу для всіх карток погоди */}
@@ -4012,7 +4276,7 @@ const UserSettingsModal = ({
                         </CardDescription>
                       </CardInfo>
                     </CardLeft>
-                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "4px" }}>
+                    <ButtonsRow>
                       {[
                         { key: "hourly", label: i18n.t("modals.UserSettingsModal.pohodynnyiHrafik") },
                         { key: "daily", label: i18n.t("modals.UserSettingsModal.hrafikNa16Dniv") },
@@ -4026,7 +4290,7 @@ const UserSettingsModal = ({
                           {label}
                         </WinButton>
                       ))}
-                    </div>
+                    </ButtonsRow>
                   </CardExpanded>
 
                   {/* AntiHeader Tips Toggle — тимчасово приховано
@@ -4224,27 +4488,27 @@ const UserSettingsModal = ({
                         <CardDescription>{i18n.t("modals.UserSettingsModal.skydaietsiaPisliaPerezavantazhenniaStori")}</CardDescription>
                       </CardInfo>
                     </CardLeft>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "4px" }}>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                        <span style={{ fontSize: "13px", color: "var(--s-text)" }}>{i18n.t("modals.UserSettingsModal.poHoryzontaliLivoPravo")}</span>
+                    <SettingStack>
+                      <SettingRow>
+                        <SettingLabel>{i18n.t("modals.UserSettingsModal.poHoryzontaliLivoPravo")}</SettingLabel>
                         <ToggleWrapper onClick={() => setMirrorX(!mirrorX)}>
                           <ToggleStatusLabel $checked={mirrorX}>{mirrorX ? i18n.t("modals.UserSettingsModal.uvimknuto") : i18n.t("modals.UserSettingsModal.vymknuto")}</ToggleStatusLabel>
                           <SwitchPill $checked={mirrorX} />
                         </ToggleWrapper>
-                      </div>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                        <span style={{ fontSize: "13px", color: "var(--s-text)" }}>{i18n.t("modals.UserSettingsModal.poVertykaliVerkhNyz")}</span>
+                      </SettingRow>
+                      <SettingRow>
+                        <SettingLabel>{i18n.t("modals.UserSettingsModal.poVertykaliVerkhNyz")}</SettingLabel>
                         <ToggleWrapper onClick={() => setMirrorY(!mirrorY)}>
                           <ToggleStatusLabel $checked={mirrorY}>{mirrorY ? i18n.t("modals.UserSettingsModal.uvimknuto") : i18n.t("modals.UserSettingsModal.vymknuto")}</ToggleStatusLabel>
                           <SwitchPill $checked={mirrorY} />
                         </ToggleWrapper>
-                      </div>
+                      </SettingRow>
                       {(mirrorX || mirrorY) && (
                         <WinButton $danger style={{ alignSelf: "flex-start", marginTop: "4px" }} onClick={() => { setMirrorX(false); setMirrorY(false); }}>
                           {i18n.t("modals.UserSettingsModal.skynutyDzerkalnist")}
                         </WinButton>
                       )}
-                    </div>
+                    </SettingStack>
                   </CardExpanded>
                 </CardGroup>
               )}
@@ -4261,14 +4525,14 @@ const UserSettingsModal = ({
 
                     return (
                       <CardExpanded level="medium" key={sec.key}>
-                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
+                        <ThemeRow>
                           <CardLeft>
                             <CardIconBox $color={SECTION_COLORS[sec.key] || "#94a3b8"}>{SECTION_ICONS[sec.key] || <FiGrid />}</CardIconBox>
                             <CardInfo>
                               <CardTitle>{sec.label}</CardTitle>
                             </CardInfo>
                           </CardLeft>
-                          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                          <Row6>
                             {/* Theme Toggle */}
                             <IconBtn onClick={() => onToggleSectionTheme(sec.key)} title={i18n.t("modals.UserSettingsModal.zminytyTemuSektsii")}>
                               {isDarkTheme ? <BsMoonStarsFill style={{ fontSize: "13px" }} /> : <FaSunIcon style={{ fontSize: "13px", color: "#ffb36c" }} />}
@@ -4294,17 +4558,17 @@ const UserSettingsModal = ({
                                 </IconBtn>
                               </>
                             )}
-                          </div>
-                        </div>
+                          </Row6>
+                        </ThemeRow>
                       </CardExpanded>
                     );
                   })}
 
-                  <div data-level="medium" style={{ display: "flex", gap: "10px", marginTop: "8px" }}>
+                  <ThemeActions data-level="medium">
                     <WinButton onClick={onResetSectionThemes} style={{ flex: 1 }}>
                       {i18n.t("modals.UserSettingsModal.skynutyTemySektsii")}
                     </WinButton>
-                  </div>
+                  </ThemeActions>
 
                   <SubSectionTitle><FiGlobe /> {i18n.t("modals.UserSettingsModal.novyny")}</SubSectionTitle>
 
@@ -4377,7 +4641,7 @@ const UserSettingsModal = ({
                           const mode = newsFilterModes[key] || "hide";
                           return (
                             <FilterRow key={key}>
-                              <span style={{ fontSize: "13px", color: "var(--s-text)" }}>{label}</span>
+                              <SettingLabel>{label}</SettingLabel>
                               <Segmented role="radiogroup" aria-label={label}>
                                 <SegmentBtn
                                   type="button"
@@ -4974,7 +5238,7 @@ const UserSettingsModal = ({
                         <CardDescription>{i18n.t("modals.UserSettingsModal.optymizatsiiaShvydkostiZapuskuTa")}</CardDescription>
                       </CardInfo>
                     </CardLeft>
-                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginTop: "4px" }}>
+                    <ButtonsRow>
                       {[
                         { key: "eager", label: i18n.t("modals.UserSettingsModal.povnyi"), desc: i18n.t("modals.UserSettingsModal.zavantazhuieVseVidrazuPry") },
                         { key: "delayed", label: i18n.t("modals.UserSettingsModal.optymalnyi"), desc: i18n.t("modals.UserSettingsModal.zavantazhuieVazhkiModuliCherez") },
@@ -4992,7 +5256,7 @@ const UserSettingsModal = ({
                           {label}
                         </WinButton>
                       ))}
-                    </div>
+                    </ButtonsRow>
                   </CardExpanded>
 
                   {/* Decorator Mode. data-decorator-ignore — щоб кліки по цій картці не перехоплював сам Декоратор */}
@@ -5002,22 +5266,11 @@ const UserSettingsModal = ({
                       <CardInfo>
                         <CardTitle>
                           {i18n.t("modals.UserSettingsModal.rezhymDekoratoraCssRedaktor")}{" "}
-                          <span
+                          <ExperimentalBadge
                             title={i18n.t("modals.UserSettingsModal.eksperymentalnaFunktsiia")}
-                            style={{
-                              display: "inline-block",
-                              marginLeft: "6px",
-                              padding: "1px 8px",
-                              borderRadius: "999px",
-                              fontSize: "11px",
-                              fontWeight: 600,
-                              verticalAlign: "middle",
-                              color: "#d946ef",
-                              background: "rgba(217,70,239,0.14)",
-                            }}
                           >
                             {i18n.t("modals.UserSettingsModal.eksperymentalno")}
-                          </span>
+                          </ExperimentalBadge>
                         </CardTitle>
                         <CardDescription>
                           {viewMode === "edit"
@@ -5028,31 +5281,19 @@ const UserSettingsModal = ({
                         </CardDescription>
                       </CardInfo>
                     </CardLeft>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "4px" }}>
+                    <SettingStack>
                       {/* М'яке попередження: Декоратор прив'язується до будови сторінки, а вона з оновленнями змінюється */}
-                      <div
+                      <ExperimentalNote
                         role="note"
-                        style={{
-                          display: "flex",
-                          gap: "10px",
-                          alignItems: "flex-start",
-                          padding: "10px 12px",
-                          borderRadius: "8px",
-                          fontSize: "12.5px",
-                          lineHeight: 1.5,
-                          color: "var(--s-text-2)",
-                          background: "rgba(217,70,239,0.07)",
-                          border: "1px solid rgba(217,70,239,0.22)",
-                        }}
                       >
                         <MdScience aria-hidden="true" style={{ fontSize: "17px", flexShrink: 0, color: "#d946ef" }} />
                         <span>
                           {i18n.t("modals.UserSettingsModal.dekoratorPokyShchoEksperymentalnyi")}
                         </span>
-                      </div>
+                      </ExperimentalNote>
 
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
-                        <span style={{ fontSize: "13px", color: "var(--s-text)" }}>{i18n.t("modals.UserSettingsModal.rezhymDekoratora")}</span>
+                      <DecoratorModeRow>
+                        <SettingLabel>{i18n.t("modals.UserSettingsModal.rezhymDekoratora")}</SettingLabel>
                         <Segmented role="radiogroup" aria-label={i18n.t("modals.UserSettingsModal.rezhymDekoratora")}>
                           {DECORATOR_VIEW_OPTIONS.map((option) => {
                             const active = viewMode === option.id;
@@ -5072,65 +5313,58 @@ const UserSettingsModal = ({
                             );
                           })}
                         </Segmented>
-                      </div>
+                      </DecoratorModeRow>
 
                       {viewMode !== "off" && (
                         <>
-                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                            <span style={{ fontSize: "13px", color: "var(--s-text)" }}>{i18n.t("modals.UserSettingsModal.zberihatyZminyPisliaOnovlennia")}</span>
+                          <SettingRow>
+                            <SettingLabel>{i18n.t("modals.UserSettingsModal.zberihatyZminyPisliaOnovlennia")}</SettingLabel>
                             <ToggleWrapper onClick={() => setIsPersistent(!isPersistent)}>
                               <ToggleStatusLabel $checked={isPersistent}>{isPersistent ? i18n.t("modals.UserSettingsModal.uvimknuto") : i18n.t("modals.UserSettingsModal.vymknuto")}</ToggleStatusLabel>
                               <SwitchPill $checked={isPersistent} />
                             </ToggleWrapper>
-                          </div>
+                          </SettingRow>
 
-                          <div style={{ fontSize: "12px", fontWeight: "600", color: "var(--s-accent)", marginTop: "4px" }}>
+                          <GroupCaption>
                             {i18n.t("modals.UserSettingsModal.vyhliadSaituKozhenShablon")}
-                          </div>
-                          <DecoratorPresetRow role="radiogroup" aria-label={i18n.t("modals.UserSettingsModal.vyhliadSaituVDekoratori")}>
-                            {DECORATOR_PRESETS.map((preset) => {
-                              const isOriginal = preset.id === "original";
-                              const active = isOriginal ? showOriginal : !showOriginal && activePreset === preset.id;
-                              const count = isOriginal ? 0 : presetChangeCounts[preset.id] || 0;
-                              return (
-                                <DecoratorPresetBtn
-                                  key={preset.id}
-                                  type="button"
-                                  role="radio"
-                                  aria-checked={active}
-                                  $active={active}
-                                  onClick={() => (isOriginal ? setShowOriginal(true) : switchPreset(preset.id))}
-                                >
-                                  <DecoratorPresetThumb accent={preset.accent} rounded={preset.rounded} variant={preset.variant} />
-                                  <DecoratorPresetName title={preset.label}>{preset.label}</DecoratorPresetName>
-                                  <DecoratorPresetMeta>
-                                    {isOriginal ? preset.hint : count ? i18n.t("modals.UserSettingsModal.zmin", { count: count }) : i18n.t("modals.UserSettingsModal.porozhnii")}
-                                  </DecoratorPresetMeta>
-                                </DecoratorPresetBtn>
-                              );
-                            })}
-                          </DecoratorPresetRow>
-                          {showOriginal && (
-                            <span style={{ fontSize: "11px", color: "var(--s-muted)" }}>
+                          </GroupCaption>
+                          <DecoratorPresetPicker
+                            activePreset={activePreset}
+                            showOriginal={showOriginal}
+                            counts={presetChangeCounts}
+                            onOriginal={() => setShowOriginal(true)}
+                            onPreset={switchPreset}
+                            skin={skin}
+                            onSkin={setSkin}
+                            onEditSkin={(id) => {
+                              const index = templateForSkin(id);
+                              setTemplateSkin(index, id);
+                              switchPreset(index);
+                              setViewMode("edit");
+                            }}
+                          />
+                          {look && <SkinVolume />}
+                          {showOriginal && !skin && (
+                            <SmallNote>
                               {i18n.t("modals.UserSettingsModal.zarazVydnoSaitBez")}
-                            </span>
+                            </SmallNote>
                           )}
 
-                          <div style={{ fontSize: "12px", fontWeight: "600", color: "var(--s-accent)", marginTop: "4px" }}>
+                          <GroupCaption>
                             {i18n.t("modals.UserSettingsModal.zhurnalZmin")}{changeLog.length})
-                          </div>
+                          </GroupCaption>
 
                           {changeLog.length > 0 ? (
-                            <div style={{ maxHeight: "140px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "4px" }}>
+                            <ChangeLogList>
                               {changeLog.map((log) => (
-                                <div key={log.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(var(--s-ink),0.04)", padding: "4px 8px", borderRadius: "4px", fontSize: "11px" }}>
+                                <ChangeLogRow key={log.id}>
                                   <span><b style={{ color: "var(--s-accent)" }}>{log.tagName}</b> {DECORATOR_LOG_LABELS[log.property] || log.property}: {formatDecoratorLogValue(log.newValue)}</span>
                                   <WinButton style={{ padding: "2px 6px", fontSize: "10px" }} onClick={() => undoChange(log.id)}>{i18n.t("modals.UserSettingsModal.vidminyty")}</WinButton>
-                                </div>
+                                </ChangeLogRow>
                               ))}
-                            </div>
+                            </ChangeLogList>
                           ) : (
-                            <span style={{ fontSize: "11px", color: "var(--s-muted)", fontStyle: "italic" }}>{i18n.t("modals.UserSettingsModal.zminShcheNemaie")}</span>
+                            <ChangeLogEmpty>{i18n.t("modals.UserSettingsModal.zminShcheNemaie")}</ChangeLogEmpty>
                           )}
 
                           {decorItems.length > 0 && (
@@ -5146,7 +5380,7 @@ const UserSettingsModal = ({
                           )}
                         </>
                       )}
-                    </div>
+                    </SettingStack>
                   </CardExpanded>
 
                   <SubSectionTitle><FiDownload /> {i18n.t("modals.UserSettingsModal.zastosunkyStykhii")}</SubSectionTitle>
@@ -5529,7 +5763,7 @@ const UserSettingsModal = ({
                       ))}
                     </PresetGrid>
 
-                    <div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
+                    <PresetSaveRow>
                       <WinInput
                         placeholder={customPresets.length >= MAX_CUSTOM_PRESETS ? i18n.t("modals.UserSettingsModal.dosiahnutoLimitVydalitPreset") : i18n.t("modals.UserSettingsModal.nazvaNovohoPreseta")}
                         value={newPresetName}
@@ -5548,7 +5782,7 @@ const UserSettingsModal = ({
                       >
                         {i18n.t("modals.UserSettingsModal.zberehty")}
                       </WinButton>
-                    </div>
+                    </PresetSaveRow>
                   </CardExpanded>
 
                   <WinButton $danger onClick={onResetFilters} style={{ alignSelf: "flex-start", marginTop: "4px" }}>
@@ -5581,6 +5815,18 @@ const UserSettingsModal = ({
                     </CardControl>
                   </Card>
 
+                  {/* Звуки тем живуть окремо від музики: працюють і тоді, коли її вимкнено */}
+                  <CardExpanded>
+                    <CardLeft>
+                      <CardIconBox $color="#c08a4a"><FiVolume2 /></CardIconBox>
+                      <CardInfo>
+                        <CardTitle>{i18n.t("skins.volume")}</CardTitle>
+                        <CardDescription>{i18n.t("skins.volumeHint")}</CardDescription>
+                      </CardInfo>
+                    </CardLeft>
+                    <SkinVolume />
+                  </CardExpanded>
+
                   <MusicSettingsWrap $off={!bgMusicEnabled}>
                     {/* Volume + Speed + Mode */}
                     <CardExpanded>
@@ -5591,23 +5837,23 @@ const UserSettingsModal = ({
                           <CardDescription>{i18n.t("modals.UserSettingsModal.nalashtuvanniaVidtvorenniaFonuTa")}</CardDescription>
                         </CardInfo>
                       </CardLeft>
-                      <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "4px" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                          <span style={{ fontSize: "12px", color: "var(--s-muted)", minWidth: "90px" }}>{i18n.t("modals.UserSettingsModal.huchnist")} {Math.round(bgMusicVolume * 100)}%</span>
+                      <AccountStack>
+                        <Row12>
+                          <SliderLabel>{i18n.t("modals.UserSettingsModal.huchnist")} {Math.round(bgMusicVolume * 100)}%</SliderLabel>
                           <ProgressBar type="range" min="0" max="1" step="0.01" value={bgMusicVolume}
                             onChange={(e) => setBgMusicVolume(parseFloat(e.target.value))} style={{ flex: 1 }} />
-                        </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                          <span style={{ fontSize: "12px", color: "var(--s-muted)", minWidth: "90px" }}>{i18n.t("modals.UserSettingsModal.shvydkist")} {bgMusicSpeed}x</span>
+                        </Row12>
+                        <Row12>
+                          <SliderLabel>{i18n.t("modals.UserSettingsModal.shvydkist")} {bgMusicSpeed}x</SliderLabel>
                           <ProgressBar type="range" min="0.5" max="2" step="0.05" value={bgMusicSpeed}
                             onChange={(e) => applySpeedChange(parseFloat(e.target.value))} style={{ flex: 1 }} />
-                        </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                          <span style={{ fontSize: "12px", color: "var(--s-muted)", minWidth: "90px" }}>{i18n.t("modals.UserSettingsModal.huchnistSfx")} {Math.round(sfxVolume * 100)}%</span>
+                        </Row12>
+                        <Row12>
+                          <SliderLabel>{i18n.t("modals.UserSettingsModal.huchnistSfx")} {Math.round(sfxVolume * 100)}%</SliderLabel>
                           <ProgressBar type="range" min="0" max="1" step="0.01" value={sfxVolume}
                             onChange={(e) => setSfxVolume(parseFloat(e.target.value))} style={{ flex: 1 }} />
-                        </div>
-                      </div>
+                        </Row12>
+                      </AccountStack>
                     </CardExpanded>
 
                     {/* Seek bar + mode */}
@@ -5619,9 +5865,9 @@ const UserSettingsModal = ({
                           <CardDescription>{i18n.t("modals.UserSettingsModal.pozytsiia")} {formatTime(currentTime)} / {formatTime(duration)}</CardDescription>
                         </CardInfo>
                       </CardLeft>
-                      <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "4px" }}>
+                      <SettingStack>
                         <ProgressBar type="range" min="0" max={duration || 100} step="0.1" value={currentTime} onChange={seek} />
-                        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                        <PlayerButtons>
                           {["loop", "order"].map((m) => (
                             <WinButton key={m} onClick={() => setBgMusicMode(m)}
                               style={{ background: bgMusicMode === m ? "rgba(var(--s-accent-rgb),0.15)" : undefined, borderColor: bgMusicMode === m ? "var(--s-accent)" : undefined }}>
@@ -5648,7 +5894,7 @@ const UserSettingsModal = ({
                           {canEncodeTurkey() && (
                             <WinButton onClick={() => (turkeyCoverFile ? setTurkeyCoverFile(null) : turkeyCoverInputRef.current?.click())}
                               style={{ borderColor: turkeyCoverFile ? "#d4a373" : undefined, maxWidth: 220 }} title={turkeyCoverFile?.name}>
-                              <FiImage /> <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{turkeyCoverFile ? `${i18n.t("modals.UserSettingsModal.turkeyCover")}: ${turkeyCoverFile.name}` : i18n.t("modals.UserSettingsModal.turkeyCover")}</span>
+                              <FiImage /> <EllipsisText>{turkeyCoverFile ? `${i18n.t("modals.UserSettingsModal.turkeyCover")}: ${turkeyCoverFile.name}` : i18n.t("modals.UserSettingsModal.turkeyCover")}</EllipsisText>
                               {turkeyCoverFile && <FiX />}
                             </WinButton>
                           )}
@@ -5659,41 +5905,41 @@ const UserSettingsModal = ({
                           </WinButton>
                           <input ref={turkeyEncodeInputRef} type="file" accept="audio/*" style={{ display: "none" }} onChange={handleTurkeyEncode} />
                           <WinButton onClick={onResetBgPosition}>{i18n.t("modals.UserSettingsModal.skynutyPozytsiiu")}</WinButton>
-                        </div>
-                      </div>
+                        </PlayerButtons>
+                      </SettingStack>
                       {turkeyResult && (
-                        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", marginTop: "6px", color: "var(--s-text)" }}>
+                        <TurkeyReadyRow>
                           <span>{i18n.t("modals.UserSettingsModal.turkeyReady")}: <b>{turkeyResult.fileName}</b></span>
                           <WinButton onClick={saveTurkeyResult} style={{ borderColor: "var(--s-accent)", color: "var(--s-accent)" }}>
                             <FiDownload /> {i18n.t("modals.UserSettingsModal.turkeyDownload")}
                           </WinButton>
-                        </div>
+                        </TurkeyReadyRow>
                       )}
-                      <details style={{ marginTop: "6px", color: "var(--s-muted)", fontSize: "0.9rem", lineHeight: 1.5 }}>
-                        <summary style={{ cursor: "pointer", color: "var(--s-accent)", fontWeight: 600 }}>{i18n.t("modals.UserSettingsModal.turkeyAboutTitle")}</summary>
+                      <TurkeyAbout>
+                        <TurkeyAboutSummary>{i18n.t("modals.UserSettingsModal.turkeyAboutTitle")}</TurkeyAboutSummary>
                         <p style={{ margin: "6px 0 0" }}>{i18n.t("modals.UserSettingsModal.turkeyAboutWhat")}</p>
                         <p style={{ margin: "6px 0 0" }}>{i18n.t("modals.UserSettingsModal.turkeyAboutWhen")}</p>
                         <p style={{ margin: "6px 0 0" }}>{i18n.t("modals.UserSettingsModal.turkeyAboutParams")}</p>
                         <p style={{ margin: "6px 0 0" }}>{i18n.t("modals.UserSettingsModal.turkeyAboutOwn")}</p>
-                      </details>
+                      </TurkeyAbout>
                     </CardExpanded>
 
                     {/* Sub-tabs: Library | Custom */}
-                    <div style={{ display: "flex", gap: "4px", padding: "4px 0" }}>
+                    <LibraryTabs>
                       {["library", "custom"].map((t) => (
                         <WinButton key={t} onClick={() => setMusicTab(t)}
                           style={{ background: musicTab === t ? "rgba(var(--s-accent-rgb),0.15)" : undefined, borderColor: musicTab === t ? "var(--s-accent)" : undefined }}>
                           {t === "library" ? <><FiList /> {i18n.t("modals.UserSettingsModal.biblioteka")}</> : <><FiUpload /> {i18n.t("modals.UserSettingsModal.vlasniTreky")}</>}
                         </WinButton>
                       ))}
-                    </div>
+                    </LibraryTabs>
 
                     {musicTab === "library" && (
                       <CardExpanded>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
+                        <TrackSearchRow>
                           <FiSearch style={{ color: "var(--s-muted)" }} />
                           <WinInput placeholder={i18n.t("modals.UserSettingsModal.poshukTreku")} value={libSearch} onChange={(e) => setLibSearch(e.target.value)} style={{ maxWidth: "280px" }} />
-                        </div>
+                        </TrackSearchRow>
                         <MusicScrollList>
                           {libraryTracks.map((track) => {
                             const isActive = bgMusicSource === track.file || (!track.isCustom && activeBgTrackId === track.id);
@@ -5710,10 +5956,10 @@ const UserSettingsModal = ({
                               >
                                 {TRACK_ICONS[track.id]
                                   ? (() => { const { Icon, color, Extra, extraColor } = TRACK_ICONS[track.id]; return (
-                                      <div aria-hidden="true" style={{ width: 32, height: 32, flexShrink: 0, background: "rgba(255,255,255,0.06)", borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                                      <TrackIconBox aria-hidden="true">
                                         <Icon style={{ color, fontSize: Extra ? "14px" : "18px" }} />
                                         {Extra && <Extra style={{ color: extraColor, fontSize: "14px" }} />}
-                                      </div>
+                                      </TrackIconBox>
                                     ); })()
                                   : track.image
                                   ? <TrackImg src={track.image} alt={track.name} />
@@ -5740,10 +5986,10 @@ const UserSettingsModal = ({
                             );
                           })}
                         </MusicScrollList>
-                        <div style={{ marginTop: 8, fontSize: 11, lineHeight: 1.45, color: "var(--s-text-dim, rgba(255,255,255,0.55))" }}>
+                        <LicenseNote>
                           {i18n.t("modals.UserSettingsModal.muzykaVlasnaLitsenziia")}{" "}
                           <a href="https://stuxia.com" target="_blank" rel="noopener noreferrer" style={{ color: "var(--s-accent)" }}>stuxia.com</a>
-                        </div>
+                        </LicenseNote>
                       </CardExpanded>
                     )}
 
@@ -5756,12 +6002,12 @@ const UserSettingsModal = ({
                             <CardDescription>{i18n.t("modals.UserSettingsModal.mp3WavOpusRekomendovano")} {MAX_CUSTOM_MB} {i18n.t("modals.UserSettingsModal.mbTa")} {MAX_CUSTOM_MIN} {i18n.t("modals.UserSettingsModal.khvylynDodaniTrekyZiavliaiutsia")}</CardDescription>
                           </CardInfo>
                         </CardLeft>
-                        <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "4px" }}>
+                        <OptionStack>
                           {(customTracks.length < MAX_CUSTOM_TRACKS ? [...customTracks, null] : customTracks).map((track, i) => (
                             <CustomSlotCard key={i} $hasFile={!!track?.file}>
                               {track?.file
-                                ? <div style={{ width: 28, height: 28, background: "rgba(var(--s-accent-rgb),0.1)", borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center" }}><FiMusic style={{ color: "var(--s-accent)", fontSize: "13px" }} /></div>
-                                : <div style={{ width: 28, height: 28, background: "rgba(var(--s-ink),0.04)", borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center" }}><span style={{ color: "var(--s-faint)", fontSize: "12px" }}>{i + 1}</span></div>
+                                ? <TrackCoverBox><FiMusic style={{ color: "var(--s-accent)", fontSize: "13px" }} /></TrackCoverBox>
+                                : <TrackNumberBox><span style={{ color: "var(--s-faint)", fontSize: "12px" }}>{i + 1}</span></TrackNumberBox>
                               }
                               <SlotName>{track?.name || <span style={{ color: "var(--s-faint)" }}>{i18n.t("modals.UserSettingsModal.dodatyTrek")}</span>}</SlotName>
                               <SlotActions>
@@ -5774,7 +6020,7 @@ const UserSettingsModal = ({
                               </SlotActions>
                             </CustomSlotCard>
                           ))}
-                        </div>
+                        </OptionStack>
                         <input ref={fileInputRef} type="file" accept="audio/*,.turkey" style={{ display: "none" }} onChange={handleFileChange} />
                       </CardExpanded>
                     )}

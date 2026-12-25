@@ -373,6 +373,14 @@ const SIGNS = ["new", "full", "halo", "red", "pale", "sow", "mercury"];
 
 const DAY = 86400000;
 
+// Готовий розрахунок для міста на сьогодні: вкладку відкривають багато разів, а рахувати досить раз
+const ready = new Map();
+const READY_MAX = 12;
+const remember = (key, part) => {
+  if (!ready.has(key) && ready.size >= READY_MAX) ready.delete(ready.keys().next().value);
+  ready.set(key, { ...ready.get(key), ...part });
+};
+
 /** Часовий пояс міста; у старих збережених картках є лише зсув — тоді «+05:30». */
 const cityTimeZone = (timeZone, offsetSeconds) => {
   const minutes = Math.round(Math.abs(offsetSeconds || 0) / 60);
@@ -397,8 +405,9 @@ export default function AstroCalendar({ lat, lon, timeZone, utcOffsetSeconds, to
   const tx = ASTRO_CALENDAR_TEXTS[lang] || ASTRO_CALENDAR_TEXTS.en;
   const hour12 = useHour12();
   const zone = cityTimeZone(timeZone, utcOffsetSeconds);
-  const [events, setEvents] = useState([]);
-  const [schedule, setSchedule] = useState([]);
+  const readyKey = `${lat},${lon},${zone},${todayIso}`;
+  const [events, setEvents] = useState(() => ready.get(readyKey)?.events || []);
+  const [schedule, setSchedule] = useState(() => ready.get(readyKey)?.schedule || []);
   const [open, setOpen] = useState(false);
   const [answered, setAnswered] = useState(false);
 
@@ -408,15 +417,29 @@ export default function AstroCalendar({ lat, lon, timeZone, utcOffsetSeconds, to
     const place = { lat, lon, timeZone: zone };
     let alive = true;
     let id = setTimeout(() => {
-      setEvents(buildAstroCalendar(place));
+      const saved = ready.get(readyKey);
+      const list = saved?.events || buildAstroCalendar(place);
+      setEvents(list);
+      if (saved?.schedule) {
+        setSchedule(saved.schedule);
+        return;
+      }
+      remember(readyKey, { events: list });
       // Розклад на 4 роки — окремим кроком, коли найближчі події вже на екрані
-      id = setTimeout(() => buildAstroSchedule(place).then((list) => alive && setSchedule(list)), 50);
+      id = setTimeout(
+        () =>
+          buildAstroSchedule(place).then((schedule) => {
+            remember(readyKey, { schedule });
+            if (alive) setSchedule(schedule);
+          }),
+        50,
+      );
     }, 50);
     return () => {
       alive = false;
       clearTimeout(id);
     };
-  }, [lat, lon, zone, todayIso]);
+  }, [lat, lon, zone, readyKey]);
 
   if (!events.length) return null;
 

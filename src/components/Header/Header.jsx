@@ -45,6 +45,7 @@ import { useHeaderPosition, useHeaderAutoHide, headerEdges } from "../../utils/h
 import { HEADER_POSITION_OPTIONS } from "./headerPositionOptions.jsx";
 import { dateLocale } from "../../utils/weatherText.js";
 import LogoFestiveDecor from "../PixelFestive/LogoFestiveDecor.jsx";
+import { InlineRow4 } from "../shared/Layout.jsx";
 // Консоль команд (/open, /soundtrack, /create…) — вантажиться лише при відкритті
 const CommandsModal = lazyWithRetry(() => import("../Commands/CommandsModal.jsx"));
 const EcoShieldModal = lazyWithRetry(() => import("../Modals/EcoShieldModal.jsx"));
@@ -206,7 +207,7 @@ const RevealTab = styled.button`
     inset: -10px -14px;
   }
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;
@@ -255,7 +256,7 @@ const IconButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 1px;
   }
 `;
@@ -329,7 +330,7 @@ const LogoButton = styled.button`
   border-radius: 6px;
 
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;
@@ -489,7 +490,7 @@ const BurgerPanel = styled.div`
   animation: ${(p) =>
     p.$closing
       ? css`${slideOutTo[p.$pos] || slideOutTo.top} 0.22s cubic-bezier(0.55, 0, 0.75, 0.2) forwards`
-      : css`${slideInFrom[p.$pos] || slideInFrom.top} 0.28s cubic-bezier(0.22, 1, 0.36, 1)`};
+      : css`${slideInFrom[p.$pos] || slideInFrom.top} 0.28s var(--ease-out)`};
   ${(p) => p.$closing && "pointer-events: none;"}
 
   /* Не "none": onAnimationEnd має спрацювати, щоб меню прибралось із DOM */
@@ -596,7 +597,7 @@ const AccountButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 
@@ -713,7 +714,7 @@ const ProfileButton = styled.button`
     transform: translateY(-1px);
   }
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;
@@ -845,7 +846,7 @@ const ProfileSettingsButton = styled.button`
     background: ${(p) => (p.$isDarkMode ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)")};
   }
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;
@@ -878,7 +879,7 @@ const LogoutButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;
@@ -987,7 +988,7 @@ const FilterButton = styled.button`
   background: ${(props) => (props.$active ? "#ffb36c" : "transparent")};
   color: ${(props) =>
     props.$active ? "#3e2723" : props.$isDarkMode ? "#ffb36c" : "#333"};
-  border: 1px solid #ffb36c;
+  border: 1px solid var(--brand-amber);
   border-radius: 6px;
   padding: 6px;
   font-size: 10px;
@@ -997,7 +998,7 @@ const FilterButton = styled.button`
     background: rgba(255, 179, 108, 0.3);
   }
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;
@@ -1158,7 +1159,7 @@ const ThemeBaseBtn = styled.button`
     svg { opacity: 1; }
   }
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;
@@ -1260,7 +1261,7 @@ const ThemePickerClose = styled.button`
     background: ${(props) => (props.$isDarkMode ? "rgba(255,255,255,0.1)" : "rgba(0,0,0,0.07)")};
   }
   &:focus-visible {
-    outline: 2px solid #00afce;
+    outline: 2px solid var(--brand-cyan);
     outline-offset: 2px;
   }
 `;
@@ -1407,6 +1408,15 @@ const ThemePickerContent = ({
 
 
 
+
+// &&& — сильніше за вкладені правила батьків (як раніше інлайн-стиль)
+const PresetIconGrid = styled.div`
+  &&& {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+`;
 
 const Header = ({
   isIntroDone = true, // false, поки лоадер на екрані — хедер чекає і не виїжджає
@@ -2382,12 +2392,7 @@ user ? (
         >
           {i18n.t("ui.Header.styli")}
         </VisualLabel>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: "5px",
-          }}
+        <PresetIconGrid
         >
           {PRESETS.map((preset) => (
             <button
@@ -2404,7 +2409,7 @@ user ? (
               }}
               onClick={() => handlePresetClick(preset.config)}
             >
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}><preset.icon /> {preset.label}</span>
+              <InlineRow4><preset.icon /> {preset.label}</InlineRow4>
             </button>
           ))}
           {customPresets.map((preset) => (
@@ -2424,10 +2429,10 @@ user ? (
               }}
               onClick={() => handlePresetClick(preset.config)}
             >
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}><CustomPresetIcon /> {presetName(preset)}</span>
+              <InlineRow4><CustomPresetIcon /> {presetName(preset)}</InlineRow4>
             </button>
           ))}
-        </div>
+        </PresetIconGrid>
       </div>
     </VisualSettingsPanel>
   )}
