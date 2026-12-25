@@ -429,9 +429,14 @@ const appVersion = () => {
   return JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
 };
 
-export default defineConfig(({ mode }) => {
+// VS Code запускає збірку з «c:\\…», а ViteImageOptimizer шукає public за «C:/…»: шлях не збігався,
+// і стиснуті картинки перезаписували оригінали в public/, а не копії в dist. Тож літера диска — завжди велика
+const PUBLIC_DIR = path.resolve('public').replace(/^[a-z]:/, (drive) => drive.toUpperCase());
+
+export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   return {
+  ...(command === 'build' && { publicDir: PUBLIC_DIR }),
   define: { 'import.meta.env.VITE_APP_VERSION': JSON.stringify(appVersion()) },
   // Збірка десктопної Стихії (Tauri) пише тисячі файлів у Stuxia/src-tauri/target —
   // без цього dev-сервер перезавантажував би сторінку на кожен із них

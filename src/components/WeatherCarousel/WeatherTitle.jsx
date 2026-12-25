@@ -45,7 +45,7 @@ const WeatherTitleRow = styled.div`
   }
 
   @media (max-width: 767px) {
-    ${(props) => props.$inSearchRow && "display: none;"}
+    display: none;
   }
   @media (min-width: 768px) {
     ${(props) => props.$inSidebar && "display: none;"}
@@ -53,7 +53,8 @@ const WeatherTitleRow = styled.div`
 `;
 
 /* Окремий ряд заголовка: з 768px «Погода» завжди стоїть угорі лівої панелі міст (якщо її
-   не сховано); на телефоні — у ряду з пошуком, коли карток кілька */
+   не сховано); на телефоні окремого ряду немає, щоб погода була вище: «Погода» стоїть
+   лише в ряду з пошуком, коли карток кілька */
 // Скільки карток було минулого разу: поки збережені картки ще вантажаться,
 // окремий заголовок «Погода» не з'являється на кілька секунд, щоб потім стрибнути в панель
 export const WEATHER_CARDS_COUNT_HINT_KEY = "weather_cards_count_hint";

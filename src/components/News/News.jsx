@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState, useCallback, useRef, startTransition } from "react";
+import React, { useEffect, useState, useCallback, useRef, startTransition } from "react";
 import { isHour12 } from "../../utils/timeFormat.js";
 import { lazyWithRetry } from "../../utils/lazyWithRetry.js";
 import { ModalSuspense } from "../Loader/ModalLoading.jsx";
@@ -42,7 +42,7 @@ import { MdOutlineReportOff } from "react-icons/md"; //Заглушити
 import { MdBlock, MdClose } from "react-icons/md";
 import { TbStarsFilled } from "react-icons/tb"; // ШІ Виклад
 import { SheetHeader, SHEET_IN_MS, SHEET_OUT_MS } from "../Modals/sheetModal.jsx";
-import { FiPlus, FiMinus, FiList, FiLink, FiShield, FiMoreVertical, FiAlertTriangle, FiGlobe, FiEyeOff } from "react-icons/fi";
+import { FiPlus, FiMinus, FiList, FiLink, FiShield, FiMoreVertical, FiAlertTriangle } from "react-icons/fi";
 import toast from "react-hot-toast";
 import {
   getNewsBlockReason,
@@ -177,15 +177,18 @@ const NewsDiv = styled.div`
   box-sizing: border-box;
 `;
 
-// Поки новини вантажаться — займаємо ту саму висоту, що й карусель з кнопками під нею
-// (висота каруселі, 210px). Інакше після завантаження блок виростав
-// на ~60px, і через центрування в Hero весь його вміст стрибав угору (зсув макета, CLS)
+// Новини — один рядок на всіх пристроях: висота рядка й відступ каруселі над і під ним
+const NEWS_LINE_HEIGHT = 48;
+const NEWS_LINE_GAP = 4;
+
+// Поки новини вантажаться — займаємо ту саму висоту, що й рядок новин.
+// Інакше після завантаження все нижче стрибало б (зсув макета, CLS)
 const NewsLoadingBox = styled.div`
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  min-height: 210px;
-  padding: 8px;
+  min-height: ${NEWS_LINE_HEIGHT + NEWS_LINE_GAP * 2}px;
+  padding: 0 4px;
 `;
 
 const CarouselWrapper = styled.div`
@@ -197,9 +200,9 @@ const CarouselWrapper = styled.div`
   box-sizing: border-box;
   overflow: hidden;
 
-  /* Місце під стрілки ◀ ▶, щоб вони не накривали текст крайніх карток */
-  @media (min-width: 480px) {
-    padding: 0 72px;
+  /* Місце під стрілки ◀ ▶, щоб вони не накривали текст крайніх новин (на телефоні стрілок немає) */
+  @media (min-width: 768px) {
+    padding: 0 52px;
   }
 `;
 const MobileCarousel = styled.div`
@@ -209,7 +212,7 @@ const MobileCarousel = styled.div`
   overflow-x: auto;
   min-width: 0; 
   scroll-snap-type: x mandatory;
-  padding: 10px 0 10px;
+  padding: ${NEWS_LINE_GAP}px 0;
   box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
@@ -251,6 +254,10 @@ const CarouselHint = styled.div`
   }
      @media (max-width: 425px) {
     gap: 20%;
+  }
+  /* Телефон: рядок гортається пальцем, а стрілки закрили б заголовок */
+  @media (max-width: 767px) {
+    display: none;
   }
 `;
 // Підказка каруселі сама керує своїм миганням: раніше цей стан жив у News і
@@ -369,8 +376,8 @@ const CarouselHintItem = styled.button`
     transform: translateY(calc(-50% + 2px)) scale(0.96);
   }
 
-  /* Телефон: менші стрілки (як у картках погоди) — менше закривають новини */
-  @media (max-width: 767px) {
+  /* Менші стрілки (як у картках погоди) — вміщаються у висоту одного рядка */
+  && {
     ${(props) => (props.$direction === "previous" ? "left: 12px;" : "right: 8px;")}
     width: 30px;
     height: 30px;
@@ -425,22 +432,19 @@ const CarouselSlide = styled.div`
   transform-origin: center center;
   transition: transform 0.25s ease, opacity 0.25s ease;
 
-  @media (max-width: 639px) {
+  /* Поруч у тому ж рядку стоять плитки, тож дві новини — лише коли заголовкам досить місця */
+  @media (max-width: 899px) {
     flex: 0 0 100%;
     width: 100%;
     min-width: 100%;
   }
 
-  @media (min-width: 640px) and (max-width: 1099px) {
-    flex: 0 0 calc(50% - 5px);
-    width: calc(50% - 5px);
-    min-width: calc(50% - 5px);
-  }
-
-  @media (min-width: 1100px) {
-    flex: 0 0 calc(33.333% - 4px);
-    width: calc(33.333% - 4px);
-    min-width: calc(33.333% - 4px);
+  /* Від лівого краю: з вирівнюванням по центру крайні новини були б розрізані навпіл */
+  @media (min-width: 900px) {
+    flex: 0 0 calc(50% - 1px);
+    width: calc(50% - 1px);
+    min-width: calc(50% - 1px);
+    scroll-snap-align: start;
   }
 `;
 
@@ -463,20 +467,16 @@ const MoreNewsCount = styled.span`
   font-variant-numeric: tabular-nums;
 `;
 
-/* Карусель ліворуч, праворуч панель плиток (як меню в картці погоди) */
+/* Один рядок: карусель ліворуч, плитки праворуч */
 const NewsLayout = styled.div`
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 65px;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 4px;
   padding-right: 4px;
 
   @media (min-width: 768px) {
-    grid-template-columns: minmax(0, 1fr) 120px;
     gap: 6px;
     padding-right: 6px;
-  }
-  @media (min-width: 1024px) {
-    grid-template-columns: minmax(0, 1fr) 136px;
   }
 `;
 
@@ -496,10 +496,8 @@ const NewsMain = styled.div`
 
 const NewsSidePanel = styled.aside`
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px 0;
+  align-items: center;
+  gap: 4px;
   min-width: 0;
   /* Вище за стрілки каруселі (z-index 1000) */
   position: relative;
@@ -507,13 +505,13 @@ const NewsSidePanel = styled.aside`
 `;
 
 const sideTile = css`
-  min-height: 52px;
+  height: ${NEWS_LINE_HEIGHT}px;
+  min-width: 44px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0;
-  padding: 5px 4px;
+  gap: 6px;
+  padding: 0 10px;
   position: relative;
   box-sizing: border-box;
   border-radius: 8px;
@@ -526,40 +524,28 @@ const sideTile = css`
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
+  white-space: nowrap;
 
   & > svg {
     flex-shrink: 0;
-    margin-bottom: -1px;
-    font-size: 17px;
+    font-size: 20px;
     color: ${themed("#ffaa00", "#a35400")};
   }
 
-  /* Телефон: іконка і підпис під нею (як меню в шапці), довгий — у два рядки */
-  @media (max-width: 767px) {
-    min-height: 48px;
-    padding: 3px 2px;
-    font-size: 11px;
-
-    & > svg {
-      font-size: 22px;
-    }
+  /* Телефон і планшет: лише іконка — місце віддаємо заголовку новини.
+     Підпис лишається для екранних читачів і в підказці */
+  @media (max-width: 1099px) {
+    padding: 0;
   }
 `;
 
-const NewsTitleTile = styled.div`
-  ${sideTile}
-
-  /* Підпис «сховано» — дрібніший і окремим рядком */
-  & span[data-hidden-count] {
-    display: block;
-    font-size: 10px;
-  }
-
-  /* Телефон: кількість схованих показує око */
-  @media (max-width: 767px) {
-    & span[data-hidden-count] {
-      display: none;
-    }
+const TileLabel = styled.span`
+  @media (max-width: 1099px) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 `;
 
@@ -568,86 +554,12 @@ const NewsActionTile = styled.button`
   cursor: pointer;
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 
-  /* Центральна плитка вища за крайні */
-  ${(p) =>
-    p.$tall &&
-    css`
-      min-height: 60px;
-
-      @media (max-width: 767px) {
-        min-height: 62px;
-      }
-    `}
-
   &:hover {
     transform: translateY(-2px);
     border-color: #ffaa00;
     box-shadow: 0 0 12px rgba(255, 170, 0, 0.6);
   }
 `;
-
-// Глобус і око лежать одне на одному й плавно перетікають
-const TitleIconBox = styled.span`
-  position: relative;
-  display: inline-block;
-  width: 30px;
-  height: 20px;
-  color: ${themed("#ffaa00", "#a35400")};
-  font-size: 20px;
-`;
-
-const TitleIconLayer = styled.span`
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: ${(p) => (p.$visible ? 1 : 0)};
-  transform: ${(p) => (p.$visible ? "none" : "scale(0.5) rotate(-60deg)")};
-  transition: opacity 0.6s ease, transform 0.6s ease;
-
-  @media (prefers-reduced-motion: reduce) {
-    transform: none;
-    transition: none;
-  }
-`;
-
-/* Кількість схованих — збоку внизу під оком */
-const HiddenCount = styled.span`
-  position: absolute;
-  right: -2px;
-  bottom: -3px;
-  font-size: 10px;
-  font-weight: 800;
-  line-height: 1;
-`;
-
-// Глобус по черзі міняється на перекреслене око з кількістю схованих сьогодні новин.
-// Окремий компонент: таймер перемальовує лише іконку, а не всі новини
-const NewsTitleIcon = ({ count, $isDarkMode }) => {
-  const [showHidden, setShowHidden] = useState(false);
-  useEffect(() => {
-    // Нічого не сховано — око з нулем не показуємо, лишається глобус
-    if (!count) {
-      setShowHidden(false);
-      return undefined;
-    }
-    const timer = setTimeout(() => setShowHidden((v) => !v), showHidden ? 2200 : 3500);
-    return () => clearTimeout(timer);
-  }, [showHidden, count]);
-
-  return (
-    <TitleIconBox $isDarkMode={$isDarkMode} aria-hidden="true">
-      <TitleIconLayer $visible={!showHidden}>
-        <FiGlobe />
-      </TitleIconLayer>
-      <TitleIconLayer $visible={showHidden}>
-        <FiEyeOff />
-        <HiddenCount>{count}</HiddenCount>
-      </TitleIconLayer>
-    </TitleIconBox>
-  );
-};
 
 /* «Всі новини»: згруповані за джерелом, по 3 найсвіжіші з кожного */
 // Шторка на весь екран, як часовий пояс і мова (висувається знизу)
@@ -1090,18 +1002,10 @@ const CompactMenu = styled(NewsSettingsMenu)`
   }
 `;
 
-/* Вигляд «Список»: прямокутний блок каруселі тієї ж ширини й висоти, що й велика картка
-   (160px — текст картки лежить поверх фото), а в ньому дві новини рядками:
-   фото ліворуч, текст праворуч. */
-// Блок «Списку» трохи вищий за картку: дві новини з заголовками до 3 рядків
-const NEWS_PAIR_HEIGHT = 190;
-const NewsPairBlock = styled.div`
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  height: ${NEWS_PAIR_HEIGHT}px;
-  padding: 0 10px;
+/* Одна новина в рядок: маленьке фото й «Джерело: заголовок» одним текстом до 2 рядків */
+const NewsLineBlock = styled.div`
+  height: ${NEWS_LINE_HEIGHT}px;
+  padding: 0 6px;
   border-radius: 8px;
   background: ${themed("rgba(20, 20, 20, 0.88)", "rgba(255, 255, 255, 0.92)")};
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
@@ -1109,64 +1013,113 @@ const NewsPairBlock = styled.div`
   overflow: hidden;
 
   ${CompactRow} {
-    padding: 6px 0;
-    gap: 10px;
+    height: 100%;
+    padding: 0;
+    gap: 8px;
+  }
+  ${CompactRow}:focus-visible {
+    outline-offset: -2px;
   }
   ${CompactThumb} {
-    flex-basis: 84px;
-    width: 84px;
-    height: 62px;
-    border-radius: 8px;
+    flex-basis: 48px;
+    width: 48px;
+    height: 38px;
+    border-radius: 6px;
+  }
+  ${CompactNewBadge} {
+    left: 2px;
+    bottom: 2px;
+    padding: 0 3px;
+    font-size: 9px;
+  }
+  ${UrgentTag} {
+    padding: 0 4px;
+    font-size: 9px;
+    vertical-align: 1px;
   }
   ${CompactTitle} {
     font-size: 13px;
-    -webkit-line-clamp: 3;
+    line-height: 1.3;
+    -webkit-line-clamp: 2;
   }
-  ${CompactMoreBtn} {
-    flex-basis: 28px;
-    width: 28px;
-    height: 28px;
-    font-size: 18px;
-  }
-
-  /* Телефон: поруч панель — ще менше фото */
-  @media (max-width: 479px) {
-    padding: 0 6px;
-
+  @media (max-width: 767px) {
     ${CompactRow} {
       gap: 6px;
     }
     ${CompactThumb} {
-      flex-basis: 56px;
-      width: 56px;
-      height: 46px;
+      flex-basis: 40px;
+      width: 40px;
     }
     ${CompactTitle} {
       font-size: 12px;
     }
-    /* область дотику не менша за 24×24 (Lighthouse), тому кнопку не звужуємо сильніше */
-    ${CompactMoreBtn} {
-      flex-basis: 28px;
-      width: 28px;
-      height: 40px;
-      border-radius: 8px;
-    }
   }
+  ${CompactMoreBtn} {
+    flex-basis: 32px;
+    width: 32px;
+    height: 40px;
+    border-radius: 8px;
+    font-size: 18px;
+  }
+  ${CompactMenu} > button {
+    gap: 2px;
+    padding: 0 1px;
+    font-size: 9px;
+    white-space: nowrap;
 
-  /* 480–1099px: блоки вужчі — менше фото, більше місця тексту */
-  @media (min-width: 480px) and (max-width: 699px) {
-    ${CompactThumb} {
-      flex-basis: 60px;
-      width: 60px;
-      height: 48px;
+    svg {
+      font-size: 17px;
     }
   }
-  @media (min-width: 700px) and (max-width: 1099px) {
-    ${CompactThumb} {
-      flex-basis: 72px;
-      width: 72px;
-      height: 54px;
+`;
+
+const LineSource = styled.span`
+  color: ${themed("#ffaa00", "#a35400")};
+  font-weight: 700;
+
+  /* Телефон: довга назва джерела обрізається, інакше самому заголовку не лишається місця */
+  @media (max-width: 767px) {
+    & > span {
+      display: inline-block;
+      max-width: 45%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: bottom;
     }
+  }
+`;
+
+/* Прихована чи заблокована новина в рядку каруселі */
+const LineNotice = styled.div`
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: ${themed("#ffffff", "#1a1a1a")};
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+
+  & > svg {
+    flex-shrink: 0;
+    font-size: 20px;
+    color: ${themed("#fb923c", "#a35400")};
+  }
+  & > span {
+    flex: 1;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  & > button {
+    flex-shrink: 0;
+    min-height: 32px;
+    margin: 0;
+    padding: 4px 10px;
+    color: #ffffff;
   }
 `;
 
@@ -1246,7 +1199,6 @@ const AllHiddenNote = styled.div`
   color: white;
   padding: 14px;
   background: #0000009c;
-  margin-top: 20px;
   font-size: 12px;
 `;
 const SourceLink = styled.a`
@@ -1295,6 +1247,7 @@ const NewsCard = ({
   onUnmuteClick,
   onRevealClick,
   muteSyncInfo,
+  oneLine = false,
 }) => {
   const cardRef = useRef(null);
   const [isVisible, setIsVisible] = useState(item.isNew);
@@ -1382,6 +1335,29 @@ const NewsCard = ({
     if (cardRef.current) observer.observe(cardRef.current);
     return () => observer.disconnect();
   }, [item.isNew, item.link]);
+
+  // У каруселі висота — один рядок, тож замість великої плашки короткий напис і кнопка
+  if (oneLine && (item.isBlocked || item.isMuted || item.isAutoBlocked)) {
+    const restore = item.isMuted ? onUnmuteClick : onRevealClick;
+    const NoticeIcon = item.isBlocked ? FaLock : item.isMuted ? MdOutlineReportOff : FiShield;
+    return (
+      <LineNotice $isDarkMode={$isDarkMode}>
+        <NoticeIcon aria-hidden="true" />
+        <span title={item.isBlocked || item.isMuted ? undefined : item.autoBlockReason}>
+          {item.isBlocked
+            ? i18n.t("newsWeather.News.danaNovynaBulaNepravomirna")
+            : item.isMuted
+              ? i18n.t("newsWeather.News.novynuPrykhovano")
+              : i18n.t("newsWeather.News.nebazhanyiKontentBuvAvtozablokovanyi")}
+        </span>
+        {!item.isBlocked && (
+          <UnmuteBtn type="button" onClick={() => restore?.(item)}>
+            {i18n.t("newsWeather.News.rozhlushyty")}
+          </UnmuteBtn>
+        )}
+      </LineNotice>
+    );
+  }
 
   if (item.isBlocked) {
     return (
@@ -1549,6 +1525,8 @@ const NewsCard = ({
     </>
   );
 
+  const urgentTag = item.isUrgent && <UrgentTag>{i18n.t("newsWeather.News.terminovo")}</UrgentTag>;
+
   // Телефон: рядок як у Метеофорі — фото ліворуч, праворуч джерело й заголовок.
   // Копіювання та налаштування сховані під одну кнопку «⋮», щоб не тіснити заголовок.
   return (
@@ -1573,11 +1551,23 @@ const NewsCard = ({
         {isVisible && <CompactNewBadge>{i18n.t("newsWeather.News.nove")}</CompactNewBadge>}
       </CompactThumb>
       <CompactBody>
-        <CompactSource $isDarkMode={$isDarkMode}>
-          {item.isUrgent && <UrgentTag>{i18n.t("newsWeather.News.terminovo")}</UrgentTag>}
-          {item.sourceName}
-        </CompactSource>
-        <CompactTitle title={item.title}>{item.title}</CompactTitle>
+        {!oneLine && (
+          <CompactSource $isDarkMode={$isDarkMode}>
+            {urgentTag}
+            {item.sourceName}
+          </CompactSource>
+        )}
+        <CompactTitle title={item.title}>
+          {oneLine && (
+            <>
+              {urgentTag}
+              <LineSource $isDarkMode={$isDarkMode}>
+                <span>{item.sourceName}</span>:
+              </LineSource>{" "}
+            </>
+          )}
+          {item.title}
+        </CompactTitle>
       </CompactBody>
       <CompactMoreBtn
         type="button"
@@ -1788,15 +1778,15 @@ const RecoItem = styled.button`
 const ProgressCard = styled.div`
   box-sizing: border-box;
   width: min(380px, 100%);
-  padding: 14px 16px 16px;
+  padding: 5px 12px 6px;
   color: #fff;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.3;
   text-align: center;
   background: rgba(12, 14, 20, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 14px;
+  border-radius: 8px;
 `;
 
 const progressStripes = keyframes`
@@ -1805,9 +1795,9 @@ const progressStripes = keyframes`
 
 const ProgressBar = styled.div`
   box-sizing: border-box;
-  height: 18px;
-  margin-top: 10px;
-  padding: 2px;
+  height: 12px;
+  margin-top: 4px;
+  padding: 1px;
   background: rgba(255, 255, 255, 0.2);
   border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: 10px;
@@ -1831,14 +1821,6 @@ const ProgressBarFill = styled.div`
     animation: none;
     transition: none;
   }
-`;
-
-// Скільки небажаних новин фільтр сховав за сьогодні — дрібно, в дужках після заголовка
-const FilteredInTitle = styled.span`
-  font-size: 12px;
-  font-weight: 500;
-  opacity: 0.7;
-  cursor: help;
 `;
 
 // ── Скарги ───────────────────────────────────────────────────────────────
@@ -3443,14 +3425,8 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
       cancelled = true;
     };
   }, [showMoreNews, moreNews]);
-  // «Список»: ті самі новини парами — по дві в одному блоці каруселі
-  const displayedPairs = [];
-  for (let i = 0; i < carouselItems.length; i += 2) {
-    displayedPairs.push(carouselItems.slice(i, i + 2));
-  }
-  const carouselSlides = displayedPairs.length > 0
-    ? [...displayedPairs, ...displayedPairs, ...displayedPairs]
-    : [];
+  // Одна новина — один слайд; три копії для «нескінченного» гортання
+  const carouselSlides = [...carouselItems, ...carouselItems, ...carouselItems];
   const renderNewsCard = (item) => (
     <NewsCard
       item={item}
@@ -3464,6 +3440,7 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
       onUnmuteClick={handleUnmute}
       onRevealClick={handleRevealAutoBlocked}
       muteSyncInfo={muteSyncInfo}
+      oneLine
     />
   );
   const carouselRef = useRef(null);
@@ -3926,6 +3903,11 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
     </MoreNewsCount>
   );
   const hasNews = !loading && filteredItems.length > 0;
+  // У підказці «Всі новини» — ще й скільки небажаних новин фільтр сховав за сьогодні
+  const allNewsHint = [
+    i18n.t("newsWeather.News.vsiNovyny"),
+    filteredNewsCount > 0 && i18n.t("newsWeather.News.zaSohodniFiltrSkhovav", { filteredNewsCount }),
+  ].filter(Boolean).join(". ");
 
   return (
     <NewsDiv ref={newsSectionRef}>
@@ -4075,21 +4057,17 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
             >
              <CarouselWrapper>
   <MobileCarousel ref={carouselRef} onScroll={handleScroll}>
-    {carouselSlides.map((slide, index) => (
+    {carouselSlides.map((item, index) => (
       <CarouselSlide
         data-news-slide
-        key={`${slide.map((i) => i.link).join("|")}-${index}`}
+        key={`${item.link}-${index}`}
         $distanceFromCenter={
           centeredSlideIndex === null
             ? 2
             : Math.min(Math.abs(centeredSlideIndex - index), 2)
         }
       >
-        <NewsPairBlock $isDarkMode={$isDarkMode}>
-            {slide.map((item) => (
-              <Fragment key={item.link}>{renderNewsCard(item)}</Fragment>
-            ))}
-          </NewsPairBlock>
+        <NewsLineBlock $isDarkMode={$isDarkMode}>{renderNewsCard(item)}</NewsLineBlock>
       </CarouselSlide>
     ))}
   </MobileCarousel>
@@ -4120,27 +4098,14 @@ const News = ({ isDarkMode, isStickyBgMode, user }) => {
       </NewsMain>
         <NewsSidePanel>
           {/* Новини недоступні — лишається тільки «Додати стрічку» */}
-          {(loading || hasNews) && (
-            <NewsTitleTile data-skin-btn="on" $isDarkMode={$isDarkMode}>
-              <NewsTitleIcon count={filteredNewsCount} $isDarkMode={$isDarkMode} />
-              <span>
-                {i18n.t("modals.UserSettingsModal.novyny")}
-                {filteredNewsCount > 0 && (
-                  <FilteredInTitle data-hidden-count title={i18n.t("newsWeather.News.zaSohodniFiltrSkhovav", { filteredNewsCount: filteredNewsCount })}>
-                    {" "}{i18n.t("newsWeather.News.sohodniSkhovano")} {filteredNewsCount})
-                  </FilteredInTitle>
-                )}
-              </span>
-            </NewsTitleTile>
-          )}
-          <NewsActionTile type="button" $tall $isDarkMode={$isDarkMode} onClick={openFeedSettings} ref={(el) => registerRef('newsHeader', el)}>
+          <NewsActionTile type="button" title={i18n.t("newsWeather.News.dodatyStrichku")} $isDarkMode={$isDarkMode} onClick={openFeedSettings} ref={(el) => registerRef('newsHeader', el)}>
             <FiPlus aria-hidden="true" />
-            {i18n.t("newsWeather.News.dodatyStrichku")}
+            <TileLabel>{i18n.t("newsWeather.News.dodatyStrichku")}</TileLabel>
           </NewsActionTile>
           {hasNews && (
-            <NewsActionTile type="button" $isDarkMode={$isDarkMode} onClick={() => setShowMoreNews(true)}>
+            <NewsActionTile type="button" title={allNewsHint} $isDarkMode={$isDarkMode} onClick={() => setShowMoreNews(true)}>
               <FiList aria-hidden="true" />
-              {i18n.t("newsWeather.News.vsiNovyny")}
+              <TileLabel>{i18n.t("newsWeather.News.vsiNovyny")}</TileLabel>
               {moreNewsBadge}
             </NewsActionTile>
           )}
