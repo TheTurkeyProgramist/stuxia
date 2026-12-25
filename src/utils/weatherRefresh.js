@@ -62,7 +62,7 @@ const SLOW_FROM_HOURLY = [
 /**
  * Нова картка після легкого оновлення: свіжі «зараз» з Open-Meteo (уже змішані з консенсусом),
  * повільні величини — з погодинного прогнозу картки на цю годину. Прогноз на години й дні
- * не чіпаємо. `decorate(code, isDay)` додає іконки й опис (вони живуть у App.jsx).
+ * не чіпаємо. `decorate(code, isDay)` додає іконки й опис (вони живуть у app/weather/weatherSummary.jsx).
  * Нічого не мутує.
  */
 export const applyLightCurrent = (card, current, { now = Date.now(), tempSpread, decorate } = {}) => {

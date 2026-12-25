@@ -322,6 +322,8 @@ const BgLayerStyled = styled.div`
      заповнює розмита копія (як було на заставці завантаження) */
   .hero-bg-blur {
     display: none;
+    /* Поза @media: на ПК копія прихована, але без цього PageSpeed вважає її розтягнутою */
+    object-fit: cover;
   }
   @media (max-width: 480px) {
     overflow: hidden;
@@ -332,7 +334,6 @@ const BgLayerStyled = styled.div`
       inset: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
       filter: blur(28px) saturate(1.3) brightness(0.8);
       transform: scale(1.2);
     }
@@ -613,8 +614,9 @@ const BgLayer = React.memo((props) => {
           <img
             className="hero-bg-blur"
             src={shownSrc}
-            width="1600"
-            height="900"
+            // Справжній розмір foggy-forest-loader.webp — єдиного фото в MOBILE_CONTAIN_BGS
+            width="1308"
+            height="800"
             alt=""
             aria-hidden="true"
             loading={$active ? "eager" : "lazy"}

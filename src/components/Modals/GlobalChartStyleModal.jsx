@@ -9,7 +9,7 @@ import { DEFAULT_LINE_STYLES, mergeLineStyles } from "../../utils/chartLineStyle
 import i18n from "../../i18n/i18n.js";
 /* Стиль ліній графіків із загальних налаштувань — одразу для всіх карток.
    Зберігає ті самі ключі й шле ту саму подію, що й налаштування окремої картки
-   (Weather.jsx: saveLineStyles / toggleGlobalLineStyles). */
+   (Weather/card/charts/chartStyleActions.js: saveLineStyles / toggleGlobalLineStyles). */
 
 const GLOBAL_KEY = "chartLineStyles_global";
 const USE_GLOBAL_KEY = "chartLineStyles_useGlobal";
